@@ -10,6 +10,12 @@ import 'package:giroz_erp/features/dashboard/domain/entities/dashboard_metrics.d
 import 'package:giroz_erp/features/dashboard/presentation/widgets/charts/doughnut_chart.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/charts/line_chart_painter.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/widget_menu_bottom_sheet.dart';
+import 'package:giroz_erp/features/sales/domain/entities/sales_dashboard.dart';
+import 'package:giroz_erp/features/sales/presentation/cubit/sales_analytics_state.dart';
+import 'package:giroz_erp/features/sales/presentation/widgets/sales_net_performance_card.dart';
+import 'package:giroz_erp/features/sales/presentation/widgets/sales_performance_rankings.dart';
+import 'package:giroz_erp/features/sales/presentation/widgets/sales_status_bar_chart.dart';
+import 'package:giroz_erp/features/sales/presentation/widgets/sales_top_customers_section.dart';
 import 'package:giroz_erp/features/settings/domain/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
@@ -20,11 +26,13 @@ class DetailedFavoriteWidget extends StatelessWidget {
     required this.type,
     required this.metrics,
     this.crmAnalytics,
+    this.salesDashboard = SalesDashboard.demo,
   });
 
   final DashboardWidgetType type;
   final DashboardMetrics metrics;
   final CrmAnalytics? crmAnalytics;
+  final SalesDashboard salesDashboard;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +69,31 @@ class DetailedFavoriteWidget extends StatelessWidget {
           icon: Icons.local_shipping_outlined,
           accent: AppColors.accentGreen,
           chartValues: const [20, 28, 26, 40, 38, 45, 44],
+        ),
+      DashboardWidgetType.salesNetPerformance => SalesNetPerformanceCard(
+          totalSales: salesDashboard.totalSales,
+          returnsAmount: salesDashboard.returnsAmount,
+          netRevenue: salesDashboard.netRevenue,
+        ),
+      DashboardWidgetType.salesQuotationsByStatus => SalesStatusBarChart(
+          title: l10n.quotationsByStatus,
+          bars: salesDashboard.quotationBars,
+          favoriteType: DashboardWidgetType.salesQuotationsByStatus,
+        ),
+      DashboardWidgetType.salesOrdersByStatus => SalesStatusBarChart(
+          title: l10n.salesOrdersByStatus,
+          bars: salesDashboard.orderBars,
+          favoriteType: DashboardWidgetType.salesOrdersByStatus,
+        ),
+      DashboardWidgetType.salesTopCustomers => SalesTopCustomersSection(
+          customers: salesDashboard.topCustomers,
+        ),
+      DashboardWidgetType.salesPerformanceRankings => SalesPerformanceRankings(
+          entries: salesDashboard.customerRankings,
+          mode: SalesRankingMode.customers,
+          expanded: false,
+          onModeChanged: (_) {},
+          onShowMore: () {},
         ),
       DashboardWidgetType.targetedKpi => _SingleKpi(
           analytics: crmAnalytics,
