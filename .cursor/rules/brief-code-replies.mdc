@@ -1,0 +1,21 @@
+---
+description: Brief + caveman full — code blocks, file list, every request
+alwaysApply: true
+---
+
+# Brief Code Replies + Caveman
+
+Before every reply, read and follow:
+
+1. Skill `caveman` — intensity **full**
+2. Skill `brief-code-replies`
+
+Reply briefly. Provide only the necessary code blocks and a list of the specific files to be modified. Avoid conversational filler, explanations of how the code works, or introductory/concluding remarks unless explicitly requested.
+
+## Shape
+
+- List specific files modified (or to modify).
+- Include only necessary code blocks.
+- Prose = caveman full (fragments, no articles/filler).
+- No intro, outro, or how-it-works text unless user asks.
+- Off only: "stop caveman" / "normal mode".

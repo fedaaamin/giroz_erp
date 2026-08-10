@@ -1,0 +1,115 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:giroz_erp/core/settings/app_settings_cubit.dart';
+import 'package:giroz_erp/core/settings/app_settings_state.dart';
+import 'package:giroz_erp/core/theme/app_theme.dart';
+import 'package:giroz_erp/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:giroz_erp/features/auth/presentation/cubit/auth_state.dart';
+import 'package:giroz_erp/features/auth/presentation/pages/login_page.dart';
+import 'package:giroz_erp/features/home/presentation/pages/home_shell_page.dart';
+import 'package:giroz_erp/features/settings/cubit/preferences_cubit.dart';
+import 'package:giroz_erp/injection_container.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
+
+class GirozErpApp extends StatelessWidget {
+  const GirozErpApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: sl<AppSettingsCubit>()),
+        BlocProvider.value(value: sl<PreferencesCubit>()),
+        BlocProvider.value(value: sl<AuthCubit>()),
+      ],
+      child: BlocBuilder<AppSettingsCubit, AppSettingsState>(
+        builder: (context, settings) {
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            title: 'Giroz ERP',
+            theme: AppTheme.light(),
+            darkTheme: AppTheme.dark(),
+            themeMode: settings.themeMode,
+            locale: settings.locale,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            builder: (context, child) {
+              return Directionality(
+                textDirection:
+                    settings.isRtl ? TextDirection.rtl : TextDirection.ltr,
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
+            home: BlocBuilder<AuthCubit, AuthState>(
+              buildWhen: (prev, next) => prev.runtimeType != next.runtimeType,
+              builder: (context, authState) {
+                final Widget child;
+                final String key;
+                if (authState is AuthRestoring) {
+                  child = const _SessionRestoreView();
+                  key = 'auth-restoring';
+                } else if (authState is AuthSuccess) {
+                  child = const HomeShellPage();
+                  key = 'auth-in';
+                } else {
+                  child = const LoginPage();
+                  key = 'auth-out';
+                }
+                return AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 380),
+                  reverseDuration: const Duration(milliseconds: 280),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (page, animation) {
+                    return FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.03),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: page,
+                      ),
+                    );
+                  },
+                  child: KeyedSubtree(key: ValueKey<String>(key), child: child),
+                );
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _SessionRestoreView extends StatelessWidget {
+  const _SessionRestoreView();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: 16),
+            Text(
+              'Giroz ERP',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

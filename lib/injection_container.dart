@@ -1,0 +1,312 @@
+import 'package:get_it/get_it.dart';
+import 'package:giroz_erp/core/settings/app_settings_cubit.dart';
+import 'package:giroz_erp/features/auth/data/datasources/auth_local_datasource.dart';
+import 'package:giroz_erp/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:giroz_erp/features/auth/domain/repositories/auth_repository.dart';
+import 'package:giroz_erp/features/auth/domain/usecases/login_usecase.dart';
+import 'package:giroz_erp/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:giroz_erp/features/dashboard/data/datasources/local_datasource.dart';
+import 'package:giroz_erp/features/dashboard/data/repositories/dashboard_repository_impl.dart';
+import 'package:giroz_erp/features/dashboard/domain/repositories/dashboard_repository.dart';
+import 'package:giroz_erp/features/dashboard/domain/usecases/get_dashboard_metrics.dart';
+import 'package:giroz_erp/features/dashboard/presentation/cubit/dashboard_cubit.dart';
+import 'package:giroz_erp/features/profile/data/datasources/local_datasource.dart';
+import 'package:giroz_erp/features/profile/data/repositories/profile_repository_impl.dart';
+import 'package:giroz_erp/features/profile/domain/repositories/profile_repository.dart';
+import 'package:giroz_erp/features/profile/domain/usecases/profile_usecases.dart';
+import 'package:giroz_erp/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:giroz_erp/features/settings/cubit/preferences_cubit.dart';
+import 'package:giroz_erp/features/crm/data/datasources/local_datasource.dart';
+import 'package:giroz_erp/features/crm/data/repositories/crm_repository_impl.dart';
+import 'package:giroz_erp/features/crm/domain/repositories/crm_repository.dart';
+import 'package:giroz_erp/features/crm/domain/usecases/crm_usecases.dart';
+import 'package:giroz_erp/features/crm/presentation/cubit/crm_cubit.dart';
+import 'package:giroz_erp/features/crm/presentation/cubit/customers_cubit.dart';
+import 'package:giroz_erp/features/crm/presentation/cubit/leads_cubit.dart';
+import 'package:giroz_erp/features/crm/presentation/cubit/opportunities_cubit.dart';
+import 'package:giroz_erp/features/crm/presentation/cubit/stages_cubit.dart';
+import 'package:giroz_erp/features/hr/data/datasources/local_datasource.dart';
+import 'package:giroz_erp/features/hr/data/repositories/hr_repository_impl.dart';
+import 'package:giroz_erp/features/hr/domain/repositories/hr_repository.dart';
+import 'package:giroz_erp/features/hr/domain/usecases/hr_usecases.dart';
+import 'package:giroz_erp/features/hr/presentation/cubit/attendance_cubit.dart';
+import 'package:giroz_erp/features/hr/presentation/cubit/employees_cubit.dart';
+import 'package:giroz_erp/features/hr/presentation/cubit/leave_requests_cubit.dart';
+import 'package:giroz_erp/features/hr/presentation/cubit/payroll_cubit.dart';
+import 'package:giroz_erp/features/sales/data/datasources/local_datasource.dart';
+import 'package:giroz_erp/features/sales/data/repositories/sales_repository_impl.dart';
+import 'package:giroz_erp/features/sales/domain/repositories/sales_repository.dart';
+import 'package:giroz_erp/features/sales/domain/usecases/sales_usecases.dart';
+import 'package:giroz_erp/features/sales/presentation/cubit/deliveries_cubit.dart';
+import 'package:giroz_erp/features/sales/presentation/cubit/orders_cubit.dart';
+import 'package:giroz_erp/features/sales/presentation/cubit/quotations_cubit.dart';
+import 'package:giroz_erp/features/sales/presentation/cubit/returns_cubit.dart';
+import 'package:giroz_erp/features/sales/presentation/cubit/sales_analytics_cubit.dart';
+import 'package:giroz_erp/features/task_manager/data/datasources/local_datasource.dart';
+import 'package:giroz_erp/features/task_manager/data/repositories/task_manager_repository_impl.dart';
+import 'package:giroz_erp/features/task_manager/domain/repositories/task_manager_repository.dart';
+import 'package:giroz_erp/features/task_manager/domain/usecases/task_manager_usecases.dart';
+import 'package:giroz_erp/features/task_manager/presentation/cubit/assignments_cubit.dart';
+import 'package:giroz_erp/features/task_manager/presentation/cubit/projects_cubit.dart';
+import 'package:giroz_erp/features/task_manager/presentation/cubit/tasks_cubit.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+final sl = GetIt.instance;
+
+Future<void> initDependencies() async {
+  final prefs = await SharedPreferences.getInstance();
+  sl.registerSingleton<SharedPreferences>(prefs);
+  sl.registerLazySingleton(() => AppSettingsCubit(sl()));
+  sl.registerLazySingleton(() => PreferencesCubit(sl()));
+
+  _registerAuth();
+  _registerDashboard();
+  _registerProfile();
+  _registerSales();
+  _registerHr();
+  _registerTaskManager();
+  _registerCrm();
+}
+
+void _registerDashboard() {
+  sl.registerLazySingleton(() => DashboardLocalDataSource());
+  sl.registerLazySingleton<DashboardRepository>(
+    () => DashboardRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton(() => GetDashboardMetrics(sl()));
+  sl.registerFactory(() => DashboardCubit(getDashboardMetrics: sl()));
+}
+
+void _registerProfile() {
+  sl.registerLazySingleton(() => ProfileLocalDataSource());
+  sl.registerLazySingleton<ProfileRepository>(
+    () => ProfileRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton(() => GetProfile(sl()));
+  sl.registerLazySingleton(() => UpdateTwoFactor(sl()));
+  sl.registerLazySingleton(() => LogoutUser(sl()));
+  sl.registerFactory(
+    () => ProfileCubit(
+      getProfile: sl(),
+      updateTwoFactor: sl(),
+      logoutUser: sl(),
+    ),
+  );
+}
+
+void _registerAuth() {
+  sl.registerLazySingleton(() => AuthLocalDataSource(sl()));
+  sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()));
+  sl.registerLazySingleton(() => LoginUseCase(sl()));
+  sl.registerLazySingleton(() => RestoreSessionUseCase(sl()));
+  sl.registerLazySingleton(() => LogoutUseCase(sl()));
+  sl.registerLazySingleton(
+    () => AuthCubit(
+      loginUseCase: sl(),
+      restoreSessionUseCase: sl(),
+      logoutUseCase: sl(),
+    ),
+  );
+}
+
+void _registerSales() {
+  sl.registerLazySingleton(() => SalesLocalDataSource());
+  sl.registerLazySingleton<SalesRepository>(
+    () => SalesRepositoryImpl(sl()),
+  );
+
+  sl.registerLazySingleton(() => GetSalesDashboard(sl()));
+  sl.registerLazySingleton(() => GetQuotations(sl()));
+  sl.registerLazySingleton(() => AddQuotation(sl()));
+  sl.registerLazySingleton(() => UpdateQuotation(sl()));
+  sl.registerLazySingleton(() => GetOrders(sl()));
+  sl.registerLazySingleton(() => AddOrder(sl()));
+  sl.registerLazySingleton(() => UpdateOrder(sl()));
+  sl.registerLazySingleton(() => GetDeliveries(sl()));
+  sl.registerLazySingleton(() => AddDelivery(sl()));
+  sl.registerLazySingleton(() => UpdateDelivery(sl()));
+  sl.registerLazySingleton(() => GetReturns(sl()));
+  sl.registerLazySingleton(() => AddReturn(sl()));
+  sl.registerLazySingleton(() => UpdateReturn(sl()));
+
+  sl.registerFactory(
+    () => SalesAnalyticsCubit(getSalesDashboard: sl()),
+  );
+  sl.registerFactory(
+    () => QuotationsCubit(
+      getQuotations: sl(),
+      addQuotation: sl(),
+      updateQuotation: sl(),
+    ),
+  );
+  sl.registerFactory(
+    () => OrdersCubit(
+      getOrders: sl(),
+      addOrder: sl(),
+      updateOrder: sl(),
+    ),
+  );
+  sl.registerFactory(
+    () => DeliveriesCubit(
+      getDeliveries: sl(),
+      addDelivery: sl(),
+      updateDelivery: sl(),
+    ),
+  );
+  sl.registerFactory(
+    () => ReturnsCubit(
+      getReturns: sl(),
+      addReturn: sl(),
+      updateReturn: sl(),
+    ),
+  );
+}
+
+void _registerHr() {
+  sl.registerLazySingleton(() => HrLocalDataSource());
+  sl.registerLazySingleton<HrRepository>(() => HrRepositoryImpl(sl()));
+
+  sl.registerLazySingleton(() => GetEmployees(sl()));
+  sl.registerLazySingleton(() => AddEmployee(sl()));
+  sl.registerLazySingleton(() => UpdateEmployee(sl()));
+  sl.registerLazySingleton(() => GetAttendance(sl()));
+  sl.registerLazySingleton(() => AddAttendance(sl()));
+  sl.registerLazySingleton(() => UpdateAttendance(sl()));
+  sl.registerLazySingleton(() => GetLeaveRequests(sl()));
+  sl.registerLazySingleton(() => AddLeaveRequest(sl()));
+  sl.registerLazySingleton(() => UpdateLeaveRequest(sl()));
+  sl.registerLazySingleton(() => GetPayroll(sl()));
+  sl.registerLazySingleton(() => AddPayroll(sl()));
+  sl.registerLazySingleton(() => UpdatePayroll(sl()));
+
+  sl.registerFactory(
+    () => EmployeesCubit(
+      getEmployees: sl(),
+      addEmployee: sl(),
+      updateEmployee: sl(),
+    ),
+  );
+  sl.registerFactory(
+    () => AttendanceCubit(
+      getAttendance: sl(),
+      addAttendance: sl(),
+      updateAttendance: sl(),
+    ),
+  );
+  sl.registerFactory(
+    () => LeaveRequestsCubit(
+      getLeaveRequests: sl(),
+      addLeaveRequest: sl(),
+      updateLeaveRequest: sl(),
+    ),
+  );
+  sl.registerFactory(
+    () => PayrollCubit(
+      getPayroll: sl(),
+      addPayroll: sl(),
+      updatePayroll: sl(),
+    ),
+  );
+}
+
+void _registerTaskManager() {
+  sl.registerLazySingleton(() => TaskManagerLocalDataSource());
+  sl.registerLazySingleton<TaskManagerRepository>(
+    () => TaskManagerRepositoryImpl(sl()),
+  );
+
+  sl.registerLazySingleton(() => GetTasks(sl()));
+  sl.registerLazySingleton(() => AddTask(sl()));
+  sl.registerLazySingleton(() => UpdateTask(sl()));
+  sl.registerLazySingleton(() => GetProjects(sl()));
+  sl.registerLazySingleton(() => AddProject(sl()));
+  sl.registerLazySingleton(() => UpdateProject(sl()));
+  sl.registerLazySingleton(() => GetAssignments(sl()));
+  sl.registerLazySingleton(() => AddAssignment(sl()));
+  sl.registerLazySingleton(() => UpdateAssignment(sl()));
+
+  sl.registerFactory(
+    () => TasksCubit(
+      getTasks: sl(),
+      addTask: sl(),
+      updateTask: sl(),
+    ),
+  );
+  sl.registerFactory(
+    () => ProjectsCubit(
+      getProjects: sl(),
+      addProject: sl(),
+      updateProject: sl(),
+    ),
+  );
+  sl.registerFactory(
+    () => AssignmentsCubit(
+      getAssignments: sl(),
+      addAssignment: sl(),
+      updateAssignment: sl(),
+    ),
+  );
+}
+
+void _registerCrm() {
+  sl.registerLazySingleton<CrmLocalDataSource>(() => CrmLocalDataSource());
+  sl.registerLazySingleton<CrmRepository>(
+    () => CrmRepositoryImpl(sl<CrmLocalDataSource>()),
+  );
+
+  sl.registerLazySingleton<GetCrmAnalytics>(
+    () => GetCrmAnalytics(sl<CrmRepository>()),
+  );
+  sl.registerLazySingleton<GetLeads>(() => GetLeads(sl<CrmRepository>()));
+  sl.registerLazySingleton<AddLead>(() => AddLead(sl<CrmRepository>()));
+  sl.registerLazySingleton<UpdateLead>(() => UpdateLead(sl<CrmRepository>()));
+  sl.registerLazySingleton<GetCustomers>(
+    () => GetCustomers(sl<CrmRepository>()),
+  );
+  sl.registerLazySingleton<AddCustomer>(
+    () => AddCustomer(sl<CrmRepository>()),
+  );
+  sl.registerLazySingleton<UpdateCustomer>(
+    () => UpdateCustomer(sl<CrmRepository>()),
+  );
+  sl.registerLazySingleton<GetOpportunities>(
+    () => GetOpportunities(sl<CrmRepository>()),
+  );
+  sl.registerLazySingleton<AddOpportunity>(
+    () => AddOpportunity(sl<CrmRepository>()),
+  );
+  sl.registerLazySingleton<UpdateOpportunity>(
+    () => UpdateOpportunity(sl<CrmRepository>()),
+  );
+
+  sl.registerFactory<CrmCubit>(
+    () => CrmCubit(
+      getCrmAnalytics: sl<GetCrmAnalytics>(),
+      getLeads: sl<GetLeads>(),
+      addLeadUseCase: sl<AddLead>(),
+      updateLead: sl<UpdateLead>(),
+    ),
+  );
+  sl.registerFactory<LeadsCubit>(
+    () => LeadsCubit(
+      getLeads: sl<GetLeads>(),
+      addLead: sl<AddLead>(),
+      updateLead: sl<UpdateLead>(),
+    ),
+  );
+  sl.registerFactory<CustomersCubit>(
+    () => CustomersCubit(
+      getCustomers: sl<GetCustomers>(),
+      addCustomer: sl<AddCustomer>(),
+      updateCustomer: sl<UpdateCustomer>(),
+    ),
+  );
+  sl.registerFactory<OpportunitiesCubit>(
+    () => OpportunitiesCubit(
+      getOpportunities: sl<GetOpportunities>(),
+      addOpportunity: sl<AddOpportunity>(),
+      updateOpportunity: sl<UpdateOpportunity>(),
+    ),
+  );
+  sl.registerFactory<StagesCubit>(() => StagesCubit());
+}
