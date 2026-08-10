@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/presentation/widgets/widget_favorite_button.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/sales/domain/entities/sales_dashboard.dart';
 import 'package:giroz_erp/features/sales/presentation/cubit/sales_analytics_state.dart';
+import 'package:giroz_erp/features/settings/domain/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -13,6 +15,7 @@ class SalesPerformanceRankings extends StatelessWidget {
     required this.expanded,
     required this.onModeChanged,
     required this.onShowMore,
+    this.showFavorite = true,
   });
 
   final List<SalesRankingEntry> entries;
@@ -20,6 +23,7 @@ class SalesPerformanceRankings extends StatelessWidget {
   final bool expanded;
   final ValueChanged<SalesRankingMode> onModeChanged;
   final VoidCallback onShowMore;
+  final bool showFavorite;
 
   static final _money = NumberFormat.compactCurrency(
     locale: 'en',
@@ -64,13 +68,23 @@ class SalesPerformanceRankings extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.performanceRankings,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: isDark ? scheme.onSurface : AppColors.onSurface,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.performanceRankings,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: isDark ? scheme.onSurface : AppColors.onSurface,
+                  ),
+                ),
+              ),
+              if (showFavorite)
+                const WidgetFavoriteButton(
+                  type: DashboardWidgetType.salesPerformanceRankings,
+                ),
+            ],
           ),
           const SizedBox(height: 14),
           _ModeToggle(

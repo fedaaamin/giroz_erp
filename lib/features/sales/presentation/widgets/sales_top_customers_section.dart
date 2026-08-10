@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/presentation/widgets/widget_favorite_button.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/sales/domain/entities/sales_dashboard.dart';
+import 'package:giroz_erp/features/settings/domain/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -9,10 +11,12 @@ class SalesTopCustomersSection extends StatelessWidget {
     super.key,
     required this.customers,
     this.onViewAll,
+    this.showFavorite = true,
   });
 
   final List<SalesTopCustomer> customers;
   final VoidCallback? onViewAll;
+  final bool showFavorite;
 
   static final _money = NumberFormat.compactCurrency(
     locale: 'en',
@@ -57,12 +61,6 @@ class SalesTopCustomersSection extends StatelessWidget {
                 onPressed: onViewAll,
                 child: Text(l10n.viewAll),
               ),
-          ],
-        ),
-            TextButton(
-              onPressed: onViewAll,
-              child: Text(l10n.viewAll),
-            ),
           ],
         ),
         const SizedBox(height: 8),

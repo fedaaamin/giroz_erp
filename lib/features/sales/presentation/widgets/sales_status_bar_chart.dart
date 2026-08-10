@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/presentation/widgets/widget_favorite_button.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/sales/domain/entities/sales_dashboard.dart';
+import 'package:giroz_erp/features/settings/domain/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class SalesStatusBarChart extends StatelessWidget {
@@ -8,11 +10,13 @@ class SalesStatusBarChart extends StatelessWidget {
     super.key,
     required this.title,
     required this.bars,
+    this.favoriteType,
     this.maxBarHeight = 120,
   });
 
   final String title;
   final List<SalesStatusBar> bars;
+  final DashboardWidgetType? favoriteType;
   final double maxBarHeight;
 
   @override

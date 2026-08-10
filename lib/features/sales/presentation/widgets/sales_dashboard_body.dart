@@ -6,6 +6,7 @@ import 'package:giroz_erp/features/sales/presentation/widgets/sales_net_performa
 import 'package:giroz_erp/features/sales/presentation/widgets/sales_performance_rankings.dart';
 import 'package:giroz_erp/features/sales/presentation/widgets/sales_status_bar_chart.dart';
 import 'package:giroz_erp/features/sales/presentation/widgets/sales_top_customers_section.dart';
+import 'package:giroz_erp/features/settings/domain/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class SalesDashboardBody extends StatelessWidget {
@@ -54,11 +55,13 @@ class SalesDashboardBody extends StatelessWidget {
           SalesStatusBarChart(
             title: l10n.quotationsByStatus,
             bars: dash.quotationBars,
+            favoriteType: DashboardWidgetType.salesQuotationsByStatus,
           ),
           const SizedBox(height: 16),
           SalesStatusBarChart(
             title: l10n.salesOrdersByStatus,
             bars: dash.orderBars,
+            favoriteType: DashboardWidgetType.salesOrdersByStatus,
           ),
           const SizedBox(height: 16),
           SalesTopCustomersSection(
