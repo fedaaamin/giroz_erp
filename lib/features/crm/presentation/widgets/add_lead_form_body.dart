@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
-import 'package:giroz_erp/features/crm/domain/entities/lead_stage.dart';
+import 'package:giroz_erp/features/crm/domain/entities/lead_source_channel.dart';
+import 'package:giroz_erp/features/crm/domain/entities/lead_source_filter.dart';
 import 'package:giroz_erp/features/crm/presentation/widgets/add_lead_form_fields.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
@@ -10,43 +11,59 @@ class AddLeadFormBody extends StatelessWidget {
     super.key,
     required this.formKey,
     required this.nameCtrl,
-    required this.companyCtrl,
-    required this.emailCtrl,
-    required this.phoneCtrl,
+    required this.customer,
+    required this.customers,
     required this.valueCtrl,
     required this.notesCtrl,
-    required this.stage,
     required this.owner,
-    required this.source,
-    required this.sources,
+    required this.sourceFilter,
+    required this.campaignName,
+    required this.campaignChannel,
+    required this.outsideChannel,
+    required this.campaignNames,
     required this.salesOptions,
-    required this.statusLabel,
-    required this.onStageChanged,
+    required this.onCustomerChanged,
     required this.onOwnerChanged,
     required this.onSourceChanged,
+    required this.onCampaignNameChanged,
+    required this.onCampaignChannelChanged,
+    required this.onOutsideChannelChanged,
   });
 
   final GlobalKey<FormState> formKey;
   final TextEditingController nameCtrl;
-  final TextEditingController companyCtrl;
-  final TextEditingController emailCtrl;
-  final TextEditingController phoneCtrl;
+  final String? customer;
+  final List<String> customers;
   final TextEditingController valueCtrl;
   final TextEditingController notesCtrl;
-  final LeadStage stage;
   final String? owner;
-  final String source;
-  final List<String> sources;
+  final LeadSourceFilter sourceFilter;
+  final String? campaignName;
+  final LeadSourceChannel? campaignChannel;
+  final LeadSourceChannel? outsideChannel;
+  final List<String> campaignNames;
   final List<String> salesOptions;
-  final String Function(LeadStage stage) statusLabel;
-  final ValueChanged<LeadStage> onStageChanged;
+  final ValueChanged<String?> onCustomerChanged;
   final ValueChanged<String?> onOwnerChanged;
-  final ValueChanged<String> onSourceChanged;
+  final ValueChanged<LeadSourceFilter> onSourceChanged;
+  final ValueChanged<String?> onCampaignNameChanged;
+  final ValueChanged<LeadSourceChannel?> onCampaignChannelChanged;
+  final ValueChanged<LeadSourceChannel?> onOutsideChannelChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
+    String sourceLabel(LeadSourceFilter filter) => switch (filter) {
+          LeadSourceFilter.campaign => l10n.crmSourceCampaign,
+          LeadSourceFilter.outside => l10n.crmSourceOutside,
+          LeadSourceFilter.other => l10n.crmSourceOther,
+        };
+    String channelLabel(LeadSourceChannel channel) => switch (channel) {
+          LeadSourceChannel.insta => l10n.crmChannelInsta,
+          LeadSourceChannel.calls => l10n.crmChannelCalls,
+          LeadSourceChannel.linkedin => l10n.crmChannelLinkedIn,
+        };
 
     return Form(
       key: formKey,
@@ -80,48 +97,14 @@ class AddLeadFormBody extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               AddLeadLabeledField(
-                label: l10n.crmCompanyName,
-                child: AddLeadIconTextField(
-                  controller: companyCtrl,
+                label: l10n.customerName,
+                child: AddLeadDropdownField<String>(
+                  value: customer,
+                  hint: l10n.selectCustomer,
                   icon: Icons.business_outlined,
-                  hint: l10n.crmCompanyNameHint,
-                  textInputAction: TextInputAction.next,
-                  validator: (v) => (v == null || v.trim().isEmpty)
-                      ? l10n.crmFieldRequired
-                      : null,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          AddLeadSectionCard(
-            title: l10n.crmContactChannels,
-            children: [
-              AddLeadLabeledField(
-                label: l10n.crmEmailAddress,
-                child: AddLeadIconTextField(
-                  controller: emailCtrl,
-                  icon: Icons.mail_outline_rounded,
-                  hint: l10n.crmEmailHint,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  validator: (v) {
-                    final value = v?.trim() ?? '';
-                    if (value.isEmpty) return l10n.crmFieldRequired;
-                    if (!value.contains('@')) return l10n.crmInvalidEmail;
-                    return null;
-                  },
-                ),
-              ),
-              const SizedBox(height: 12),
-              AddLeadLabeledField(
-                label: l10n.crmPhoneNumber,
-                child: AddLeadIconTextField(
-                  controller: phoneCtrl,
-                  icon: Icons.call_outlined,
-                  hint: l10n.crmPhoneHint,
-                  keyboardType: TextInputType.phone,
-                  textInputAction: TextInputAction.next,
+                  items: customers,
+                  labelOf: (v) => v,
+                  onChanged: onCustomerChanged,
                 ),
               ),
             ],
@@ -131,32 +114,7 @@ class AddLeadFormBody extends StatelessWidget {
             title: l10n.crmSalesData,
             children: [
               AddLeadLabeledField(
-                label: l10n.crmLeadStatus,
-                child: AddLeadDropdownField<LeadStage>(
-                  value: stage,
-                  icon: Icons.expand_more_rounded,
-                  items: {
-                    LeadStage.lead,
-                    LeadStage.firstAct,
-                    LeadStage.secondAct,
-                    LeadStage.quotation,
-                    if (!const {
-                      LeadStage.lead,
-                      LeadStage.firstAct,
-                      LeadStage.secondAct,
-                      LeadStage.quotation,
-                    }.contains(stage))
-                      stage,
-                  }.toList(growable: false),
-                  labelOf: statusLabel,
-                  onChanged: (v) {
-                    if (v != null) onStageChanged(v);
-                  },
-                ),
-              ),
-              const SizedBox(height: 12),
-              AddLeadLabeledField(
-                label: l10n.crmEstimatedValue,
+                label: l10n.crmTargetedAmount,
                 child: AddLeadIconTextField(
                   controller: valueCtrl,
                   prefixText: 'EGP',
@@ -185,16 +143,56 @@ class AddLeadFormBody extends StatelessWidget {
               const SizedBox(height: 12),
               AddLeadLabeledField(
                 label: l10n.crmSource,
-                child: AddLeadDropdownField<String>(
-                  value: source,
+                child: AddLeadDropdownField<LeadSourceFilter>(
+                  value: sourceFilter,
                   icon: Icons.filter_alt_outlined,
-                  items: sources,
-                  labelOf: (v) => v,
+                  items: LeadSourceFilter.values,
+                  labelOf: sourceLabel,
                   onChanged: (v) {
                     if (v != null) onSourceChanged(v);
                   },
                 ),
               ),
+              if (sourceFilter == LeadSourceFilter.campaign) ...[
+                const SizedBox(height: 12),
+                AddLeadLabeledField(
+                  label: l10n.crmSourceCampaign,
+                  child: AddLeadDropdownField<String>(
+                    value: campaignName,
+                    hint: l10n.pleaseSelect,
+                    icon: Icons.campaign_outlined,
+                    items: campaignNames,
+                    labelOf: (v) => v,
+                    onChanged: onCampaignNameChanged,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                AddLeadLabeledField(
+                  label: l10n.crmCampaignChannel,
+                  child: AddLeadDropdownField<LeadSourceChannel>(
+                    value: campaignChannel,
+                    hint: l10n.pleaseSelect,
+                    icon: Icons.hub_outlined,
+                    items: LeadSourceChannel.values,
+                    labelOf: channelLabel,
+                    onChanged: onCampaignChannelChanged,
+                  ),
+                ),
+              ],
+              if (sourceFilter == LeadSourceFilter.outside) ...[
+                const SizedBox(height: 12),
+                AddLeadLabeledField(
+                  label: l10n.crmChannelsOutCampaign,
+                  child: AddLeadDropdownField<LeadSourceChannel>(
+                    value: outsideChannel,
+                    hint: l10n.pleaseSelect,
+                    icon: Icons.call_split_outlined,
+                    items: LeadSourceChannel.values,
+                    labelOf: channelLabel,
+                    onChanged: onOutsideChannelChanged,
+                  ),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 16),

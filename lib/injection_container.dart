@@ -15,7 +15,7 @@ import 'package:giroz_erp/features/profile/data/repositories/profile_repository_
 import 'package:giroz_erp/features/profile/domain/repositories/profile_repository.dart';
 import 'package:giroz_erp/features/profile/domain/usecases/profile_usecases.dart';
 import 'package:giroz_erp/features/profile/presentation/cubit/profile_cubit.dart';
-import 'package:giroz_erp/features/settings/cubit/preferences_cubit.dart';
+import 'package:giroz_erp/features/settings/presentation/cubit/preferences_cubit.dart';
 import 'package:giroz_erp/features/crm/data/datasources/local_datasource.dart';
 import 'package:giroz_erp/features/crm/data/repositories/crm_repository_impl.dart';
 import 'package:giroz_erp/features/crm/domain/repositories/crm_repository.dart';
@@ -24,7 +24,6 @@ import 'package:giroz_erp/features/crm/presentation/cubit/crm_cubit.dart';
 import 'package:giroz_erp/features/crm/presentation/cubit/customers_cubit.dart';
 import 'package:giroz_erp/features/crm/presentation/cubit/leads_cubit.dart';
 import 'package:giroz_erp/features/crm/presentation/cubit/opportunities_cubit.dart';
-import 'package:giroz_erp/features/crm/presentation/cubit/stages_cubit.dart';
 import 'package:giroz_erp/features/hr/data/datasources/local_datasource.dart';
 import 'package:giroz_erp/features/hr/data/repositories/hr_repository_impl.dart';
 import 'package:giroz_erp/features/hr/domain/repositories/hr_repository.dart';
@@ -41,7 +40,7 @@ import 'package:giroz_erp/features/sales/presentation/cubit/deliveries_cubit.dar
 import 'package:giroz_erp/features/sales/presentation/cubit/orders_cubit.dart';
 import 'package:giroz_erp/features/sales/presentation/cubit/quotations_cubit.dart';
 import 'package:giroz_erp/features/sales/presentation/cubit/returns_cubit.dart';
-import 'package:giroz_erp/features/sales/presentation/cubit/sales_analytics_cubit.dart';
+import 'package:giroz_erp/features/sales/presentation/dashboard/cubit/sales_analytics_cubit.dart';
 import 'package:giroz_erp/features/task_manager/data/datasources/local_datasource.dart';
 import 'package:giroz_erp/features/task_manager/data/repositories/task_manager_repository_impl.dart';
 import 'package:giroz_erp/features/task_manager/domain/repositories/task_manager_repository.dart';
@@ -308,5 +307,4 @@ void _registerCrm() {
       updateOpportunity: sl<UpdateOpportunity>(),
     ),
   );
-  sl.registerFactory<StagesCubit>(() => StagesCubit());
 }

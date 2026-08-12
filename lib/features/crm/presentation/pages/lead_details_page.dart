@@ -18,6 +18,7 @@ class LeadDetailsPage extends StatefulWidget {
     super.key,
     required this.lead,
     required this.onUpdate,
+    this.onDelete,
     this.onHome,
     this.salesPeople = const [],
     this.allLeads = const [],
@@ -25,6 +26,7 @@ class LeadDetailsPage extends StatefulWidget {
 
   final Lead lead;
   final Future<Lead> Function(Lead lead) onUpdate;
+  final Future<bool> Function(Lead lead)? onDelete;
   final VoidCallback? onHome;
   final List<String> salesPeople;
   /// Full CRM lead list — used to show siblings under the same customer.
@@ -104,6 +106,7 @@ class _LeadDetailsPageState extends State<LeadDetailsPage>
   }
 
   Future<void> _openEdit() async {
+    if (!lead.stage.canEditOrDelete) return;
     await Navigator.of(context, rootNavigator: true).push<void>(
       AppPageRoute<void>(
         builder: (_) => AddLeadPage(
@@ -154,7 +157,14 @@ class _LeadDetailsPageState extends State<LeadDetailsPage>
     });
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.crmCommentAdded)));
+      ..showSnackBar(SnackBar(content: Text(l10n.crmCommentAdded))    );
+  }
+
+  Future<void> _deleteLead() async {
+    if (!lead.stage.canEditOrDelete || widget.onDelete == null) return;
+    final deleted = await widget.onDelete!(lead);
+    if (!mounted || !deleted) return;
+    Navigator.of(context).pop();
   }
 
   @override
@@ -168,7 +178,7 @@ class _LeadDetailsPageState extends State<LeadDetailsPage>
       child: Scaffold(
         backgroundColor: Colors.transparent,
         floatingActionButton: FloatingActionButton(
-          heroTag: 'crm-lead-details-fab',
+          heroTag: null,
           onPressed: _openCommentSheet,
           tooltip: l10n.crmAddComment,
           backgroundColor: AppColors.secondaryBright,
@@ -213,11 +223,18 @@ class _LeadDetailsPageState extends State<LeadDetailsPage>
             ),
           ),
           actions: [
-            IconButton(
-              tooltip: l10n.crmEditLead,
-              onPressed: _openEdit,
-              icon: Icon(Icons.edit_outlined, color: scheme.onSurfaceVariant),
-            ),
+            if (lead.stage.canEditOrDelete) ...[
+              IconButton(
+                tooltip: l10n.crmEditLead,
+                onPressed: _openEdit,
+                icon: Icon(Icons.edit_outlined, color: scheme.onSurfaceVariant),
+              ),
+              IconButton(
+                tooltip: l10n.crmDeleteLead,
+                onPressed: _deleteLead,
+                icon: Icon(Icons.delete_outline_rounded, color: scheme.error),
+              ),
+            ],
           ],
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(1),

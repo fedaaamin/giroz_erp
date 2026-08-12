@@ -1,24 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/core/theme/app_colors.dart';
+import 'package:giroz_erp/features/dashboard/domain/dashboard_home_module.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class DashboardModulesGrid extends StatelessWidget {
   const DashboardModulesGrid({super.key, required this.onOpenModule});
-
-  static const _blue = AppColors.secondary;
-  static const _teal = AppColors.accentGreen;
 
   final ValueChanged<int> onOpenModule;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final modules = [
-      (l10n.crm, Icons.handshake_outlined, _blue, 4),
-      (l10n.sales, Icons.show_chart_rounded, _blue, 1),
-      (l10n.hr, Icons.badge_outlined, _teal, 2),
-      (l10n.taskManager, Icons.fact_check_outlined, _teal, 3),
-    ];
+    final modules = DashboardHomeModule.all;
 
     return GridView.builder(
       shrinkWrap: true,
@@ -34,10 +26,10 @@ class DashboardModulesGrid extends StatelessWidget {
       itemBuilder: (context, index) {
         final module = modules[index];
         return DashboardModuleCard(
-          label: module.$1,
-          icon: module.$2,
-          color: module.$3,
-          onTap: () => onOpenModule(module.$4),
+          label: module.gridLabel(l10n),
+          icon: module.icon,
+          color: module.accent,
+          onTap: () => onOpenModule(module.navIndex),
         );
       },
     );

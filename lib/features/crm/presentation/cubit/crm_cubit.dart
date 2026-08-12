@@ -1,4 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/features/crm/domain/entities/deleted_lead.dart';
+import 'package:giroz_erp/features/crm/domain/entities/lead_deletion_reason.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead_advanced_filters.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead_stage.dart';
@@ -24,6 +26,10 @@ class CrmCubit extends Cubit<CrmState> {
   final UpdateLead _updateLead;
 
   int _leadsRequestId = 0;
+  bool _deletedLeadsSeeded = false;
+  List<Lead>? _lifetimeCacheLeadsRef;
+  Map<String, double> _lifetimeTotalsByCustomer = const {};
+  Map<String, int> _lifetimeCountsByCustomer = const {};
 
   Future<void> load() async {
     emit(state.copyWith(status: CrmStatus.loading, clearError: true));
@@ -35,6 +41,7 @@ class CrmCubit extends Cubit<CrmState> {
           analytics: analytics,
         ),
       );
+      ensureDeletedLeadsSeeded();
     } catch (_) {
       emit(
         state.copyWith(
@@ -58,6 +65,7 @@ class CrmCubit extends Cubit<CrmState> {
           leadsLoading: false,
         ),
       );
+      ensureDeletedLeadsSeeded();
     } catch (_) {
       if (isClosed || requestId != _leadsRequestId) return;
       emit(
@@ -69,11 +77,79 @@ class CrmCubit extends Cubit<CrmState> {
     }
   }
 
+  void ensureDeletedLeadsSeeded() {
+    if (_deletedLeadsSeeded || state.deletedLeads.isNotEmpty) {
+      _deletedLeadsSeeded = true;
+      return;
+    }
+    _deletedLeadsSeeded = true;
+    final now = DateTime.now();
+    emit(
+      state.copyWith(
+        deletedLeads: [
+          DeletedLead(
+            id: 'dl1',
+            name: 'Nour Hassan',
+            company: 'Giroz Website',
+            code: 'QTN-2024-045',
+            deletionReason: 'High Price',
+            deletedAt: now.subtract(const Duration(hours: 5)),
+            assignedTo: 'Sarah Jenkins',
+            value: 18500,
+            email: 'nour@giroz.dev',
+            phone: '+20 100 111 2233',
+            source: 'Website',
+          ),
+          DeletedLead(
+            id: 'dl2',
+            name: 'Omar Khaled',
+            company: 'Zenith Corp',
+            code: 'QTN-2024-061',
+            deletionReason: 'Competitor',
+            deletedAt: now.subtract(const Duration(days: 1, hours: 3)),
+            assignedTo: 'Ahmed Hassan',
+            value: 42000,
+            email: 'omar@zenith.io',
+            phone: '+20 111 444 7788',
+            source: 'Referral',
+          ),
+          DeletedLead(
+            id: 'dl3',
+            name: 'Layla Mansour',
+            company: 'Horizon Retail',
+            code: 'LD-2024-118',
+            deletionReason: 'No Response',
+            deletedAt: now.subtract(const Duration(days: 3)),
+            assignedTo: 'Omar Farouk',
+            value: 9600,
+            email: 'layla@horizon.eg',
+            source: 'Cold Call',
+          ),
+          DeletedLead(
+            id: 'dl4',
+            name: 'Karim Nabil',
+            company: 'Al Noor Trading',
+            code: 'QTN-2023-992',
+            deletionReason: 'Budget Constraints',
+            deletedAt: now.subtract(const Duration(days: 6, hours: 8)),
+            assignedTo: 'Admin',
+            value: 27500,
+            email: 'karim@alnoor.com',
+            source: 'Expo',
+          ),
+        ],
+      ),
+    );
+  }
+
   void setBottomNavIndex(int index) {
     if (index == state.bottomNavIndex) return;
     emit(state.copyWith(bottomNavIndex: index));
     if (index == 1 && state.leads.isEmpty && !state.leadsLoading) {
       loadLeads();
+    }
+    if (index == 2) {
+      ensureDeletedLeadsSeeded();
     }
   }
 
@@ -91,14 +167,131 @@ class CrmCubit extends Cubit<CrmState> {
     emit(state.copyWith(advancedFilters: filters));
   }
 
+  double calculateTotalAmountForStage(LeadStage stage) {
+    var total = 0.0;
+    for (final lead in state.visibleLeads) {
+      if (lead.stage == stage) {
+        total += lead.value;
+      }
+    }
+    return total;
+  }
+
+  String customerKeyForLead(Lead lead) {
+    final company = lead.company.trim();
+    if (company.isNotEmpty) return company.toLowerCase();
+    final name = lead.name.trim();
+    if (name.isNotEmpty) return name.toLowerCase();
+    return lead.id.trim().toLowerCase();
+  }
+
+  void _ensureLifetimeCustomerCache() {
+    if (identical(_lifetimeCacheLeadsRef, state.leads)) return;
+    final totals = <String, double>{};
+    final counts = <String, int>{};
+    for (final lead in state.leads) {
+      final key = customerKeyForLead(lead);
+      totals[key] = (totals[key] ?? 0) + lead.value;
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    _lifetimeCacheLeadsRef = state.leads;
+    _lifetimeTotalsByCustomer = totals;
+    _lifetimeCountsByCustomer = counts;
+  }
+
+  double calculateLifetimeTotalForCustomer(String customerId) {
+    final key = customerId.trim().toLowerCase();
+    if (key.isEmpty) return 0;
+    _ensureLifetimeCustomerCache();
+    return _lifetimeTotalsByCustomer[key] ?? 0;
+  }
+
+  int calculateLifetimeLeadCountForCustomer(String customerId) {
+    final key = customerId.trim().toLowerCase();
+    if (key.isEmpty) return 0;
+    _ensureLifetimeCustomerCache();
+    return _lifetimeCountsByCustomer[key] ?? 0;
+  }
+
   void clearAdvancedFilters() =>
       emit(state.copyWith(clearAdvancedFilters: true));
 
+  List<String> get deletionReasons {
+    final defaults =
+        LeadDeletionReason.defaults.map((e) => e.defaultLabel()).toList();
+    final seen = <String>{};
+    final merged = <String>[];
+    for (final reason in [...defaults, ...state.customDeletionReasons]) {
+      final key = reason.trim().toLowerCase();
+      if (key.isEmpty || seen.contains(key)) continue;
+      seen.add(key);
+      merged.add(reason.trim());
+    }
+    return merged;
+  }
+
+  void addCustomDeletionReason(String reason) {
+    final trimmed = reason.trim();
+    if (trimmed.isEmpty) return;
+    final exists = deletionReasons.any(
+      (e) => e.toLowerCase() == trimmed.toLowerCase(),
+    );
+    if (exists) return;
+    emit(
+      state.copyWith(
+        customDeletionReasons: [...state.customDeletionReasons, trimmed],
+      ),
+    );
+  }
+
+  bool deleteLead({
+    required String leadId,
+    required String deletionReason,
+  }) {
+    Lead? lead;
+    for (final item in state.leads) {
+      if (item.id == leadId) {
+        lead = item;
+        break;
+      }
+    }
+    if (lead == null || !lead.stage.canEditOrDelete) return false;
+
+    final reason = deletionReason.trim();
+    if (reason.isEmpty) return false;
+
+    final code = lead.quotationNumber?.trim();
+    final deleted = DeletedLead(
+      id: 'dl-${DateTime.now().millisecondsSinceEpoch}',
+      name: lead.name,
+      company: lead.company,
+      code: code != null && code.isNotEmpty
+          ? code
+          : '#LD-${lead.id.replaceAll(RegExp(r'[^0-9]'), '').padLeft(5, '0')}',
+      deletionReason: reason,
+      deletedAt: DateTime.now(),
+      assignedTo: lead.owner,
+      value: lead.value,
+      email: lead.email,
+      phone: lead.phone,
+      source: lead.source,
+    );
+
+    emit(
+      state.copyWith(
+        leads: state.leads
+            .where((e) => e.id != leadId)
+            .toList(growable: false),
+        deletedLeads: [deleted, ...state.deletedLeads],
+        lastMoveMessage: 'Lead deleted',
+      ),
+    );
+    return true;
+  }
+
   Future<Lead> addLead(Lead lead) async {
-    // Invalidate in-flight loadLeads so a stale response can't wipe the new card.
     final requestId = ++_leadsRequestId;
 
-    // Show the card immediately, then persist.
     if (!isClosed) {
       emit(
         state.copyWith(
@@ -146,6 +339,56 @@ class CrmCubit extends Cubit<CrmState> {
     return updated;
   }
 
+  Future<bool> restoreDeletedLead(String deletedLeadId) async {
+    DeletedLead? deleted;
+    for (final item in state.deletedLeads) {
+      if (item.id == deletedLeadId) {
+        deleted = item;
+        break;
+      }
+    }
+    if (deleted == null) return false;
+
+    final restored = Lead(
+      id: 'lead-restored-${DateTime.now().millisecondsSinceEpoch}',
+      name: deleted.name,
+      company: deleted.company,
+      source: deleted.source,
+      stage: LeadStage.lead,
+      email: deleted.email.isEmpty ? 'restored@lead.local' : deleted.email,
+      phone: deleted.phone,
+      createdAt: DateTime.now(),
+      owner: deleted.assignedTo,
+      quotationNumber: deleted.code,
+      value: deleted.value,
+    );
+
+    emit(
+      state.copyWith(
+        deletedLeads: state.deletedLeads
+            .where((e) => e.id != deletedLeadId)
+            .toList(growable: false),
+        lastMoveMessage: 'Lead restored',
+      ),
+    );
+    await addLead(restored);
+    return true;
+  }
+
+  bool permanentlyDeleteLead(String deletedLeadId) {
+    final exists = state.deletedLeads.any((e) => e.id == deletedLeadId);
+    if (!exists) return false;
+    emit(
+      state.copyWith(
+        deletedLeads: state.deletedLeads
+            .where((e) => e.id != deletedLeadId)
+            .toList(growable: false),
+        lastMoveMessage: 'Lead permanently deleted',
+      ),
+    );
+    return true;
+  }
+
   void startDrag(Lead lead) {
     emit(
       state.copyWith(
@@ -164,7 +407,40 @@ class CrmCubit extends Cubit<CrmState> {
 
   bool canDropOn(LeadStage target) => state.canDropOn(target);
 
-  /// Applies a stage move after UI collected any required payload.
+  Future<Lead?> linkLeadQuotation({
+    required String leadId,
+    required String quotationNumber,
+    required double value,
+  }) async {
+    Lead? lead;
+    for (final item in state.leads) {
+      if (item.id == leadId) {
+        lead = item;
+        break;
+      }
+    }
+    if (lead == null) return null;
+
+    final updated = await _updateLead(
+      lead.copyWith(
+        quotationNumber: quotationNumber.trim(),
+        value: value,
+      ),
+    );
+    final leads = state.leads
+        .map((e) => e.id == updated.id ? updated : e)
+        .toList(growable: false);
+    if (!isClosed) {
+      emit(
+        state.copyWith(
+          leads: leads,
+          lastMoveMessage: 'Quotation linked to lead',
+        ),
+      );
+    }
+    return updated;
+  }
+
   Future<bool> moveLeadToStage({
     required String leadId,
     required LeadStage target,
@@ -192,6 +468,14 @@ class CrmCubit extends Cubit<CrmState> {
       if (qtn.isEmpty || (payload.estimatedValue ?? 0) <= 0) {
         return false;
       }
+    }
+    if (gates.contains(StageMoveGate.negotiateConfirm) &&
+        !payload.negotiateConfirmed) {
+      return false;
+    }
+    if (gates.contains(StageMoveGate.closedWonSalesOrderConfirm) &&
+        !payload.closedWonSalesOrderConfirmed) {
+      return false;
     }
     if (gates.contains(StageMoveGate.quotationFreeze) &&
         !payload.freezeConfirmed) {
@@ -234,7 +518,8 @@ class CrmCubit extends Cubit<CrmState> {
         value: payload.estimatedValue,
       );
     }
-    if (gates.contains(StageMoveGate.quotationFreeze)) {
+    if (gates.contains(StageMoveGate.negotiateConfirm) ||
+        gates.contains(StageMoveGate.quotationFreeze)) {
       next = next.copyWith(quotationFrozen: true);
     }
     if (gates.contains(StageMoveGate.closedWonDetails)) {

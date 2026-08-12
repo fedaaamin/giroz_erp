@@ -73,6 +73,56 @@ class _LeadFilesTabState extends State<LeadFilesTab> {
     }
   }
 
+  Future<void> _remove(LeadAttachment file) async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.crmDeleteFileTitle),
+        content: Text(l10n.crmDeleteFileBody(file.name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.danger,
+            ),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _busy = true);
+    try {
+      await _store.delete(file);
+      final next =
+          _files.where((e) => e.id != file.id).toList(growable: false);
+      await widget.onSaveAttachments(next);
+      if (!mounted) return;
+      setState(() {
+        _files = next;
+        _busy = false;
+      });
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.crmFileRemoved)));
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text('${l10n.crmFileRemoveFailed}: $e')),
+        );
+    }
+  }
+
   Future<void> _download(LeadAttachment file) async {
     final l10n = AppLocalizations.of(context);
     try {
@@ -206,8 +256,16 @@ class _LeadFilesTabState extends State<LeadFilesTab> {
               ),
               IconButton(
                 tooltip: l10n.crmSaveFiles,
-                onPressed: () => _download(file),
+                onPressed: _busy ? null : () => _download(file),
                 icon: Icon(Icons.download_rounded, color: scheme.outline),
+              ),
+              IconButton(
+                tooltip: l10n.delete,
+                onPressed: _busy ? null : () => _remove(file),
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppColors.danger.withValues(alpha: 0.9),
+                ),
               ),
             ],
           ),

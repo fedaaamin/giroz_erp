@@ -77,7 +77,7 @@ class SalesDashboardWidget extends StatelessWidget {
                     ),
                   ),
                   const WidgetFavoriteButton(
-                    type: DashboardWidgetType.salesCards,
+                    type: DashboardWidgetType.salesNetPerformance,
                   ),
                   CircleAvatar(
                     backgroundColor: _blue.withValues(alpha: 0.12),

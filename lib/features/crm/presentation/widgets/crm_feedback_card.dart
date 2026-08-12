@@ -15,7 +15,7 @@ class CrmFeedbackCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? scheme.surfaceContainerLow : Colors.white,
+        color: isDark ? scheme.surfaceContainerLow : scheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: scheme.outlineVariant.withValues(alpha: 0.8),

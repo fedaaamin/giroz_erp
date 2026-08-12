@@ -1,9 +1,9 @@
 /// CRM pipeline stages in forward-only order.
 enum LeadStage {
   lead,
-  quotation,
   firstAct,
   secondAct,
+  quotation,
   negotiate,
   closedWon,
   closedLost;
@@ -15,14 +15,17 @@ enum LeadStage {
 
   bool get isTerminal => isClosed;
 
+  /// Edit/delete allowed only before quotation.
+  bool get canEditOrDelete => order < LeadStage.quotation.order;
+
   String get id => name;
 
   /// Short rail label (matches mock).
   String get railLabel => switch (this) {
         LeadStage.lead => 'LEAD',
+        LeadStage.firstAct => 'FIRST ACTION',
+        LeadStage.secondAct => 'SECOND ACTION',
         LeadStage.quotation => 'QUOTATION',
-        LeadStage.firstAct => 'FIRST ACT',
-        LeadStage.secondAct => 'SECOND ACT',
         LeadStage.negotiate => 'NEGOTIATE',
         LeadStage.closedWon => 'WIN',
         LeadStage.closedLost => 'LOSE',
@@ -30,23 +33,23 @@ enum LeadStage {
 
   String get badgeLabel => switch (this) {
         LeadStage.lead => 'LEAD',
+        LeadStage.firstAct => 'FIRST ACTION',
+        LeadStage.secondAct => 'SECOND ACTION',
         LeadStage.quotation => 'QUOTATION',
-        LeadStage.firstAct => 'FIRST ACT',
-        LeadStage.secondAct => 'SECOND ACT',
         LeadStage.negotiate => 'NEGOTIATE',
-        LeadStage.closedWon => 'CLOSED WON',
-        LeadStage.closedLost => 'CLOSED LOST',
+        LeadStage.closedWon => 'WIN',
+        LeadStage.closedLost => 'LOSE',
       };
 
   static LeadStage? fromPersisted(String raw) {
     final key = raw.trim().toLowerCase().replaceAll(' ', '');
     return switch (key) {
       'lead' || 'new' => LeadStage.lead,
-      'quotation' || 'quoted' => LeadStage.quotation,
       'firstact' || 'firstaction' || 'contact' || 'contacted' =>
         LeadStage.firstAct,
       'secondact' || 'secondaction' || 'proposal' || 'qualified' =>
         LeadStage.secondAct,
+      'quotation' || 'quoted' => LeadStage.quotation,
       'negotiate' || 'negotiation' => LeadStage.negotiate,
       'closedwon' || 'win' || 'won' => LeadStage.closedWon,
       'closedlost' || 'lose' || 'lost' => LeadStage.closedLost,
@@ -90,6 +93,8 @@ enum LeadLossReason {
 enum StageMoveGate {
   blocked,
   quotationDetails,
+  negotiateConfirm,
+  closedWonSalesOrderConfirm,
   quotationFreeze,
   skipWarning,
   closedWonDetails,
@@ -113,16 +118,20 @@ abstract final class StageTransitionPolicy {
 
     final gates = <StageMoveGate>[];
 
-    if (from == LeadStage.lead && to == LeadStage.quotation) {
+    if (to == LeadStage.quotation && from.order < LeadStage.quotation.order) {
       gates.add(StageMoveGate.quotationDetails);
     }
-    if (from.leavesQuotation(to)) {
+    if (from == LeadStage.quotation && to == LeadStage.negotiate) {
+      gates.add(StageMoveGate.negotiateConfirm);
+    } else if (from.leavesQuotation(to)) {
       gates.add(StageMoveGate.quotationFreeze);
+    }
+    if (to == LeadStage.closedWon) {
+      gates.add(StageMoveGate.closedWonSalesOrderConfirm);
     }
     if (from.wouldSkip(to) && !to.isClosed) {
       gates.add(StageMoveGate.skipWarning);
     }
-    // Skipping into a closed stage still warns about skipped middles.
     if (from.wouldSkip(to) && to.isClosed) {
       gates.add(StageMoveGate.skipWarning);
     }

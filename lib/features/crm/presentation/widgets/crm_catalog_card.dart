@@ -27,7 +27,7 @@ class CrmCatalogCard extends StatelessWidget {
     final accent = isErrorAccent ? scheme.error : AppColors.secondary;
 
     return Material(
-      color: isDark ? scheme.surfaceContainerLow : Colors.white,
+      color: isDark ? scheme.surfaceContainerLow : scheme.surfaceContainerLowest,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),

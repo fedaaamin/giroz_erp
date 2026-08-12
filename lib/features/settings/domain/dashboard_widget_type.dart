@@ -5,13 +5,9 @@ enum DashboardWidgetCategory {
   hr,
 }
 
-  /// Selectable Favorite Dashboard mini widgets / charts.
+/// Selectable Favorite Dashboard mini widgets / charts.
 enum DashboardWidgetType {
-  // Sales Dashboard
-  salesCards,
-  quotations,
-  salesOrders,
-  deliveries,
+  // Sales Dashboard charts (shown first in Customize → Sales)
   salesNetPerformance,
   salesQuotationsByStatus,
   salesOrdersByStatus,
@@ -35,10 +31,6 @@ enum DashboardWidgetType {
   leaveRequests;
 
   DashboardWidgetCategory get category => switch (this) {
-        DashboardWidgetType.salesCards ||
-        DashboardWidgetType.quotations ||
-        DashboardWidgetType.salesOrders ||
-        DashboardWidgetType.deliveries ||
         DashboardWidgetType.salesNetPerformance ||
         DashboardWidgetType.salesQuotationsByStatus ||
         DashboardWidgetType.salesOrdersByStatus ||
@@ -95,7 +87,8 @@ enum DashboardWidgetType {
   /// Max widgets user can pin to Favorite Dashboard.
   static const int maxFavorites = 3;
 
-  static const int maxVisibleOnHome = maxFavorites;
+  /// How many pins shown on home before "Show More".
+  static const int maxVisibleOnHome = 3;
 
   static List<DashboardWidgetType> forCategory(
     DashboardWidgetCategory category,

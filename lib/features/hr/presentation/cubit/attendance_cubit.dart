@@ -2,8 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/presentation/list_view_state.dart';
 import 'package:giroz_erp/features/hr/domain/entities/attendance.dart';
 import 'package:giroz_erp/features/hr/domain/usecases/hr_usecases.dart';
+import 'package:giroz_erp/features/hr/presentation/cubit/attendance_state.dart';
 
-class AttendanceCubit extends Cubit<ListViewState<Attendance>> {
+class AttendanceCubit extends Cubit<AttendanceState> {
   AttendanceCubit({
     required GetAttendance getAttendance,
     required AddAttendance addAttendance,
@@ -11,13 +12,17 @@ class AttendanceCubit extends Cubit<ListViewState<Attendance>> {
   })  : _getAttendance = getAttendance,
         _addAttendance = addAttendance,
         _updateAttendance = updateAttendance,
-        super(const ListViewState<Attendance>());
+        super(const AttendanceState());
 
   final GetAttendance _getAttendance;
   final AddAttendance _addAttendance;
   final UpdateAttendance _updateAttendance;
 
-  static const statuses = ['Present', 'Late', 'Absent'];
+  static const departments = [
+    'Administration',
+    'Engineering',
+    'HR & Recruitment',
+  ];
 
   Future<void> load() async {
     emit(state.copyWith(status: ListStatus.loading, clearError: true));
@@ -27,7 +32,7 @@ class AttendanceCubit extends Cubit<ListViewState<Attendance>> {
         state.copyWith(
           status: ListStatus.success,
           items: items,
-          visibleItems: _applyFilters(items, state.query, state.statusFilter),
+          visibleItems: _apply(items, state),
         ),
       );
     } catch (_) {
@@ -40,23 +45,32 @@ class AttendanceCubit extends Cubit<ListViewState<Attendance>> {
     }
   }
 
-  void search(String query) {
-    emit(
-      state.copyWith(
-        query: query,
-        visibleItems: _applyFilters(state.items, query, state.statusFilter),
-      ),
+  void applyFilters({
+    required String employeeQuery,
+    String? department,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    final next = state.copyWith(
+      employeeQuery: employeeQuery,
+      department: department,
+      clearDepartment: department == null,
+      fromDate: fromDate,
+      clearFromDate: fromDate == null,
+      toDate: toDate,
+      clearToDate: toDate == null,
     );
+    emit(next.copyWith(visibleItems: _apply(state.items, next)));
   }
 
-  void filterByStatus(String? status) {
-    emit(
-      state.copyWith(
-        statusFilter: status,
-        clearStatusFilter: status == null,
-        visibleItems: _applyFilters(state.items, state.query, status),
-      ),
+  void resetFilters() {
+    final next = state.copyWith(
+      employeeQuery: '',
+      clearDepartment: true,
+      clearFromDate: true,
+      clearToDate: true,
     );
+    emit(next.copyWith(visibleItems: _apply(state.items, next)));
   }
 
   Future<void> add(Attendance attendance) async {
@@ -65,7 +79,7 @@ class AttendanceCubit extends Cubit<ListViewState<Attendance>> {
     emit(
       state.copyWith(
         items: items,
-        visibleItems: _applyFilters(items, state.query, state.statusFilter),
+        visibleItems: _apply(items, state),
       ),
     );
   }
@@ -78,23 +92,37 @@ class AttendanceCubit extends Cubit<ListViewState<Attendance>> {
     emit(
       state.copyWith(
         items: items,
-        visibleItems: _applyFilters(items, state.query, state.statusFilter),
+        visibleItems: _apply(items, state),
       ),
     );
   }
 
-  List<Attendance> _applyFilters(
-    List<Attendance> source,
-    String query,
-    String? status,
-  ) {
-    final q = query.trim().toLowerCase();
+  List<Attendance> _apply(List<Attendance> source, AttendanceState filters) {
+    final q = filters.employeeQuery.trim().toLowerCase();
     return source.where((item) {
-      final matchesStatus = status == null || item.status == status;
-      final matchesQuery = q.isEmpty ||
-          item.employeeName.toLowerCase().contains(q) ||
-          item.status.toLowerCase().contains(q);
-      return matchesStatus && matchesQuery;
+      if (filters.department != null && item.department != filters.department) {
+        return false;
+      }
+      if (filters.fromDate != null) {
+        final from = DateTime(
+          filters.fromDate!.year,
+          filters.fromDate!.month,
+          filters.fromDate!.day,
+        );
+        final d = DateTime(item.date.year, item.date.month, item.date.day);
+        if (d.isBefore(from)) return false;
+      }
+      if (filters.toDate != null) {
+        final to = DateTime(
+          filters.toDate!.year,
+          filters.toDate!.month,
+          filters.toDate!.day,
+        );
+        final d = DateTime(item.date.year, item.date.month, item.date.day);
+        if (d.isAfter(to)) return false;
+      }
+      if (q.isEmpty) return true;
+      return item.employeeName.toLowerCase().contains(q);
     }).toList(growable: false);
   }
 }

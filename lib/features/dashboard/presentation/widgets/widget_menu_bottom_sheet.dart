@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
+import 'package:giroz_erp/features/dashboard/domain/dashboard_home_module.dart';
 import 'package:giroz_erp/features/settings/domain/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
@@ -51,7 +52,7 @@ class _WidgetMenuBottomSheetState extends State<WidgetMenuBottomSheet> {
         .toList(growable: false);
     _order = List<DashboardWidgetType>.from(limited);
     _selected = Set<DashboardWidgetType>.from(limited);
-    _expanded = {DashboardWidgetCategory.sales};
+    _expanded = {DashboardHomeModule.all.first.widgetCategory};
   }
 
   void _toggle(DashboardWidgetType type) {
@@ -111,14 +112,10 @@ class _WidgetMenuBottomSheetState extends State<WidgetMenuBottomSheet> {
         ? AppColors.secondary.withValues(alpha: 0.18)
         : _headerTint;
 
-    final categories = <(DashboardWidgetCategory, String)>[
-      (DashboardWidgetCategory.sales, l10n.widgetCategorySalesDashboard),
-      (DashboardWidgetCategory.crm, l10n.widgetCategoryCrmDashboard),
-      (
-        DashboardWidgetCategory.taskManagement,
-        l10n.widgetCategoryTasksDashboard,
-      ),
-      (DashboardWidgetCategory.hr, l10n.widgetCategoryHrDashboard),
+    // Same order / modules as home [DashboardModulesGrid].
+    final categories = [
+      for (final module in DashboardHomeModule.all)
+        (module.widgetCategory, module.customizeCategoryLabel(l10n)),
     ];
 
     return DraggableScrollableSheet(
@@ -372,15 +369,13 @@ class _WidgetChip extends StatelessWidget {
 String dashboardWidgetLabel(BuildContext context, DashboardWidgetType type) {
   final l10n = AppLocalizations.of(context);
   return switch (type) {
-    DashboardWidgetType.salesCards => l10n.widgetSalesCards,
-    DashboardWidgetType.quotations => l10n.quotations,
-    DashboardWidgetType.salesOrders => l10n.widgetSalesOrders,
-    DashboardWidgetType.deliveries => l10n.deliveries,
-    DashboardWidgetType.salesNetPerformance => l10n.netPerformanceOverview,
-    DashboardWidgetType.salesQuotationsByStatus => l10n.quotationsByStatus,
-    DashboardWidgetType.salesOrdersByStatus => l10n.salesOrdersByStatus,
-    DashboardWidgetType.salesTopCustomers => l10n.topCustomers,
-    DashboardWidgetType.salesPerformanceRankings => l10n.performanceRankings,
+    DashboardWidgetType.salesNetPerformance => l10n.widgetSalesNetPerformance,
+    DashboardWidgetType.salesQuotationsByStatus =>
+        l10n.widgetSalesQuotationsByStatus,
+    DashboardWidgetType.salesOrdersByStatus => l10n.widgetSalesOrdersByStatus,
+    DashboardWidgetType.salesTopCustomers => l10n.widgetSalesTopCustomers,
+    DashboardWidgetType.salesPerformanceRankings =>
+        l10n.widgetSalesPerformanceRankings,
     DashboardWidgetType.targetedKpi => l10n.widgetTargetedKpi,
     DashboardWidgetType.closedKpi => l10n.widgetClosedKpi,
     DashboardWidgetType.pipelineKpi => l10n.widgetPipelineKpi,

@@ -19,7 +19,7 @@ abstract final class AppUi {
     Color? borderColor,
   }) {
     return BoxDecoration(
-      color: isDark ? scheme.surfaceContainerLow : Colors.white,
+      color: isDark ? scheme.surfaceContainerLow : scheme.surfaceContainerLowest,
       borderRadius: cardBorderRadius,
       border: Border.all(
         color: borderColor ??

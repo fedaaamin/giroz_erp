@@ -28,6 +28,7 @@ class HRDashboardWidget extends StatelessWidget {
                 value: '${metrics.activeEmployees}',
                 icon: Icons.badge_outlined,
                 color: _blue,
+                favoriteType: DashboardWidgetType.payrollSummary,
               ),
             ),
             const SizedBox(width: 12),

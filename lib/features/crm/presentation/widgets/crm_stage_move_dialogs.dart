@@ -21,74 +21,53 @@ Future<StageMovePayload?> runStageMoveGates({
       return null;
     }
     if (gate == StageMoveGate.quotationDetails) {
-      final result = await _showQuotationDetailsDialog(context, lead);
+      final result = await _showCreateQuotationConfirmDialog(context, lead);
       if (result == null) return null;
-      payload = StageMovePayload(
+      payload = payload.copyWith(
         quotationNumber: result.quotationNumber,
         estimatedValue: result.estimatedValue,
-        freezeConfirmed: payload.freezeConfirmed,
-        skipConfirmed: payload.skipConfirmed,
-        finalDealValue: payload.finalDealValue,
-        closeDate: payload.closeDate,
-        feedbackNotes: payload.feedbackNotes,
-        lossReason: payload.lossReason,
+        openQuotationForm: result.openQuotationForm,
       );
+      continue;
+    }
+    if (gate == StageMoveGate.negotiateConfirm) {
+      final ok = await _showMoveToNegotiateDialog(context, lead);
+      if (ok != true) return null;
+      payload = payload.copyWith(negotiateConfirmed: true);
+      continue;
+    }
+    if (gate == StageMoveGate.closedWonSalesOrderConfirm) {
+      final ok = await _showCreateSalesOrderConfirmDialog(context, lead);
+      if (ok != true) return null;
+      payload = payload.copyWith(closedWonSalesOrderConfirmed: true);
       continue;
     }
     if (gate == StageMoveGate.quotationFreeze) {
       final ok = await _showQuotationFreezeDialog(context);
       if (ok != true) return null;
-      payload = StageMovePayload(
-        quotationNumber: payload.quotationNumber,
-        estimatedValue: payload.estimatedValue,
-        freezeConfirmed: true,
-        skipConfirmed: payload.skipConfirmed,
-        finalDealValue: payload.finalDealValue,
-        closeDate: payload.closeDate,
-        feedbackNotes: payload.feedbackNotes,
-        lossReason: payload.lossReason,
-      );
+      payload = payload.copyWith(freezeConfirmed: true);
       continue;
     }
     if (gate == StageMoveGate.skipWarning) {
       final ok = await _showSkipWarningDialog(context);
       if (ok != true) return null;
-      payload = StageMovePayload(
-        quotationNumber: payload.quotationNumber,
-        estimatedValue: payload.estimatedValue,
-        freezeConfirmed: payload.freezeConfirmed,
-        skipConfirmed: true,
-        finalDealValue: payload.finalDealValue,
-        closeDate: payload.closeDate,
-        feedbackNotes: payload.feedbackNotes,
-        lossReason: payload.lossReason,
-      );
+      payload = payload.copyWith(skipConfirmed: true);
       continue;
     }
     if (gate == StageMoveGate.closedWonDetails) {
       final result = await _showClosedWonDialog(context, lead);
       if (result == null) return null;
-      payload = StageMovePayload(
-        quotationNumber: payload.quotationNumber,
-        estimatedValue: payload.estimatedValue,
-        freezeConfirmed: payload.freezeConfirmed,
-        skipConfirmed: payload.skipConfirmed,
+      payload = payload.copyWith(
         finalDealValue: result.finalDealValue,
         closeDate: result.closeDate,
         feedbackNotes: result.feedbackNotes,
-        lossReason: payload.lossReason,
       );
       continue;
     }
     if (gate == StageMoveGate.closedLostReason) {
       final result = await _showClosedLostSheet(context);
       if (result == null) return null;
-      payload = StageMovePayload(
-        quotationNumber: payload.quotationNumber,
-        estimatedValue: payload.estimatedValue,
-        freezeConfirmed: payload.freezeConfirmed,
-        skipConfirmed: payload.skipConfirmed,
-        finalDealValue: payload.finalDealValue,
+      payload = payload.copyWith(
         closeDate: result.closeDate,
         feedbackNotes: result.feedbackNotes,
         lossReason: result.lossReason,
@@ -167,67 +146,101 @@ Future<void> _showBlockedSheet(
   );
 }
 
-Future<StageMovePayload?> _showQuotationDetailsDialog(
+Future<StageMovePayload?> _showCreateQuotationConfirmDialog(
   BuildContext context,
   Lead lead,
 ) async {
   final l10n = AppLocalizations.of(context);
-  final qtnCtrl = TextEditingController(
-    text: lead.quotationNumber ??
-        'QTN-${DateTime.now().year}-${lead.id.hashCode.abs() % 900 + 100}',
-  );
-  final valueCtrl = TextEditingController(
-    text: lead.value > 0 ? lead.value.toStringAsFixed(0) : '',
-  );
-
-  final result = await showDialog<StageMovePayload>(
+  final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) {
       return AlertDialog(
-        title: Text(l10n.crmQuotationDetailsTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: qtnCtrl,
-              decoration: InputDecoration(labelText: l10n.crmQuotationNumber),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: valueCtrl,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: l10n.crmEstimatedValue),
-            ),
-          ],
-        ),
+        title: Text(l10n.crmCreateQuotationTitle(lead.name)),
+        content: Text(l10n.crmCreateQuotationBody),
+        actionsOverflowAlignment: OverflowBarAlignment.end,
+        actionsOverflowDirection: VerticalDirection.down,
+        actionsOverflowButtonSpacing: 8,
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(context, false),
             child: Text(l10n.cancel),
           ),
           FilledButton(
-            onPressed: () {
-              final value = double.tryParse(valueCtrl.text.trim());
-              if (qtnCtrl.text.trim().isEmpty || value == null || value <= 0) {
-                return;
-              }
-              Navigator.pop(
-                context,
-                StageMovePayload(
-                  quotationNumber: qtnCtrl.text.trim(),
-                  estimatedValue: value,
-                ),
-              );
-            },
-            child: Text(l10n.confirm),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.crmCreateQuotation),
           ),
         ],
       );
     },
   );
-  qtnCtrl.dispose();
-  valueCtrl.dispose();
-  return result;
+  if (confirmed != true) return null;
+
+  final estimated = lead.value > 0 ? lead.value : 1.0;
+  final quotationNumber = lead.quotationNumber?.trim().isNotEmpty == true
+      ? lead.quotationNumber!.trim()
+      : 'QTN-${DateTime.now().year}-${lead.id.hashCode.abs() % 900 + 100}';
+
+  return StageMovePayload(
+    quotationNumber: quotationNumber,
+    estimatedValue: estimated,
+    openQuotationForm: true,
+  );
+}
+
+Future<bool?> _showMoveToNegotiateDialog(BuildContext context, Lead lead) {
+  final l10n = AppLocalizations.of(context);
+  return showDialog<bool>(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        title: Text(l10n.crmMoveToNegotiateTitle),
+        content: Text(l10n.crmMoveToNegotiateBody(lead.name)),
+        actionsOverflowAlignment: OverflowBarAlignment.end,
+        actionsOverflowDirection: VerticalDirection.down,
+        actionsOverflowButtonSpacing: 8,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.crmConfirmProceed),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+Future<bool?> _showCreateSalesOrderConfirmDialog(
+  BuildContext context,
+  Lead lead,
+) {
+  final l10n = AppLocalizations.of(context);
+  final customerName = lead.company.trim().isNotEmpty ? lead.company : lead.name;
+  return showDialog<bool>(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        title: Text(l10n.crmCreateSalesOrderTitle),
+        content: Text(l10n.crmCreateSalesOrderBody(customerName)),
+        actionsOverflowAlignment: OverflowBarAlignment.end,
+        actionsOverflowDirection: VerticalDirection.down,
+        actionsOverflowButtonSpacing: 8,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.crmCreateAndConfirm),
+          ),
+        ],
+      );
+    },
+  );
 }
 
 Future<bool?> _showQuotationFreezeDialog(BuildContext context) {
@@ -238,6 +251,9 @@ Future<bool?> _showQuotationFreezeDialog(BuildContext context) {
       return AlertDialog(
         title: Text(l10n.crmQuotationFreezeTitle),
         content: Text(l10n.crmQuotationFreezeBody),
+        actionsOverflowAlignment: OverflowBarAlignment.end,
+        actionsOverflowDirection: VerticalDirection.down,
+        actionsOverflowButtonSpacing: 8,
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -261,6 +277,9 @@ Future<bool?> _showSkipWarningDialog(BuildContext context) {
       return AlertDialog(
         title: Text(l10n.crmSkipStagesTitle),
         content: Text(l10n.crmSkipStagesBody),
+        actionsOverflowAlignment: OverflowBarAlignment.end,
+        actionsOverflowDirection: VerticalDirection.down,
+        actionsOverflowButtonSpacing: 8,
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -355,8 +374,10 @@ Future<StageMovePayload?> _showClosedWonDialog(
       );
     },
   );
-  valueCtrl.dispose();
-  notesCtrl.dispose();
+  Future<void>.delayed(const Duration(milliseconds: 350), () {
+    valueCtrl.dispose();
+    notesCtrl.dispose();
+  });
   return result;
 }
 

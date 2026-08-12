@@ -12,11 +12,13 @@ abstract final class AppColors {
   static const Color accentAmber = Color(0xFFE8A317);
   static const Color danger = Color(0xFFBA1A1A);
   static const Color logoDarkBackground = Colors.black;
-  static const Color glassLight = Color(0xCCFFFFFF);
+  static const Color glassLight = Color(0xE6F4F7FC);
   static const Color glassDark = Color(0xCC1C2430);
 
   static Color logoBackground(Brightness brightness) {
-    return brightness == Brightness.dark ? logoDarkBackground : Colors.white;
+    return brightness == Brightness.dark
+        ? logoDarkBackground
+        : background;
   }
 
   static LinearGradient scaffoldGradient(Brightness brightness) {
@@ -43,7 +45,7 @@ abstract final class AppColors {
       colors: [
         accent.withValues(alpha: dark ? 0.18 : 0.12),
         accent.withValues(alpha: dark ? 0.06 : 0.03),
-        dark ? const Color(0xFF18212C) : Colors.white,
+        dark ? const Color(0xFF18212C) : background,
       ],
       stops: const [0, 0.45, 1],
     );

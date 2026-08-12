@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/widget_menu_bottom_sheet.dart';
-import 'package:giroz_erp/features/settings/cubit/preferences_cubit.dart';
-import 'package:giroz_erp/features/settings/cubit/preferences_state.dart';
+import 'package:giroz_erp/features/settings/presentation/cubit/preferences_cubit.dart';
+import 'package:giroz_erp/features/settings/presentation/cubit/preferences_state.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class FavoriteDashboardSettingsCard extends StatelessWidget {

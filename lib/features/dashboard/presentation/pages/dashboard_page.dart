@@ -9,8 +9,8 @@ import 'package:giroz_erp/features/dashboard/presentation/widgets/dashboard_modu
 import 'package:giroz_erp/features/dashboard/presentation/widgets/dashboard_quick_actions.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/favorite_dashboard_section.dart';
 import 'package:giroz_erp/features/profile/presentation/pages/profile_page.dart';
-import 'package:giroz_erp/features/settings/cubit/preferences_cubit.dart';
-import 'package:giroz_erp/features/settings/cubit/preferences_state.dart';
+import 'package:giroz_erp/features/settings/presentation/cubit/preferences_cubit.dart';
+import 'package:giroz_erp/features/settings/presentation/cubit/preferences_state.dart';
 import 'package:giroz_erp/features/settings/presentation/pages/settings_page.dart';
 import 'package:giroz_erp/injection_container.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
@@ -18,8 +18,9 @@ import 'package:giroz_erp/l10n/app_localizations.dart';
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key, required this.onOpenModule});
 
-  /// CRM=4, Sales=1, HR=2, Task Manager=3 (matches HomeShell indices)
-  final ValueChanged<int> onOpenModule;
+  /// CRM=4, Sales=1, HR=2, Task Manager=3 (matches HomeShell indices).
+  /// Optional [tab] deep-links into that module's bottom nav.
+  final void Function(int moduleIndex, {int tab}) onOpenModule;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +34,7 @@ class DashboardPage extends StatelessWidget {
 class _DashboardView extends StatelessWidget {
   const _DashboardView({required this.onOpenModule});
 
-  final ValueChanged<int> onOpenModule;
+  final void Function(int moduleIndex, {int tab}) onOpenModule;
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +121,9 @@ class _DashboardView extends StatelessWidget {
                           ),
                     ),
                     const SizedBox(height: 12),
-                    DashboardModulesGrid(onOpenModule: onOpenModule),
+                    DashboardModulesGrid(
+                      onOpenModule: (i) => onOpenModule(i),
+                    ),
                     const SizedBox(height: 24),
                     FavoriteDashboardSection(metrics: metrics),
                   ],

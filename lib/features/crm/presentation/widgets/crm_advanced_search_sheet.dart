@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead_advanced_filters.dart';
+import 'package:giroz_erp/features/crm/domain/entities/lead_source_channel.dart';
+import 'package:giroz_erp/features/crm/domain/entities/lead_source_filter.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
 
 Future<LeadAdvancedFilters?> showCrmAdvancedSearchSheet({
   required BuildContext context,
@@ -12,7 +15,9 @@ Future<LeadAdvancedFilters?> showCrmAdvancedSearchSheet({
   return showModalBottomSheet<LeadAdvancedFilters>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     backgroundColor: Colors.transparent,
+    barrierColor: Colors.black.withValues(alpha: 0.45),
     builder: (context) => CrmAdvancedSearchSheet(
       initial: initial,
       leads: leads,
@@ -36,27 +41,32 @@ class CrmAdvancedSearchSheet extends StatefulWidget {
 
 class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
   late final TextEditingController _searchCtrl;
-  late final TextEditingController _fromTextCtrl;
   String? _salesPerson;
   String? _customer;
-  String? _source;
-  String? _channel;
+  LeadSourceFilter? _source;
+  String? _campaignName;
+  LeadSourceChannel? _campaignChannel;
+  LeadSourceChannel? _outsideChannel;
+  DateTime? _fromDate;
+  DateTime? _toDate;
 
   @override
   void initState() {
     super.initState();
     _searchCtrl = TextEditingController(text: widget.initial.query);
-    _fromTextCtrl = TextEditingController(text: widget.initial.fromText);
     _salesPerson = widget.initial.salesPerson;
     _customer = widget.initial.customer;
     _source = widget.initial.source;
-    _channel = widget.initial.channel;
+    _campaignName = widget.initial.campaignName;
+    _campaignChannel = widget.initial.campaignChannel;
+    _outsideChannel = widget.initial.outsideChannel;
+    _fromDate = widget.initial.fromDate;
+    _toDate = widget.initial.toDate;
   }
 
   @override
   void dispose() {
     _searchCtrl.dispose();
-    _fromTextCtrl.dispose();
     super.dispose();
   }
 
@@ -65,8 +75,7 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
     for (final lead in widget.leads) {
       if (lead.owner.trim().isNotEmpty) set.add(lead.owner);
     }
-    final list = set.toList()..sort();
-    return list;
+    return set.toList()..sort();
   }
 
   List<String> get _customers {
@@ -74,210 +83,506 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
     for (final lead in widget.leads) {
       if (lead.company.trim().isNotEmpty) set.add(lead.company);
     }
-    final list = set.toList()..sort();
-    return list;
+    return set.toList()..sort();
   }
 
-  List<String> get _sources {
-    final set = <String>{};
-    for (final lead in widget.leads) {
-      if (lead.source.trim().isNotEmpty) set.add(lead.source);
-    }
-    final list = set.toList()..sort();
-    return list;
+  Future<void> _pickFrom() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _fromDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+    if (picked == null) return;
+    setState(() {
+      _fromDate = picked;
+      if (_toDate != null && _toDate!.isBefore(picked)) {
+        _toDate = picked;
+      }
+    });
   }
 
-  static const _channels = [
-    'Organic',
-    'Referral',
-    'LinkedIn',
-    'Direct',
-    'Search',
-    'Events',
-  ];
+  Future<void> _pickTo() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _toDate ?? _fromDate ?? DateTime.now(),
+      firstDate: _fromDate ?? DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+    if (picked == null) return;
+    setState(() => _toDate = picked);
+  }
 
-  void _apply() {
-    Navigator.of(context).pop(
-      LeadAdvancedFilters(
-        query: _searchCtrl.text.trim(),
-        salesPerson: _salesPerson,
-        customer: _customer,
-        source: _source,
-        fromText: _fromTextCtrl.text.trim(),
-        channel: _channel,
-      ),
+  LeadAdvancedFilters _buildFilters() {
+    return LeadAdvancedFilters(
+      query: _searchCtrl.text.trim(),
+      salesPerson: _salesPerson,
+      customer: _customer,
+      source: _source,
+      campaignName: _source == LeadSourceFilter.campaign ? _campaignName : null,
+      campaignChannel:
+          _source == LeadSourceFilter.campaign ? _campaignChannel : null,
+      outsideChannel:
+          _source == LeadSourceFilter.outside ? _outsideChannel : null,
+      fromDate: _fromDate,
+      toDate: _toDate,
     );
   }
 
-  void _reset() {
+  void _onSourceChanged(LeadSourceFilter? value) {
     setState(() {
-      _searchCtrl.clear();
-      _fromTextCtrl.clear();
-      _salesPerson = null;
-      _customer = null;
-      _source = null;
-      _channel = null;
+      _source = value;
+      _campaignName = null;
+      _campaignChannel = null;
+      _outsideChannel = null;
     });
-    Navigator.of(context).pop(LeadAdvancedFilters.empty);
+  }
+
+  String _channelLabel(LeadSourceChannel channel, AppLocalizations l10n) =>
+      switch (channel) {
+        LeadSourceChannel.insta => l10n.crmChannelInsta,
+        LeadSourceChannel.calls => l10n.crmChannelCalls,
+        LeadSourceChannel.linkedin => l10n.crmChannelLinkedIn,
+      };
+
+  Widget _sourceDropdown<T>({
+    required T? value,
+    required InputDecoration decoration,
+    required String hint,
+    required List<DropdownMenuItem<T>> items,
+    required ValueChanged<T?> onChanged,
+    required ColorScheme scheme,
+    required bool isDark,
+  }) {
+    return Theme(
+      data: Theme.of(context).copyWith(
+        canvasColor:
+            isDark ? scheme.surfaceContainerHigh : const Color(0xFFF0F4F8),
+        highlightColor: AppColors.secondaryBright,
+        focusColor: AppColors.secondaryBright.withValues(alpha: 0.2),
+      ),
+      child: DropdownButtonFormField<T>(
+        initialValue: value,
+        isExpanded: true,
+        dropdownColor:
+            isDark ? scheme.surfaceContainerHigh : const Color(0xFFF0F4F8),
+        borderRadius: BorderRadius.circular(12),
+        icon: Icon(
+          Icons.keyboard_arrow_down_rounded,
+          color: scheme.onSurfaceVariant,
+        ),
+        decoration: decoration,
+        hint: Text(
+          hint,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: scheme.onSurfaceVariant),
+        ),
+        items: items,
+        onChanged: onChanged,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bottom = MediaQuery.viewInsetsOf(context).bottom;
+    final surface = isDark ? scheme.surface : const Color(0xFFF9F9FF);
+    final dateFmt = DateFormat.yMMMd();
+
+    InputDecoration fieldDeco(String hint) => InputDecoration(
+          hintText: hint,
+          filled: true,
+          fillColor: isDark ? scheme.surfaceContainerLowest : Colors.white,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(
+              color: scheme.outlineVariant.withValues(alpha: 0.5),
+            ),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(
+              color: scheme.outlineVariant.withValues(alpha: 0.5),
+            ),
+          ),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        );
+
+    String sourceLabel(LeadSourceFilter filter) => switch (filter) {
+          LeadSourceFilter.campaign => l10n.crmSourceCampaign,
+          LeadSourceFilter.outside => l10n.crmSourceOutside,
+          LeadSourceFilter.other => l10n.crmSourceOther,
+        };
 
     return Padding(
-      padding: EdgeInsets.only(bottom: bottomInset),
-      child: Container(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.9,
-        ),
-        decoration: BoxDecoration(
-          color: scheme.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 10),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: scheme.outlineVariant,
-                borderRadius: BorderRadius.circular(99),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 8, 12),
-              child: Row(
+      padding: EdgeInsets.only(bottom: bottom),
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: 520,
+            maxHeight: MediaQuery.sizeOf(context).height * 0.92,
+          ),
+          child: Material(
+            color: surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Expanded(
-                    child: Text(
-                      l10n.crmAdvancedSearch,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: scheme.onSurface,
+                  Container(
+                    width: 48,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: scheme.outlineVariant.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.crmAdvancedSearch,
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            color: isDark
+                                ? scheme.onSurface
+                                : AppColors.onSurface,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ],
+                  ),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: 4),
+                          _FieldLabel(l10n.crmSearchLabel),
+                          TextField(
+                            controller: _searchCtrl,
+                            textInputAction: TextInputAction.next,
+                            decoration: fieldDeco(l10n.crmSearchHint).copyWith(
+                              suffixIcon: const Icon(Icons.search_rounded),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          _FieldLabel(l10n.crmSalesPersons),
+                          DropdownButtonFormField<String?>(
+                            initialValue: _salesPerson,
+                            isExpanded: true,
+                            decoration: fieldDeco(l10n.crmSelectSalesPerson),
+                            items: [
+                              DropdownMenuItem(
+                                value: null,
+                                child: Text(
+                                  l10n.crmSelectSalesPerson,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              ..._salesPersons.map(
+                                (person) => DropdownMenuItem(
+                                  value: person,
+                                  child: Text(
+                                    person,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            onChanged: (v) =>
+                                setState(() => _salesPerson = v),
+                          ),
+                          const SizedBox(height: 12),
+                          _FieldLabel(l10n.crmCustomer),
+                          DropdownButtonFormField<String?>(
+                            initialValue: _customer,
+                            isExpanded: true,
+                            decoration: fieldDeco(l10n.crmSelectCustomer),
+                            items: [
+                              DropdownMenuItem(
+                                value: null,
+                                child: Text(
+                                  l10n.crmSelectCustomer,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              ..._customers.map(
+                                (customer) => DropdownMenuItem(
+                                  value: customer,
+                                  child: Text(
+                                    customer,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            onChanged: (v) => setState(() => _customer = v),
+                          ),
+                          const SizedBox(height: 12),
+                          _FieldLabel(l10n.crmSource),
+                          _sourceDropdown<LeadSourceFilter?>(
+                            value: _source,
+                            scheme: scheme,
+                            isDark: isDark,
+                            decoration: fieldDeco(l10n.crmSelectSource),
+                            hint: l10n.crmSelectSource,
+                            items: [
+                              DropdownMenuItem(
+                                value: null,
+                                child: Text(
+                                  l10n.crmSelectSource,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              ...LeadSourceFilter.values.map(
+                                (filter) => DropdownMenuItem(
+                                  value: filter,
+                                  child: Text(
+                                    sourceLabel(filter),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            onChanged: _onSourceChanged,
+                          ),
+                          if (_source == LeadSourceFilter.campaign) ...[
+                            const SizedBox(height: 12),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      _FieldLabel(l10n.crmSourceCampaign),
+                                      _sourceDropdown<String?>(
+                                        value: _campaignName,
+                                        scheme: scheme,
+                                        isDark: isDark,
+                                        decoration:
+                                            fieldDeco(l10n.pleaseSelect),
+                                        hint: l10n.pleaseSelect,
+                                        items: [
+                                          DropdownMenuItem(
+                                            value: null,
+                                            child: Text(
+                                              l10n.pleaseSelect,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          ...LeadAdvancedFilters.campaignNames
+                                              .map(
+                                            (name) => DropdownMenuItem(
+                                              value: name,
+                                              child: Text(
+                                                name,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                        onChanged: (v) => setState(
+                                          () => _campaignName = v,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      _FieldLabel(l10n.crmCampaignChannel),
+                                      _sourceDropdown<LeadSourceChannel?>(
+                                        value: _campaignChannel,
+                                        scheme: scheme,
+                                        isDark: isDark,
+                                        decoration:
+                                            fieldDeco(l10n.pleaseSelect),
+                                        hint: l10n.pleaseSelect,
+                                        items: [
+                                          DropdownMenuItem(
+                                            value: null,
+                                            child: Text(
+                                              l10n.pleaseSelect,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          ...LeadSourceChannel.values.map(
+                                            (channel) => DropdownMenuItem(
+                                              value: channel,
+                                              child: Text(
+                                                _channelLabel(channel, l10n),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                        onChanged: (v) => setState(
+                                          () => _campaignChannel = v,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                          if (_source == LeadSourceFilter.outside) ...[
+                            const SizedBox(height: 12),
+                            _FieldLabel(l10n.crmChannelsOutCampaign),
+                            _sourceDropdown<LeadSourceChannel?>(
+                              value: _outsideChannel,
+                              scheme: scheme,
+                              isDark: isDark,
+                              decoration: fieldDeco(l10n.pleaseSelect),
+                              hint: l10n.pleaseSelect,
+                              items: [
+                                DropdownMenuItem(
+                                  value: null,
+                                  child: Text(
+                                    l10n.pleaseSelect,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                ...LeadSourceChannel.values.map(
+                                  (channel) => DropdownMenuItem(
+                                    value: channel,
+                                    child: Text(
+                                      _channelLabel(channel, l10n),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              onChanged: (v) =>
+                                  setState(() => _outsideChannel = v),
+                            ),
+                          ],
+                          const SizedBox(height: 12),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    _FieldLabel(l10n.crmFromDate),
+                                    _DateField(
+                                      value: _fromDate == null
+                                          ? null
+                                          : dateFmt.format(_fromDate!),
+                                      hint: l10n.crmFromDateHint,
+                                      fieldDeco: fieldDeco,
+                                      onTap: _pickFrom,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    _FieldLabel(l10n.crmToDate),
+                                    _DateField(
+                                      value: _toDate == null
+                                          ? null
+                                          : dateFmt.format(_toDate!),
+                                      hint: l10n.crmToDateHint,
+                                      fieldDeco: fieldDeco,
+                                      onTap: _pickTo,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.close_rounded, color: scheme.onSurface),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: 52,
+                          child: FilledButton(
+                            onPressed: () =>
+                                Navigator.pop(context, _buildFilters()),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.secondary,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                            ),
+                            child: Text(
+                              l10n.filter.toUpperCase(),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.8,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: SizedBox(
+                          height: 52,
+                          child: FilledButton(
+                            onPressed: () => Navigator.pop(
+                              context,
+                              LeadAdvancedFilters.empty,
+                            ),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: isDark
+                                  ? scheme.surfaceContainerHigh
+                                  : const Color(0xFFE9E7EF),
+                              foregroundColor: scheme.onSurface,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                            ),
+                            child: Text(
+                              l10n.reset.toUpperCase(),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.8,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
+                  SizedBox(height: MediaQuery.paddingOf(context).bottom + 8),
                 ],
               ),
             ),
-            Divider(
-              height: 1,
-              color: scheme.outlineVariant.withValues(alpha: 0.6),
-            ),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _FieldLabel(l10n.crmSearchLabel),
-                    _RoundedTextField(
-                      controller: _searchCtrl,
-                      hint: l10n.crmSearchHint,
-                    ),
-                    const SizedBox(height: 16),
-                    _FieldLabel(l10n.crmSalesPersons),
-                    _RoundedDropdown(
-                      value: _salesPerson,
-                      hint: l10n.crmSelectSalesPerson,
-                      items: _salesPersons,
-                      onChanged: (v) => setState(() => _salesPerson = v),
-                    ),
-                    const SizedBox(height: 16),
-                    _FieldLabel(l10n.crmCustomer),
-                    _RoundedDropdown(
-                      value: _customer,
-                      hint: l10n.crmSelectCustomer,
-                      items: _customers,
-                      onChanged: (v) => setState(() => _customer = v),
-                    ),
-                    const SizedBox(height: 16),
-                    _FieldLabel(l10n.crmSource),
-                    _RoundedDropdown(
-                      value: _source,
-                      hint: l10n.crmSelectSource,
-                      items: _sources,
-                      onChanged: (v) => setState(() => _source = v),
-                    ),
-                    const SizedBox(height: 16),
-                    _FieldLabel(l10n.crmFromText),
-                    _RoundedTextField(
-                      controller: _fromTextCtrl,
-                      hint: l10n.crmFromTextHint,
-                    ),
-                    const SizedBox(height: 16),
-                    _FieldLabel(l10n.crmChannelsOutCampaign),
-                    _RoundedDropdown(
-                      value: _channel,
-                      hint: l10n.crmSelectChannel,
-                      items: _channels,
-                      onChanged: (v) => setState(() => _channel = v),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 52,
-                      child: OutlinedButton(
-                        onPressed: _reset,
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: scheme.onSurface,
-                          side: BorderSide(color: scheme.outlineVariant),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          textStyle: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        child: Text(l10n.crmResetFilters),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    flex: 2,
-                    child: SizedBox(
-                      height: 52,
-                      child: FilledButton(
-                        onPressed: _apply,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.secondaryBright,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          textStyle: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        child: Text(l10n.crmApplyFilters),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -294,116 +599,62 @@ class _FieldLabel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
-        text.toUpperCase(),
+        text,
         style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.8,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: Theme.of(context).colorScheme.onSurface,
         ),
       ),
     );
   }
 }
 
-class _RoundedTextField extends StatelessWidget {
-  const _RoundedTextField({
-    required this.controller,
-    required this.hint,
-  });
-
-  final TextEditingController controller;
-  final String hint;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return TextField(
-      controller: controller,
-      textInputAction: TextInputAction.next,
-      decoration: InputDecoration(
-        hintText: hint,
-        filled: true,
-        fillColor: scheme.surface,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: scheme.outlineVariant),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: scheme.outlineVariant),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.secondary, width: 1.4),
-        ),
-      ),
-    );
-  }
-}
-
-class _RoundedDropdown extends StatelessWidget {
-  const _RoundedDropdown({
+class _DateField extends StatelessWidget {
+  const _DateField({
     required this.value,
     required this.hint,
-    required this.items,
-    required this.onChanged,
+    required this.fieldDeco,
+    required this.onTap,
   });
 
   final String? value;
   final String hint;
-  final List<String> items;
-  final ValueChanged<String?> onChanged;
+  final InputDecoration Function(String hint) fieldDeco;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final effectiveItems = {
-      if (value != null && value!.isNotEmpty) value!,
-      ...items,
-    }.toList();
 
-    final selected =
-        value != null && effectiveItems.contains(value) ? value : null;
-
-    return DropdownButtonFormField<String>(
-      key: ValueKey<String?>('dd-$selected'),
-      initialValue: selected,
-      isExpanded: true,
-      icon: Icon(Icons.keyboard_arrow_down_rounded, color: scheme.onSurface),
-      hint: Text(
-        hint,
-        style: TextStyle(color: scheme.onSurfaceVariant),
-      ),
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: scheme.surface,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: scheme.outlineVariant),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: scheme.outlineVariant),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.secondary, width: 1.4),
-        ),
-      ),
-      items: effectiveItems
-          .map(
-            (item) => DropdownMenuItem<String>(
-              value: item,
-              child: Text(item),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: InputDecorator(
+        decoration: fieldDeco(hint).copyWith(
+          suffixIcon: Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: Icon(
+              Icons.calendar_month_outlined,
+              size: 20,
+              color: scheme.onSurfaceVariant,
             ),
-          )
-          .toList(growable: false),
-      onChanged: onChanged,
+          ),
+          suffixIconConstraints: const BoxConstraints(
+            minWidth: 36,
+            minHeight: 36,
+          ),
+        ),
+        child: Text(
+          value ?? hint,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 14,
+            color: value == null ? scheme.onSurfaceVariant : scheme.onSurface,
+          ),
+        ),
+      ),
     );
   }
 }

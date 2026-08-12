@@ -17,7 +17,34 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
   final AddQuotation _addQuotation;
   final UpdateQuotation _updateQuotation;
 
-  static const statuses = ['Draft', 'Pending', 'Approved', 'Rejected'];
+  String? associatedByFilter;
+
+  static const statuses = ['Draft', 'Sent', 'Expired'];
+  static const currencies = ['EGP', 'USD', 'EUR'];
+  static const users = [
+    'Sarah Jenkins',
+    'Ahmed Hassan',
+    'Omar Farouk',
+    'Layla Mansour',
+  ];
+  static const customers = [
+    'Global Logistics Inc.',
+    'Starlight Retail Group',
+    'Apex Manufacturing',
+    'Horizon Tech Solutions',
+    'Al Noor Trading',
+  ];
+  static const paymentTerms = [
+    'Net 15',
+    'Net 30',
+    'Net 45',
+    'COD (Cash on Delivery)',
+  ];
+
+  bool get filtersActive =>
+      state.query.trim().isNotEmpty ||
+      state.statusFilter != null ||
+      associatedByFilter != null;
 
   Future<void> load() async {
     emit(state.copyWith(status: ListStatus.loading, clearError: true));
@@ -27,7 +54,12 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
         state.copyWith(
           status: ListStatus.success,
           items: items,
-          visibleItems: _applyFilters(items, state.query, state.statusFilter),
+          visibleItems: _applyFilters(
+            items,
+            state.query,
+            state.statusFilter,
+            associatedByFilter,
+          ),
         ),
       );
     } catch (_) {
@@ -44,7 +76,12 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
     emit(
       state.copyWith(
         query: query,
-        visibleItems: _applyFilters(state.items, query, state.statusFilter),
+        visibleItems: _applyFilters(
+          state.items,
+          query,
+          state.statusFilter,
+          associatedByFilter,
+        ),
       ),
     );
   }
@@ -54,7 +91,39 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
       state.copyWith(
         statusFilter: status,
         clearStatusFilter: status == null,
-        visibleItems: _applyFilters(state.items, state.query, status),
+        visibleItems: _applyFilters(
+          state.items,
+          state.query,
+          status,
+          associatedByFilter,
+        ),
+      ),
+    );
+  }
+
+  void applyFilters({
+    required String query,
+    String? status,
+    String? associatedBy,
+  }) {
+    associatedByFilter = associatedBy;
+    emit(
+      state.copyWith(
+        query: query,
+        statusFilter: status,
+        clearStatusFilter: status == null,
+        visibleItems: _applyFilters(state.items, query, status, associatedBy),
+      ),
+    );
+  }
+
+  void resetFilters() {
+    associatedByFilter = null;
+    emit(
+      state.copyWith(
+        query: '',
+        clearStatusFilter: true,
+        visibleItems: _applyFilters(state.items, '', null, null),
       ),
     );
   }
@@ -65,7 +134,12 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
     emit(
       state.copyWith(
         items: items,
-        visibleItems: _applyFilters(items, state.query, state.statusFilter),
+        visibleItems: _applyFilters(
+          items,
+          state.query,
+          state.statusFilter,
+          associatedByFilter,
+        ),
       ),
     );
   }
@@ -78,7 +152,12 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
     emit(
       state.copyWith(
         items: items,
-        visibleItems: _applyFilters(items, state.query, state.statusFilter),
+        visibleItems: _applyFilters(
+          items,
+          state.query,
+          state.statusFilter,
+          associatedByFilter,
+        ),
       ),
     );
   }
@@ -87,15 +166,18 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
     List<Quotation> source,
     String query,
     String? status,
+    String? associatedBy,
   ) {
     final q = query.trim().toLowerCase();
     return source.where((item) {
       final matchesStatus = status == null || item.status == status;
+      final matchesUser =
+          associatedBy == null || item.associatedBy == associatedBy;
       final matchesQuery = q.isEmpty ||
           item.number.toLowerCase().contains(q) ||
           item.customerName.toLowerCase().contains(q) ||
           item.status.toLowerCase().contains(q);
-      return matchesStatus && matchesQuery;
+      return matchesStatus && matchesUser && matchesQuery;
     }).toList(growable: false);
   }
 }

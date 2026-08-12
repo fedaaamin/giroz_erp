@@ -33,8 +33,8 @@
   "returns": "Returns",
   "employees": "Employees",
   "attendance": "Attendance",
-  "leaveRequests": "Leave Requests",
-  "payroll": "Payroll",
+  "leaveRequests": "Requests",
+  "payroll": "KPI",
   "tasks": "Tasks",
   "projects": "Projects",
   "assignments": "Assignments",
@@ -158,8 +158,7 @@
   "crmRevenueWinRatio": "Revenue Win Ratio",
   "crmDealsWon": "Deals Won",
   "crmDealsLost": "Deals Lost",
-  "crmNavReasons": "Reasons",
-  "crmNavStages": "Stages",
+  "crmNavDeletedLeads": "Deleted Leads",
   "crmNavTickets": "Tickets",
   "crmNavFeedback": "Feedback",
   "crmKpiOverview": "KPI Overview",
@@ -175,11 +174,50 @@
   "crmMoveBlockedBody": "Leads can only move forward in the pipeline. Backward moves are not allowed.",
   "crmAcknowledge": "Acknowledge",
   "crmQuotationDetailsTitle": "Quotation Details",
+  "crmCreateQuotationTitle": "Create New Quotation for {leadName}?",
+  "@crmCreateQuotationTitle": {
+    "placeholders": {
+      "leadName": {
+        "type": "String"
+      }
+    }
+  },
+  "crmCreateQuotationBody": "The lead will move to Quotation stage and open the quotation form.",
+  "crmCreateQuotation": "Create Quotation",
+  "crmQuotationLinked": "Quotation saved and linked to lead",
   "crmQuotationNumber": "Quotation Number",
   "crmEstimatedValue": "Estimated Value",
   "crmQuotationFreezeTitle": "Quotation Finalization Check",
   "crmQuotationFreezeBody": "Moving past the Quotation stage will freeze the quotation amount. Do you want to proceed?",
   "crmConfirmProceed": "Confirm & Proceed",
+  "crmMoveToNegotiateTitle": "Move to Negotiation?",
+  "crmMoveToNegotiateBody": "Are you sure you want to move {leadName} to the Negotiate stage?",
+  "@crmMoveToNegotiateBody": {
+    "placeholders": {
+      "leadName": {
+        "type": "String"
+      }
+    }
+  },
+  "crmMovedToNegotiate": "Lead moved to Negotiate stage",
+  "crmCreateSalesOrderTitle": "Create Sales Order?",
+  "crmCreateSalesOrderBody": "Moving this lead to Closed Win will automatically generate a new Sales Order for {customerName}. Do you want to proceed?",
+  "@crmCreateSalesOrderBody": {
+    "placeholders": {
+      "customerName": {
+        "type": "String"
+      }
+    }
+  },
+  "crmCreateAndConfirm": "Create & Confirm",
+  "crmClosedWonSalesOrderCreated": "Lead updated to Closed Win & Sales Order {orderNumber} created successfully!",
+  "@crmClosedWonSalesOrderCreated": {
+    "placeholders": {
+      "orderNumber": {
+        "type": "String"
+      }
+    }
+  },
   "crmSkipStagesTitle": "Skip Stages?",
   "crmSkipStagesBody": "You are skipping intermediate stages (Quotation / Action phases). Are you sure you want to fast-track this opportunity?",
   "crmClosedWonTitle": "Close as Won",
@@ -192,13 +230,24 @@
   "crmMarkLost": "Mark as Lost",
   "crmAdvancedSearch": "Advanced Search",
   "crmSearchLabel": "Search",
-  "crmSearchHint": "Search...",
+  "crmSearchHint": "Search",
   "crmSalesPersons": "Sales Persons",
-  "crmSelectSalesPerson": "Select Sales Person",
+  "crmSelectSalesPerson": "Please select...",
   "crmCustomer": "Customer",
-  "crmSelectCustomer": "Select Customer",
+  "crmSelectCustomer": "Please select...",
   "crmSource": "Source",
-  "crmSelectSource": "Select Source",
+  "crmSelectSource": "Please select...",
+  "crmSourceCampaign": "Campaign",
+  "crmSourceOutside": "outside",
+  "crmSourceOther": "Other",
+  "crmCampaignChannel": "Campaign Channel",
+  "crmChannelInsta": "Insta",
+  "crmChannelCalls": "Calls",
+  "crmChannelLinkedIn": "LinkedIn",
+  "crmFromDate": "From",
+  "crmFromDateHint": "From Date",
+  "crmToDate": "To",
+  "crmToDateHint": "To Date",
   "crmFromText": "From Text",
   "crmFromTextHint": "From Text",
   "crmChannelsOutCampaign": "Channels Out Campaign",
@@ -220,6 +269,7 @@
   "crmPhoneNumber": "Phone Number",
   "crmPhoneHint": "+20 1XX XXX XXXX",
   "crmLeadStatus": "Lead Status",
+  "crmTargetedAmount": "Targeted Amount",
   "crmEstimatedValue": "Estimated Value",
   "crmAssignedSalesperson": "Assigned Salesperson",
   "crmNotesHint": "Enter important details about the lead's requirements, meeting summaries, or special instructions...",
@@ -316,27 +366,56 @@
   },
   "crmFileMissing": "File not found",
   "crmFilePickFailed": "Could not add file",
+  "crmDeleteFileTitle": "Remove file?",
+  "crmDeleteFileBody": "Remove \"{name}\" from this lead?",
+  "@crmDeleteFileBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "crmFileRemoved": "File removed",
+  "crmFileRemoveFailed": "Could not remove file",
   "crmPendingFilesHint": "New files — tap Save to keep them on this lead",
-  "crmSearchReasonsHint": "Search reasons...",
-  "crmAddReason": "Add Reason",
-  "crmEditReason": "Edit Reason",
-  "crmReasonTitle": "Reason title",
-  "crmReasonDescription": "Description",
-  "crmReasonIcon": "Icon",
-  "crmReasonErrorAccent": "Highlight as error reason",
-  "crmReasonAdded": "Reason added",
-  "crmReasonUpdated": "Reason updated",
-  "crmReasonDeleted": "Reason deleted",
-  "crmDeleteReasonTitle": "Delete reason?",
-  "crmDeleteReasonBody": "Remove \"{title}\" from the deletion reasons list?",
-  "@crmDeleteReasonBody": {
+  "crmSearchDeletedLeadsHint": "Search deleted leads...",
+  "crmNoDeletedLeadsFound": "No Deleted Leads Found",
+  "crmRestoreLead": "Restore",
+  "crmPermanentDelete": "Permanent Delete",
+  "crmPermanentDeleteTitle": "Permanently delete lead?",
+  "crmPermanentDeleteBody": "Remove \"{title}\" forever? This cannot be undone.",
+  "@crmPermanentDeleteBody": {
     "placeholders": {
       "title": {
         "type": "String"
       }
     }
   },
-  "crmNoReasonsFound": "No reasons match your search",
+  "crmLeadRestored": "Lead restored to CRM",
+  "crmLeadPermanentlyDeleted": "Lead permanently deleted",
+  "crmReasonForDeletion": "Reason for Deletion",
+  "crmAddNewDeletionReason": "+ Add New Reason",
+  "crmCustomDeletionReasonHint": "Enter custom reason",
+  "crmSaveReason": "Save Reason",
+  "crmDeleteLead": "Delete Lead",
+  "crmLeadDeleted": "Lead moved to Deleted Leads",
+  "crmDeletedLeadTitle": "Lead title",
+  "crmDeletedLeadDescription": "Description",
+  "crmDeletedLeadIcon": "Icon",
+  "crmDeletedLeadErrorAccent": "Highlight as critical",
+  "crmReasonErrorAccent": "Highlight as error reason",
+  "crmDeletedLeadAdded": "Deleted lead added",
+  "crmDeletedLeadUpdated": "Deleted lead updated",
+  "crmDeletedLeadRemoved": "Deleted lead removed",
+  "crmDeleteDeletedLeadTitle": "Remove deleted lead?",
+  "crmDeleteDeletedLeadBody": "Remove \"{title}\" from the deleted leads list?",
+  "@crmDeleteDeletedLeadBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "crmStageOrderHint": "Pipeline step {step}",
   "@crmStageOrderHint": {
     "placeholders": {
@@ -441,6 +520,11 @@
   "widgetCategoryHrDashboard": "Human Resources (HR)",
   "widgetSalesCards": "Sales Cards",
   "widgetSalesOrders": "Sales Orders",
+  "widgetSalesNetPerformance": "Net Performance Overview",
+  "widgetSalesQuotationsByStatus": "Quotations by Status",
+  "widgetSalesOrdersByStatus": "Sales Orders by Status",
+  "widgetSalesTopCustomers": "Top Customers",
+  "widgetSalesPerformanceRankings": "Performance Rankings",
   "widgetTargetedKpi": "Targeted KPI",
   "widgetClosedKpi": "Closed KPI",
   "widgetPipelineKpi": "Pipeline KPI",
@@ -478,14 +562,190 @@
   "quotationsByStatus": "Quotations by Status",
   "salesOrdersByStatus": "Sales Orders by Status",
   "topCustomers": "Top Customers",
+  "salesCustomerDetails": "Customer Details",
+  "salesPersonDetails": "Sales Person Details",
+  "salesTeamDetails": "Sales Team Details",
+  "overview": "Overview",
+  "rank": "Rank",
+  "tier": "Tier",
+  "category": "Category",
+  "profileName": "Name",
   "viewAll": "View All",
   "performanceRankings": "Performance Rankings",
   "salesTeams": "Sales Teams",
   "quotes": "Quotes",
-  "logistics": "Logistics",
+  "logistics": "Delivery",
   "yearly": "Yearly",
   "confirmed": "Confirmed",
   "partially": "Partially",
   "fully": "Fully",
-  "showLess": "Show Less"
+  "showLess": "Show Less",
+  "filterOptions": "Filter Options",
+  "dateRangeType": "Date Range Type",
+  "selectUsers": "Select Users",
+  "selectCustomers": "Select Customers",
+  "pleaseSelect": "Please select...",
+  "apply": "Apply",
+  "close": "Close",
+  "reset": "Reset",
+  "dateRangeThisMonth": "This Month",
+  "dateRangeLastMonth": "Last Month",
+  "dateRangeThisQuarter": "This Quarter",
+  "dateRangeThisYear": "This Year",
+  "dateRangeLastYear": "Last Year",
+  "dateRangeAllTime": "All Time",
+  "salesOrdersTitle": "Sales Orders",
+  "advancedSearch": "Advanced Search",
+  "allSalesRepresentatives": "All Sales Representatives",
+  "allStatuses": "All Statuses",
+  "searchCustomerOrId": "Search customer or ID...",
+  "quotation": "Quotation",
+  "customerName": "Customer Name",
+  "orderDate": "Order Date",
+  "totalAmount": "Total Amount",
+  "addNewSalesOrder": "Add New Sales Order",
+  "selectCustomer": "Select Customer",
+  "selectCustomerHint": "Select a customer...",
+  "quotationNumberOptional": "Quotation Number (Optional)",
+  "expectedDelivery": "Expected Delivery",
+  "salesOrderCurrency": "Sales Order Currency",
+  "paymentTerms": "Payment Terms",
+  "associatedBy": "Associated By",
+  "selectRepresentative": "Select representative...",
+  "lineItems": "Line Items",
+  "addItem": "Add Item",
+  "noItemsAddedYet": "No items added yet",
+  "internalNotes": "Internal Notes",
+  "specialInstructionsHint": "Special instructions or notes...",
+  "createOrder": "Create Order",
+  "quickActionMenu": "Quick Action Menu",
+  "openQuickActionMenu": "Open Quick Action Menu",
+  "quickActionsHint": "Pick actions from every module for your home Quick Actions",
+  "quickActionsEmpty": "No actions selected. Tap Open Quick Action Menu to add some.",
+  "quickActionsMax": "You can choose up to {count} quick actions",
+  "@quickActionsMax": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addLineItem": "Add Line Item",
+  "editLineItem": "Edit Line Item",
+  "itemName": "Item Name",
+  "itemNameHint": "Product or service name",
+  "itemNameRequired": "Item name is required",
+  "itemSku": "SKU / Code",
+  "itemSkuHint": "e.g. SKU-1001",
+  "itemDescription": "Description",
+  "itemDescriptionHint": "Optional details...",
+  "quantity": "Quantity",
+  "itemQuantityRequired": "Quantity must be greater than 0",
+  "unit": "Unit",
+  "unitPrice": "Unit Price",
+  "itemPriceRequired": "Enter a valid unit price",
+  "discountPercent": "Discount %",
+  "subtotal": "Subtotal",
+  "discount": "Discount",
+  "lineTotal": "Line Total",
+  "orderDetails": "Order Details",
+  "orderReference": "Order Reference",
+  "purchasedItems": "Purchased Items",
+  "unitsCount": "{count} Units",
+  "@unitsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "salesPerson": "Sales Person",
+  "customerInformation": "Customer Information",
+  "primaryContact": "Primary Contact",
+  "billingAddress": "Billing Address",
+  "shippingAddress": "Shipping Address",
+  "taxWithPercent": "Tax ({percent}%)",
+  "@taxWithPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "shipping": "Shipping",
+  "downloadPdf": "Download PDF",
+  "editOrder": "Edit Order",
+  "approveAndConfirm": "Approve & Confirm",
+  "orderApproved": "Order approved and confirmed",
+  "orderAlreadyConfirmed": "Order already confirmed",
+  "pdfDownloadStarted": "Preparing PDF download…",
+  "pdfSavedTo": "PDF saved to {path}",
+  "@pdfSavedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfDownloadFailed": "Could not download PDF",
+  "orderUpdated": "Order updated",
+  "sendToDelivery": "Send to Delivery",
+  "orderMovedToDelivery": "Order moved to Deliveries",
+  "orderAlreadyInDelivery": "Delivery already exists for this order",
+  "quotationSearch": "Quotation Search",
+  "addNewQuotation": "Add New Quotation",
+  "selectAllUsers": "Select All Users",
+  "searchByStatus": "Search By Status",
+  "searchByCustomer": "Search By Customer",
+  "startDate": "Start Date",
+  "expiredDate": "Expired Date",
+  "expiry": "Expiry",
+  "date": "Date",
+  "quotationCurrency": "Quotation Currency",
+  "quotationStatus": "Quotation Status",
+  "selectLead": "Select Lead",
+  "selectUser": "Select User",
+  "paymentMethod": "Payment Method",
+  "userLacksPaymentMethod": "User Lacks Payment Method",
+  "saveQuotation": "Save Quotation",
+  "discard": "Discard",
+  "quotationCreated": "Quotation created",
+  "lead": "Lead",
+  "quotationDetails": "Quotation Details",
+  "reference": "Reference",
+  "expiryDateLabel": "Expiry Date",
+  "additionalNotes": "Additional Notes",
+  "quotationSaved": "Quotation saved",
+  "currencyLabel": "Currency",
+  "egyptianPound": "Egyptian Pound (EGP)",
+  "usDollar": "US Dollar (USD)",
+  "euro": "Euro (EUR)",
+  "deliverySearch": "Delivery Search",
+  "returnSearch": "Return Search",
+  "addNewDelivery": "Add New Delivery",
+  "addNewReturn": "Add New Return",
+  "saveDelivery": "Save Delivery",
+  "saveReturn": "Save Return",
+  "deliveryCreated": "Delivery created",
+  "returnCreated": "Return created",
+  "deliveryDate": "Delivery Date",
+  "returnDate": "Return Date",
+  "orderNumber": "Order Number",
+  "orderNumberRequired": "Order number is required",
+  "amountRequired": "Enter a valid amount",
+  "reason": "Reason",
+  "reasonHint": "Reason for return...",
+  "deliveryDetails": "Delivery Details",
+  "returnDetails": "Return Details",
+  "deliverySaved": "Delivery saved",
+  "returnSaved": "Return saved",
+  "trackingNumber": "Tracking Number",
+  "driverName": "Driver Name",
+  "carrier": "Carrier",
+  "packagesCount": "Packages",
+  "createdOn": "Created On",
+  "refundMethod": "Refund Method",
+  "warehouse": "Warehouse",
+  "approvedBy": "Approved By",
+  "pickupAddress": "Pickup Address"
 }

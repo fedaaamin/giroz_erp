@@ -11,10 +11,14 @@ import 'package:giroz_erp/features/crm/presentation/pages/lead_details_page.dart
 import 'package:giroz_erp/features/crm/presentation/widgets/crm_add_lead_fab.dart';
 import 'package:giroz_erp/features/crm/presentation/widgets/crm_advanced_search_sheet.dart';
 import 'package:giroz_erp/features/crm/presentation/widgets/crm_module_app_bar.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/crm_quotation_flow.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/crm_sales_order_flow.dart';
 import 'package:giroz_erp/features/crm/presentation/widgets/crm_stage_move_dialogs.dart';
 import 'package:giroz_erp/features/crm/presentation/widgets/crm_stage_rail.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/lead_deletion_flow.dart';
 import 'package:giroz_erp/features/crm/presentation/widgets/lead_kanban_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
 
 /// CRM Kanban board with drag-and-drop stage transitions + business rules.
 class CrmLeadsPage extends StatefulWidget {
@@ -70,6 +74,7 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
           lead: current,
           onHome: widget.onHome,
           onUpdate: cubit.saveLead,
+          onDelete: _deleteLead,
           allLeads: cubit.state.leads,
           salesPeople: cubit.state.leads
               .map((e) => e.owner)
@@ -81,6 +86,57 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
     );
   }
 
+  Future<void> _openEditLead(Lead lead) async {
+    if (!lead.stage.canEditOrDelete) return;
+    final cubit = context.read<CrmCubit>();
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    final salesPeople = cubit.state.leads
+        .map((e) => e.owner)
+        .where((e) => e.trim().isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+    final customers = cubit.state.leads
+        .map((e) => e.company)
+        .where((e) => e.trim().isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+
+    await Navigator.of(context, rootNavigator: true).push<void>(
+      AppPageRoute<void>(
+        builder: (_) => AddLeadPage(
+          initialLead: lead,
+          onHome: widget.onHome,
+          salesPeople: salesPeople,
+          customers: customers,
+          onCreated: (updated) async {
+            await cubit.saveLead(updated);
+            messenger
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(l10n.crmLeadUpdated)));
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<bool> _deleteLead(Lead lead) async {
+    if (!lead.stage.canEditOrDelete || !mounted) return false;
+    final cubit = context.read<CrmCubit>();
+    final l10n = AppLocalizations.of(context);
+    final reason = await showLeadDeletionReasonFlow(
+      context: context,
+      cubit: cubit,
+    );
+    if (reason == null || !mounted) return false;
+    final ok = cubit.deleteLead(leadId: lead.id, deletionReason: reason);
+    if (!ok || !mounted) return false;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.crmLeadDeleted)));
+    return true;
+  }
+
   Future<void> _openAddLead() async {
     final cubit = context.read<CrmCubit>();
     final messenger = ScaffoldMessenger.of(context);
@@ -90,12 +146,18 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
         .where((e) => e.trim().isNotEmpty)
         .toSet()
         .toList(growable: false);
+    final customers = cubit.state.leads
+        .map((e) => e.company)
+        .where((e) => e.trim().isNotEmpty)
+        .toSet()
+        .toList(growable: false);
 
     await Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => AddLeadPage(
           onHome: widget.onHome,
           salesPeople: salesPeople,
+          customers: customers,
           onCreated: (lead) async {
             await cubit.addLead(lead);
             messenger
@@ -114,6 +176,7 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
 
   Future<void> _handleDrop(Lead lead, LeadStage target) async {
     final cubit = context.read<CrmCubit>();
+    final l10n = AppLocalizations.of(context);
     final gates = cubit.gatesForMove(lead, target);
     final payload = await runStageMoveGates(
       context: context,
@@ -132,11 +195,58 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
     );
     if (!mounted) return;
     if (ok) {
-      final msg = context.read<CrmCubit>().state.lastMoveMessage;
-      if (msg != null) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(msg)));
+      if (payload.openQuotationForm && target == LeadStage.quotation) {
+        Lead? moved;
+        for (final item in cubit.state.leads) {
+          if (item.id == lead.id) {
+            moved = item;
+            break;
+          }
+        }
+        if (moved != null) {
+          await runCrmQuotationCreationFlow(
+            context: context,
+            crmCubit: cubit,
+            lead: moved,
+          );
+        }
+      } else if (target == LeadStage.closedWon) {
+        Lead? moved;
+        for (final item in cubit.state.leads) {
+          if (item.id == lead.id) {
+            moved = item;
+            break;
+          }
+        }
+        if (moved != null) {
+          try {
+            final order = await createSalesOrderFromClosedWonLead(moved);
+            if (!mounted) return;
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(
+                    l10n.crmClosedWonSalesOrderCreated(order.number),
+                  ),
+                ),
+              );
+          } catch (_) {
+            if (!mounted) return;
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(l10n.errorGeneric)));
+          }
+        }
+      } else {
+        final msg = target == LeadStage.negotiate
+            ? l10n.crmMovedToNegotiate
+            : cubit.state.lastMoveMessage;
+        if (msg != null) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(msg)));
+        }
       }
     }
   }
@@ -148,7 +258,19 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
 
     return BlocBuilder<CrmCubit, CrmState>(
       builder: (context, state) {
+        final cubit = context.read<CrmCubit>();
         final leads = state.visibleLeads;
+        final selectedStage = state.stageFilter;
+        final stageLeadsCount = selectedStage == null ? 0 : leads.length;
+        final totalAmount = selectedStage == null
+            ? 0.0
+            : cubit.calculateTotalAmountForStage(selectedStage);
+        final amountFmt = NumberFormat.currency(
+          locale: 'en_US',
+          symbol: '',
+          decimalDigits: 0,
+        );
+        final formattedAmount = '${amountFmt.format(totalAmount).trim()} EGP';
 
         return Scaffold(
           backgroundColor: Colors.transparent,
@@ -215,6 +337,56 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
                         ],
                       ),
                     ),
+                    if (selectedStage != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                          decoration: BoxDecoration(
+                            color: AppColors.secondaryBright.withValues(
+                              alpha: 0.1,
+                            ),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: AppColors.secondaryBright.withValues(
+                                alpha: 0.35,
+                              ),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${selectedStage.badgeLabel.toUpperCase()} Stage Summary',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.secondaryBright,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                '$stageLeadsCount Leads',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: scheme.onSurface,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Total Amount: $formattedAmount',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: scheme.onSurface,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     Expanded(
                       child: state.leadsLoading && state.leads.isEmpty
                           ? const Center(child: CircularProgressIndicator())
@@ -257,12 +429,33 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
                                           const SizedBox(height: 12),
                                       itemBuilder: (context, index) {
                                         final lead = leads[index];
+                                        final customerKey = cubit
+                                            .customerKeyForLead(lead);
+                                        final lifetimeTotal = lead.stage.isTerminal
+                                            ? cubit.calculateLifetimeTotalForCustomer(
+                                                customerKey,
+                                              )
+                                            : 0.0;
+                                        final customerLeadCount =
+                                            lead.stage.isTerminal
+                                            ? cubit.calculateLifetimeLeadCountForCustomer(
+                                                customerKey,
+                                              )
+                                            : 0;
                                         return KeyedSubtree(
                                           key: ValueKey(lead.id),
                                           child: LeadKanbanCard(
                                             lead: lead,
+                                            customerLifetimeTotal: lifetimeTotal,
+                                            customerLeadCount: customerLeadCount,
                                             onTap: () =>
                                                 _openLeadDetails(lead),
+                                            onEdit: lead.stage.canEditOrDelete
+                                                ? () => _openEditLead(lead)
+                                                : null,
+                                            onDelete: lead.stage.canEditOrDelete
+                                                ? () => _deleteLead(lead)
+                                                : null,
                                             onDragStarted: () => context
                                                 .read<CrmCubit>()
                                                 .startDrag(lead),

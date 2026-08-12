@@ -27,6 +27,7 @@ class EntityListScaffold<T> extends StatelessWidget {
     this.errorMessage,
     this.onRetry,
     this.showAppBar = true,
+    this.fabHeroTag,
   });
 
   final String title;
@@ -45,6 +46,7 @@ class EntityListScaffold<T> extends StatelessWidget {
   final String? errorMessage;
   final VoidCallback? onRetry;
   final bool showAppBar;
+  final Object? fabHeroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +74,7 @@ class EntityListScaffold<T> extends StatelessWidget {
             : null,
         floatingActionButton: (!showAppBar && onAdd != null)
             ? FloatingActionButton(
-                heroTag: null,
+                heroTag: fabHeroTag,
                 onPressed: onAdd,
                 tooltip: l10n.add,
                 child: const Icon(Icons.add_rounded),

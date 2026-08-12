@@ -15,9 +15,9 @@ abstract final class AppTheme {
       secondary: AppColors.secondaryBright,
       onSecondary: Colors.white,
       tertiary: AppColors.accentGreen,
-      surface: Colors.white,
-      surfaceContainerLowest: Colors.white,
-      surfaceContainerLow: const Color(0xFFF7FAFF),
+      surface: AppColors.background,
+      surfaceContainerLowest: const Color(0xFFF7FAFF),
+      surfaceContainerLow: const Color(0xFFEFF4FF),
       surfaceContainer: const Color(0xFFF0F5FC),
       surfaceContainerHigh: const Color(0xFFE8F0FA),
       surfaceContainerHighest: const Color(0xFFDCE8F6),
@@ -188,7 +188,9 @@ abstract final class AppTheme {
       ),
       cardTheme: CardThemeData(
         elevation: 0,
-        color: isDark ? scheme.surfaceContainerLow : Colors.white.withValues(alpha: 0.92),
+        color: isDark
+            ? scheme.surfaceContainerLow
+            : scheme.surfaceContainerLowest,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
@@ -242,11 +244,11 @@ abstract final class AppTheme {
         selectedColor: AppColors.secondary,
         backgroundColor: isDark
             ? scheme.surfaceContainerHigh
-            : Colors.white.withValues(alpha: 0.9),
+            : scheme.surfaceContainerLow,
         labelStyle: textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
         secondaryLabelStyle: textTheme.labelMedium?.copyWith(
           fontWeight: FontWeight.w700,
-          color: Colors.white,
+          color: scheme.onPrimary,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
         shape: RoundedRectangleBorder(
@@ -302,14 +304,16 @@ abstract final class AppTheme {
         insetPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: isDark ? scheme.surfaceContainer : Colors.white,
+        backgroundColor:
+            isDark ? scheme.surfaceContainer : scheme.surfaceContainerLowest,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         titleTextStyle:
             textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: isDark ? scheme.surface : Colors.white,
+        backgroundColor:
+            isDark ? scheme.surface : scheme.surfaceContainerLowest,
         surfaceTintColor: Colors.transparent,
         showDragHandle: false,
         shape: const RoundedRectangleBorder(
@@ -319,14 +323,16 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: isDark
             ? scheme.surface.withValues(alpha: 0.94)
-            : Colors.white.withValues(alpha: 0.92),
+            : AppColors.glassLight,
         indicatorColor: AppColors.secondary.withValues(alpha: 0.14),
         labelTextStyle: WidgetStatePropertyAll(
           textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(
-        color: isDark ? scheme.surfaceContainerHigh : Colors.white,
+        color: isDark
+            ? scheme.surfaceContainerHigh
+            : scheme.surfaceContainerLowest,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         elevation: 8,

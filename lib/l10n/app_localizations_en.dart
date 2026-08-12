@@ -108,10 +108,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attendance => 'Attendance';
 
   @override
-  String get leaveRequests => 'Leave Requests';
+  String get leaveRequests => 'Requests';
 
   @override
-  String get payroll => 'Payroll';
+  String get payroll => 'KPI';
 
   @override
   String get tasks => 'Tasks';
@@ -446,10 +446,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get crmDealsLost => 'Deals Lost';
 
   @override
-  String get crmNavReasons => 'Reasons';
-
-  @override
-  String get crmNavStages => 'Stages';
+  String get crmNavDeletedLeads => 'Deleted Leads';
 
   @override
   String get crmNavTickets => 'Tickets';
@@ -485,6 +482,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get crmQuotationDetailsTitle => 'Quotation Details';
 
   @override
+  String crmCreateQuotationTitle(String leadName) {
+    return 'Create New Quotation for $leadName?';
+  }
+
+  @override
+  String get crmCreateQuotationBody =>
+      'The lead will move to Quotation stage and open the quotation form.';
+
+  @override
+  String get crmCreateQuotation => 'Create Quotation';
+
+  @override
+  String get crmQuotationLinked => 'Quotation saved and linked to lead';
+
+  @override
   String get crmQuotationNumber => 'Quotation Number';
 
   @override
@@ -499,6 +511,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get crmConfirmProceed => 'Confirm & Proceed';
+
+  @override
+  String get crmMoveToNegotiateTitle => 'Move to Negotiation?';
+
+  @override
+  String crmMoveToNegotiateBody(String leadName) {
+    return 'Are you sure you want to move $leadName to the Negotiate stage?';
+  }
+
+  @override
+  String get crmMovedToNegotiate => 'Lead moved to Negotiate stage';
+
+  @override
+  String get crmCreateSalesOrderTitle => 'Create Sales Order?';
+
+  @override
+  String crmCreateSalesOrderBody(String customerName) {
+    return 'Moving this lead to Closed Win will automatically generate a new Sales Order for $customerName. Do you want to proceed?';
+  }
+
+  @override
+  String get crmCreateAndConfirm => 'Create & Confirm';
+
+  @override
+  String crmClosedWonSalesOrderCreated(String orderNumber) {
+    return 'Lead updated to Closed Win & Sales Order $orderNumber created successfully!';
+  }
 
   @override
   String get crmSkipStagesTitle => 'Skip Stages?';
@@ -539,25 +578,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get crmSearchLabel => 'Search';
 
   @override
-  String get crmSearchHint => 'Search...';
+  String get crmSearchHint => 'Search';
 
   @override
   String get crmSalesPersons => 'Sales Persons';
 
   @override
-  String get crmSelectSalesPerson => 'Select Sales Person';
+  String get crmSelectSalesPerson => 'Please select...';
 
   @override
   String get crmCustomer => 'Customer';
 
   @override
-  String get crmSelectCustomer => 'Select Customer';
+  String get crmSelectCustomer => 'Please select...';
 
   @override
   String get crmSource => 'Source';
 
   @override
-  String get crmSelectSource => 'Select Source';
+  String get crmSelectSource => 'Please select...';
+
+  @override
+  String get crmSourceCampaign => 'Campaign';
+
+  @override
+  String get crmSourceOutside => 'outside';
+
+  @override
+  String get crmSourceOther => 'Other';
+
+  @override
+  String get crmCampaignChannel => 'Campaign Channel';
+
+  @override
+  String get crmChannelInsta => 'Insta';
+
+  @override
+  String get crmChannelCalls => 'Calls';
+
+  @override
+  String get crmChannelLinkedIn => 'LinkedIn';
+
+  @override
+  String get crmFromDate => 'From';
+
+  @override
+  String get crmFromDateHint => 'From Date';
+
+  @override
+  String get crmToDate => 'To';
+
+  @override
+  String get crmToDateHint => 'To Date';
 
   @override
   String get crmFromText => 'From Text';
@@ -621,6 +693,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get crmLeadStatus => 'Lead Status';
+
+  @override
+  String get crmTargetedAmount => 'Targeted Amount';
 
   @override
   String get crmAssignedSalesperson => 'Assigned Salesperson';
@@ -838,49 +913,98 @@ class AppLocalizationsEn extends AppLocalizations {
   String get crmFilePickFailed => 'Could not add file';
 
   @override
+  String get crmDeleteFileTitle => 'Remove file?';
+
+  @override
+  String crmDeleteFileBody(String name) {
+    return 'Remove \"$name\" from this lead?';
+  }
+
+  @override
+  String get crmFileRemoved => 'File removed';
+
+  @override
+  String get crmFileRemoveFailed => 'Could not remove file';
+
+  @override
   String get crmPendingFilesHint =>
       'New files — tap Save to keep them on this lead';
 
   @override
-  String get crmSearchReasonsHint => 'Search reasons...';
+  String get crmSearchDeletedLeadsHint => 'Search deleted leads...';
 
   @override
-  String get crmAddReason => 'Add Reason';
+  String get crmNoDeletedLeadsFound => 'No Deleted Leads Found';
 
   @override
-  String get crmEditReason => 'Edit Reason';
+  String get crmRestoreLead => 'Restore';
 
   @override
-  String get crmReasonTitle => 'Reason title';
+  String get crmPermanentDelete => 'Permanent Delete';
 
   @override
-  String get crmReasonDescription => 'Description';
+  String get crmPermanentDeleteTitle => 'Permanently delete lead?';
 
   @override
-  String get crmReasonIcon => 'Icon';
+  String crmPermanentDeleteBody(String title) {
+    return 'Remove \"$title\" forever? This cannot be undone.';
+  }
+
+  @override
+  String get crmLeadRestored => 'Lead restored to CRM';
+
+  @override
+  String get crmLeadPermanentlyDeleted => 'Lead permanently deleted';
+
+  @override
+  String get crmReasonForDeletion => 'Reason for Deletion';
+
+  @override
+  String get crmAddNewDeletionReason => '+ Add New Reason';
+
+  @override
+  String get crmCustomDeletionReasonHint => 'Enter custom reason';
+
+  @override
+  String get crmSaveReason => 'Save Reason';
+
+  @override
+  String get crmDeleteLead => 'Delete Lead';
+
+  @override
+  String get crmLeadDeleted => 'Lead moved to Deleted Leads';
+
+  @override
+  String get crmDeletedLeadTitle => 'Lead title';
+
+  @override
+  String get crmDeletedLeadDescription => 'Description';
+
+  @override
+  String get crmDeletedLeadIcon => 'Icon';
+
+  @override
+  String get crmDeletedLeadErrorAccent => 'Highlight as critical';
 
   @override
   String get crmReasonErrorAccent => 'Highlight as error reason';
 
   @override
-  String get crmReasonAdded => 'Reason added';
+  String get crmDeletedLeadAdded => 'Deleted lead added';
 
   @override
-  String get crmReasonUpdated => 'Reason updated';
+  String get crmDeletedLeadUpdated => 'Deleted lead updated';
 
   @override
-  String get crmReasonDeleted => 'Reason deleted';
+  String get crmDeletedLeadRemoved => 'Deleted lead removed';
 
   @override
-  String get crmDeleteReasonTitle => 'Delete reason?';
+  String get crmDeleteDeletedLeadTitle => 'Remove deleted lead?';
 
   @override
-  String crmDeleteReasonBody(String title) {
-    return 'Remove \"$title\" from the deletion reasons list?';
+  String crmDeleteDeletedLeadBody(String title) {
+    return 'Remove \"$title\" from the deleted leads list?';
   }
-
-  @override
-  String get crmNoReasonsFound => 'No reasons match your search';
 
   @override
   String crmStageOrderHint(int step) {
@@ -1082,6 +1206,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetSalesOrders => 'Sales Orders';
 
   @override
+  String get widgetSalesNetPerformance => 'Net Performance Overview';
+
+  @override
+  String get widgetSalesQuotationsByStatus => 'Quotations by Status';
+
+  @override
+  String get widgetSalesOrdersByStatus => 'Sales Orders by Status';
+
+  @override
+  String get widgetSalesTopCustomers => 'Top Customers';
+
+  @override
+  String get widgetSalesPerformanceRankings => 'Performance Rankings';
+
+  @override
   String get widgetTargetedKpi => 'Targeted KPI';
 
   @override
@@ -1173,6 +1312,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get topCustomers => 'Top Customers';
 
   @override
+  String get salesCustomerDetails => 'Customer Details';
+
+  @override
+  String get salesPersonDetails => 'Sales Person Details';
+
+  @override
+  String get salesTeamDetails => 'Sales Team Details';
+
+  @override
+  String get overview => 'Overview';
+
+  @override
+  String get rank => 'Rank';
+
+  @override
+  String get tier => 'Tier';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get profileName => 'Name';
+
+  @override
   String get viewAll => 'View All';
 
   @override
@@ -1185,7 +1348,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quotes => 'Quotes';
 
   @override
-  String get logistics => 'Logistics';
+  String get logistics => 'Delivery';
 
   @override
   String get yearly => 'Yearly';
@@ -1201,4 +1364,434 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showLess => 'Show Less';
+
+  @override
+  String get filterOptions => 'Filter Options';
+
+  @override
+  String get dateRangeType => 'Date Range Type';
+
+  @override
+  String get selectUsers => 'Select Users';
+
+  @override
+  String get selectCustomers => 'Select Customers';
+
+  @override
+  String get pleaseSelect => 'Please select...';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get dateRangeThisMonth => 'This Month';
+
+  @override
+  String get dateRangeLastMonth => 'Last Month';
+
+  @override
+  String get dateRangeThisQuarter => 'This Quarter';
+
+  @override
+  String get dateRangeThisYear => 'This Year';
+
+  @override
+  String get dateRangeLastYear => 'Last Year';
+
+  @override
+  String get dateRangeAllTime => 'All Time';
+
+  @override
+  String get salesOrdersTitle => 'Sales Orders';
+
+  @override
+  String get advancedSearch => 'Advanced Search';
+
+  @override
+  String get allSalesRepresentatives => 'All Sales Representatives';
+
+  @override
+  String get allStatuses => 'All Statuses';
+
+  @override
+  String get searchCustomerOrId => 'Search customer or ID...';
+
+  @override
+  String get quotation => 'Quotation';
+
+  @override
+  String get customerName => 'Customer Name';
+
+  @override
+  String get orderDate => 'Order Date';
+
+  @override
+  String get totalAmount => 'Total Amount';
+
+  @override
+  String get addNewSalesOrder => 'Add New Sales Order';
+
+  @override
+  String get selectCustomer => 'Select Customer';
+
+  @override
+  String get selectCustomerHint => 'Select a customer...';
+
+  @override
+  String get quotationNumberOptional => 'Quotation Number (Optional)';
+
+  @override
+  String get expectedDelivery => 'Expected Delivery';
+
+  @override
+  String get salesOrderCurrency => 'Sales Order Currency';
+
+  @override
+  String get paymentTerms => 'Payment Terms';
+
+  @override
+  String get associatedBy => 'Associated By';
+
+  @override
+  String get selectRepresentative => 'Select representative...';
+
+  @override
+  String get lineItems => 'Line Items';
+
+  @override
+  String get addItem => 'Add Item';
+
+  @override
+  String get noItemsAddedYet => 'No items added yet';
+
+  @override
+  String get internalNotes => 'Internal Notes';
+
+  @override
+  String get specialInstructionsHint => 'Special instructions or notes...';
+
+  @override
+  String get createOrder => 'Create Order';
+
+  @override
+  String get quickActionMenu => 'Quick Action Menu';
+
+  @override
+  String get openQuickActionMenu => 'Open Quick Action Menu';
+
+  @override
+  String get quickActionsHint =>
+      'Pick actions from every module for your home Quick Actions';
+
+  @override
+  String get quickActionsEmpty =>
+      'No actions selected. Tap Open Quick Action Menu to add some.';
+
+  @override
+  String quickActionsMax(int count) {
+    return 'You can choose up to $count quick actions';
+  }
+
+  @override
+  String get addLineItem => 'Add Line Item';
+
+  @override
+  String get editLineItem => 'Edit Line Item';
+
+  @override
+  String get itemName => 'Item Name';
+
+  @override
+  String get itemNameHint => 'Product or service name';
+
+  @override
+  String get itemNameRequired => 'Item name is required';
+
+  @override
+  String get itemSku => 'SKU / Code';
+
+  @override
+  String get itemSkuHint => 'e.g. SKU-1001';
+
+  @override
+  String get itemDescription => 'Description';
+
+  @override
+  String get itemDescriptionHint => 'Optional details...';
+
+  @override
+  String get quantity => 'Quantity';
+
+  @override
+  String get itemQuantityRequired => 'Quantity must be greater than 0';
+
+  @override
+  String get unit => 'Unit';
+
+  @override
+  String get unitPrice => 'Unit Price';
+
+  @override
+  String get itemPriceRequired => 'Enter a valid unit price';
+
+  @override
+  String get discountPercent => 'Discount %';
+
+  @override
+  String get subtotal => 'Subtotal';
+
+  @override
+  String get discount => 'Discount';
+
+  @override
+  String get lineTotal => 'Line Total';
+
+  @override
+  String get orderDetails => 'Order Details';
+
+  @override
+  String get orderReference => 'Order Reference';
+
+  @override
+  String get purchasedItems => 'Purchased Items';
+
+  @override
+  String unitsCount(int count) {
+    return '$count Units';
+  }
+
+  @override
+  String get salesPerson => 'Sales Person';
+
+  @override
+  String get customerInformation => 'Customer Information';
+
+  @override
+  String get primaryContact => 'Primary Contact';
+
+  @override
+  String get billingAddress => 'Billing Address';
+
+  @override
+  String get shippingAddress => 'Shipping Address';
+
+  @override
+  String taxWithPercent(String percent) {
+    return 'Tax ($percent%)';
+  }
+
+  @override
+  String get shipping => 'Shipping';
+
+  @override
+  String get downloadPdf => 'Download PDF';
+
+  @override
+  String get editOrder => 'Edit Order';
+
+  @override
+  String get approveAndConfirm => 'Approve & Confirm';
+
+  @override
+  String get orderApproved => 'Order approved and confirmed';
+
+  @override
+  String get orderAlreadyConfirmed => 'Order already confirmed';
+
+  @override
+  String get pdfDownloadStarted => 'Preparing PDF download…';
+
+  @override
+  String pdfSavedTo(String path) {
+    return 'PDF saved to $path';
+  }
+
+  @override
+  String get pdfDownloadFailed => 'Could not download PDF';
+
+  @override
+  String get orderUpdated => 'Order updated';
+
+  @override
+  String get sendToDelivery => 'Send to Delivery';
+
+  @override
+  String get orderMovedToDelivery => 'Order moved to Deliveries';
+
+  @override
+  String get orderAlreadyInDelivery => 'Delivery already exists for this order';
+
+  @override
+  String get quotationSearch => 'Quotation Search';
+
+  @override
+  String get addNewQuotation => 'Add New Quotation';
+
+  @override
+  String get selectAllUsers => 'Select All Users';
+
+  @override
+  String get searchByStatus => 'Search By Status';
+
+  @override
+  String get searchByCustomer => 'Search By Customer';
+
+  @override
+  String get startDate => 'Start Date';
+
+  @override
+  String get expiredDate => 'Expired Date';
+
+  @override
+  String get expiry => 'Expiry';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get quotationCurrency => 'Quotation Currency';
+
+  @override
+  String get quotationStatus => 'Quotation Status';
+
+  @override
+  String get selectLead => 'Select Lead';
+
+  @override
+  String get selectUser => 'Select User';
+
+  @override
+  String get paymentMethod => 'Payment Method';
+
+  @override
+  String get userLacksPaymentMethod => 'User Lacks Payment Method';
+
+  @override
+  String get saveQuotation => 'Save Quotation';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get quotationCreated => 'Quotation created';
+
+  @override
+  String get lead => 'Lead';
+
+  @override
+  String get quotationDetails => 'Quotation Details';
+
+  @override
+  String get reference => 'Reference';
+
+  @override
+  String get expiryDateLabel => 'Expiry Date';
+
+  @override
+  String get additionalNotes => 'Additional Notes';
+
+  @override
+  String get quotationSaved => 'Quotation saved';
+
+  @override
+  String get currencyLabel => 'Currency';
+
+  @override
+  String get egyptianPound => 'Egyptian Pound (EGP)';
+
+  @override
+  String get usDollar => 'US Dollar (USD)';
+
+  @override
+  String get euro => 'Euro (EUR)';
+
+  @override
+  String get deliverySearch => 'Delivery Search';
+
+  @override
+  String get returnSearch => 'Return Search';
+
+  @override
+  String get addNewDelivery => 'Add New Delivery';
+
+  @override
+  String get addNewReturn => 'Add New Return';
+
+  @override
+  String get saveDelivery => 'Save Delivery';
+
+  @override
+  String get saveReturn => 'Save Return';
+
+  @override
+  String get deliveryCreated => 'Delivery created';
+
+  @override
+  String get returnCreated => 'Return created';
+
+  @override
+  String get deliveryDate => 'Delivery Date';
+
+  @override
+  String get returnDate => 'Return Date';
+
+  @override
+  String get orderNumber => 'Order Number';
+
+  @override
+  String get orderNumberRequired => 'Order number is required';
+
+  @override
+  String get amountRequired => 'Enter a valid amount';
+
+  @override
+  String get reason => 'Reason';
+
+  @override
+  String get reasonHint => 'Reason for return...';
+
+  @override
+  String get deliveryDetails => 'Delivery Details';
+
+  @override
+  String get returnDetails => 'Return Details';
+
+  @override
+  String get deliverySaved => 'Delivery saved';
+
+  @override
+  String get returnSaved => 'Return saved';
+
+  @override
+  String get trackingNumber => 'Tracking Number';
+
+  @override
+  String get driverName => 'Driver Name';
+
+  @override
+  String get carrier => 'Carrier';
+
+  @override
+  String get packagesCount => 'Packages';
+
+  @override
+  String get createdOn => 'Created On';
+
+  @override
+  String get refundMethod => 'Refund Method';
+
+  @override
+  String get warehouse => 'Warehouse';
+
+  @override
+  String get approvedBy => 'Approved By';
+
+  @override
+  String get pickupAddress => 'Pickup Address';
 }

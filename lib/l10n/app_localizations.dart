@@ -299,13 +299,13 @@ abstract class AppLocalizations {
   /// No description provided for @leaveRequests.
   ///
   /// In en, this message translates to:
-  /// **'Leave Requests'**
+  /// **'Requests'**
   String get leaveRequests;
 
   /// No description provided for @payroll.
   ///
   /// In en, this message translates to:
-  /// **'Payroll'**
+  /// **'KPI'**
   String get payroll;
 
   /// No description provided for @tasks.
@@ -962,17 +962,11 @@ abstract class AppLocalizations {
   /// **'Deals Lost'**
   String get crmDealsLost;
 
-  /// No description provided for @crmNavReasons.
+  /// No description provided for @crmNavDeletedLeads.
   ///
   /// In en, this message translates to:
-  /// **'Reasons'**
-  String get crmNavReasons;
-
-  /// No description provided for @crmNavStages.
-  ///
-  /// In en, this message translates to:
-  /// **'Stages'**
-  String get crmNavStages;
+  /// **'Deleted Leads'**
+  String get crmNavDeletedLeads;
 
   /// No description provided for @crmNavTickets.
   ///
@@ -1034,6 +1028,30 @@ abstract class AppLocalizations {
   /// **'Quotation Details'**
   String get crmQuotationDetailsTitle;
 
+  /// No description provided for @crmCreateQuotationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create New Quotation for {leadName}?'**
+  String crmCreateQuotationTitle(String leadName);
+
+  /// No description provided for @crmCreateQuotationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The lead will move to Quotation stage and open the quotation form.'**
+  String get crmCreateQuotationBody;
+
+  /// No description provided for @crmCreateQuotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Quotation'**
+  String get crmCreateQuotation;
+
+  /// No description provided for @crmQuotationLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation saved and linked to lead'**
+  String get crmQuotationLinked;
+
   /// No description provided for @crmQuotationNumber.
   ///
   /// In en, this message translates to:
@@ -1063,6 +1081,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm & Proceed'**
   String get crmConfirmProceed;
+
+  /// No description provided for @crmMoveToNegotiateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Negotiation?'**
+  String get crmMoveToNegotiateTitle;
+
+  /// No description provided for @crmMoveToNegotiateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to move {leadName} to the Negotiate stage?'**
+  String crmMoveToNegotiateBody(String leadName);
+
+  /// No description provided for @crmMovedToNegotiate.
+  ///
+  /// In en, this message translates to:
+  /// **'Lead moved to Negotiate stage'**
+  String get crmMovedToNegotiate;
+
+  /// No description provided for @crmCreateSalesOrderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Sales Order?'**
+  String get crmCreateSalesOrderTitle;
+
+  /// No description provided for @crmCreateSalesOrderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving this lead to Closed Win will automatically generate a new Sales Order for {customerName}. Do you want to proceed?'**
+  String crmCreateSalesOrderBody(String customerName);
+
+  /// No description provided for @crmCreateAndConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Create & Confirm'**
+  String get crmCreateAndConfirm;
+
+  /// No description provided for @crmClosedWonSalesOrderCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Lead updated to Closed Win & Sales Order {orderNumber} created successfully!'**
+  String crmClosedWonSalesOrderCreated(String orderNumber);
 
   /// No description provided for @crmSkipStagesTitle.
   ///
@@ -1139,7 +1199,7 @@ abstract class AppLocalizations {
   /// No description provided for @crmSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search...'**
+  /// **'Search'**
   String get crmSearchHint;
 
   /// No description provided for @crmSalesPersons.
@@ -1151,7 +1211,7 @@ abstract class AppLocalizations {
   /// No description provided for @crmSelectSalesPerson.
   ///
   /// In en, this message translates to:
-  /// **'Select Sales Person'**
+  /// **'Please select...'**
   String get crmSelectSalesPerson;
 
   /// No description provided for @crmCustomer.
@@ -1163,7 +1223,7 @@ abstract class AppLocalizations {
   /// No description provided for @crmSelectCustomer.
   ///
   /// In en, this message translates to:
-  /// **'Select Customer'**
+  /// **'Please select...'**
   String get crmSelectCustomer;
 
   /// No description provided for @crmSource.
@@ -1175,8 +1235,74 @@ abstract class AppLocalizations {
   /// No description provided for @crmSelectSource.
   ///
   /// In en, this message translates to:
-  /// **'Select Source'**
+  /// **'Please select...'**
   String get crmSelectSource;
+
+  /// No description provided for @crmSourceCampaign.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign'**
+  String get crmSourceCampaign;
+
+  /// No description provided for @crmSourceOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'outside'**
+  String get crmSourceOutside;
+
+  /// No description provided for @crmSourceOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get crmSourceOther;
+
+  /// No description provided for @crmCampaignChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign Channel'**
+  String get crmCampaignChannel;
+
+  /// No description provided for @crmChannelInsta.
+  ///
+  /// In en, this message translates to:
+  /// **'Insta'**
+  String get crmChannelInsta;
+
+  /// No description provided for @crmChannelCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls'**
+  String get crmChannelCalls;
+
+  /// No description provided for @crmChannelLinkedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'LinkedIn'**
+  String get crmChannelLinkedIn;
+
+  /// No description provided for @crmFromDate.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get crmFromDate;
+
+  /// No description provided for @crmFromDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From Date'**
+  String get crmFromDateHint;
+
+  /// No description provided for @crmToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get crmToDate;
+
+  /// No description provided for @crmToDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To Date'**
+  String get crmToDateHint;
 
   /// No description provided for @crmFromText.
   ///
@@ -1303,6 +1429,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lead Status'**
   String get crmLeadStatus;
+
+  /// No description provided for @crmTargetedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Targeted Amount'**
+  String get crmTargetedAmount;
 
   /// No description provided for @crmAssignedSalesperson.
   ///
@@ -1712,47 +1844,143 @@ abstract class AppLocalizations {
   /// **'Could not add file'**
   String get crmFilePickFailed;
 
+  /// No description provided for @crmDeleteFileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove file?'**
+  String get crmDeleteFileTitle;
+
+  /// No description provided for @crmDeleteFileBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove \"{name}\" from this lead?'**
+  String crmDeleteFileBody(String name);
+
+  /// No description provided for @crmFileRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'File removed'**
+  String get crmFileRemoved;
+
+  /// No description provided for @crmFileRemoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove file'**
+  String get crmFileRemoveFailed;
+
   /// No description provided for @crmPendingFilesHint.
   ///
   /// In en, this message translates to:
   /// **'New files — tap Save to keep them on this lead'**
   String get crmPendingFilesHint;
 
-  /// No description provided for @crmSearchReasonsHint.
+  /// No description provided for @crmSearchDeletedLeadsHint.
   ///
   /// In en, this message translates to:
-  /// **'Search reasons...'**
-  String get crmSearchReasonsHint;
+  /// **'Search deleted leads...'**
+  String get crmSearchDeletedLeadsHint;
 
-  /// No description provided for @crmAddReason.
+  /// No description provided for @crmNoDeletedLeadsFound.
   ///
   /// In en, this message translates to:
-  /// **'Add Reason'**
-  String get crmAddReason;
+  /// **'No Deleted Leads Found'**
+  String get crmNoDeletedLeadsFound;
 
-  /// No description provided for @crmEditReason.
+  /// No description provided for @crmRestoreLead.
   ///
   /// In en, this message translates to:
-  /// **'Edit Reason'**
-  String get crmEditReason;
+  /// **'Restore'**
+  String get crmRestoreLead;
 
-  /// No description provided for @crmReasonTitle.
+  /// No description provided for @crmPermanentDelete.
   ///
   /// In en, this message translates to:
-  /// **'Reason title'**
-  String get crmReasonTitle;
+  /// **'Permanent Delete'**
+  String get crmPermanentDelete;
 
-  /// No description provided for @crmReasonDescription.
+  /// No description provided for @crmPermanentDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete lead?'**
+  String get crmPermanentDeleteTitle;
+
+  /// No description provided for @crmPermanentDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove \"{title}\" forever? This cannot be undone.'**
+  String crmPermanentDeleteBody(String title);
+
+  /// No description provided for @crmLeadRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Lead restored to CRM'**
+  String get crmLeadRestored;
+
+  /// No description provided for @crmLeadPermanentlyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Lead permanently deleted'**
+  String get crmLeadPermanentlyDeleted;
+
+  /// No description provided for @crmReasonForDeletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for Deletion'**
+  String get crmReasonForDeletion;
+
+  /// No description provided for @crmAddNewDeletionReason.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Add New Reason'**
+  String get crmAddNewDeletionReason;
+
+  /// No description provided for @crmCustomDeletionReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter custom reason'**
+  String get crmCustomDeletionReasonHint;
+
+  /// No description provided for @crmSaveReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Reason'**
+  String get crmSaveReason;
+
+  /// No description provided for @crmDeleteLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Lead'**
+  String get crmDeleteLead;
+
+  /// No description provided for @crmLeadDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Lead moved to Deleted Leads'**
+  String get crmLeadDeleted;
+
+  /// No description provided for @crmDeletedLeadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lead title'**
+  String get crmDeletedLeadTitle;
+
+  /// No description provided for @crmDeletedLeadDescription.
   ///
   /// In en, this message translates to:
   /// **'Description'**
-  String get crmReasonDescription;
+  String get crmDeletedLeadDescription;
 
-  /// No description provided for @crmReasonIcon.
+  /// No description provided for @crmDeletedLeadIcon.
   ///
   /// In en, this message translates to:
   /// **'Icon'**
-  String get crmReasonIcon;
+  String get crmDeletedLeadIcon;
+
+  /// No description provided for @crmDeletedLeadErrorAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight as critical'**
+  String get crmDeletedLeadErrorAccent;
 
   /// No description provided for @crmReasonErrorAccent.
   ///
@@ -1760,41 +1988,35 @@ abstract class AppLocalizations {
   /// **'Highlight as error reason'**
   String get crmReasonErrorAccent;
 
-  /// No description provided for @crmReasonAdded.
+  /// No description provided for @crmDeletedLeadAdded.
   ///
   /// In en, this message translates to:
-  /// **'Reason added'**
-  String get crmReasonAdded;
+  /// **'Deleted lead added'**
+  String get crmDeletedLeadAdded;
 
-  /// No description provided for @crmReasonUpdated.
+  /// No description provided for @crmDeletedLeadUpdated.
   ///
   /// In en, this message translates to:
-  /// **'Reason updated'**
-  String get crmReasonUpdated;
+  /// **'Deleted lead updated'**
+  String get crmDeletedLeadUpdated;
 
-  /// No description provided for @crmReasonDeleted.
+  /// No description provided for @crmDeletedLeadRemoved.
   ///
   /// In en, this message translates to:
-  /// **'Reason deleted'**
-  String get crmReasonDeleted;
+  /// **'Deleted lead removed'**
+  String get crmDeletedLeadRemoved;
 
-  /// No description provided for @crmDeleteReasonTitle.
+  /// No description provided for @crmDeleteDeletedLeadTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete reason?'**
-  String get crmDeleteReasonTitle;
+  /// **'Remove deleted lead?'**
+  String get crmDeleteDeletedLeadTitle;
 
-  /// No description provided for @crmDeleteReasonBody.
+  /// No description provided for @crmDeleteDeletedLeadBody.
   ///
   /// In en, this message translates to:
-  /// **'Remove \"{title}\" from the deletion reasons list?'**
-  String crmDeleteReasonBody(String title);
-
-  /// No description provided for @crmNoReasonsFound.
-  ///
-  /// In en, this message translates to:
-  /// **'No reasons match your search'**
-  String get crmNoReasonsFound;
+  /// **'Remove \"{title}\" from the deleted leads list?'**
+  String crmDeleteDeletedLeadBody(String title);
 
   /// No description provided for @crmStageOrderHint.
   ///
@@ -2168,6 +2390,36 @@ abstract class AppLocalizations {
   /// **'Sales Orders'**
   String get widgetSalesOrders;
 
+  /// No description provided for @widgetSalesNetPerformance.
+  ///
+  /// In en, this message translates to:
+  /// **'Net Performance Overview'**
+  String get widgetSalesNetPerformance;
+
+  /// No description provided for @widgetSalesQuotationsByStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotations by Status'**
+  String get widgetSalesQuotationsByStatus;
+
+  /// No description provided for @widgetSalesOrdersByStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Orders by Status'**
+  String get widgetSalesOrdersByStatus;
+
+  /// No description provided for @widgetSalesTopCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Customers'**
+  String get widgetSalesTopCustomers;
+
+  /// No description provided for @widgetSalesPerformanceRankings.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance Rankings'**
+  String get widgetSalesPerformanceRankings;
+
   /// No description provided for @widgetTargetedKpi.
   ///
   /// In en, this message translates to:
@@ -2342,6 +2594,54 @@ abstract class AppLocalizations {
   /// **'Top Customers'**
   String get topCustomers;
 
+  /// No description provided for @salesCustomerDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Details'**
+  String get salesCustomerDetails;
+
+  /// No description provided for @salesPersonDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Person Details'**
+  String get salesPersonDetails;
+
+  /// No description provided for @salesTeamDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Team Details'**
+  String get salesTeamDetails;
+
+  /// No description provided for @overview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get overview;
+
+  /// No description provided for @rank.
+  ///
+  /// In en, this message translates to:
+  /// **'Rank'**
+  String get rank;
+
+  /// No description provided for @tier.
+  ///
+  /// In en, this message translates to:
+  /// **'Tier'**
+  String get tier;
+
+  /// No description provided for @category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get category;
+
+  /// No description provided for @profileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get profileName;
+
   /// No description provided for @viewAll.
   ///
   /// In en, this message translates to:
@@ -2369,7 +2669,7 @@ abstract class AppLocalizations {
   /// No description provided for @logistics.
   ///
   /// In en, this message translates to:
-  /// **'Logistics'**
+  /// **'Delivery'**
   String get logistics;
 
   /// No description provided for @yearly.
@@ -2401,6 +2701,846 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show Less'**
   String get showLess;
+
+  /// No description provided for @filterOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter Options'**
+  String get filterOptions;
+
+  /// No description provided for @dateRangeType.
+  ///
+  /// In en, this message translates to:
+  /// **'Date Range Type'**
+  String get dateRangeType;
+
+  /// No description provided for @selectUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Users'**
+  String get selectUsers;
+
+  /// No description provided for @selectCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Customers'**
+  String get selectCustomers;
+
+  /// No description provided for @pleaseSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select...'**
+  String get pleaseSelect;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// No description provided for @dateRangeThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This Month'**
+  String get dateRangeThisMonth;
+
+  /// No description provided for @dateRangeLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Month'**
+  String get dateRangeLastMonth;
+
+  /// No description provided for @dateRangeThisQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'This Quarter'**
+  String get dateRangeThisQuarter;
+
+  /// No description provided for @dateRangeThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This Year'**
+  String get dateRangeThisYear;
+
+  /// No description provided for @dateRangeLastYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Year'**
+  String get dateRangeLastYear;
+
+  /// No description provided for @dateRangeAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All Time'**
+  String get dateRangeAllTime;
+
+  /// No description provided for @salesOrdersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Orders'**
+  String get salesOrdersTitle;
+
+  /// No description provided for @advancedSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced Search'**
+  String get advancedSearch;
+
+  /// No description provided for @allSalesRepresentatives.
+  ///
+  /// In en, this message translates to:
+  /// **'All Sales Representatives'**
+  String get allSalesRepresentatives;
+
+  /// No description provided for @allStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'All Statuses'**
+  String get allStatuses;
+
+  /// No description provided for @searchCustomerOrId.
+  ///
+  /// In en, this message translates to:
+  /// **'Search customer or ID...'**
+  String get searchCustomerOrId;
+
+  /// No description provided for @quotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation'**
+  String get quotation;
+
+  /// No description provided for @customerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Name'**
+  String get customerName;
+
+  /// No description provided for @orderDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Date'**
+  String get orderDate;
+
+  /// No description provided for @totalAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Amount'**
+  String get totalAmount;
+
+  /// No description provided for @addNewSalesOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Sales Order'**
+  String get addNewSalesOrder;
+
+  /// No description provided for @selectCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Customer'**
+  String get selectCustomer;
+
+  /// No description provided for @selectCustomerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a customer...'**
+  String get selectCustomerHint;
+
+  /// No description provided for @quotationNumberOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation Number (Optional)'**
+  String get quotationNumberOptional;
+
+  /// No description provided for @expectedDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected Delivery'**
+  String get expectedDelivery;
+
+  /// No description provided for @salesOrderCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Order Currency'**
+  String get salesOrderCurrency;
+
+  /// No description provided for @paymentTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Terms'**
+  String get paymentTerms;
+
+  /// No description provided for @associatedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Associated By'**
+  String get associatedBy;
+
+  /// No description provided for @selectRepresentative.
+  ///
+  /// In en, this message translates to:
+  /// **'Select representative...'**
+  String get selectRepresentative;
+
+  /// No description provided for @lineItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Line Items'**
+  String get lineItems;
+
+  /// No description provided for @addItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Item'**
+  String get addItem;
+
+  /// No description provided for @noItemsAddedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No items added yet'**
+  String get noItemsAddedYet;
+
+  /// No description provided for @internalNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal Notes'**
+  String get internalNotes;
+
+  /// No description provided for @specialInstructionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Special instructions or notes...'**
+  String get specialInstructionsHint;
+
+  /// No description provided for @createOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Order'**
+  String get createOrder;
+
+  /// No description provided for @quickActionMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Action Menu'**
+  String get quickActionMenu;
+
+  /// No description provided for @openQuickActionMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Quick Action Menu'**
+  String get openQuickActionMenu;
+
+  /// No description provided for @quickActionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick actions from every module for your home Quick Actions'**
+  String get quickActionsHint;
+
+  /// No description provided for @quickActionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No actions selected. Tap Open Quick Action Menu to add some.'**
+  String get quickActionsEmpty;
+
+  /// No description provided for @quickActionsMax.
+  ///
+  /// In en, this message translates to:
+  /// **'You can choose up to {count} quick actions'**
+  String quickActionsMax(int count);
+
+  /// No description provided for @addLineItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Line Item'**
+  String get addLineItem;
+
+  /// No description provided for @editLineItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Line Item'**
+  String get editLineItem;
+
+  /// No description provided for @itemName.
+  ///
+  /// In en, this message translates to:
+  /// **'Item Name'**
+  String get itemName;
+
+  /// No description provided for @itemNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Product or service name'**
+  String get itemNameHint;
+
+  /// No description provided for @itemNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Item name is required'**
+  String get itemNameRequired;
+
+  /// No description provided for @itemSku.
+  ///
+  /// In en, this message translates to:
+  /// **'SKU / Code'**
+  String get itemSku;
+
+  /// No description provided for @itemSkuHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. SKU-1001'**
+  String get itemSkuHint;
+
+  /// No description provided for @itemDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get itemDescription;
+
+  /// No description provided for @itemDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional details...'**
+  String get itemDescriptionHint;
+
+  /// No description provided for @quantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get quantity;
+
+  /// No description provided for @itemQuantityRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity must be greater than 0'**
+  String get itemQuantityRequired;
+
+  /// No description provided for @unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get unit;
+
+  /// No description provided for @unitPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit Price'**
+  String get unitPrice;
+
+  /// No description provided for @itemPriceRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid unit price'**
+  String get itemPriceRequired;
+
+  /// No description provided for @discountPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount %'**
+  String get discountPercent;
+
+  /// No description provided for @subtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get subtotal;
+
+  /// No description provided for @discount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get discount;
+
+  /// No description provided for @lineTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Line Total'**
+  String get lineTotal;
+
+  /// No description provided for @orderDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Details'**
+  String get orderDetails;
+
+  /// No description provided for @orderReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Reference'**
+  String get orderReference;
+
+  /// No description provided for @purchasedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchased Items'**
+  String get purchasedItems;
+
+  /// No description provided for @unitsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Units'**
+  String unitsCount(int count);
+
+  /// No description provided for @salesPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Person'**
+  String get salesPerson;
+
+  /// No description provided for @customerInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Information'**
+  String get customerInformation;
+
+  /// No description provided for @primaryContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary Contact'**
+  String get primaryContact;
+
+  /// No description provided for @billingAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing Address'**
+  String get billingAddress;
+
+  /// No description provided for @shippingAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping Address'**
+  String get shippingAddress;
+
+  /// No description provided for @taxWithPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax ({percent}%)'**
+  String taxWithPercent(String percent);
+
+  /// No description provided for @shipping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping'**
+  String get shipping;
+
+  /// No description provided for @downloadPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Download PDF'**
+  String get downloadPdf;
+
+  /// No description provided for @editOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Order'**
+  String get editOrder;
+
+  /// No description provided for @approveAndConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve & Confirm'**
+  String get approveAndConfirm;
+
+  /// No description provided for @orderApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Order approved and confirmed'**
+  String get orderApproved;
+
+  /// No description provided for @orderAlreadyConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Order already confirmed'**
+  String get orderAlreadyConfirmed;
+
+  /// No description provided for @pdfDownloadStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing PDF download…'**
+  String get pdfDownloadStarted;
+
+  /// No description provided for @pdfSavedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF saved to {path}'**
+  String pdfSavedTo(String path);
+
+  /// No description provided for @pdfDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download PDF'**
+  String get pdfDownloadFailed;
+
+  /// No description provided for @orderUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Order updated'**
+  String get orderUpdated;
+
+  /// No description provided for @sendToDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to Delivery'**
+  String get sendToDelivery;
+
+  /// No description provided for @orderMovedToDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Order moved to Deliveries'**
+  String get orderMovedToDelivery;
+
+  /// No description provided for @orderAlreadyInDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery already exists for this order'**
+  String get orderAlreadyInDelivery;
+
+  /// No description provided for @quotationSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation Search'**
+  String get quotationSearch;
+
+  /// No description provided for @addNewQuotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Quotation'**
+  String get addNewQuotation;
+
+  /// No description provided for @selectAllUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Select All Users'**
+  String get selectAllUsers;
+
+  /// No description provided for @searchByStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Search By Status'**
+  String get searchByStatus;
+
+  /// No description provided for @searchByCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Search By Customer'**
+  String get searchByCustomer;
+
+  /// No description provided for @startDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Date'**
+  String get startDate;
+
+  /// No description provided for @expiredDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired Date'**
+  String get expiredDate;
+
+  /// No description provided for @expiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry'**
+  String get expiry;
+
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @quotationCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation Currency'**
+  String get quotationCurrency;
+
+  /// No description provided for @quotationStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation Status'**
+  String get quotationStatus;
+
+  /// No description provided for @selectLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Lead'**
+  String get selectLead;
+
+  /// No description provided for @selectUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Select User'**
+  String get selectUser;
+
+  /// No description provided for @paymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Method'**
+  String get paymentMethod;
+
+  /// No description provided for @userLacksPaymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'User Lacks Payment Method'**
+  String get userLacksPaymentMethod;
+
+  /// No description provided for @saveQuotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Quotation'**
+  String get saveQuotation;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @quotationCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation created'**
+  String get quotationCreated;
+
+  /// No description provided for @lead.
+  ///
+  /// In en, this message translates to:
+  /// **'Lead'**
+  String get lead;
+
+  /// No description provided for @quotationDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation Details'**
+  String get quotationDetails;
+
+  /// No description provided for @reference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get reference;
+
+  /// No description provided for @expiryDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry Date'**
+  String get expiryDateLabel;
+
+  /// No description provided for @additionalNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional Notes'**
+  String get additionalNotes;
+
+  /// No description provided for @quotationSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation saved'**
+  String get quotationSaved;
+
+  /// No description provided for @currencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get currencyLabel;
+
+  /// No description provided for @egyptianPound.
+  ///
+  /// In en, this message translates to:
+  /// **'Egyptian Pound (EGP)'**
+  String get egyptianPound;
+
+  /// No description provided for @usDollar.
+  ///
+  /// In en, this message translates to:
+  /// **'US Dollar (USD)'**
+  String get usDollar;
+
+  /// No description provided for @euro.
+  ///
+  /// In en, this message translates to:
+  /// **'Euro (EUR)'**
+  String get euro;
+
+  /// No description provided for @deliverySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Search'**
+  String get deliverySearch;
+
+  /// No description provided for @returnSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Return Search'**
+  String get returnSearch;
+
+  /// No description provided for @addNewDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Delivery'**
+  String get addNewDelivery;
+
+  /// No description provided for @addNewReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Return'**
+  String get addNewReturn;
+
+  /// No description provided for @saveDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Delivery'**
+  String get saveDelivery;
+
+  /// No description provided for @saveReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Return'**
+  String get saveReturn;
+
+  /// No description provided for @deliveryCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery created'**
+  String get deliveryCreated;
+
+  /// No description provided for @returnCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Return created'**
+  String get returnCreated;
+
+  /// No description provided for @deliveryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Date'**
+  String get deliveryDate;
+
+  /// No description provided for @returnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Return Date'**
+  String get returnDate;
+
+  /// No description provided for @orderNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Number'**
+  String get orderNumber;
+
+  /// No description provided for @orderNumberRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Order number is required'**
+  String get orderNumberRequired;
+
+  /// No description provided for @amountRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount'**
+  String get amountRequired;
+
+  /// No description provided for @reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reason;
+
+  /// No description provided for @reasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for return...'**
+  String get reasonHint;
+
+  /// No description provided for @deliveryDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Details'**
+  String get deliveryDetails;
+
+  /// No description provided for @returnDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Return Details'**
+  String get returnDetails;
+
+  /// No description provided for @deliverySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery saved'**
+  String get deliverySaved;
+
+  /// No description provided for @returnSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Return saved'**
+  String get returnSaved;
+
+  /// No description provided for @trackingNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking Number'**
+  String get trackingNumber;
+
+  /// No description provided for @driverName.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver Name'**
+  String get driverName;
+
+  /// No description provided for @carrier.
+  ///
+  /// In en, this message translates to:
+  /// **'Carrier'**
+  String get carrier;
+
+  /// No description provided for @packagesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Packages'**
+  String get packagesCount;
+
+  /// No description provided for @createdOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Created On'**
+  String get createdOn;
+
+  /// No description provided for @refundMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund Method'**
+  String get refundMethod;
+
+  /// No description provided for @warehouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse'**
+  String get warehouse;
+
+  /// No description provided for @approvedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved By'**
+  String get approvedBy;
+
+  /// No description provided for @pickupAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup Address'**
+  String get pickupAddress;
 }
 
 class _AppLocalizationsDelegate

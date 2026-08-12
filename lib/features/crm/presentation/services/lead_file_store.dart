@@ -39,9 +39,7 @@ class LeadFileStore {
 
   Future<List<LeadAttachment>> pickAndCopy({required String leadId}) async {
     final result = await FilePicker.pickFiles(
-      allowMultiple: true,
       type: FileType.any,
-      withData: true,
     );
     if (result == null || result.files.isEmpty) return const [];
 
@@ -61,8 +59,8 @@ class LeadFileStore {
       if (srcPath != null && srcPath.isNotEmpty) {
         await File(srcPath).copy(destPath);
       } else {
-        final bytes = file.bytes;
-        if (bytes == null || bytes.isEmpty) continue;
+        final bytes = await file.readAsBytes();
+        if (bytes.isEmpty) continue;
         await dest.writeAsBytes(bytes, flush: true);
       }
 
@@ -81,23 +79,25 @@ class LeadFileStore {
     return out;
   }
 
+  Future<void> delete(LeadAttachment attachment) async {
+    final file = File(attachment.path);
+    if (await file.exists()) {
+      await file.delete();
+    }
+  }
+
   Future<String> download(LeadAttachment attachment) async {
     final src = File(attachment.path);
-    if (!await src.exists()) {
-      throw StateError('missing');
-    }
+    if (!await src.exists()) throw StateError('missing');
 
-    final bytes = await src.readAsBytes();
+    final bytes = Uint8List.fromList(await src.readAsBytes());
     final savedPath = await FilePicker.saveFile(
       dialogTitle: 'Save file',
       fileName: attachment.name,
-      bytes: Uint8List.fromList(bytes),
+      bytes: bytes,
     );
-    if (savedPath == null || savedPath.isEmpty) {
-      throw StateError('cancelled');
-    }
+    if (savedPath == null || savedPath.isEmpty) throw StateError('cancelled');
 
-    // Desktop may only return path without writing bytes.
     final out = File(savedPath);
     if (!await out.exists() || await out.length() == 0) {
       await out.writeAsBytes(bytes, flush: true);

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:giroz_erp/features/settings/cubit/preferences_cubit.dart';
-import 'package:giroz_erp/features/settings/cubit/preferences_state.dart';
+import 'package:giroz_erp/features/settings/presentation/cubit/preferences_cubit.dart';
+import 'package:giroz_erp/features/settings/presentation/cubit/preferences_state.dart';
 import 'package:giroz_erp/features/settings/domain/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 

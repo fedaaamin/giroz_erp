@@ -108,10 +108,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get attendance => 'الحضور';
 
   @override
-  String get leaveRequests => 'طلبات الإجازة';
+  String get leaveRequests => 'الطلبات ';
 
   @override
-  String get payroll => 'الرواتب';
+  String get payroll => 'المكآفات';
 
   @override
   String get tasks => 'المهام';
@@ -446,10 +446,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get crmDealsLost => 'صفقات خاسرة';
 
   @override
-  String get crmNavReasons => 'الأسباب';
-
-  @override
-  String get crmNavStages => 'المراحل';
+  String get crmNavDeletedLeads => 'العملاء المحذوفون';
 
   @override
   String get crmNavTickets => 'التذاكر';
@@ -485,6 +482,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get crmQuotationDetailsTitle => 'تفاصيل عرض السعر';
 
   @override
+  String crmCreateQuotationTitle(String leadName) {
+    return 'إنشاء عرض سعر جديد لـ $leadName؟';
+  }
+
+  @override
+  String get crmCreateQuotationBody =>
+      'سيتم نقل العميل المحتمل إلى مرحلة عرض السعر وفتح نموذج عرض السعر.';
+
+  @override
+  String get crmCreateQuotation => 'إنشاء عرض سعر';
+
+  @override
+  String get crmQuotationLinked => 'تم حفظ عرض السعر وربطه بالعميل المحتمل';
+
+  @override
   String get crmQuotationNumber => 'رقم عرض السعر';
 
   @override
@@ -499,6 +511,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get crmConfirmProceed => 'تأكيد ومتابعة';
+
+  @override
+  String get crmMoveToNegotiateTitle => 'الانتقال إلى التفاوض؟';
+
+  @override
+  String crmMoveToNegotiateBody(String leadName) {
+    return 'هل أنت متأكد أنك تريد نقل $leadName إلى مرحلة التفاوض؟';
+  }
+
+  @override
+  String get crmMovedToNegotiate => 'تم نقل العميل المحتمل إلى مرحلة التفاوض';
+
+  @override
+  String get crmCreateSalesOrderTitle => 'إنشاء أمر بيع؟';
+
+  @override
+  String crmCreateSalesOrderBody(String customerName) {
+    return 'نقل هذا العميل المحتمل إلى إغلاق رابح سينشئ أمر بيع جديدًا تلقائيًا للعميل $customerName. هل تريد المتابعة؟';
+  }
+
+  @override
+  String get crmCreateAndConfirm => 'إنشاء وتأكيد';
+
+  @override
+  String crmClosedWonSalesOrderCreated(String orderNumber) {
+    return 'تم تحديث العميل المحتمل إلى إغلاق رابح وتم إنشاء أمر البيع $orderNumber بنجاح!';
+  }
 
   @override
   String get crmSkipStagesTitle => 'تخطي مراحل؟';
@@ -539,25 +578,58 @@ class AppLocalizationsAr extends AppLocalizations {
   String get crmSearchLabel => 'بحث';
 
   @override
-  String get crmSearchHint => 'بحث...';
+  String get crmSearchHint => 'بحث';
 
   @override
   String get crmSalesPersons => 'مسؤولو المبيعات';
 
   @override
-  String get crmSelectSalesPerson => 'اختر مسؤول المبيعات';
+  String get crmSelectSalesPerson => 'يرجى الاختيار...';
 
   @override
   String get crmCustomer => 'العميل';
 
   @override
-  String get crmSelectCustomer => 'اختر العميل';
+  String get crmSelectCustomer => 'يرجى الاختيار...';
 
   @override
   String get crmSource => 'المصدر';
 
   @override
-  String get crmSelectSource => 'اختر المصدر';
+  String get crmSelectSource => 'يرجى الاختيار...';
+
+  @override
+  String get crmSourceCampaign => 'حملة';
+
+  @override
+  String get crmSourceOutside => 'خارجي';
+
+  @override
+  String get crmSourceOther => 'أخرى';
+
+  @override
+  String get crmCampaignChannel => 'قناة الحملة';
+
+  @override
+  String get crmChannelInsta => 'إنستغرام';
+
+  @override
+  String get crmChannelCalls => 'مكالمات';
+
+  @override
+  String get crmChannelLinkedIn => 'لينكدإن';
+
+  @override
+  String get crmFromDate => 'من';
+
+  @override
+  String get crmFromDateHint => 'من تاريخ';
+
+  @override
+  String get crmToDate => 'إلى';
+
+  @override
+  String get crmToDateHint => 'إلى تاريخ';
 
   @override
   String get crmFromText => 'من نص';
@@ -621,6 +693,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get crmLeadStatus => 'حالة العميل';
+
+  @override
+  String get crmTargetedAmount => 'المبلغ المستهدف';
 
   @override
   String get crmAssignedSalesperson => 'مسؤول المبيعات';
@@ -839,49 +914,98 @@ class AppLocalizationsAr extends AppLocalizations {
   String get crmFilePickFailed => 'تعذر إضافة الملف';
 
   @override
+  String get crmDeleteFileTitle => 'إزالة الملف؟';
+
+  @override
+  String crmDeleteFileBody(String name) {
+    return 'إزالة \"$name\" من هذا العميل المحتمل؟';
+  }
+
+  @override
+  String get crmFileRemoved => 'تمت إزالة الملف';
+
+  @override
+  String get crmFileRemoveFailed => 'تعذر إزالة الملف';
+
+  @override
   String get crmPendingFilesHint =>
       'ملفات جديدة — اضغط حفظ لإبقائها على هذا العميل المحتمل';
 
   @override
-  String get crmSearchReasonsHint => 'ابحث عن الأسباب...';
+  String get crmSearchDeletedLeadsHint => 'ابحث في العملاء المحذوفين...';
 
   @override
-  String get crmAddReason => 'إضافة سبب';
+  String get crmNoDeletedLeadsFound => 'لا يوجد عملاء محذوفون';
 
   @override
-  String get crmEditReason => 'تعديل السبب';
+  String get crmRestoreLead => 'استعادة';
 
   @override
-  String get crmReasonTitle => 'عنوان السبب';
+  String get crmPermanentDelete => 'حذف نهائي';
 
   @override
-  String get crmReasonDescription => 'الوصف';
+  String get crmPermanentDeleteTitle => 'حذف العميل نهائياً؟';
 
   @override
-  String get crmReasonIcon => 'الأيقونة';
+  String crmPermanentDeleteBody(String title) {
+    return 'إزالة \"$title\" نهائياً؟ لا يمكن التراجع عن ذلك.';
+  }
+
+  @override
+  String get crmLeadRestored => 'تمت استعادة العميل إلى CRM';
+
+  @override
+  String get crmLeadPermanentlyDeleted => 'تم حذف العميل نهائياً';
+
+  @override
+  String get crmReasonForDeletion => 'سبب الحذف';
+
+  @override
+  String get crmAddNewDeletionReason => '+ إضافة سبب جديد';
+
+  @override
+  String get crmCustomDeletionReasonHint => 'أدخل سبباً مخصصاً';
+
+  @override
+  String get crmSaveReason => 'حفظ السبب';
+
+  @override
+  String get crmDeleteLead => 'حذف العميل';
+
+  @override
+  String get crmLeadDeleted => 'تم نقل العميل إلى المحذوفين';
+
+  @override
+  String get crmDeletedLeadTitle => 'عنوان العميل';
+
+  @override
+  String get crmDeletedLeadDescription => 'الوصف';
+
+  @override
+  String get crmDeletedLeadIcon => 'الأيقونة';
+
+  @override
+  String get crmDeletedLeadErrorAccent => 'تمييز كحالة حرجة';
 
   @override
   String get crmReasonErrorAccent => 'تمييز كسبب خطأ';
 
   @override
-  String get crmReasonAdded => 'تمت إضافة السبب';
+  String get crmDeletedLeadAdded => 'تمت إضافة العميل المحذوف';
 
   @override
-  String get crmReasonUpdated => 'تم تحديث السبب';
+  String get crmDeletedLeadUpdated => 'تم تحديث العميل المحذوف';
 
   @override
-  String get crmReasonDeleted => 'تم حذف السبب';
+  String get crmDeletedLeadRemoved => 'تمت إزالة العميل المحذوف';
 
   @override
-  String get crmDeleteReasonTitle => 'حذف السبب؟';
+  String get crmDeleteDeletedLeadTitle => 'إزالة العميل المحذوف؟';
 
   @override
-  String crmDeleteReasonBody(String title) {
-    return 'إزالة \"$title\" من قائمة أسباب الحذف؟';
+  String crmDeleteDeletedLeadBody(String title) {
+    return 'إزالة \"$title\" من قائمة العملاء المحذوفين؟';
   }
-
-  @override
-  String get crmNoReasonsFound => 'لا توجد أسباب مطابقة لبحثك';
 
   @override
   String crmStageOrderHint(int step) {
@@ -1082,6 +1206,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get widgetSalesOrders => 'أوامر المبيعات';
 
   @override
+  String get widgetSalesNetPerformance => 'نظرة عامة على صافي الأداء';
+
+  @override
+  String get widgetSalesQuotationsByStatus => 'عروض الأسعار حسب الحالة';
+
+  @override
+  String get widgetSalesOrdersByStatus => 'أوامر المبيعات حسب الحالة';
+
+  @override
+  String get widgetSalesTopCustomers => 'أهم العملاء';
+
+  @override
+  String get widgetSalesPerformanceRankings => 'ترتيب الأداء';
+
+  @override
   String get widgetTargetedKpi => 'مؤشر مستهدف';
 
   @override
@@ -1173,6 +1312,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get topCustomers => 'أهم العملاء';
 
   @override
+  String get salesCustomerDetails => 'تفاصيل العميل';
+
+  @override
+  String get salesPersonDetails => 'تفاصيل مندوب المبيعات';
+
+  @override
+  String get salesTeamDetails => 'تفاصيل فريق المبيعات';
+
+  @override
+  String get overview => 'نظرة عامة';
+
+  @override
+  String get rank => 'الترتيب';
+
+  @override
+  String get tier => 'الفئة';
+
+  @override
+  String get category => 'التصنيف';
+
+  @override
+  String get profileName => 'الاسم';
+
+  @override
   String get viewAll => 'عرض الكل';
 
   @override
@@ -1185,7 +1348,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quotes => 'عروض';
 
   @override
-  String get logistics => 'اللوجستيات';
+  String get logistics => 'التسليم';
 
   @override
   String get yearly => 'سنوي';
@@ -1201,4 +1364,434 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get showLess => 'عرض أقل';
+
+  @override
+  String get filterOptions => 'خيارات التصفية';
+
+  @override
+  String get dateRangeType => 'نوع النطاق الزمني';
+
+  @override
+  String get selectUsers => 'اختيار المستخدمين';
+
+  @override
+  String get selectCustomers => 'اختيار العملاء';
+
+  @override
+  String get pleaseSelect => 'يرجى الاختيار...';
+
+  @override
+  String get apply => 'تطبيق';
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
+  String get reset => 'إعادة تعيين';
+
+  @override
+  String get dateRangeThisMonth => 'هذا الشهر';
+
+  @override
+  String get dateRangeLastMonth => 'الشهر الماضي';
+
+  @override
+  String get dateRangeThisQuarter => 'هذا الربع';
+
+  @override
+  String get dateRangeThisYear => 'هذه السنة';
+
+  @override
+  String get dateRangeLastYear => 'السنة الماضية';
+
+  @override
+  String get dateRangeAllTime => 'كل الأوقات';
+
+  @override
+  String get salesOrdersTitle => 'أوامر المبيعات';
+
+  @override
+  String get advancedSearch => 'بحث متقدم';
+
+  @override
+  String get allSalesRepresentatives => 'كل مندوبي المبيعات';
+
+  @override
+  String get allStatuses => 'كل الحالات';
+
+  @override
+  String get searchCustomerOrId => 'ابحث عن عميل أو رقم...';
+
+  @override
+  String get quotation => 'عرض السعر';
+
+  @override
+  String get customerName => 'اسم العميل';
+
+  @override
+  String get orderDate => 'تاريخ الطلب';
+
+  @override
+  String get totalAmount => 'المبلغ الإجمالي';
+
+  @override
+  String get addNewSalesOrder => 'إضافة أمر مبيعات جديد';
+
+  @override
+  String get selectCustomer => 'اختيار العميل';
+
+  @override
+  String get selectCustomerHint => 'اختر عميلاً...';
+
+  @override
+  String get quotationNumberOptional => 'رقم عرض السعر (اختياري)';
+
+  @override
+  String get expectedDelivery => 'التسليم المتوقع';
+
+  @override
+  String get salesOrderCurrency => 'عملة أمر المبيعات';
+
+  @override
+  String get paymentTerms => 'شروط الدفع';
+
+  @override
+  String get associatedBy => 'مرتبط بواسطة';
+
+  @override
+  String get selectRepresentative => 'اختر المندوب...';
+
+  @override
+  String get lineItems => 'بنود الطلب';
+
+  @override
+  String get addItem => 'إضافة بند';
+
+  @override
+  String get noItemsAddedYet => 'لا توجد بنود بعد';
+
+  @override
+  String get internalNotes => 'ملاحظات داخلية';
+
+  @override
+  String get specialInstructionsHint => 'تعليمات أو ملاحظات خاصة...';
+
+  @override
+  String get createOrder => 'إنشاء الأمر';
+
+  @override
+  String get quickActionMenu => 'قائمة الإجراءات السريعة';
+
+  @override
+  String get openQuickActionMenu => 'فتح قائمة الإجراءات السريعة';
+
+  @override
+  String get quickActionsHint =>
+      'اختر إجراءات من كل الوحدات لشريط الإجراءات السريعة في الرئيسية';
+
+  @override
+  String get quickActionsEmpty =>
+      'لا توجد إجراءات محددة. اضغط فتح قائمة الإجراءات السريعة للإضافة.';
+
+  @override
+  String quickActionsMax(int count) {
+    return 'يمكنك اختيار حتى $count إجراءات سريعة';
+  }
+
+  @override
+  String get addLineItem => 'إضافة بند';
+
+  @override
+  String get editLineItem => 'تعديل البند';
+
+  @override
+  String get itemName => 'اسم الصنف';
+
+  @override
+  String get itemNameHint => 'اسم المنتج أو الخدمة';
+
+  @override
+  String get itemNameRequired => 'اسم الصنف مطلوب';
+
+  @override
+  String get itemSku => 'رمز الصنف';
+
+  @override
+  String get itemSkuHint => 'مثال: SKU-1001';
+
+  @override
+  String get itemDescription => 'الوصف';
+
+  @override
+  String get itemDescriptionHint => 'تفاصيل اختيارية...';
+
+  @override
+  String get quantity => 'الكمية';
+
+  @override
+  String get itemQuantityRequired => 'يجب أن تكون الكمية أكبر من 0';
+
+  @override
+  String get unit => 'الوحدة';
+
+  @override
+  String get unitPrice => 'سعر الوحدة';
+
+  @override
+  String get itemPriceRequired => 'أدخل سعر وحدة صالح';
+
+  @override
+  String get discountPercent => 'الخصم %';
+
+  @override
+  String get subtotal => 'المجموع الفرعي';
+
+  @override
+  String get discount => 'الخصم';
+
+  @override
+  String get lineTotal => 'إجمالي البند';
+
+  @override
+  String get orderDetails => 'تفاصيل الأمر';
+
+  @override
+  String get orderReference => 'مرجع الأمر';
+
+  @override
+  String get purchasedItems => 'الأصناف المشتراة';
+
+  @override
+  String unitsCount(int count) {
+    return '$count وحدة';
+  }
+
+  @override
+  String get salesPerson => 'مندوب المبيعات';
+
+  @override
+  String get customerInformation => 'معلومات العميل';
+
+  @override
+  String get primaryContact => 'جهة الاتصال الأساسية';
+
+  @override
+  String get billingAddress => 'عنوان الفواتير';
+
+  @override
+  String get shippingAddress => 'عنوان الشحن';
+
+  @override
+  String taxWithPercent(String percent) {
+    return 'الضريبة ($percent%)';
+  }
+
+  @override
+  String get shipping => 'الشحن';
+
+  @override
+  String get downloadPdf => 'تحميل PDF';
+
+  @override
+  String get editOrder => 'تعديل الأمر';
+
+  @override
+  String get approveAndConfirm => 'اعتماد وتأكيد';
+
+  @override
+  String get orderApproved => 'تم اعتماد الأمر وتأكيده';
+
+  @override
+  String get orderAlreadyConfirmed => 'الأمر مؤكد بالفعل';
+
+  @override
+  String get pdfDownloadStarted => 'جاري تجهيز تحميل PDF…';
+
+  @override
+  String pdfSavedTo(String path) {
+    return 'تم حفظ PDF في $path';
+  }
+
+  @override
+  String get pdfDownloadFailed => 'تعذر تحميل PDF';
+
+  @override
+  String get orderUpdated => 'تم تحديث الأمر';
+
+  @override
+  String get sendToDelivery => 'إرسال للتسليم';
+
+  @override
+  String get orderMovedToDelivery => 'تم نقل الأمر إلى التسليمات';
+
+  @override
+  String get orderAlreadyInDelivery => 'يوجد تسليم لهذا الأمر بالفعل';
+
+  @override
+  String get quotationSearch => 'بحث عروض الأسعار';
+
+  @override
+  String get addNewQuotation => 'إضافة عرض سعر جديد';
+
+  @override
+  String get selectAllUsers => 'كل المستخدمين';
+
+  @override
+  String get searchByStatus => 'بحث بالحالة';
+
+  @override
+  String get searchByCustomer => 'بحث بالعميل';
+
+  @override
+  String get startDate => 'تاريخ البدء';
+
+  @override
+  String get expiredDate => 'تاريخ الانتهاء';
+
+  @override
+  String get expiry => 'الانتهاء';
+
+  @override
+  String get date => 'التاريخ';
+
+  @override
+  String get quotationCurrency => 'عملة عرض السعر';
+
+  @override
+  String get quotationStatus => 'حالة عرض السعر';
+
+  @override
+  String get selectLead => 'اختر العميل المحتمل';
+
+  @override
+  String get selectUser => 'اختر المستخدم';
+
+  @override
+  String get paymentMethod => 'طريقة الدفع';
+
+  @override
+  String get userLacksPaymentMethod => 'المستخدم بلا طريقة دفع';
+
+  @override
+  String get saveQuotation => 'حفظ عرض السعر';
+
+  @override
+  String get discard => 'تجاهل';
+
+  @override
+  String get quotationCreated => 'تم إنشاء عرض السعر';
+
+  @override
+  String get lead => 'عميل محتمل';
+
+  @override
+  String get quotationDetails => 'تفاصيل عرض السعر';
+
+  @override
+  String get reference => 'المرجع';
+
+  @override
+  String get expiryDateLabel => 'تاريخ الانتهاء';
+
+  @override
+  String get additionalNotes => 'ملاحظات إضافية';
+
+  @override
+  String get quotationSaved => 'تم حفظ عرض السعر';
+
+  @override
+  String get currencyLabel => 'العملة';
+
+  @override
+  String get egyptianPound => 'جنيه مصري (EGP)';
+
+  @override
+  String get usDollar => 'دولار أمريكي (USD)';
+
+  @override
+  String get euro => 'يورو (EUR)';
+
+  @override
+  String get deliverySearch => 'بحث التسليمات';
+
+  @override
+  String get returnSearch => 'بحث المرتجعات';
+
+  @override
+  String get addNewDelivery => 'إضافة تسليم جديد';
+
+  @override
+  String get addNewReturn => 'إضافة مرتجع جديد';
+
+  @override
+  String get saveDelivery => 'حفظ التسليم';
+
+  @override
+  String get saveReturn => 'حفظ المرتجع';
+
+  @override
+  String get deliveryCreated => 'تم إنشاء التسليم';
+
+  @override
+  String get returnCreated => 'تم إنشاء المرتجع';
+
+  @override
+  String get deliveryDate => 'تاريخ التسليم';
+
+  @override
+  String get returnDate => 'تاريخ المرتجع';
+
+  @override
+  String get orderNumber => 'رقم الأمر';
+
+  @override
+  String get orderNumberRequired => 'رقم الأمر مطلوب';
+
+  @override
+  String get amountRequired => 'أدخل مبلغاً صالحاً';
+
+  @override
+  String get reason => 'السبب';
+
+  @override
+  String get reasonHint => 'سبب المرتجع...';
+
+  @override
+  String get deliveryDetails => 'تفاصيل التسليم';
+
+  @override
+  String get returnDetails => 'تفاصيل المرتجع';
+
+  @override
+  String get deliverySaved => 'تم حفظ التسليم';
+
+  @override
+  String get returnSaved => 'تم حفظ المرتجع';
+
+  @override
+  String get trackingNumber => 'رقم التتبع';
+
+  @override
+  String get driverName => 'اسم السائق';
+
+  @override
+  String get carrier => 'شركة الشحن';
+
+  @override
+  String get packagesCount => 'الطرود';
+
+  @override
+  String get createdOn => 'تاريخ الإنشاء';
+
+  @override
+  String get refundMethod => 'طريقة الاسترداد';
+
+  @override
+  String get warehouse => 'المخزن';
+
+  @override
+  String get approvedBy => 'اعتمد بواسطة';
+
+  @override
+  String get pickupAddress => 'عنوان الاستلام';
 }

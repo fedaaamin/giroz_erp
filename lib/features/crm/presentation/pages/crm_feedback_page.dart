@@ -67,7 +67,7 @@ class _CrmFeedbackPageState extends State<CrmFeedbackPage> {
       backgroundColor: Colors.transparent,
       appBar: CrmModuleAppBar(onHome: widget.onHome),
       floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'crm-feedback-fab',
+        heroTag: null,
         onPressed: _addFeedback,
         backgroundColor: AppColors.secondary,
         foregroundColor: Colors.white,

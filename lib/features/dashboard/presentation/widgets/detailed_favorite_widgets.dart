@@ -10,14 +10,17 @@ import 'package:giroz_erp/features/dashboard/domain/entities/dashboard_metrics.d
 import 'package:giroz_erp/features/dashboard/presentation/widgets/charts/doughnut_chart.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/charts/line_chart_painter.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/widget_menu_bottom_sheet.dart';
-import 'package:giroz_erp/features/sales/domain/entities/sales_dashboard.dart';
-import 'package:giroz_erp/features/sales/presentation/cubit/sales_analytics_state.dart';
-import 'package:giroz_erp/features/sales/presentation/widgets/sales_net_performance_card.dart';
-import 'package:giroz_erp/features/sales/presentation/widgets/sales_performance_rankings.dart';
-import 'package:giroz_erp/features/sales/presentation/widgets/sales_status_bar_chart.dart';
-import 'package:giroz_erp/features/sales/presentation/widgets/sales_top_customers_section.dart';
+import 'package:giroz_erp/features/sales/domain/entities/dashboard/sales_dashboard.dart';
+import 'package:giroz_erp/features/sales/presentation/dashboard/cubit/sales_analytics_state.dart';
+
+import 'package:giroz_erp/features/sales/presentation/dashboard/widgets/sales_performance_rankings.dart';
+
+import 'package:giroz_erp/features/sales/presentation/dashboard/widgets/sales_top_customers_section.dart';
 import 'package:giroz_erp/features/settings/domain/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
+
+import 'package:giroz_erp/features/sales/presentation/dashboard/widgets/sales_net_performance_card.dart';
+import 'package:giroz_erp/features/sales/presentation/dashboard/widgets/sales_status_bar_chart.dart';
 
 /// Full-detail favorite chart/widget for the Favorite Dashboard.
 class DetailedFavoriteWidget extends StatelessWidget {
@@ -39,37 +42,6 @@ class DetailedFavoriteWidget extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return switch (type) {
-      DashboardWidgetType.salesCards => _SalesCardsDetail(metrics: metrics),
-      DashboardWidgetType.quotations => _StatDetailCard(
-          type: type,
-          title: l10n.quotations,
-          value: '128',
-          subtitle: '+12% vs last month',
-          detail: 'Open: 42  ·  Accepted: 61  ·  Expired: 25',
-          icon: Icons.request_quote_outlined,
-          accent: AppColors.secondary,
-          chartValues: const [42, 55, 48, 70, 62, 80, 74],
-        ),
-      DashboardWidgetType.salesOrders => _StatDetailCard(
-          type: type,
-          title: l10n.widgetSalesOrders,
-          value: '86',
-          subtitle: '+5% vs last month',
-          detail: 'Processing: 18  ·  Fulfilled: 54  ·  Cancelled: 14',
-          icon: Icons.shopping_bag_outlined,
-          accent: const Color(0xFF2170E4),
-          chartValues: const [30, 40, 35, 50, 48, 60, 58],
-        ),
-      DashboardWidgetType.deliveries => _StatDetailCard(
-          type: type,
-          title: l10n.deliveries,
-          value: '64',
-          subtitle: '92% on-time',
-          detail: 'In transit: 12  ·  Delivered: 48  ·  Delayed: 4',
-          icon: Icons.local_shipping_outlined,
-          accent: AppColors.accentGreen,
-          chartValues: const [20, 28, 26, 40, 38, 45, 44],
-        ),
       DashboardWidgetType.salesNetPerformance => SalesNetPerformanceCard(
           totalSales: salesDashboard.totalSales,
           returnsAmount: salesDashboard.returnsAmount,
@@ -282,75 +254,6 @@ class _DetailShell extends StatelessWidget {
         ],
       ),
       child: child,
-    );
-  }
-}
-
-class _SalesCardsDetail extends StatelessWidget {
-  const _SalesCardsDetail({required this.metrics});
-
-  final DashboardMetrics metrics;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-
-    return _DetailShell(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  dashboardWidgetLabel(context, DashboardWidgetType.salesCards),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
-              ),
-              const WidgetFavoriteButton(type: DashboardWidgetType.salesCards),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '\$${(metrics.totalSales / 1000).toStringAsFixed(1)}k',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '+${metrics.salesGrowthPercent.toStringAsFixed(0)}% ${l10n.totalSales}',
-            style: const TextStyle(
-              color: AppColors.accentGreen,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '${l10n.firstWeek} → ${l10n.current}',
-            style: TextStyle(
-              color: scheme.onSurfaceVariant,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            height: 120,
-            width: double.infinity,
-            child: CustomPaint(
-              painter: LineChartPainter(
-                values: metrics.salesTrend,
-                lineColor: AppColors.secondary,
-                fillColor: AppColors.secondary.withValues(alpha: 0.18),
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

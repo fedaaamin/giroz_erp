@@ -6,8 +6,8 @@ import 'package:giroz_erp/features/crm/domain/usecases/crm_usecases.dart';
 import 'package:giroz_erp/features/dashboard/domain/entities/dashboard_metrics.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/detailed_favorite_widgets.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/widget_menu_bottom_sheet.dart';
-import 'package:giroz_erp/features/settings/cubit/preferences_cubit.dart';
-import 'package:giroz_erp/features/settings/cubit/preferences_state.dart';
+import 'package:giroz_erp/features/settings/presentation/cubit/preferences_cubit.dart';
+import 'package:giroz_erp/features/settings/presentation/cubit/preferences_state.dart';
 import 'package:giroz_erp/injection_container.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 

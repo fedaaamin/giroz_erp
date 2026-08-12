@@ -23,7 +23,7 @@ class CrmAnalyticsTopBar extends StatelessWidget {
     return Material(
       color: isDark
           ? scheme.surface.withValues(alpha: 0.85)
-          : Colors.white.withValues(alpha: 0.6),
+          : AppColors.glassLight,
       child: SafeArea(
         bottom: false,
         child: Container(
@@ -34,7 +34,7 @@ class CrmAnalyticsTopBar extends StatelessWidget {
               bottom: BorderSide(
                 color: isDark
                     ? scheme.outlineVariant.withValues(alpha: 0.3)
-                    : Colors.white.withValues(alpha: 0.2),
+                    : AppColors.outlineVariant.withValues(alpha: 0.45),
               ),
             ),
           ),

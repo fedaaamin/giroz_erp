@@ -2,8 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/presentation/list_view_state.dart';
 import 'package:giroz_erp/features/sales/domain/entities/sales_order.dart';
 import 'package:giroz_erp/features/sales/domain/usecases/sales_usecases.dart';
+import 'package:giroz_erp/features/sales/presentation/cubit/orders_state.dart';
 
-class OrdersCubit extends Cubit<ListViewState<SalesOrder>> {
+class OrdersCubit extends Cubit<OrdersListState> {
   OrdersCubit({
     required GetOrders getOrders,
     required AddOrder addOrder,
@@ -11,13 +12,41 @@ class OrdersCubit extends Cubit<ListViewState<SalesOrder>> {
   })  : _getOrders = getOrders,
         _addOrder = addOrder,
         _updateOrder = updateOrder,
-        super(const ListViewState<SalesOrder>());
+        super(const OrdersListState());
 
   final GetOrders _getOrders;
   final AddOrder _addOrder;
   final UpdateOrder _updateOrder;
 
-  static const statuses = ['Open', 'In Progress', 'Completed', 'Cancelled'];
+  static const statuses = [
+    'Draft',
+    'Pending',
+    'Confirmed',
+    'Processing',
+  ];
+
+  static const salesReps = [
+    'John Smith',
+    'Sarah Johnson',
+    'Michael Chen',
+  ];
+
+  static const customers = [
+    'Global Logistics Inc.',
+    'Horizon Tech Solutions',
+    'Apex Retail Ventures',
+    'Blue Coast Marine',
+    'Pinnacle Consulting',
+  ];
+
+  static const currencies = ['EGP', 'USD', 'EUR', 'GBP'];
+
+  static const paymentTerms = [
+    'Net 30',
+    'Net 60',
+    'COD (Cash on Delivery)',
+    'Advance Payment',
+  ];
 
   Future<void> load() async {
     emit(state.copyWith(status: ListStatus.loading, clearError: true));
@@ -27,7 +56,12 @@ class OrdersCubit extends Cubit<ListViewState<SalesOrder>> {
         state.copyWith(
           status: ListStatus.success,
           items: items,
-          visibleItems: _applyFilters(items, state.query, state.statusFilter),
+          visibleItems: _applyFilters(
+            items,
+            state.query,
+            state.statusFilter,
+            state.salesRepFilter,
+          ),
         ),
       );
     } catch (_) {
@@ -40,21 +74,36 @@ class OrdersCubit extends Cubit<ListViewState<SalesOrder>> {
     }
   }
 
-  void search(String query) {
+  void applyFilters({
+    String? query,
+    String? status,
+    String? salesRep,
+  }) {
+    final nextQuery = query ?? state.query;
     emit(
       state.copyWith(
-        query: query,
-        visibleItems: _applyFilters(state.items, query, state.statusFilter),
+        query: nextQuery,
+        statusFilter: status,
+        clearStatusFilter: status == null,
+        salesRepFilter: salesRep,
+        clearSalesRepFilter: salesRep == null,
+        visibleItems: _applyFilters(
+          state.items,
+          nextQuery,
+          status,
+          salesRep,
+        ),
       ),
     );
   }
 
-  void filterByStatus(String? status) {
+  void resetFilters() {
     emit(
       state.copyWith(
-        statusFilter: status,
-        clearStatusFilter: status == null,
-        visibleItems: _applyFilters(state.items, state.query, status),
+        query: '',
+        clearStatusFilter: true,
+        clearSalesRepFilter: true,
+        visibleItems: state.items,
       ),
     );
   }
@@ -65,7 +114,12 @@ class OrdersCubit extends Cubit<ListViewState<SalesOrder>> {
     emit(
       state.copyWith(
         items: items,
-        visibleItems: _applyFilters(items, state.query, state.statusFilter),
+        visibleItems: _applyFilters(
+          items,
+          state.query,
+          state.statusFilter,
+          state.salesRepFilter,
+        ),
       ),
     );
   }
@@ -78,7 +132,12 @@ class OrdersCubit extends Cubit<ListViewState<SalesOrder>> {
     emit(
       state.copyWith(
         items: items,
-        visibleItems: _applyFilters(items, state.query, state.statusFilter),
+        visibleItems: _applyFilters(
+          items,
+          state.query,
+          state.statusFilter,
+          state.salesRepFilter,
+        ),
       ),
     );
   }
@@ -87,15 +146,18 @@ class OrdersCubit extends Cubit<ListViewState<SalesOrder>> {
     List<SalesOrder> source,
     String query,
     String? status,
+    String? salesRep,
   ) {
     final q = query.trim().toLowerCase();
     return source.where((item) {
       final matchesStatus = status == null || item.status == status;
+      final matchesRep = salesRep == null || item.salesRep == salesRep;
       final matchesQuery = q.isEmpty ||
           item.number.toLowerCase().contains(q) ||
           item.customerName.toLowerCase().contains(q) ||
+          (item.quotationNumber?.toLowerCase().contains(q) ?? false) ||
           item.status.toLowerCase().contains(q);
-      return matchesStatus && matchesQuery;
+      return matchesStatus && matchesRep && matchesQuery;
     }).toList(growable: false);
   }
 }

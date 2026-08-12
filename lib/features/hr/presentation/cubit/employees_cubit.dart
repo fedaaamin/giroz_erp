@@ -2,8 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/presentation/list_view_state.dart';
 import 'package:giroz_erp/features/hr/domain/entities/employee.dart';
 import 'package:giroz_erp/features/hr/domain/usecases/hr_usecases.dart';
+import 'package:giroz_erp/features/hr/presentation/cubit/employees_state.dart';
 
-class EmployeesCubit extends Cubit<ListViewState<Employee>> {
+class EmployeesCubit extends Cubit<EmployeesState> {
   EmployeesCubit({
     required GetEmployees getEmployees,
     required AddEmployee addEmployee,
@@ -11,12 +12,21 @@ class EmployeesCubit extends Cubit<ListViewState<Employee>> {
   })  : _getEmployees = getEmployees,
         _addEmployee = addEmployee,
         _updateEmployee = updateEmployee,
-        super(const ListViewState<Employee>());
+        super(const EmployeesState());
 
   final GetEmployees _getEmployees;
   final AddEmployee _addEmployee;
   final UpdateEmployee _updateEmployee;
 
+  static const departments = [
+    'Engineering',
+    'Sales',
+    'HR',
+    'Operations',
+  ];
+
+  static const positions = ['Manager', 'Lead', 'Architect', 'Specialist'];
+  static const contractTypes = ['Full-time', 'Contract', 'Part-time'];
   static const statuses = ['Active', 'On Leave', 'Inactive'];
 
   Future<void> load() async {
@@ -27,7 +37,7 @@ class EmployeesCubit extends Cubit<ListViewState<Employee>> {
         state.copyWith(
           status: ListStatus.success,
           items: items,
-          visibleItems: _applyFilters(items, state.query, state.statusFilter),
+          visibleItems: _apply(items, state),
         ),
       );
     } catch (_) {
@@ -40,23 +50,47 @@ class EmployeesCubit extends Cubit<ListViewState<Employee>> {
     }
   }
 
-  void search(String query) {
+  void toggleDepartmentChip(String department) {
+    final next = state.departmentChip == department ? null : department;
+    final nextState = state.copyWith(
+      departmentChip: next,
+      clearDepartmentChip: next == null,
+    );
     emit(
-      state.copyWith(
-        query: query,
-        visibleItems: _applyFilters(state.items, query, state.statusFilter),
-      ),
+      nextState.copyWith(visibleItems: _apply(state.items, nextState)),
     );
   }
 
-  void filterByStatus(String? status) {
-    emit(
-      state.copyWith(
-        statusFilter: status,
-        clearStatusFilter: status == null,
-        visibleItems: _applyFilters(state.items, state.query, status),
-      ),
+  void applyFilters({
+    required String query,
+    String? department,
+    String? position,
+    String? contractType,
+    required bool showTerminated,
+  }) {
+    final next = state.copyWith(
+      query: query,
+      filterDepartment: department,
+      clearFilterDepartment: department == null,
+      filterPosition: position,
+      clearFilterPosition: position == null,
+      contractType: contractType,
+      clearContractType: contractType == null,
+      showTerminated: showTerminated,
     );
+    emit(next.copyWith(visibleItems: _apply(state.items, next)));
+  }
+
+  void resetFilters() {
+    final next = state.copyWith(
+      query: '',
+      clearFilterDepartment: true,
+      clearFilterPosition: true,
+      clearContractType: true,
+      showTerminated: false,
+      clearDepartmentChip: true,
+    );
+    emit(next.copyWith(visibleItems: _apply(state.items, next)));
   }
 
   Future<void> add(Employee employee) async {
@@ -65,7 +99,7 @@ class EmployeesCubit extends Cubit<ListViewState<Employee>> {
     emit(
       state.copyWith(
         items: items,
-        visibleItems: _applyFilters(items, state.query, state.statusFilter),
+        visibleItems: _apply(items, state),
       ),
     );
   }
@@ -78,25 +112,34 @@ class EmployeesCubit extends Cubit<ListViewState<Employee>> {
     emit(
       state.copyWith(
         items: items,
-        visibleItems: _applyFilters(items, state.query, state.statusFilter),
+        visibleItems: _apply(items, state),
       ),
     );
   }
 
-  List<Employee> _applyFilters(
-    List<Employee> source,
-    String query,
-    String? status,
-  ) {
-    final q = query.trim().toLowerCase();
+  List<Employee> _apply(List<Employee> source, EmployeesState filters) {
+    final q = filters.query.trim().toLowerCase();
+    final dept = filters.departmentChip ?? filters.filterDepartment;
+
     return source.where((item) {
-      final matchesStatus = status == null || item.status == status;
-      final matchesQuery = q.isEmpty ||
-          item.name.toLowerCase().contains(q) ||
+      if (!filters.showTerminated && item.terminated) return false;
+      if (dept != null && item.department != dept) return false;
+      if (filters.filterPosition != null &&
+          !item.position.toLowerCase().contains(
+                filters.filterPosition!.toLowerCase(),
+              )) {
+        return false;
+      }
+      if (filters.contractType != null &&
+          item.contractType != filters.contractType) {
+        return false;
+      }
+      if (q.isEmpty) return true;
+      return item.name.toLowerCase().contains(q) ||
           item.department.toLowerCase().contains(q) ||
           item.position.toLowerCase().contains(q) ||
-          item.email.toLowerCase().contains(q);
-      return matchesStatus && matchesQuery;
+          item.email.toLowerCase().contains(q) ||
+          item.id.toLowerCase().contains(q);
     }).toList(growable: false);
   }
 }

@@ -13,7 +13,7 @@ class LeadInfoCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? scheme.surfaceContainerLow : Colors.white,
+        color: isDark ? scheme.surfaceContainerLow : scheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: scheme.outlineVariant.withValues(alpha: 0.75),

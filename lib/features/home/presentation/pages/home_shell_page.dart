@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:giroz_erp/features/crm/presentation/pages/crm_analytics_page.dart';
+import 'package:giroz_erp/features/dashboard/domain/module_deep_link.dart';
 import 'package:giroz_erp/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:giroz_erp/features/hr/presentation/pages/hr_hub_page.dart';
-import 'package:giroz_erp/features/sales/presentation/pages/sales_analytics_page.dart';
+import 'package:giroz_erp/features/sales/presentation/dashboard/pages/sales_analytics_page.dart';
 import 'package:giroz_erp/features/task_manager/presentation/pages/task_manager_hub_page.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
@@ -16,6 +17,7 @@ class HomeShellPage extends StatefulWidget {
 
 class _HomeShellPageState extends State<HomeShellPage> {
   int _index = 0;
+  int _moduleGen = 0;
   bool _exitDialogOpen = false;
 
   void _goHome() {
@@ -24,9 +26,16 @@ class _HomeShellPageState extends State<HomeShellPage> {
     }
   }
 
-  void _openModule(int index) {
-    if (_index == index) return;
-    setState(() => _index = index);
+  void _openModule(int index, {int tab = 0}) {
+    if (index >= 1 && index <= 4) {
+      ModuleDeepLink.setForModule(index, tab);
+    }
+    setState(() {
+      if (_index == index) {
+        _moduleGen++;
+      }
+      _index = index;
+    });
   }
 
   Future<void> _confirmExit() async {
@@ -99,6 +108,8 @@ class _HomeShellPageState extends State<HomeShellPage> {
           reverseDuration: const Duration(milliseconds: 240),
           switchInCurve: Curves.easeOutCubic,
           switchOutCurve: Curves.easeInCubic,
+          layoutBuilder: (currentChild, _) =>
+              currentChild ?? const SizedBox.shrink(),
           transitionBuilder: (child, animation) {
             final slide = Tween<Offset>(
               begin: const Offset(0.04, 0.015),
@@ -110,7 +121,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
             );
           },
           child: KeyedSubtree(
-            key: ValueKey<int>(_index),
+            key: ValueKey<String>('$_index-$_moduleGen'),
             child: _pageFor(_index),
           ),
         ),

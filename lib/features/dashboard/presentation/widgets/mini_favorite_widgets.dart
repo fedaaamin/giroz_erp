@@ -6,7 +6,7 @@ import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/crm/domain/entities/crm_analytics.dart';
 import 'package:giroz_erp/features/dashboard/domain/entities/dashboard_metrics.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/charts/doughnut_chart.dart';
-import 'package:giroz_erp/features/dashboard/presentation/widgets/charts/line_chart_painter.dart';
+
 import 'package:giroz_erp/features/dashboard/presentation/widgets/widget_menu_bottom_sheet.dart';
 import 'package:giroz_erp/features/settings/domain/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
@@ -41,28 +41,8 @@ class MiniFavoriteWidgetCard extends StatelessWidget {
 
   Widget _body(BuildContext context, AppLocalizations l10n) {
     return switch (type) {
-      DashboardWidgetType.salesCards => _SalesCardsMini(metrics: metrics),
-      DashboardWidgetType.quotations => _StatMini(
-          title: l10n.quotations,
-          value: '128',
-          subtitle: '+12%',
-          icon: Icons.request_quote_outlined,
-          accent: AppColors.secondary,
-        ),
-      DashboardWidgetType.salesOrders => _StatMini(
-          title: l10n.widgetSalesOrders,
-          value: '86',
-          subtitle: '+5%',
-          icon: Icons.shopping_bag_outlined,
-          accent: const Color(0xFF2170E4),
-        ),
-      DashboardWidgetType.deliveries => _StatMini(
-          title: l10n.deliveries,
-          value: '64',
-          subtitle: '92%',
-          icon: Icons.local_shipping_outlined,
-          accent: AppColors.accentGreen,
-        ),
+
+
       DashboardWidgetType.salesNetPerformance => _StatMini(
           title: l10n.netPerformanceOverview,
           value: '3.14M',
@@ -204,56 +184,7 @@ class _CardShell extends StatelessWidget {
   }
 }
 
-class _SalesCardsMini extends StatelessWidget {
-  const _SalesCardsMini({required this.metrics});
 
-  final DashboardMetrics metrics;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-
-    return _CardShell(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            dashboardWidgetLabel(context, DashboardWidgetType.salesCards),
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '\$${(metrics.totalSales / 1000).toStringAsFixed(1)}k',
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-          ),
-          Text(
-            '+${metrics.salesGrowthPercent.toStringAsFixed(0)}% ${l10n.totalSales}',
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: AppColors.accentGreen,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: CustomPaint(
-              painter: LineChartPainter(
-                values: metrics.salesTrend,
-                lineColor: AppColors.secondary,
-                fillColor: AppColors.secondary.withValues(alpha: 0.12),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 class _StatMini extends StatelessWidget {
   const _StatMini({

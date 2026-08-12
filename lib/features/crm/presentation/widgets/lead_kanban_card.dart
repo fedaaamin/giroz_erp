@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead.dart';
+import 'package:giroz_erp/features/crm/domain/entities/lead_stage.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 class LeadKanbanCard extends StatelessWidget {
@@ -11,6 +13,10 @@ class LeadKanbanCard extends StatelessWidget {
     required this.onDragStarted,
     required this.onDragEnded,
     required this.onDragUpdate,
+    this.onEdit,
+    this.onDelete,
+    this.customerLifetimeTotal = 0,
+    this.customerLeadCount = 0,
   });
 
   final Lead lead;
@@ -18,13 +24,24 @@ class LeadKanbanCard extends StatelessWidget {
   final VoidCallback onDragStarted;
   final VoidCallback onDragEnded;
   final ValueChanged<Offset> onDragUpdate;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
+  final double customerLifetimeTotal;
+  final int customerLeadCount;
 
   @override
   Widget build(BuildContext context) {
     // Separate instances required — one Widget cannot be child + feedback
     // + childWhenDragging at the same time (content goes blank).
     if (lead.stage.isTerminal) {
-      return _LeadCardBody(lead: lead, onTap: onTap);
+      return _LeadCardBody(
+        lead: lead,
+        onTap: onTap,
+        onEdit: onEdit,
+        onDelete: onDelete,
+        customerLifetimeTotal: customerLifetimeTotal,
+        customerLeadCount: customerLeadCount,
+      );
     }
 
     return LongPressDraggable<Lead>(
@@ -38,29 +55,65 @@ class LeadKanbanCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         child: SizedBox(
           width: MediaQuery.sizeOf(context).width * 0.72,
-          child: _LeadCardBody(lead: lead),
+          child: _LeadCardBody(
+            lead: lead,
+            customerLifetimeTotal: customerLifetimeTotal,
+            customerLeadCount: customerLeadCount,
+          ),
         ),
       ),
       childWhenDragging: Opacity(
         opacity: 0.35,
-        child: _LeadCardBody(lead: lead),
+        child: _LeadCardBody(
+          lead: lead,
+          customerLifetimeTotal: customerLifetimeTotal,
+          customerLeadCount: customerLeadCount,
+        ),
       ),
-      child: _LeadCardBody(lead: lead, onTap: onTap),
+      child: _LeadCardBody(
+        lead: lead,
+        onTap: onTap,
+        onEdit: onEdit,
+        onDelete: onDelete,
+        customerLifetimeTotal: customerLifetimeTotal,
+        customerLeadCount: customerLeadCount,
+      ),
     );
   }
 }
 
 class _LeadCardBody extends StatelessWidget {
-  const _LeadCardBody({required this.lead, this.onTap});
+  const _LeadCardBody({
+    required this.lead,
+    this.onTap,
+    this.onEdit,
+    this.onDelete,
+    this.customerLifetimeTotal = 0,
+    this.customerLeadCount = 0,
+  });
 
   final Lead lead;
   final VoidCallback? onTap;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
+  final double customerLifetimeTotal;
+  final int customerLeadCount;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final valueLabel = NumberFormat('#,###', 'en').format(lead.value.round());
+    final lifetimeLabel = NumberFormat.currency(
+      locale: 'en_US',
+      symbol: '',
+      decimalDigits: 0,
+    ).format(customerLifetimeTotal).trim();
+    final showActions =
+        lead.stage.canEditOrDelete && (onEdit != null || onDelete != null);
+    final showCustomerLifetime = lead.stage.isTerminal;
+    final isWin = lead.stage == LeadStage.closedWon;
 
     return Material(
       color: isDark ? scheme.surfaceContainerLow : Colors.white,
@@ -188,6 +241,69 @@ class _LeadCardBody extends StatelessWidget {
                         color: scheme.onSurface,
                       ),
                     ),
+                    if (showCustomerLifetime) ...[
+                      const SizedBox(height: 10),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                        decoration: BoxDecoration(
+                          color: isWin
+                              ? Colors.green.withValues(alpha: 0.09)
+                              : AppColors.danger.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: isWin
+                                ? Colors.green.withValues(alpha: 0.35)
+                                : AppColors.danger.withValues(alpha: 0.28),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Total Customer Amount',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: isWin ? Colors.green.shade700 : AppColors.danger,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '$lifetimeLabel EGP',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: isWin ? Colors.green.shade800 : AppColors.danger,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isWin
+                                    ? Colors.green.withValues(alpha: 0.15)
+                                    : scheme.surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(99),
+                              ),
+                              child: Text(
+                                '$customerLeadCount Leads Total',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: isWin
+                                      ? Colors.green.shade800
+                                      : scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     Row(
                       children: List.generate(3, (i) {
@@ -203,6 +319,52 @@ class _LeadCardBody extends StatelessWidget {
                         );
                       }),
                     ),
+                    if (showActions) ...[
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          if (onEdit != null)
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: onEdit,
+                                icon: const Icon(Icons.edit_outlined, size: 16),
+                                label: Text(l10n.edit),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: AppColors.secondary,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          if (onEdit != null && onDelete != null)
+                            const SizedBox(width: 8),
+                          if (onDelete != null)
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: onDelete,
+                                icon: const Icon(
+                                  Icons.delete_outline_rounded,
+                                  size: 16,
+                                ),
+                                label: Text(l10n.delete),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: AppColors.danger,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),

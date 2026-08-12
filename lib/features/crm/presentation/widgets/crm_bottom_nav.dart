@@ -21,8 +21,7 @@ class CrmBottomNav extends StatelessWidget {
     final items = <(IconData, String)>[
       (Icons.grid_view_rounded, l10n.dashboard),
       (Icons.groups_outlined, l10n.crm),
-      (Icons.report_problem_outlined, l10n.crmNavReasons),
-      (Icons.dynamic_feed_outlined, l10n.crmNavStages),
+      (Icons.person_off_outlined, l10n.crmNavDeletedLeads),
       (Icons.confirmation_number_outlined, l10n.crmNavTickets),
       (Icons.rate_review_outlined, l10n.crmNavFeedback),
     ];
@@ -30,7 +29,7 @@ class CrmBottomNav extends StatelessWidget {
     return Material(
       color: isDark
           ? scheme.surface.withValues(alpha: 0.92)
-          : Colors.white.withValues(alpha: 0.8),
+          : AppColors.glassLight,
       elevation: 0,
       child: Container(
         decoration: BoxDecoration(

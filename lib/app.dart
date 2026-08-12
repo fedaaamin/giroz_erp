@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:giroz_erp/core/constants/app_assets.dart';
 import 'package:giroz_erp/core/settings/app_settings_cubit.dart';
 import 'package:giroz_erp/core/settings/app_settings_state.dart';
+import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/core/theme/app_theme.dart';
 import 'package:giroz_erp/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:giroz_erp/features/auth/presentation/cubit/auth_state.dart';
 import 'package:giroz_erp/features/auth/presentation/pages/login_page.dart';
 import 'package:giroz_erp/features/home/presentation/pages/home_shell_page.dart';
-import 'package:giroz_erp/features/settings/cubit/preferences_cubit.dart';
+import 'package:giroz_erp/features/settings/presentation/cubit/preferences_cubit.dart';
 import 'package:giroz_erp/injection_container.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
@@ -94,18 +96,32 @@ class _SessionRestoreView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final bg = AppColors.logoBackground(brightness);
+    final indicatorColor = brightness == Brightness.dark
+        ? Colors.white70
+        : AppColors.secondary;
+
     return Scaffold(
+      backgroundColor: bg,
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: 16),
-            Text(
-              'Giroz ERP',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+            Image.asset(
+              AppAssets.logoForBrightness(brightness),
+              width: 160,
+              height: 160,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(height: 40),
+            SizedBox(
+              width: 28,
+              height: 28,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: indicatorColor,
+              ),
             ),
           ],
         ),

@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:giroz_erp/features/crm/domain/entities/crm_analytics.dart';
+import 'package:giroz_erp/features/crm/domain/entities/deleted_lead.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead_advanced_filters.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead_stage.dart';
@@ -14,6 +15,8 @@ class CrmState extends Equatable {
     this.bottomNavIndex = 0,
     this.leads = const [],
     this.leadsLoading = false,
+    this.deletedLeads = const [],
+    this.customDeletionReasons = const [],
     this.stageFilter,
     this.advancedFilters = LeadAdvancedFilters.empty,
     this.draggingLeadId,
@@ -27,6 +30,8 @@ class CrmState extends Equatable {
   final int bottomNavIndex;
   final List<Lead> leads;
   final bool leadsLoading;
+  final List<DeletedLead> deletedLeads;
+  final List<String> customDeletionReasons;
   final LeadStage? stageFilter;
   final LeadAdvancedFilters advancedFilters;
   final String? draggingLeadId;
@@ -71,6 +76,8 @@ class CrmState extends Equatable {
     int? bottomNavIndex,
     List<Lead>? leads,
     bool? leadsLoading,
+    List<DeletedLead>? deletedLeads,
+    List<String>? customDeletionReasons,
     LeadStage? stageFilter,
     LeadAdvancedFilters? advancedFilters,
     String? draggingLeadId,
@@ -89,6 +96,9 @@ class CrmState extends Equatable {
       bottomNavIndex: bottomNavIndex ?? this.bottomNavIndex,
       leads: leads ?? this.leads,
       leadsLoading: leadsLoading ?? this.leadsLoading,
+      deletedLeads: deletedLeads ?? this.deletedLeads,
+      customDeletionReasons:
+          customDeletionReasons ?? this.customDeletionReasons,
       stageFilter:
           clearStageFilter ? null : (stageFilter ?? this.stageFilter),
       advancedFilters: clearAdvancedFilters
@@ -111,6 +121,8 @@ class CrmState extends Equatable {
         bottomNavIndex,
         leads,
         leadsLoading,
+        deletedLeads,
+        customDeletionReasons,
         stageFilter,
         advancedFilters,
         draggingLeadId,
@@ -129,6 +141,9 @@ class StageMovePayload {
     this.lossReason,
     this.freezeConfirmed = false,
     this.skipConfirmed = false,
+    this.negotiateConfirmed = false,
+    this.closedWonSalesOrderConfirmed = false,
+    this.openQuotationForm = false,
   });
 
   final String? quotationNumber;
@@ -139,4 +154,36 @@ class StageMovePayload {
   final LeadLossReason? lossReason;
   final bool freezeConfirmed;
   final bool skipConfirmed;
+  final bool negotiateConfirmed;
+  final bool closedWonSalesOrderConfirmed;
+  final bool openQuotationForm;
+
+  StageMovePayload copyWith({
+    String? quotationNumber,
+    double? estimatedValue,
+    double? finalDealValue,
+    DateTime? closeDate,
+    String? feedbackNotes,
+    LeadLossReason? lossReason,
+    bool? freezeConfirmed,
+    bool? skipConfirmed,
+    bool? negotiateConfirmed,
+    bool? closedWonSalesOrderConfirmed,
+    bool? openQuotationForm,
+  }) {
+    return StageMovePayload(
+      quotationNumber: quotationNumber ?? this.quotationNumber,
+      estimatedValue: estimatedValue ?? this.estimatedValue,
+      finalDealValue: finalDealValue ?? this.finalDealValue,
+      closeDate: closeDate ?? this.closeDate,
+      feedbackNotes: feedbackNotes ?? this.feedbackNotes,
+      lossReason: lossReason ?? this.lossReason,
+      freezeConfirmed: freezeConfirmed ?? this.freezeConfirmed,
+      skipConfirmed: skipConfirmed ?? this.skipConfirmed,
+      negotiateConfirmed: negotiateConfirmed ?? this.negotiateConfirmed,
+      closedWonSalesOrderConfirmed:
+          closedWonSalesOrderConfirmed ?? this.closedWonSalesOrderConfirmed,
+      openQuotationForm: openQuotationForm ?? this.openQuotationForm,
+    );
+  }
 }
