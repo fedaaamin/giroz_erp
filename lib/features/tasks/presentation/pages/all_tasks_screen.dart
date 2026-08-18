@@ -4,16 +4,26 @@ import 'package:giroz_erp/features/tasks/domain/entities/board_task.dart';
 import 'package:giroz_erp/features/tasks/presentation/pages/task_details_page.dart';
 import 'package:giroz_erp/features/tasks/presentation/widgets/task_board_card.dart';
 
+enum TaskQuickAction { edit, changeStatus, assignUsers, delete }
+
 /// Filtered list view — horizontal status chips + compact task rows.
 class AllTasksScreen extends StatefulWidget {
   const AllTasksScreen({
     super.key,
     required this.tasks,
     this.onAdd,
+    this.onEdit,
+    this.onChangeStatus,
+    this.onAssignUsers,
+    this.onDelete,
   });
 
   final List<BoardTask> tasks;
   final VoidCallback? onAdd;
+  final ValueChanged<BoardTask>? onEdit;
+  final ValueChanged<BoardTask>? onChangeStatus;
+  final ValueChanged<BoardTask>? onAssignUsers;
+  final ValueChanged<BoardTask>? onDelete;
 
   @override
   State<AllTasksScreen> createState() => _AllTasksScreenState();
@@ -35,9 +45,18 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
     return widget.tasks.where((t) => t.status == _filter).toList();
   }
 
-  String get _sectionTitle {
-    if (_filter == null) return 'All Tasks';
-    return TaskBoardCard.statusLabel(_filter!);
+  String _statusLabel(TaskBoardStatus status, bool isAr) {
+    return switch (status) {
+      TaskBoardStatus.todo => isAr ? 'للقيام' : 'To Do',
+      TaskBoardStatus.inProgress => isAr ? 'قيد التنفيذ' : 'In Progress',
+      TaskBoardStatus.pending => isAr ? 'معلق' : 'Pending',
+      TaskBoardStatus.complete => isAr ? 'مكتمل' : 'Complete',
+    };
+  }
+
+  String _sectionTitle(bool isAr) {
+    if (_filter == null) return isAr ? 'كل المهام' : 'All Tasks';
+    return _statusLabel(_filter!, isAr);
   }
 
   IconData get _sectionIcon {
@@ -53,17 +72,31 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
     );
   }
 
+  void _onQuickAction(BoardTask task, TaskQuickAction action) {
+    switch (action) {
+      case TaskQuickAction.edit:
+        widget.onEdit?.call(task);
+      case TaskQuickAction.changeStatus:
+        widget.onChangeStatus?.call(task);
+      case TaskQuickAction.assignUsers:
+        widget.onAssignUsers?.call(task);
+      case TaskQuickAction.delete:
+        widget.onDelete?.call(task);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
     final visible = _visible;
 
     final filters = <(TaskBoardStatus?, String)>[
-      (null, 'All Tasks'),
-      (TaskBoardStatus.inProgress, 'In Progress'),
-      (TaskBoardStatus.pending, 'Pending'),
-      (TaskBoardStatus.todo, 'To Do'),
-      (TaskBoardStatus.complete, 'Complete'),
+      (null, isAr ? 'كل المهام' : 'All Tasks'),
+      (TaskBoardStatus.inProgress, isAr ? 'قيد التنفيذ' : 'In Progress'),
+      (TaskBoardStatus.pending, isAr ? 'معلق' : 'Pending'),
+      (TaskBoardStatus.todo, isAr ? 'للقيام' : 'To Do'),
+      (TaskBoardStatus.complete, isAr ? 'مكتمل' : 'Complete'),
     ];
 
     return Stack(
@@ -74,7 +107,7 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: Text(
-                'FILTER BY STATUS',
+                isAr ? 'تصفية حسب الحالة' : 'FILTER BY STATUS',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -122,7 +155,7 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      _sectionTitle,
+                      _sectionTitle(isAr),
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
@@ -131,7 +164,7 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
                     ),
                   ),
                   Text(
-                    '${visible.length} tasks',
+                    isAr ? '${visible.length} مهام' : '${visible.length} tasks',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -148,7 +181,7 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
               child: visible.isEmpty
                   ? Center(
                       child: Text(
-                        'No tasks',
+                        isAr ? 'لا توجد مهام' : 'No tasks',
                         style: TextStyle(
                           color: Colors.black.withValues(alpha: 0.4),
                           fontStyle: FontStyle.italic,
@@ -169,6 +202,8 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
                         return _AllTaskListCard(
                           task: task,
                           onTap: () => _openDetails(task),
+                          onQuickAction: (action) =>
+                              _onQuickAction(task, action),
                         );
                       },
                     ),
@@ -258,15 +293,21 @@ class _StatusFilterChip extends StatelessWidget {
 }
 
 class _AllTaskListCard extends StatelessWidget {
-  const _AllTaskListCard({required this.task, required this.onTap});
+  const _AllTaskListCard({
+    required this.task,
+    required this.onTap,
+    required this.onQuickAction,
+  });
 
   final BoardTask task;
   final VoidCallback onTap;
+  final ValueChanged<TaskQuickAction> onQuickAction;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final scheme = Theme.of(context).colorScheme;
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
     final urgent = task.priority == 'Urgent' || task.priority == 'High';
 
     return Material(
@@ -278,7 +319,7 @@ class _AllTaskListCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          padding: const EdgeInsets.fromLTRB(14, 8, 4, 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
@@ -296,82 +337,143 @@ class _AllTaskListCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      task.title,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: isDark ? Colors.white : AppColors.onSurface,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4, left: 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        task.title,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: isDark ? Colors.white : AppColors.onSurface,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      task.description,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13,
-                        height: 1.3,
-                        color: isDark
-                            ? Colors.white60
-                            : AppColors.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.calendar_today_rounded,
-                          size: 14,
+                      const SizedBox(height: 4),
+                      Text(
+                        task.description,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.3,
                           color: isDark
-                              ? Colors.white54
+                              ? Colors.white60
                               : AppColors.onSurfaceVariant,
                         ),
-                        const SizedBox(width: 6),
-                        Text(
-                          task.dueDate,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.calendar_today_rounded,
+                            size: 14,
                             color: isDark
                                 ? Colors.white54
                                 : AppColors.onSurfaceVariant,
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                          const SizedBox(width: 6),
+                          Text(
+                            task.dueDate,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: isDark
+                                  ? Colors.white54
+                                  : AppColors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 4),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  if (urgent)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFE4E6),
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                      child: const Text(
-                        'Urgent',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF9F1239),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (urgent)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFE4E6),
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          child: Text(
+                            isAr ? 'عاجل' : 'Urgent',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF9F1239),
+                            ),
+                          ),
                         ),
+                      PopupMenuButton<TaskQuickAction>(
+                        tooltip: isAr ? 'إجراءات سريعة' : 'Quick actions',
+                        padding: EdgeInsets.zero,
+                        icon: Icon(
+                          Icons.more_vert,
+                          color: isDark
+                              ? Colors.white70
+                              : AppColors.onSurfaceVariant,
+                        ),
+                        onSelected: onQuickAction,
+                        itemBuilder: (context) => [
+                          PopupMenuItem(
+                            value: TaskQuickAction.edit,
+                            child: ListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.edit_outlined),
+                              title: Text(isAr ? 'تعديل المهمة' : 'Edit Task'),
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: TaskQuickAction.changeStatus,
+                            child: ListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.swap_horiz_rounded),
+                              title: Text(isAr ? 'تغيير الحالة' : 'Change Status'),
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: TaskQuickAction.assignUsers,
+                            child: ListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.person_add_alt_1_outlined),
+                              title: Text(isAr ? 'تعيين المستخدمين' : 'Assign Users'),
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: TaskQuickAction.delete,
+                            child: ListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              leading: Icon(
+                                Icons.delete_outline,
+                                color: AppColors.danger,
+                              ),
+                              title: Text(
+                                isAr ? 'حذف المهمة' : 'Delete Task',
+                                style: TextStyle(color: AppColors.danger),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    )
-                  else
-                    const SizedBox(height: 22),
-                  const SizedBox(height: 28),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
                   SizedBox(
                     width: 44,
                     height: 28,

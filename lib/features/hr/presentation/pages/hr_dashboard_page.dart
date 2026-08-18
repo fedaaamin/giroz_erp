@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/presentation/widgets/widget_favorite_button.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
+import 'package:giroz_erp/features/settings/domain/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 /// HR Connect dashboard body — app theme cards + interactive filters.
@@ -80,6 +82,7 @@ class _HrDashboardPageState extends State<HrDashboardPage> {
                 value: '\$4.2M',
                 isDark: isDark,
                 scheme: scheme,
+                favoriteType: DashboardWidgetType.payrollSummary,
               ),
             ),
           ],
@@ -90,6 +93,7 @@ class _HrDashboardPageState extends State<HrDashboardPage> {
           subtitle: 'Annualized Salary Breakdown',
           isDark: isDark,
           scheme: scheme,
+          favoriteType: DashboardWidgetType.payrollSummary,
           action: IconButton(
             tooltip: AppLocalizations.of(context).filterOptions,
             onPressed: _openDateRangeFilter,
@@ -103,6 +107,7 @@ class _HrDashboardPageState extends State<HrDashboardPage> {
           subtitle: 'Monthly Tracking Analysis',
           isDark: isDark,
           scheme: scheme,
+          favoriteType: DashboardWidgetType.attendanceGauge,
           action: IconButton(
             tooltip: AppLocalizations.of(context).filter,
             onPressed: _openPayslipFilter,
@@ -148,9 +153,19 @@ class _HrDashboardPageState extends State<HrDashboardPage> {
         ),
         const SizedBox(height: 16),
         _SectionCard(
+          title: 'Leave Requests',
+          subtitle: 'Pending & recent leave activity',
+          isDark: isDark,
+          scheme: scheme,
+          favoriteType: DashboardWidgetType.leaveRequests,
+          child: const _LeaveRequestsPreview(),
+        ),
+        const SizedBox(height: 16),
+        _SectionCard(
           title: 'Employee PaySlips Analysis',
           isDark: isDark,
           scheme: scheme,
+          favoriteType: DashboardWidgetType.payrollSummary,
           action: IconButton(
             tooltip: AppLocalizations.of(context).filter,
             onPressed: _openPayslipFilter,
@@ -833,6 +848,7 @@ class _MetricCard extends StatelessWidget {
     required this.isDark,
     required this.scheme,
     this.badge,
+    this.favoriteType,
   });
 
   final IconData icon;
@@ -841,6 +857,7 @@ class _MetricCard extends StatelessWidget {
   final String? badge;
   final bool isDark;
   final ColorScheme scheme;
+  final DashboardWidgetType? favoriteType;
 
   @override
   Widget build(BuildContext context) {
@@ -880,6 +897,8 @@ class _MetricCard extends StatelessWidget {
                 child: Icon(icon, size: 18, color: AppColors.secondary),
               ),
               const Spacer(),
+              if (favoriteType != null)
+                WidgetFavoriteButton(type: favoriteType!, size: 18),
               if (badge != null)
                 Container(
                   padding:
@@ -949,6 +968,7 @@ class _SectionCard extends StatelessWidget {
     required this.scheme,
     this.subtitle,
     this.action,
+    this.favoriteType,
   });
 
   final String title;
@@ -957,6 +977,7 @@ class _SectionCard extends StatelessWidget {
   final Widget? action;
   final bool isDark;
   final ColorScheme scheme;
+  final DashboardWidgetType? favoriteType;
 
   @override
   Widget build(BuildContext context) {
@@ -1024,6 +1045,8 @@ class _SectionCard extends StatelessWidget {
                   ),
                 ),
               ),
+              if (favoriteType != null)
+                WidgetFavoriteButton(type: favoriteType!, size: 18),
               ?action,
             ],
           ),
@@ -1034,6 +1057,71 @@ class _SectionCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _LeaveRequestsPreview extends StatelessWidget {
+  const _LeaveRequestsPreview();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final items = const [
+      ('Elena Rodriguez', 'Annual', 'Pending'),
+      ('Michael Chen', 'Sick', 'Approved'),
+      ('Sara Ahmed', 'Unpaid', 'Pending'),
+    ];
+
+    return Column(
+      children: [
+        for (final item in items)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    item.$1,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                ),
+                Text(
+                  item.$2,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: item.$3 == 'Pending'
+                        ? AppColors.accentAmber.withValues(alpha: 0.15)
+                        : AppColors.accentGreen.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Text(
+                    item.$3,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: item.$3 == 'Pending'
+                          ? AppColors.accentAmber
+                          : AppColors.accentGreen,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

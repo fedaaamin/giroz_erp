@@ -13,11 +13,13 @@ class WidgetFavoriteButton extends StatelessWidget {
     required this.type,
     this.size = 20,
     this.showSnackBar = true,
+    this.inactiveColor,
   });
 
   final DashboardWidgetType type;
   final double size;
   final bool showSnackBar;
+  final Color? inactiveColor;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +70,8 @@ class WidgetFavoriteButton extends StatelessWidget {
             size: size,
             color: isFavorite
                 ? const Color(0xFFE11D48)
-                : Theme.of(context).colorScheme.onSurfaceVariant,
+                : inactiveColor ??
+                    Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         );
       },

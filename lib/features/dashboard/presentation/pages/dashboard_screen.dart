@@ -115,6 +115,7 @@ class DashboardScreen extends StatelessWidget {
               const WidgetFavoriteButton(
                 type: DashboardWidgetType.projectOverview,
                 size: 22,
+                inactiveColor: Colors.white,
               ),
               const SizedBox(width: 8),
               SizedBox(

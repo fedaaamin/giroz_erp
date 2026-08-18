@@ -75,6 +75,7 @@ class BoardTask {
     String? title,
     String? description,
     String? priority,
+    List<String>? assignees,
   }) {
     return BoardTask(
       id: id,
@@ -85,7 +86,7 @@ class BoardTask {
       dueAt: dueAt ?? this.dueAt,
       priority: priority ?? this.priority,
       progress: progress ?? this.progress,
-      assignees: assignees,
+      assignees: assignees ?? this.assignees,
       subtasks: subtasks ?? this.subtasks,
     );
   }

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/navigation/app_page_route.dart';
+import 'package:giroz_erp/core/presentation/widgets/widget_favorite_button.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/hr/presentation/widgets/hr_module_app_bar.dart';
 import 'package:giroz_erp/features/hr_requests/domain/entities/hr_request.dart';
 import 'package:giroz_erp/features/hr_requests/presentation/widgets/hr_request_card.dart';
 import 'package:giroz_erp/features/profile/presentation/pages/profile_page.dart';
+import 'package:giroz_erp/features/settings/domain/dashboard_widget_type.dart';
 
 class HrRequestsPage extends StatefulWidget {
   const HrRequestsPage({
@@ -339,6 +341,10 @@ class _HrRequestsPageState extends State<HrRequestsPage> {
                           label: 'PENDING',
                           value: '$pending',
                           valueColor: AppColors.onSurface,
+                          trailing: const WidgetFavoriteButton(
+                            type: DashboardWidgetType.leaveRequests,
+                            size: 18,
+                          ),
                         ),
                         const SizedBox(width: 12),
                         _StatChip(
@@ -415,11 +421,13 @@ class _StatChip extends StatelessWidget {
     required this.label,
     required this.value,
     required this.valueColor,
+    this.trailing,
   });
 
   final String label;
   final String value;
   final Color valueColor;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -427,7 +435,7 @@ class _StatChip extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      width: 128,
+      width: trailing == null ? 128 : 156,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isDark ? scheme.surfaceContainerHigh : Colors.white,
@@ -439,14 +447,21 @@ class _StatChip extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.05,
-              color: scheme.onSurfaceVariant,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.05,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              ?trailing,
+            ],
           ),
           const SizedBox(height: 4),
           Text(

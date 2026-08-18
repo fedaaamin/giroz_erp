@@ -52,6 +52,254 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
     });
   }
 
+  void _updateTask(BoardTask task) {
+    setState(() {
+      _tasks = [
+        for (final t in _tasks)
+          if (t.id == task.id) task else t,
+      ];
+    });
+  }
+
+  void _deleteTask(String id) {
+    setState(() {
+      _tasks = _tasks.where((t) => t.id != id).toList(growable: false);
+    });
+  }
+
+  Future<void> _editTask(BoardTask task) async {
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final title = TextEditingController(text: task.title);
+    final desc = TextEditingController(text: task.description);
+    final updated = await showModalBottomSheet<BoardTask>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        final inset = MediaQuery.viewInsetsOf(ctx).bottom;
+        return Padding(
+          padding: EdgeInsets.only(bottom: inset),
+          child: Material(
+            color: Theme.of(ctx).colorScheme.surfaceContainerLowest,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    isAr ? 'تعديل المهمة' : 'Edit Task',
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: title,
+                    decoration: InputDecoration(
+                      labelText: isAr ? 'العنوان' : 'Title',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: desc,
+                    decoration: InputDecoration(
+                      labelText: isAr ? 'الوصف' : 'Description',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: () {
+                        final t = title.text.trim();
+                        if (t.isEmpty) return;
+                        Navigator.pop(
+                          ctx,
+                          task.copyWith(
+                            title: t,
+                            description: desc.text.trim().isEmpty
+                                ? task.description
+                                : desc.text.trim(),
+                          ),
+                        );
+                      },
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.secondary,
+                      ),
+                      child: Text(isAr ? 'حفظ' : 'Save'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    Future<void>.delayed(const Duration(milliseconds: 350), () {
+      title.dispose();
+      desc.dispose();
+    });
+    if (updated == null || !mounted) return;
+    _updateTask(updated);
+    _snack(isAr ? 'تم تحديث المهمة' : 'Task updated');
+  }
+
+  Future<void> _changeTaskStatus(BoardTask task) async {
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final next = await showModalBottomSheet<TaskBoardStatus>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        final statuses = TaskBoardStatus.values;
+        return Material(
+          color: Theme.of(ctx).colorScheme.surfaceContainerLowest,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    isAr ? 'تغيير الحالة' : 'Change Status',
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 8),
+                  for (final status in statuses)
+                    ListTile(
+                      leading: Icon(
+                        TaskBoardCard.statusIcon(status),
+                        color: TaskBoardCard.statusColor(status),
+                      ),
+                      title: Text(TaskBoardCard.statusLabel(status)),
+                      trailing: task.status == status
+                          ? const Icon(Icons.check_rounded,
+                              color: AppColors.secondary)
+                          : null,
+                      onTap: () => Navigator.pop(ctx, status),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    if (next == null || !mounted) return;
+    _setStatus(task.id, next);
+    _snack(
+      isAr
+          ? 'تم النقل إلى ${TaskBoardCard.statusLabel(next)}'
+          : 'Moved to ${TaskBoardCard.statusLabel(next)}',
+    );
+  }
+
+  Future<void> _assignUsers(BoardTask task) async {
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    const pool = ['A', 'Y', 'SJ', 'MC', 'AR', 'DM'];
+    var selected = Set<String>.from(task.assignees);
+    final result = await showModalBottomSheet<List<String>>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setModal) {
+            return Material(
+              color: Theme.of(ctx).colorScheme.surfaceContainerLowest,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(20)),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        isAr ? 'تعيين المستخدمين' : 'Assign Users',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final user in pool)
+                            FilterChip(
+                              label: Text(user),
+                              selected: selected.contains(user),
+                              onSelected: (v) {
+                                setModal(() {
+                                  if (v) {
+                                    selected.add(user);
+                                  } else {
+                                    selected.remove(user);
+                                  }
+                                });
+                              },
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        onPressed: () =>
+                            Navigator.pop(ctx, selected.toList(growable: false)),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.secondary,
+                        ),
+                        child: Text(isAr ? 'حفظ' : 'Save'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+    if (result == null || !mounted) return;
+    _updateTask(task.copyWith(assignees: result));
+    _snack(isAr ? 'تم تحديث المعيّنين' : 'Assignees updated');
+  }
+
+  Future<void> _confirmDeleteTask(BoardTask task) async {
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(isAr ? 'حذف المهمة' : 'Delete Task'),
+        content: Text(
+          isAr
+              ? 'حذف "${task.title}"؟ لا يمكن التراجع.'
+              : 'Delete "${task.title}"? This cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(isAr ? 'إلغاء' : 'Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+            child: Text(isAr ? 'حذف' : 'Delete'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    _deleteTask(task.id);
+    _snack(isAr ? 'تم حذف المهمة' : 'Task deleted');
+  }
+
   void _snack(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating),
@@ -556,6 +804,10 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                 _ => AllTasksScreen(
                     tasks: _tasks,
                     onAdd: _addTask,
+                    onEdit: _editTask,
+                    onChangeStatus: _changeTaskStatus,
+                    onAssignUsers: _assignUsers,
+                    onDelete: _confirmDeleteTask,
                   ),
               },
             ),

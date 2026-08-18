@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class TaskBottomNav extends StatelessWidget {
   const TaskBottomNav({
@@ -17,16 +18,29 @@ class TaskBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
 
     final items = <(IconData, IconData, String)>[
-      (Icons.view_list_outlined, Icons.view_list_rounded, 'All Tasks'),
-      (Icons.view_kanban_outlined, Icons.view_kanban_rounded, 'Kanban'),
+      (
+        Icons.view_list_outlined,
+        Icons.view_list_rounded,
+        isAr ? 'كل المهام' : 'All Tasks',
+      ),
+      (
+        Icons.view_kanban_outlined,
+        Icons.view_kanban_rounded,
+        isAr ? 'كانبان' : 'Kanban',
+      ),
       (
         Icons.calendar_today_outlined,
         Icons.calendar_today_rounded,
-        'Calendar',
+        isAr ? 'التقويم' : 'Calendar',
       ),
-      (Icons.dashboard_outlined, Icons.dashboard_rounded, 'Dashboard'),
+      (
+        Icons.dashboard_outlined,
+        Icons.dashboard_rounded,
+        AppLocalizations.of(context).dashboard,
+      ),
     ];
 
     return ClipRect(
