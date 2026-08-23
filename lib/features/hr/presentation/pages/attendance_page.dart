@@ -309,7 +309,7 @@ class _AttendanceFilterSheetState extends State<_AttendanceFilterSheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Filter Logs',
+                      l10n.filterLogs,
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
@@ -337,7 +337,7 @@ class _AttendanceFilterSheetState extends State<_AttendanceFilterSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'From Date',
+                          l10n.fromDate,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -351,7 +351,7 @@ class _AttendanceFilterSheetState extends State<_AttendanceFilterSheet> {
                           child: InputDecorator(
                             decoration: _deco(scheme, isDark),
                             child: Text(
-                              _from == null ? 'Select date' : dateFmt.format(_from!),
+                              _from == null ? l10n.selectDate : dateFmt.format(_from!),
                             ),
                           ),
                         ),
@@ -364,7 +364,7 @@ class _AttendanceFilterSheetState extends State<_AttendanceFilterSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'To Date',
+                          l10n.toDate,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -378,7 +378,7 @@ class _AttendanceFilterSheetState extends State<_AttendanceFilterSheet> {
                           child: InputDecorator(
                             decoration: _deco(scheme, isDark),
                             child: Text(
-                              _to == null ? 'Select date' : dateFmt.format(_to!),
+                              _to == null ? l10n.selectDate : dateFmt.format(_to!),
                             ),
                           ),
                         ),
@@ -389,7 +389,7 @@ class _AttendanceFilterSheetState extends State<_AttendanceFilterSheet> {
               ),
               const SizedBox(height: 14),
               Text(
-                'Employee',
+                l10n.employee,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -400,7 +400,7 @@ class _AttendanceFilterSheetState extends State<_AttendanceFilterSheet> {
               TextField(
                 controller: _employee,
                 decoration: _deco(scheme, isDark).copyWith(
-                  hintText: 'Search employee name...',
+                  hintText: l10n.searchEmployeeName,
                   prefixIcon: Icon(
                     Icons.person_search_rounded,
                     color: scheme.onSurfaceVariant,
@@ -409,7 +409,7 @@ class _AttendanceFilterSheetState extends State<_AttendanceFilterSheet> {
               ),
               const SizedBox(height: 14),
               Text(
-                'Department',
+                l10n.department,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -420,11 +420,11 @@ class _AttendanceFilterSheetState extends State<_AttendanceFilterSheet> {
               DropdownButtonFormField<String>(
                 initialValue: _department,
                 decoration: _deco(scheme, isDark),
-                hint: const Text('All Departments'),
+                hint: Text(l10n.allDepartments),
                 items: [
-                  const DropdownMenuItem<String>(
+                  DropdownMenuItem<String>(
                     value: null,
-                    child: Text('All Departments'),
+                    child: Text(l10n.allDepartments),
                   ),
                   for (final d in AttendanceCubit.departments)
                     DropdownMenuItem(value: d, child: Text(d)),

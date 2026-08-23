@@ -389,18 +389,9 @@ String quickActionLabel(BuildContext context, QuickActionType type) {
     QuickActionType.attendance => l10n.attendance,
     QuickActionType.kpi => l10n.payroll,
     QuickActionType.hrRequests => l10n.leaveRequests,
-    QuickActionType.allTasks =>
-      Localizations.localeOf(context).languageCode == 'ar'
-          ? 'كل المهام'
-          : 'All Tasks',
-    QuickActionType.kanban =>
-      Localizations.localeOf(context).languageCode == 'ar'
-          ? 'كانبان'
-          : 'Kanban',
-    QuickActionType.calendar =>
-      Localizations.localeOf(context).languageCode == 'ar'
-          ? 'التقويم'
-          : 'Calendar',
+    QuickActionType.allTasks => l10n.allTasks,
+    QuickActionType.kanban => l10n.kanban,
+    QuickActionType.calendar => l10n.calendarTitle,
     QuickActionType.taskDashboard => l10n.dashboard,
     QuickActionType.newTask => l10n.newTask,
   };

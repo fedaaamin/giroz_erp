@@ -147,7 +147,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rejected => 'Rejected';
 
   @override
-  String get completed => 'Completed';
+  String get completed => 'COMPLETED';
 
   @override
   String get cancelled => 'Cancelled';
@@ -1794,4 +1794,643 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pickupAddress => 'Pickup Address';
+
+  @override
+  String get allTasks => 'All Tasks';
+
+  @override
+  String get kanban => 'Kanban';
+
+  @override
+  String get calendarTitle => 'Calendar';
+
+  @override
+  String get filterByStatus => 'FILTER BY STATUS';
+
+  @override
+  String get noTasks => 'No tasks';
+
+  @override
+  String get noTasksFound => 'No tasks found';
+
+  @override
+  String tasksCount(int count) {
+    return '$count tasks';
+  }
+
+  @override
+  String get editTask => 'Edit Task';
+
+  @override
+  String get changeStatus => 'Change Status';
+
+  @override
+  String get assignUsers => 'Assign Users';
+
+  @override
+  String get deleteTask => 'Delete Task';
+
+  @override
+  String deleteTaskConfirm(String title) {
+    return 'Delete \"$title\"? This cannot be undone.';
+  }
+
+  @override
+  String get taskUpdated => 'Task updated';
+
+  @override
+  String get assigneesUpdated => 'Assignees updated';
+
+  @override
+  String get taskDeleted => 'Task deleted';
+
+  @override
+  String get searchTasks => 'Search tasks…';
+
+  @override
+  String get quickActionsTooltip => 'Quick actions';
+
+  @override
+  String get urgent => 'Urgent';
+
+  @override
+  String get taskManagement => 'Task Management';
+
+  @override
+  String get titleLabel => 'Title';
+
+  @override
+  String get descriptionLabel => 'Description';
+
+  @override
+  String get searchCleared => 'Cleared';
+
+  @override
+  String searchQuery(String query) {
+    return 'Search: $query';
+  }
+
+  @override
+  String movedToStatus(String status) {
+    return 'Moved to $status';
+  }
+
+  @override
+  String get statusTodo => 'To Do';
+
+  @override
+  String get statusComplete => 'Complete';
+
+  @override
+  String get statusDone => 'Done';
+
+  @override
+  String subtasksLabel(int count) {
+    return 'Sub-tasks: $count';
+  }
+
+  @override
+  String get projectPulse => 'PROJECT PULSE';
+
+  @override
+  String get totalTasks => 'TOTAL TASKS';
+
+  @override
+  String get activeLabel => 'Active';
+
+  @override
+  String get priority => 'Priority';
+
+  @override
+  String get taskBreakdown => 'TASK BREAKDOWN';
+
+  @override
+  String get priorityFocus => 'PRIORITY FOCUS';
+
+  @override
+  String get urgentPriority => 'URGENT PRIORITY';
+
+  @override
+  String get noUrgentTasks => 'No urgent tasks';
+
+  @override
+  String duePrefix(String date) {
+    return 'Due: $date';
+  }
+
+  @override
+  String tasksCompletedOf(int done, int total) {
+    return '$done of $total tasks completed';
+  }
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String actionNeeded(int count) {
+    return '$count Action Needed';
+  }
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get searchEmployeeName => 'Search employee name...';
+
+  @override
+  String get department => 'Department';
+
+  @override
+  String get position => 'Position';
+
+  @override
+  String get contractType => 'Contract Type';
+
+  @override
+  String get showTerminatedEmployees => 'Show terminated employees';
+
+  @override
+  String get newEmployee => 'New Employee';
+
+  @override
+  String get addEmployee => 'Add Employee';
+
+  @override
+  String get chooseDepartment => 'Choose Department';
+
+  @override
+  String get choosePosition => 'Choose Position';
+
+  @override
+  String get roleDesignation => 'Role/Designation';
+
+  @override
+  String get inactive => 'Inactive';
+
+  @override
+  String get filterLogs => 'Filter Logs';
+
+  @override
+  String get selectDate => 'Select date';
+
+  @override
+  String get allDepartments => 'All Departments';
+
+  @override
+  String get fromDate => 'From Date';
+
+  @override
+  String get toDate => 'To Date';
+
+  @override
+  String get employee => 'Employee';
+
+  @override
+  String get message => 'Message';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String get subject => 'Subject';
+
+  @override
+  String get editPersonalDetails => 'Edit Personal Details';
+
+  @override
+  String get dateOfBirth => 'Date of Birth';
+
+  @override
+  String get personalDetailsSaved => 'Personal details saved';
+
+  @override
+  String get remainingBalance => 'Remaining Balance';
+
+  @override
+  String get totalLeaveTaken => 'Total Leave Taken';
+
+  @override
+  String get employmentInfo => 'Employment Info';
+
+  @override
+  String get employmentType => 'Employment Type';
+
+  @override
+  String get probationStatus => 'Probation Status';
+
+  @override
+  String get reportingManager => 'Reporting Manager';
+
+  @override
+  String get documents => 'Documents';
+
+  @override
+  String get uploadNew => 'Upload New';
+
+  @override
+  String get exportCv => 'Export CV';
+
+  @override
+  String get joinDate => 'Join Date';
+
+  @override
+  String get location => 'Location';
+
+  @override
+  String get roleHistory => 'Role History';
+
+  @override
+  String get period => 'Period';
+
+  @override
+  String get type => 'Type';
+
+  @override
+  String get reviewDetails => 'REVIEW DETAILS';
+
+  @override
+  String get viewReceipt => 'VIEW RECEIPT';
+
+  @override
+  String get archive => 'ARCHIVE';
+
+  @override
+  String get hrRequestsTitle => 'HR Requests';
+
+  @override
+  String get searchRequests => 'Search Requests';
+
+  @override
+  String get searchRequestsHint => 'Name, type, or code…';
+
+  @override
+  String get newRequest => 'New Request';
+
+  @override
+  String get employeeName => 'Employee name';
+
+  @override
+  String get requestType => 'Request type';
+
+  @override
+  String get submitRequest => 'Submit Request';
+
+  @override
+  String get requestSubmitted => 'Request submitted';
+
+  @override
+  String get noRequestsFound => 'No requests found';
+
+  @override
+  String get openMail => 'Open mail';
+
+  @override
+  String get openCall => 'Open call';
+
+  @override
+  String get archived => 'Archived';
+
+  @override
+  String get kpiDetails => 'KPI Details';
+
+  @override
+  String get metricBreakdown => 'Metric Breakdown';
+
+  @override
+  String get noKpisFound => 'No KPIs found';
+
+  @override
+  String get searchAndFilter => 'Search & Filter';
+
+  @override
+  String get searchByDateOrStatus => 'Search by date or status...';
+
+  @override
+  String get pendingManager => 'Pending Manager';
+
+  @override
+  String get pendingEmployee => 'Pending Employee';
+
+  @override
+  String get newestFirst => 'Newest First';
+
+  @override
+  String get oldestFirst => 'Oldest First';
+
+  @override
+  String get addNewKpi => 'Add New KPI';
+
+  @override
+  String get targetType => 'Target Type';
+
+  @override
+  String get targetValue => 'Target Value';
+
+  @override
+  String get enterValue => 'Enter value';
+
+  @override
+  String get enterKpiDescription => 'Enter KPI description...';
+
+  @override
+  String get saveKpi => 'Save KPI';
+
+  @override
+  String get overallGoal => 'OVERALL GOAL';
+
+  @override
+  String get targetScore => 'TARGET SCORE';
+
+  @override
+  String get currentScore => 'CURRENT SCORE';
+
+  @override
+  String get totalVolume => 'Total Volume';
+
+  @override
+  String get reviewer => 'Reviewer';
+
+  @override
+  String get yesterday => 'YESTERDAY';
+
+  @override
+  String get pendingReview => 'Pending Review';
+
+  @override
+  String get sortBy => 'Sort By';
+
+  @override
+  String get applyFilters => 'Apply Filters';
+
+  @override
+  String get phoneNumber => 'Phone Number';
+
+  @override
+  String get taskDetails => 'Task Details';
+
+  @override
+  String get chooseTaskPriority => 'Choose Task Priority';
+
+  @override
+  String get changesSaved => 'Changes saved';
+
+  @override
+  String get duplicate => 'Duplicate';
+
+  @override
+  String get commentSubmitted => 'Comment submitted';
+
+  @override
+  String get taskCreatedLogSuffix => 'created this task';
+
+  @override
+  String get taskStatusUpdatedTo => 'updated status to';
+
+  @override
+  String get low => 'Low';
+
+  @override
+  String get medium => 'Medium';
+
+  @override
+  String get high => 'High';
+
+  @override
+  String get required => 'Required';
+
+  @override
+  String get dueDate => 'Due Date';
+
+  @override
+  String get endDate => 'End Date';
+
+  @override
+  String get submit => 'Submit';
+
+  @override
+  String get attachments => 'Attachments';
+
+  @override
+  String get manager => 'Manager';
+
+  @override
+  String get kpi => 'KPI';
+
+  @override
+  String get days => 'Days';
+
+  @override
+  String get annual => 'Annual';
+
+  @override
+  String get sick => 'Sick';
+
+  @override
+  String get unpaid => 'Unpaid';
+
+  @override
+  String get trackTime => 'Track Time';
+
+  @override
+  String get timeEstimate => 'Time Estimate';
+
+  @override
+  String get assignedTo => 'Assigned To';
+
+  @override
+  String usersAssigned(int count) {
+    return '$count Users assigned';
+  }
+
+  @override
+  String get image => 'Image';
+
+  @override
+  String get noFileChosen => 'No file chosen';
+
+  @override
+  String get chooseFile => 'Choose File';
+
+  @override
+  String get taskStatus => 'Task Status';
+
+  @override
+  String get taskPriority => 'Task Priority';
+
+  @override
+  String get addDescription => 'Add a description...';
+
+  @override
+  String get noSubtasks => 'No subtasks';
+
+  @override
+  String get historyAndActivity => 'History & Activity';
+
+  @override
+  String get addedAComment => ' added a comment';
+
+  @override
+  String get kpiStatusChangedTo => 'KPI status changed to ';
+
+  @override
+  String get updatedStatusTo => ' updated status to ';
+
+  @override
+  String get openRequests => 'open requests';
+
+  @override
+  String atRiskCount(int count) {
+    return '$count at risk';
+  }
+
+  @override
+  String projectOverviewDetail(int active, int hold, int done) {
+    return 'Active: $active  ·  On hold: $hold  ·  Done: $done';
+  }
+
+  @override
+  String payrollSummaryDetail(String paid, String pending) {
+    return 'Paid: $paid  ·  Pending: $pending';
+  }
+
+  @override
+  String leaveRequestsDetail(int pending, int approved) {
+    return 'Pending: $pending  ·  Approved this month: $approved';
+  }
+
+  @override
+  String messageTo(String email) {
+    return 'Message to $email';
+  }
+
+  @override
+  String messageSentTo(String email) {
+    return 'Message sent to $email';
+  }
+
+  @override
+  String get couldNotReadImage => 'Could not read image';
+
+  @override
+  String get profilePhotoUpdated => 'Profile photo updated';
+
+  @override
+  String daysRemainingAnnual(int days) {
+    return '$days days remaining of annual leave entitlement.';
+  }
+
+  @override
+  String daysTakenThisYear(int days) {
+    return '$days days taken this year across approved requests.';
+  }
+
+  @override
+  String daysCount(int count) {
+    return '$count Days';
+  }
+
+  @override
+  String get filePicker => 'File picker';
+
+  @override
+  String get selfRating => 'Self-Rating';
+
+  @override
+  String get select => 'Select';
+
+  @override
+  String get start => 'Start';
+
+  @override
+  String get stop => 'Stop';
+
+  @override
+  String get emptyHint => 'Empty';
+
+  @override
+  String get cvExported => 'CV exported';
+
+  @override
+  String exportFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String joinedPrefix(String date) {
+    return 'Joined: $date';
+  }
+
+  @override
+  String addressPrefix(String value) {
+    return 'Address: $value';
+  }
+
+  @override
+  String departmentPrefix(String value) {
+    return 'Department: $value';
+  }
+
+  @override
+  String locationPrefix(String value) {
+    return 'Location: $value';
+  }
+
+  @override
+  String statusPrefix(String value) {
+    return 'Status: $value';
+  }
+
+  @override
+  String get newOpportunity => 'New Opportunity';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get subtasks => 'Subtasks';
+
+  @override
+  String get review => 'Review';
+
+  @override
+  String get blocked => 'Blocked';
+
+  @override
+  String get activityLogs => 'ACTIVITY LOGS';
+
+  @override
+  String copiedItem(String name) {
+    return 'Copied $name';
+  }
+
+  @override
+  String downloadFailed(String error) {
+    return 'Download failed: $error';
+  }
+
+  @override
+  String get createNewTask => 'Create New Task';
+
+  @override
+  String get createTask => 'Create Task';
+
+  @override
+  String get categoryPath => 'Category / Path';
+
+  @override
+  String get titleExampleHint => 'e.g., UI Implementation';
+
+  @override
+  String get categoryPathHint => 'e.g., test sub 1 > task s 1';
+
+  @override
+  String get selectAssignees => 'Select assignees';
+
+  @override
+  String get taskDuplicated => 'Task duplicated';
+
+  @override
+  String archiveTaskConfirm(String title) {
+    return 'Archive \"$title\"?';
+  }
 }

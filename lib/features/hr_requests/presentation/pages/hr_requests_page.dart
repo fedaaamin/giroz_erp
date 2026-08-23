@@ -7,6 +7,32 @@ import 'package:giroz_erp/features/hr_requests/domain/entities/hr_request.dart';
 import 'package:giroz_erp/features/hr_requests/presentation/widgets/hr_request_card.dart';
 import 'package:giroz_erp/features/profile/presentation/pages/profile_page.dart';
 import 'package:giroz_erp/features/settings/domain/dashboard_widget_type.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
+
+String _hrReqText(BuildContext context, String en) {
+  final isAr = Localizations.localeOf(context).languageCode == 'ar';
+  if (!isAr) return en;
+  return switch (en) {
+    'Search Requests' => 'بحث في الطلبات',
+    'Name, type, or code…' => 'الاسم أو النوع أو الكود…',
+    'Apply' => 'تطبيق',
+    'New Request' => 'طلب جديد',
+    'Employee name' => 'اسم الموظف',
+    'Request type' => 'نوع الطلب',
+    'Description' => 'الوصف',
+    'Submit Request' => 'إرسال الطلب',
+    'Request submitted' => 'تم إرسال الطلب',
+    'HR Requests' => 'طلبات الموارد البشرية',
+    'PENDING' => 'معلق',
+    'APPROVED' => 'مقبول',
+    'ACTIVE' => 'نشط',
+    'No requests found' => 'لا توجد طلبات',
+    'Open mail' => 'فتح البريد',
+    'Open call' => 'فتح الاتصال',
+    'Archived' => 'تمت الأرشفة',
+    _ => en,
+  };
+}
 
 class HrRequestsPage extends StatefulWidget {
   const HrRequestsPage({
@@ -126,9 +152,9 @@ class _HrRequestsPageState extends State<HrRequestsPage> {
               children: [
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Search Requests',
+                        _hrReqText(context, 'Search Requests'),
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
@@ -146,7 +172,7 @@ class _HrRequestsPageState extends State<HrRequestsPage> {
                   autofocus: true,
                   decoration: InputDecoration(
                     isDense: true,
-                    hintText: 'Name, type, or code…',
+                    hintText: _hrReqText(context, 'Name, type, or code…'),
                     hintStyle: const TextStyle(overflow: TextOverflow.ellipsis),
                     prefixIcon: const Icon(Icons.search_rounded),
                     border: OutlineInputBorder(
@@ -161,7 +187,7 @@ class _HrRequestsPageState extends State<HrRequestsPage> {
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.secondary,
                   ),
-                  child: const Text('Apply'),
+                  child: Text(_hrReqText(context, 'Apply')),
                 ),
               ],
             ),
@@ -176,7 +202,11 @@ class _HrRequestsPageState extends State<HrRequestsPage> {
 
   Future<void> _openAdd() async {
     final name = TextEditingController();
-    final type = TextEditingController(text: 'Annual Leave');
+    final type = TextEditingController(
+      text: Localizations.localeOf(context).languageCode == 'ar'
+          ? 'إجازة سنوية'
+          : 'Annual Leave',
+    );
     final note = TextEditingController();
     final created = await showModalBottomSheet<HrRequest>(
       context: context,
@@ -204,9 +234,9 @@ class _HrRequestsPageState extends State<HrRequestsPage> {
                   padding: const EdgeInsets.fromLTRB(20, 16, 8, 8),
                   child: Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'New Request',
+                          _hrReqText(context, 'New Request'),
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
@@ -226,16 +256,16 @@ class _HrRequestsPageState extends State<HrRequestsPage> {
                     children: [
                       TextField(
                         controller: name,
-                        decoration: const InputDecoration(
-                          labelText: 'Employee name',
+                        decoration: InputDecoration(
+                          labelText: _hrReqText(context, 'Employee name'),
                           border: OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 12),
                       TextField(
                         controller: type,
-                        decoration: const InputDecoration(
-                          labelText: 'Request type',
+                        decoration: InputDecoration(
+                          labelText: _hrReqText(context, 'Request type'),
                           border: OutlineInputBorder(),
                         ),
                       ),
@@ -243,8 +273,8 @@ class _HrRequestsPageState extends State<HrRequestsPage> {
                       TextField(
                         controller: note,
                         maxLines: 3,
-                        decoration: const InputDecoration(
-                          labelText: 'Description',
+                        decoration: InputDecoration(
+                          labelText: _hrReqText(context, 'Description'),
                           border: OutlineInputBorder(),
                         ),
                       ),
@@ -272,7 +302,7 @@ class _HrRequestsPageState extends State<HrRequestsPage> {
                                 : type.text.trim(),
                             status: HrRequestStatus.pending,
                             description: note.text.trim().isEmpty
-                                ? 'New request submitted.'
+                                ? AppLocalizations.of(ctx).requestSubmitted
                                 : note.text.trim(),
                             italicNote: true,
                           ),
@@ -282,7 +312,7 @@ class _HrRequestsPageState extends State<HrRequestsPage> {
                         backgroundColor: AppColors.secondary,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
-                      child: const Text('Submit Request'),
+                      child: Text(_hrReqText(context, 'Submit Request')),
                     ),
                   ),
                 ),
@@ -299,7 +329,7 @@ class _HrRequestsPageState extends State<HrRequestsPage> {
     });
     if (created == null || !mounted) return;
     setState(() => _items = [created, ..._items]);
-    _snack('Request submitted');
+    _snack(_hrReqText(context, 'Request submitted'));
   }
 
   @override
@@ -316,7 +346,7 @@ class _HrRequestsPageState extends State<HrRequestsPage> {
         if (widget.showAppBar)
           HrModuleAppBar(
             onHome: widget.onHome,
-            title: 'HR Requests',
+            title: _hrReqText(context, 'HR Requests'),
             onSearch: _openSearch,
             searchActive: _query.isNotEmpty,
             onAvatar: widget.onAvatar ??
@@ -338,7 +368,7 @@ class _HrRequestsPageState extends State<HrRequestsPage> {
                       scrollDirection: Axis.horizontal,
                       children: [
                         _StatChip(
-                          label: 'PENDING',
+                          label: _hrReqText(context, 'PENDING'),
                           value: '$pending',
                           valueColor: AppColors.onSurface,
                           trailing: const WidgetFavoriteButton(
@@ -348,13 +378,13 @@ class _HrRequestsPageState extends State<HrRequestsPage> {
                         ),
                         const SizedBox(width: 12),
                         _StatChip(
-                          label: 'APPROVED',
+                          label: _hrReqText(context, 'APPROVED'),
                           value: '$approved',
                           valueColor: AppColors.secondary,
                         ),
                         const SizedBox(width: 12),
                         _StatChip(
-                          label: 'ACTIVE',
+                          label: _hrReqText(context, 'ACTIVE'),
                           value: active.toString().padLeft(2, '0'),
                           valueColor: AppColors.accentGreen,
                         ),
@@ -367,7 +397,7 @@ class _HrRequestsPageState extends State<HrRequestsPage> {
                       padding: const EdgeInsets.only(top: 48),
                       child: Center(
                         child: Text(
-                          'No requests found',
+                          _hrReqText(context, 'No requests found'),
                           style: TextStyle(color: scheme.onSurfaceVariant),
                         ),
                       ),
@@ -378,8 +408,8 @@ class _HrRequestsPageState extends State<HrRequestsPage> {
                         if (i > 0) const SizedBox(height: 16),
                         HrRequestCard(
                           request: visible[i],
-                          onMail: () => _snack('Open mail'),
-                          onCall: () => _snack('Open call'),
+                          onMail: () => _snack(_hrReqText(context, 'Open mail')),
+                          onCall: () => _snack(_hrReqText(context, 'Open call')),
                           onReview: () => _snack('Review ${visible[i].code}'),
                           onViewReceipt: () =>
                               _snack('Receipt ${visible[i].code}'),
@@ -389,7 +419,7 @@ class _HrRequestsPageState extends State<HrRequestsPage> {
                                   .where((e) => e.id != visible[i].id)
                                   .toList();
                             });
-                            _snack('Archived');
+                            _snack(_hrReqText(context, 'Archived'));
                           },
                         ),
                       ],

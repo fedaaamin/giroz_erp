@@ -5,15 +5,18 @@ import 'package:giroz_erp/features/settings/domain/dashboard_widget_type.dart';
 import 'package:giroz_erp/features/tasks/domain/entities/board_task.dart';
 import 'package:giroz_erp/features/tasks/presentation/pages/task_details_page.dart';
 import 'package:giroz_erp/features/tasks/presentation/widgets/task_board_card.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
     super.key,
     required this.tasks,
+    this.onOpenTask,
     this.workspaceName = 'Lumina Workspace',
   });
 
   final List<BoardTask> tasks;
+  final Future<void> Function(BoardTask task)? onOpenTask;
   final String workspaceName;
 
   static const _primary = AppColors.secondary;
@@ -22,6 +25,7 @@ class DashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     final wide = MediaQuery.sizeOf(context).width >= 700;
 
     final total = tasks.length;
@@ -42,15 +46,15 @@ class DashboardScreen extends StatelessWidget {
     final progress = total == 0 ? 0.0 : done / total;
 
     final breakdown = <(String, int, Color)>[
-      ('To Do', todo, TaskBoardCard.statusColor(TaskBoardStatus.todo)),
+      (l10n.statusTodo, todo, TaskBoardCard.statusColor(TaskBoardStatus.todo)),
       (
-        'In Progress',
+        l10n.inProgress,
         inProgress,
         TaskBoardCard.statusColor(TaskBoardStatus.inProgress),
       ),
-      ('Pending', pending, TaskBoardCard.statusColor(TaskBoardStatus.pending)),
+      (l10n.pending, pending, TaskBoardCard.statusColor(TaskBoardStatus.pending)),
       (
-        'Completed',
+        l10n.completed,
         done,
         TaskBoardCard.statusColor(TaskBoardStatus.complete),
       ),
@@ -84,7 +88,7 @@ class DashboardScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'PROJECT PULSE',
+                      l10n.projectPulse,
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.85),
                         fontSize: 11,
@@ -103,7 +107,7 @@ class DashboardScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '$done of $total tasks completed',
+                      l10n.tasksCompletedOf(done, total),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.9),
                         fontSize: 13,
@@ -156,42 +160,42 @@ class DashboardScreen extends StatelessWidget {
           childAspectRatio: wide ? 1.45 : 1.28,
           children: [
             _StatCard(
-              title: 'TOTAL TASKS',
+              title: l10n.totalTasks,
               value: '$total',
               icon: Icons.assignment_outlined,
               color: AppColors.onSurface,
               iconColor: _primary,
-              badge: '$todo to-do',
+              badge: '$todo ${l10n.statusTodo}',
               badgeColor: const Color(0xFF767586),
               isDark: isDark,
             ),
             _StatCard(
-              title: 'IN PROGRESS',
+              title: l10n.inProgress.toUpperCase(),
               value: '$inProgress',
               icon: Icons.sync_rounded,
               color: TaskBoardCard.statusColor(TaskBoardStatus.inProgress),
               iconColor: TaskBoardCard.statusColor(TaskBoardStatus.inProgress),
-              badge: 'Active',
+              badge: l10n.activeLabel,
               badgeColor: TaskBoardCard.statusColor(TaskBoardStatus.inProgress),
               isDark: isDark,
             ),
             _StatCard(
-              title: 'URGENT',
+              title: l10n.urgent.toUpperCase(),
               value: '${urgent.length}',
               icon: Icons.flag_rounded,
               color: AppColors.danger,
               iconColor: AppColors.danger,
-              badge: 'Priority',
+              badge: l10n.priority,
               badgeColor: AppColors.danger,
               isDark: isDark,
             ),
             _StatCard(
-              title: 'COMPLETED',
+              title: l10n.completed,
               value: '$done',
               icon: Icons.check_circle_outline_rounded,
               color: TaskBoardCard.statusColor(TaskBoardStatus.complete),
               iconColor: TaskBoardCard.statusColor(TaskBoardStatus.complete),
-              badge: 'Done',
+              badge: l10n.statusDone,
               badgeColor: TaskBoardCard.statusColor(TaskBoardStatus.complete),
               isDark: isDark,
             ),
@@ -223,7 +227,7 @@ class DashboardScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'TASK BREAKDOWN',
+                      l10n.taskBreakdown,
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.8,
@@ -264,7 +268,7 @@ class DashboardScreen extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'PRIORITY FOCUS',
+                l10n.priorityFocus,
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.8,
@@ -284,7 +288,7 @@ class DashboardScreen extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'URGENT PRIORITY',
+                l10n.urgentPriority,
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.8,
@@ -300,7 +304,7 @@ class DashboardScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(99),
               ),
               child: Text(
-                '${urgent.length} Action Needed',
+                l10n.actionNeeded(urgent.length),
                 style: const TextStyle(
                   color: AppColors.danger,
                   fontWeight: FontWeight.w800,
@@ -316,7 +320,7 @@ class DashboardScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 20),
             child: Center(
               child: Text(
-                'No urgent tasks',
+                l10n.noUrgentTasks,
                 style: TextStyle(
                   color: Colors.black.withValues(alpha: 0.4),
                   fontStyle: FontStyle.italic,
@@ -337,6 +341,10 @@ class DashboardScreen extends StatelessWidget {
                 child: InkWell(
                   borderRadius: BorderRadius.circular(12),
                   onTap: () {
+                    if (onOpenTask != null) {
+                      onOpenTask!(task);
+                      return;
+                    }
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => TaskDetailsPage(
@@ -382,7 +390,7 @@ class DashboardScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Due: ${_formatDue(task)}',
+                                l10n.duePrefix(_formatDue(task)),
                                 style: TextStyle(
                                   fontSize: 13,
                                   color: isDark

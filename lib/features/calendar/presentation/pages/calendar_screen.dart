@@ -3,6 +3,7 @@ import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/tasks/domain/entities/board_task.dart';
 import 'package:giroz_erp/features/tasks/presentation/pages/task_details_page.dart';
 import 'package:giroz_erp/features/tasks/presentation/widgets/task_board_card.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 class CalendarScreen extends StatefulWidget {
@@ -10,11 +11,13 @@ class CalendarScreen extends StatefulWidget {
     super.key,
     required this.tasks,
     this.onAdd,
+    this.onOpenTask,
     this.embedded = true,
   });
 
   final List<BoardTask> tasks;
   final VoidCallback? onAdd;
+  final Future<void> Function(BoardTask task)? onOpenTask;
   final bool embedded;
 
   @override
@@ -73,6 +76,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final monthFmt = DateFormat('MMMM yyyy', locale);
+    final weekdays = List.generate(7, (i) {
+      return DateFormat('EEE', locale).format(DateTime(2024, 1, 1 + i)).toUpperCase();
+    });
     final dayTasks = _tasksOnDay(_selectedDay);
     final daysInMonth =
         DateUtils.getDaysInMonth(_focusedMonth.year, _focusedMonth.month);
@@ -115,7 +124,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      _monthFmt.format(_focusedMonth),
+                      monthFmt.format(_focusedMonth),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -141,14 +150,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     child: InkWell(
                       onTap: _goToday,
                       borderRadius: BorderRadius.circular(99),
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
                           horizontal: 10,
                           vertical: 6,
                         ),
                         child: Text(
-                          'Today',
-                          style: TextStyle(
+                          l10n.today,
+                          style: const TextStyle(
                             color: _primary,
                             fontWeight: FontWeight.w800,
                             fontSize: 12,
@@ -171,15 +180,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               ),
               const SizedBox(height: 12),
               Row(
-                children: const [
-                  'MON',
-                  'TUE',
-                  'WED',
-                  'THU',
-                  'FRI',
-                  'SAT',
-                  'SUN',
-                ]
+                children: weekdays
                     .map(
                       (d) => Expanded(
                         child: Center(
@@ -412,7 +413,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 28),
                   child: Center(
                     child: Text(
-                      'No tasks',
+                      l10n.noTasks,
                       style: TextStyle(
                         color: Colors.black.withValues(alpha: 0.4),
                         fontStyle: FontStyle.italic,
@@ -426,26 +427,26 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: TaskBoardCard(
                       task: task,
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => TaskDetailsPage(
-                              taskId: task.id,
-                              task: task,
+                      onTap: () => widget.onOpenTask != null
+                          ? widget.onOpenTask!(task)
+                          : Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => TaskDetailsPage(
+                                  taskId: task.id,
+                                  task: task,
+                                ),
+                              ),
                             ),
-                          ),
-                        );
-                      },
-                      onSubtasks: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => TaskDetailsPage(
-                              taskId: task.id,
-                              task: task,
+                      onSubtasks: () => widget.onOpenTask != null
+                          ? widget.onOpenTask!(task)
+                          : Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => TaskDetailsPage(
+                                  taskId: task.id,
+                                  task: task,
+                                ),
+                              ),
                             ),
-                          ),
-                        );
-                      },
                     ),
                   ),
                 ),

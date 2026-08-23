@@ -1,10 +1,23 @@
 import 'dart:async';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/presentation/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/tasks/domain/entities/board_task.dart';
+import 'package:giroz_erp/features/tasks/domain/task_assignees.dart';
 import 'package:giroz_erp/features/tasks/presentation/widgets/task_board_card.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
+
+enum TaskDetailsAction { saved, deleted, duplicated, archived }
+
+class TaskDetailsResult {
+  const TaskDetailsResult(this.action, {this.task});
+
+  final TaskDetailsAction action;
+  final BoardTask? task;
+}
 
 class TaskDetailsPage extends StatefulWidget {
   const TaskDetailsPage({
@@ -21,11 +34,8 @@ class TaskDetailsPage extends StatefulWidget {
 }
 
 class _TaskDetailsPageState extends State<TaskDetailsPage> {
-  static const _primary = Color(0xFF4648D4);
-  static const _secondary = Color(0xFFB4136D);
-  static const _tertiary = Color(0xFF4F5D70);
-  static const _tertiaryContainer = Color(0xFF677689);
-  static const _bg = Color(0xFFF7F9FB);
+  static const _primary = AppColors.secondary;
+  static const _secondary = AppColors.secondaryBright;
 
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _titleCtrl;
@@ -37,6 +47,9 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
   String? _priority;
   late DateTime _startDate;
   late DateTime _dueDate;
+  late List<String> _assignees;
+  String? _fileName;
+  final List<_ActivityNote> _comments = [];
   int _tab = 1; // Attachments active per mock
   bool _tracking = false;
   Duration _elapsed = const Duration(hours: 0, minutes: 42, seconds: 15);
@@ -48,11 +61,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
   void initState() {
     super.initState();
     final t = widget.task;
-    _titleCtrl = TextEditingController(
-      text: t?.title == null || t!.title.startsWith('Task ')
-          ? 'UI Implementation'
-          : t.title,
-    );
+    _titleCtrl = TextEditingController(text: t?.title ?? '');
     _descCtrl = TextEditingController(text: t?.description ?? '');
     _estimateCtrl = TextEditingController();
     _commentCtrl = TextEditingController();
@@ -63,8 +72,9 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
       _ => 'IN PROGRESS',
     };
     _priority = t?.priority == 'Urgent' ? 'High' : t?.priority;
-    _startDate = DateTime(2026, 6, 9);
-    _dueDate = DateTime(2026, 6, 10);
+    _dueDate = t?.dueAt ?? t?.calendarDay ?? DateTime.now().add(const Duration(days: 1));
+    _startDate = _dueDate.subtract(const Duration(days: 1));
+    _assignees = List.of(t?.assignees ?? TaskAssignees.defaults);
   }
 
   @override
@@ -127,15 +137,194 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
     });
   }
 
+  TaskBoardStatus get _statusEnum => switch (_status) {
+        'TODO' => TaskBoardStatus.todo,
+        'PENDING' => TaskBoardStatus.pending,
+        'DONE' => TaskBoardStatus.complete,
+        _ => TaskBoardStatus.inProgress,
+      };
+
+  BoardTask _builtTask({String? id, String? title}) {
+    final source = widget.task;
+    return BoardTask(
+      id: id ?? widget.taskId,
+      title: title ?? _titleCtrl.text.trim(),
+      description: _descCtrl.text.trim(),
+      status: _statusEnum,
+      dueDate: DateFormat('dd-MM-yyyy').format(_dueDate),
+      dueAt: _dueDate,
+      priority: _priority ?? source?.priority,
+      progress: source?.progress,
+      assignees: List.of(_assignees),
+      subtasks: source?.subtasks ?? const [],
+    );
+  }
+
+  void _pop(TaskDetailsResult result) {
+    Navigator.of(context).pop(result);
+  }
+
   void _save() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    _pop(TaskDetailsResult(TaskDetailsAction.saved, task: _builtTask()));
+  }
+
+  Future<void> _onMenu(String value) async {
+    final l10n = AppLocalizations.of(context);
+    switch (value) {
+      case 'Duplicate':
+        _pop(
+          TaskDetailsResult(
+            TaskDetailsAction.duplicated,
+            task: _builtTask(
+              id: 'dup${DateTime.now().millisecondsSinceEpoch}',
+              title: '${_titleCtrl.text.trim()} (${l10n.duplicate})',
+            ),
+          ),
+        );
+      case 'Archive':
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(l10n.archive),
+            content: Text(l10n.archiveTaskConfirm(_titleCtrl.text.trim())),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(l10n.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(l10n.archive),
+              ),
+            ],
+          ),
+        );
+        if (ok == true && mounted) {
+          _pop(const TaskDetailsResult(TaskDetailsAction.archived));
+        }
+      case 'Delete':
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(l10n.deleteTask),
+            content: Text(l10n.deleteTaskConfirm(_titleCtrl.text.trim())),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(l10n.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+                child: Text(l10n.delete),
+              ),
+            ],
+          ),
+        );
+        if (ok == true && mounted) {
+          _pop(const TaskDetailsResult(TaskDetailsAction.deleted));
+        }
+    }
+  }
+
+  Future<void> _pickFile() async {
+    final result = await FilePicker.pickFiles(type: FileType.any);
+    if (result == null || result.files.isEmpty || !mounted) return;
+    setState(() => _fileName = result.files.first.name);
+  }
+
+  Future<void> _pickAssignees() async {
+    final l10n = AppLocalizations.of(context);
+    const pool = TaskAssignees.names;
+    var selected = Set<String>.from(_assignees);
+    final result = await showModalBottomSheet<List<String>>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setModal) {
+            return Material(
+              color: Theme.of(ctx).colorScheme.surfaceContainerLowest,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(20)),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        l10n.assignUsers,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final user in pool)
+                            FilterChip(
+                              label: Text(user),
+                              selected: selected.contains(user),
+                              onSelected: (v) {
+                                setModal(() {
+                                  if (v) {
+                                    selected.add(user);
+                                  } else {
+                                    selected.remove(user);
+                                  }
+                                });
+                              },
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        onPressed: () =>
+                            Navigator.pop(ctx, selected.toList(growable: false)),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.secondary,
+                        ),
+                        child: Text(l10n.save),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+    if (result == null || !mounted) return;
+    setState(() => _assignees = result);
+  }
+
+  void _submitComment() {
+    final text = _commentCtrl.text.trim();
+    if (text.isEmpty) return;
+    final author = _assignees.isNotEmpty
+        ? _assignees.first
+        : TaskAssignees.defaults.first;
+    setState(() {
+      _comments.insert(
+        0,
+        _ActivityNote(author: author, text: text, at: DateTime.now()),
+      );
+      _commentCtrl.clear();
+    });
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Changes saved'),
+      SnackBar(
+        content: Text(AppLocalizations.of(context).commentSubmitted),
         behavior: SnackBarBehavior.floating,
       ),
     );
-    Navigator.of(context).pop(true);
   }
 
   InputDecoration _fieldDeco({
@@ -143,10 +332,11 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
     Widget? suffix,
     bool errorStyle = false,
   }) {
+    final scheme = Theme.of(context).colorScheme;
     return InputDecoration(
       hintText: hint,
       filled: true,
-      fillColor: Colors.white,
+      fillColor: scheme.surfaceContainerLowest,
       suffixIcon: suffix,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
@@ -154,7 +344,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
         borderSide: BorderSide(
           color: errorStyle
               ? AppColors.danger.withValues(alpha: 0.3)
-              : const Color(0xFFC7C4D7),
+              : scheme.outlineVariant,
         ),
       ),
       enabledBorder: OutlineInputBorder(
@@ -162,7 +352,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
         borderSide: BorderSide(
           color: errorStyle
               ? AppColors.danger.withValues(alpha: 0.3)
-              : const Color(0xFFC7C4D7),
+              : scheme.outlineVariant,
         ),
       ),
       focusedBorder: OutlineInputBorder(
@@ -177,21 +367,24 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
     final subCount = widget.task?.subtasks.length ?? 3;
 
-    return Scaffold(
-      backgroundColor: _bg,
+    return AppScaffoldBackground(
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: _bg,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(Icons.arrow_back_rounded, color: _primary),
         ),
-        title: const Text(
-          'Task Details',
-          style: TextStyle(
+        title: Text(
+          l10n.taskDetails,
+          style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
             color: _primary,
@@ -200,19 +393,12 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
         titleSpacing: 0,
         actions: [
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded, color: Color(0xFF464554)),
-            onSelected: (v) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(v),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'Duplicate', child: Text('Duplicate')),
-              PopupMenuItem(value: 'Archive', child: Text('Archive')),
-              PopupMenuItem(value: 'Delete', child: Text('Delete')),
+            icon: Icon(Icons.more_vert_rounded, color: scheme.onSurfaceVariant),
+            onSelected: _onMenu,
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'Duplicate', child: Text(l10n.duplicate)),
+              PopupMenuItem(value: 'Archive', child: Text(l10n.archive)),
+              PopupMenuItem(value: 'Delete', child: Text(l10n.delete)),
             ],
           ),
         ],
@@ -232,13 +418,13 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.05,
-                      color: Colors.black.withValues(alpha: 0.45),
+                      color: scheme.onSurfaceVariant,
                     ),
                   ),
                   Icon(
                     Icons.chevron_right_rounded,
                     size: 16,
-                    color: Colors.black.withValues(alpha: 0.35),
+                    color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
                   ),
                   Text(
                     widget.task?.title ?? 'task s 1',
@@ -246,19 +432,19 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.05,
-                      color: Colors.black.withValues(alpha: 0.45),
+                      color: scheme.onSurfaceVariant,
                     ),
                   ),
                 ],
               ),
             ),
-            _Label('Title'),
+            _Label(l10n.titleLabel),
             const SizedBox(height: 6),
             TextFormField(
               controller: _titleCtrl,
               style: const TextStyle(fontSize: 16),
               validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  (v == null || v.trim().isEmpty) ? l10n.required : null,
               decoration: _fieldDeco(),
             ),
             const SizedBox(height: 20),
@@ -269,23 +455,29 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _Label('Task Status'),
+                      _Label(l10n.taskStatus),
                       const SizedBox(height: 6),
                       DropdownButtonFormField<String>(
                         isExpanded: true,
                         initialValue: _status,
                         decoration: _fieldDeco(),
-                        items: const [
-                          DropdownMenuItem(value: 'TODO', child: Text('TODO')),
+                        items: [
+                          DropdownMenuItem(
+                            value: 'TODO',
+                            child: Text(l10n.statusTodo),
+                          ),
                           DropdownMenuItem(
                             value: 'IN PROGRESS',
-                            child: Text('IN PROGRESS'),
+                            child: Text(l10n.inProgress),
                           ),
                           DropdownMenuItem(
                             value: 'PENDING',
-                            child: Text('PENDING'),
+                            child: Text(l10n.pending),
                           ),
-                          DropdownMenuItem(value: 'DONE', child: Text('DONE')),
+                          DropdownMenuItem(
+                            value: 'DONE',
+                            child: Text(l10n.statusDone),
+                          ),
                         ],
                         onChanged: (v) =>
                             setState(() => _status = v ?? _status),
@@ -298,20 +490,26 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _Label('Task Priority'),
+                      _Label(l10n.taskPriority),
                       const SizedBox(height: 6),
                       DropdownButtonFormField<String>(
                         isExpanded: true,
                         initialValue: _priority,
-                        hint: const Text('Choose Task Priority'),
+                        hint: Text(l10n.chooseTaskPriority),
                         decoration: _fieldDeco(),
-                        items: const [
-                          DropdownMenuItem(value: 'Low', child: Text('Low')),
+                        items: [
+                          DropdownMenuItem(
+                            value: 'Low',
+                            child: Text(l10n.low),
+                          ),
                           DropdownMenuItem(
                             value: 'Medium',
-                            child: Text('Medium'),
+                            child: Text(l10n.medium),
                           ),
-                          DropdownMenuItem(value: 'High', child: Text('High')),
+                          DropdownMenuItem(
+                            value: 'High',
+                            child: Text(l10n.high),
+                          ),
                         ],
                         onChanged: (v) => setState(() => _priority = v),
                       ),
@@ -327,7 +525,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _Label('Start Date'),
+                      _Label(l10n.startDate),
                       const SizedBox(height: 6),
                       InkWell(
                         onTap: () => _pickDate(start: true),
@@ -353,7 +551,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _Label('Due Date'),
+                      _Label(l10n.dueDate),
                       const SizedBox(height: 6),
                       InkWell(
                         onTap: () => _pickDate(start: false),
@@ -389,14 +587,14 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _Label('Track Time'),
+                      _Label(l10n.trackTime),
                       const SizedBox(height: 6),
                       Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF2F4F6),
+                          color: scheme.surfaceContainerHigh,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFFC7C4D7)),
+                          border: Border.all(color: scheme.outlineVariant),
                         ),
                         child: Row(
                           children: [
@@ -423,7 +621,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                                 minimumSize: Size.zero,
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               ),
-                              child: Text(_tracking ? 'Stop' : 'Start'),
+                              child: Text(_tracking ? l10n.stop : l10n.start),
                             ),
                           ],
                         ),
@@ -436,12 +634,12 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _Label('Time Estimate'),
+                      _Label(l10n.timeEstimate),
                       const SizedBox(height: 6),
                       TextField(
                         controller: _estimateCtrl,
                         decoration: _fieldDeco(
-                          hint: 'Empty',
+                          hint: l10n.emptyHint,
                           suffix: IconButton(
                             onPressed: () => _estimateCtrl.clear(),
                             icon: const Icon(Icons.close_rounded, size: 18),
@@ -454,14 +652,17 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
               ],
             ),
             const SizedBox(height: 16),
-            _Label('Assigned To'),
+            _Label(l10n.assignedTo),
             const SizedBox(height: 6),
-            Container(
+            InkWell(
+              onTap: _pickAssignees,
+              borderRadius: BorderRadius.circular(8),
+              child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: scheme.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFFC7C4D7)),
+                border: Border.all(color: scheme.outlineVariant),
               ),
               child: Row(
                 children: [
@@ -470,24 +671,22 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                     height: 32,
                     child: Stack(
                       children: [
-                        _AssigneeChip(
-                          'AR',
-                          const Color(0xFF6063EE),
-                          Colors.white,
-                        ),
-                        Positioned(
-                          left: 20,
-                          child: _AssigneeChip(
-                            'ML',
-                            const Color(0xFFFD56A7),
-                            const Color(0xFF600037),
+                        for (var i = 0; i < _assignees.take(2).length; i++)
+                          Positioned(
+                            left: i * 20.0,
+                            child: _AssigneeChip(
+                              TaskAssignees.initials(_assignees[i]),
+                              i.isEven
+                                  ? AppColors.secondary
+                                  : AppColors.secondaryBright,
+                              Colors.white,
+                            ),
                           ),
-                        ),
                         Positioned(
                           left: 40,
                           child: _AssigneeChip(
                             '+',
-                            _tertiaryContainer,
+                            scheme.onSurfaceVariant,
                             Colors.white,
                           ),
                         ),
@@ -495,55 +694,58 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      '2 Users assigned',
+                      _assignees.join(', '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 14,
-                        color: Color(0xFF464554),
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
                   ),
-                  const Icon(Icons.expand_more_rounded, color: Color(0xFF464554)),
+                  Icon(Icons.expand_more_rounded, color: scheme.onSurfaceVariant),
                 ],
               ),
             ),
+            ),
             const SizedBox(height: 16),
-            _Label('Description'),
+            _Label(l10n.descriptionLabel),
             const SizedBox(height: 6),
             TextFormField(
               controller: _descCtrl,
               maxLines: 4,
-              decoration: _fieldDeco(hint: 'Add a description...'),
+              decoration: _fieldDeco(hint: l10n.addDescription),
             ),
             const SizedBox(height: 20),
-            Divider(color: Colors.black.withValues(alpha: 0.08)),
+            Divider(color: scheme.outlineVariant.withValues(alpha: 0.6)),
             Row(
               children: [
                 _DetailTab(
-                  label: 'Subtasks',
+                  label: l10n.subtasks,
                   badge: '$subCount',
                   selected: _tab == 0,
                   onTap: () => setState(() => _tab = 0),
                 ),
                 const SizedBox(width: 20),
                 _DetailTab(
-                  label: 'Attachments',
+                  label: l10n.attachments,
                   selected: _tab == 1,
                   onTap: () => setState(() => _tab = 1),
                 ),
               ],
             ),
-            Divider(height: 1, color: Colors.black.withValues(alpha: 0.08)),
+            Divider(height: 1, color: scheme.outlineVariant.withValues(alpha: 0.6)),
             const SizedBox(height: 14),
             if (_tab == 0)
               ..._buildSubtasks()
             else ...[
-              _Label('Image'),
+              _Label(l10n.image),
               const SizedBox(height: 6),
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: scheme.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
                     color: _primary.withValues(alpha: 0.3),
@@ -552,16 +754,9 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                 child: Row(
                   children: [
                     Material(
-                      color: const Color(0xFFF2F4F6),
+                      color: scheme.surfaceContainerHigh,
                       child: InkWell(
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('File picker'),
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        },
+                        onTap: _pickFile,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
@@ -574,33 +769,42 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                               ),
                             ),
                           ),
-                          child: const Text(
-                            'Choose File',
+                          child: Text(
+                            l10n.chooseFile,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF464554),
+                              color: scheme.onSurfaceVariant,
                             ),
                           ),
                         ),
                       ),
                     ),
-                    const Expanded(
+                    Expanded(
                       child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 14),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
                         child: Text(
-                          'No file chosen',
+                          _fileName ?? l10n.noFileChosen,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 14,
-                            fontStyle: FontStyle.italic,
-                            color: Color(0xFF464554),
+                            fontStyle: _fileName == null
+                                ? FontStyle.italic
+                                : FontStyle.normal,
+                            color: scheme.onSurfaceVariant,
                           ),
                         ),
                       ),
                     ),
-                    const Padding(
-                      padding: EdgeInsets.only(right: 12),
-                      child: Icon(Icons.check_circle_rounded, color: _primary),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: Icon(
+                        Icons.check_circle_rounded,
+                        color: _fileName == null
+                            ? scheme.outlineVariant
+                            : AppColors.accentGreen,
+                      ),
                     ),
                   ],
                 ),
@@ -609,9 +813,11 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
             const SizedBox(height: 24),
             Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: scheme.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+                border: Border.all(
+                  color: scheme.outlineVariant.withValues(alpha: 0.55),
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.04),
@@ -625,13 +831,13 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Container(
-                    color: _tertiary,
+                    color: AppColors.secondary,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
                       vertical: 12,
                     ),
-                    child: const Text(
-                      'ACTIVITY LOGS',
+                    child: Text(
+                      l10n.activityLogs,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -646,34 +852,38 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _LogRow(
-                          letter: 'A',
-                          bg: const Color(0xFF6063EE),
+                          letter: TaskAssignees.initials(
+                            TaskAssignees.defaults.first,
+                          ),
+                          bg: AppColors.secondary,
                           fg: Colors.white,
-                          rich: const TextSpan(
+                          rich: TextSpan(
                             children: [
                               TextSpan(
-                                text: 'You',
-                                style: TextStyle(fontWeight: FontWeight.w800),
+                                text: TaskAssignees.defaults.first,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
-                              TextSpan(text: ' created this task'),
+                              TextSpan(text: ' ${l10n.taskCreatedLogSuffix}'),
                             ],
                           ),
                           time: '2026-06-08 • 09:45 AM',
                         ),
                         const SizedBox(height: 12),
                         _LogRow(
-                          letter: 'M',
-                          bg: const Color(0xFFFD56A7),
-                          fg: const Color(0xFF600037),
+                          letter: TaskAssignees.initials('Michael Chen'),
+                          bg: AppColors.secondaryBright,
+                          fg: Colors.white,
                           rich: TextSpan(
                             children: [
                               const TextSpan(
-                                text: 'M. Lopez',
+                                text: 'Michael Chen',
                                 style: TextStyle(fontWeight: FontWeight.w800),
                               ),
-                              const TextSpan(text: ' updated status to '),
+                              TextSpan(text: ' ${l10n.taskStatusUpdatedTo} '),
                               TextSpan(
-                                text: 'In Progress',
+                                text: l10n.inProgress,
                                 style: TextStyle(
                                   fontWeight: FontWeight.w800,
                                   color: _secondary,
@@ -683,8 +893,28 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                           ),
                           time: 'Today • 10:20 AM',
                         ),
+                        for (final note in _comments) ...[
+                          const SizedBox(height: 12),
+                          _LogRow(
+                            letter: TaskAssignees.initials(note.author),
+                            bg: AppColors.secondary,
+                            fg: Colors.white,
+                            rich: TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: note.author,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                TextSpan(text: ': ${note.text}'),
+                              ],
+                            ),
+                            time: DateFormat('MMM d • hh:mm a').format(note.at),
+                          ),
+                        ],
                         const SizedBox(height: 16),
-                        _Label('Add Comment'),
+                        _Label(l10n.crmAddComment),
                         const SizedBox(height: 6),
                         TextField(
                           controller: _commentCtrl,
@@ -695,16 +925,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                         Align(
                           alignment: Alignment.centerRight,
                           child: FilledButton.icon(
-                            onPressed: () {
-                              if (_commentCtrl.text.trim().isEmpty) return;
-                              _commentCtrl.clear();
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Comment submitted'),
-                                  behavior: SnackBarBehavior.floating,
-                                ),
-                              );
-                            },
+                            onPressed: _submitComment,
                             style: FilledButton.styleFrom(
                               backgroundColor: _secondary,
                               padding: const EdgeInsets.symmetric(
@@ -713,8 +934,8 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                               ),
                             ),
                             icon: const Icon(Icons.send_rounded, size: 18),
-                            label: const Text(
-                              'Submit',
+                            label: Text(
+                              l10n.submit,
                               style: TextStyle(fontWeight: FontWeight.w700),
                             ),
                           ),
@@ -729,7 +950,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
         ),
       ),
       bottomNavigationBar: Material(
-        color: Colors.white,
+        color: scheme.surface.withValues(alpha: 0.92),
         elevation: 12,
         child: SafeArea(
           top: false,
@@ -741,15 +962,15 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                   child: FilledButton(
                     onPressed: () => Navigator.of(context).pop(),
                     style: FilledButton.styleFrom(
-                      backgroundColor: _tertiaryContainer,
-                      foregroundColor: Colors.white,
+                      backgroundColor: scheme.onSurfaceVariant,
+                      foregroundColor: scheme.onPrimary,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: const Text(
-                      'Close',
+                    child: Text(
+                      l10n.close,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
@@ -764,14 +985,14 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                     onPressed: _save,
                     style: FilledButton.styleFrom(
                       backgroundColor: _primary,
-                      foregroundColor: Colors.white,
+                      foregroundColor: scheme.onPrimary,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: const Text(
-                      'Save Changes',
+                    child: Text(
+                      l10n.saveChanges,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
@@ -784,6 +1005,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
           ),
         ),
       ),
+      ),
     );
   }
 
@@ -792,8 +1014,10 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
     if (list == null || list.isEmpty) {
       return [
         Text(
-          'No subtasks',
-          style: TextStyle(color: Colors.black.withValues(alpha: 0.45)),
+          AppLocalizations.of(context).noSubtasks,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       ];
     }
@@ -803,7 +1027,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFFF2F4F6),
+            color: Theme.of(context).colorScheme.surfaceContainerHigh,
             borderRadius: BorderRadius.circular(10),
             border: Border(
               left: BorderSide(
@@ -824,9 +1048,9 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                 list[i].description,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
-                  color: Color(0xFF464554),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -845,11 +1069,11 @@ class _Label extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.05,
-        color: Color(0xFF464554),
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     );
   }
@@ -877,7 +1101,7 @@ class _DetailTab extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: selected ? const Color(0xFF4648D4) : Colors.transparent,
+              color: selected ? AppColors.secondary : Colors.transparent,
               width: 2,
             ),
           ),
@@ -891,8 +1115,8 @@ class _DetailTab extends StatelessWidget {
                 fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                 letterSpacing: 0.05,
                 color: selected
-                    ? const Color(0xFF4648D4)
-                    : const Color(0xFF464554),
+                    ? AppColors.secondary
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
             if (badge != null) ...[
@@ -900,7 +1124,7 @@ class _DetailTab extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE6E8EA),
+                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
                   borderRadius: BorderRadius.circular(99),
                 ),
                 child: Text(
@@ -935,7 +1159,10 @@ class _AssigneeChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 2),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.surface,
+          width: 2,
+        ),
       ),
       child: Text(
         label,
@@ -966,12 +1193,13 @@ class _LogRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF2F4F6),
+        color: scheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -996,15 +1224,15 @@ class _LogRow extends StatelessWidget {
               children: [
                 Text.rich(
                   rich,
-                  style: const TextStyle(fontSize: 14, color: Color(0xFF191C1E)),
+                  style: TextStyle(fontSize: 14, color: scheme.onSurface),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   time,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF464554),
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -1015,3 +1243,18 @@ class _LogRow extends StatelessWidget {
     );
   }
 }
+
+class _ActivityNote {
+  const _ActivityNote({
+    required this.author,
+    required this.text,
+    required this.at,
+  });
+
+  final String author;
+  final String text;
+  final DateTime at;
+}
+
+
+

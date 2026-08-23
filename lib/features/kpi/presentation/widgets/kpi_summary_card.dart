@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/kpi/domain/entities/kpi_record.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 class KpiSummaryCard extends StatelessWidget {
@@ -17,6 +18,7 @@ class KpiSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final range =
@@ -102,7 +104,7 @@ class KpiSummaryCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _MetricCol(
-                      label: 'TOTAL',
+                      label: l10n.total.toUpperCase(),
                       value: _fmt(record.total),
                       scheme: scheme,
                       isDark: isDark,
@@ -110,7 +112,7 @@ class KpiSummaryCard extends StatelessWidget {
                   ),
                   Expanded(
                     child: _MetricCol(
-                      label: 'EMPLOYEE',
+                      label: l10n.employee.toUpperCase(),
                       value: _fmt(record.employeeScore),
                       scheme: scheme,
                       isDark: isDark,
@@ -118,7 +120,7 @@ class KpiSummaryCard extends StatelessWidget {
                   ),
                   Expanded(
                     child: _MetricCol(
-                      label: 'MANAGER',
+                      label: l10n.manager.toUpperCase(),
                       value: _fmt(record.managerScore),
                       scheme: scheme,
                       isDark: isDark,
@@ -143,24 +145,25 @@ class KpiStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final (bg, fg, border, label) = switch (status) {
       KpiStatus.pendingManager => (
           const Color(0xFFFFFBEB),
           const Color(0xFFB45309),
           const Color(0xFFFEF3C7),
-          'Pending Manager',
+          l10n.pendingManager,
         ),
       KpiStatus.confirmed => (
           const Color(0xFFECFDF5),
           const Color(0xFF047857),
           const Color(0xFFD1FAE5),
-          'Confirmed',
+          l10n.confirmed,
         ),
       KpiStatus.pendingEmployee => (
           const Color(0xFFF0F9FF),
           const Color(0xFF0369A1),
           const Color(0xFFE0F2FE),
-          'Pending Employee',
+          l10n.pendingEmployee,
         ),
     };
 

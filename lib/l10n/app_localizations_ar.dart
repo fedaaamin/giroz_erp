@@ -1794,4 +1794,643 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pickupAddress => 'عنوان الاستلام';
+
+  @override
+  String get allTasks => 'كل المهام';
+
+  @override
+  String get kanban => 'كانبان';
+
+  @override
+  String get calendarTitle => 'التقويم';
+
+  @override
+  String get filterByStatus => 'تصفية حسب الحالة';
+
+  @override
+  String get noTasks => 'لا توجد مهام';
+
+  @override
+  String get noTasksFound => 'لم يتم العثور على مهام';
+
+  @override
+  String tasksCount(int count) {
+    return '$count مهام';
+  }
+
+  @override
+  String get editTask => 'تعديل المهمة';
+
+  @override
+  String get changeStatus => 'تغيير الحالة';
+
+  @override
+  String get assignUsers => 'تعيين المستخدمين';
+
+  @override
+  String get deleteTask => 'حذف المهمة';
+
+  @override
+  String deleteTaskConfirm(String title) {
+    return 'حذف \"$title\"؟ لا يمكن التراجع.';
+  }
+
+  @override
+  String get taskUpdated => 'تم تحديث المهمة';
+
+  @override
+  String get assigneesUpdated => 'تم تحديث المعيّنين';
+
+  @override
+  String get taskDeleted => 'تم حذف المهمة';
+
+  @override
+  String get searchTasks => 'بحث في المهام…';
+
+  @override
+  String get quickActionsTooltip => 'إجراءات سريعة';
+
+  @override
+  String get urgent => 'عاجل';
+
+  @override
+  String get taskManagement => 'إدارة المهام';
+
+  @override
+  String get titleLabel => 'العنوان';
+
+  @override
+  String get descriptionLabel => 'الوصف';
+
+  @override
+  String get searchCleared => 'تم المسح';
+
+  @override
+  String searchQuery(String query) {
+    return 'بحث: $query';
+  }
+
+  @override
+  String movedToStatus(String status) {
+    return 'تم النقل إلى $status';
+  }
+
+  @override
+  String get statusTodo => 'للقيام';
+
+  @override
+  String get statusComplete => 'مكتمل';
+
+  @override
+  String get statusDone => 'منجز';
+
+  @override
+  String subtasksLabel(int count) {
+    return 'المهام الفرعية: $count';
+  }
+
+  @override
+  String get projectPulse => 'نبض المشروع';
+
+  @override
+  String get totalTasks => 'إجمالي المهام';
+
+  @override
+  String get activeLabel => 'نشط';
+
+  @override
+  String get priority => 'الأولوية';
+
+  @override
+  String get taskBreakdown => 'توزيع المهام';
+
+  @override
+  String get priorityFocus => 'التركيز على الأولوية';
+
+  @override
+  String get urgentPriority => 'أولوية عاجلة';
+
+  @override
+  String get noUrgentTasks => 'لا توجد مهام عاجلة';
+
+  @override
+  String duePrefix(String date) {
+    return 'الاستحقاق: $date';
+  }
+
+  @override
+  String tasksCompletedOf(int done, int total) {
+    return '$done من $total مهام مكتملة';
+  }
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String actionNeeded(int count) {
+    return '$count إجراء مطلوب';
+  }
+
+  @override
+  String get filters => 'عوامل التصفية';
+
+  @override
+  String get searchEmployeeName => 'ابحث باسم الموظف...';
+
+  @override
+  String get department => 'القسم';
+
+  @override
+  String get position => 'المنصب';
+
+  @override
+  String get contractType => 'نوع العقد';
+
+  @override
+  String get showTerminatedEmployees => 'إظهار الموظفين المنتهية خدماتهم';
+
+  @override
+  String get newEmployee => 'موظف جديد';
+
+  @override
+  String get addEmployee => 'إضافة موظف';
+
+  @override
+  String get chooseDepartment => 'اختر القسم';
+
+  @override
+  String get choosePosition => 'اختر المنصب';
+
+  @override
+  String get roleDesignation => 'الدور / المسمى الوظيفي';
+
+  @override
+  String get inactive => 'غير نشط';
+
+  @override
+  String get filterLogs => 'تصفية السجلات';
+
+  @override
+  String get selectDate => 'اختر التاريخ';
+
+  @override
+  String get allDepartments => 'كل الأقسام';
+
+  @override
+  String get fromDate => 'من تاريخ';
+
+  @override
+  String get toDate => 'إلى تاريخ';
+
+  @override
+  String get employee => 'الموظف';
+
+  @override
+  String get message => 'رسالة';
+
+  @override
+  String get send => 'إرسال';
+
+  @override
+  String get subject => 'الموضوع';
+
+  @override
+  String get editPersonalDetails => 'تعديل البيانات الشخصية';
+
+  @override
+  String get dateOfBirth => 'تاريخ الميلاد';
+
+  @override
+  String get personalDetailsSaved => 'تم حفظ البيانات الشخصية';
+
+  @override
+  String get remainingBalance => 'الرصيد المتبقي';
+
+  @override
+  String get totalLeaveTaken => 'إجمالي الإجازات المستخدمة';
+
+  @override
+  String get employmentInfo => 'معلومات التوظيف';
+
+  @override
+  String get employmentType => 'نوع التوظيف';
+
+  @override
+  String get probationStatus => 'حالة فترة التجربة';
+
+  @override
+  String get reportingManager => 'المدير المسؤول';
+
+  @override
+  String get documents => 'المستندات';
+
+  @override
+  String get uploadNew => 'رفع جديد';
+
+  @override
+  String get exportCv => 'تصدير السيرة';
+
+  @override
+  String get joinDate => 'تاريخ الالتحاق';
+
+  @override
+  String get location => 'الموقع';
+
+  @override
+  String get roleHistory => 'سجل الأدوار';
+
+  @override
+  String get period => 'الفترة';
+
+  @override
+  String get type => 'النوع';
+
+  @override
+  String get reviewDetails => 'مراجعة التفاصيل';
+
+  @override
+  String get viewReceipt => 'عرض الإيصال';
+
+  @override
+  String get archive => 'أرشفة';
+
+  @override
+  String get hrRequestsTitle => 'طلبات الموارد البشرية';
+
+  @override
+  String get searchRequests => 'بحث في الطلبات';
+
+  @override
+  String get searchRequestsHint => 'الاسم أو النوع أو الكود…';
+
+  @override
+  String get newRequest => 'طلب جديد';
+
+  @override
+  String get employeeName => 'اسم الموظف';
+
+  @override
+  String get requestType => 'نوع الطلب';
+
+  @override
+  String get submitRequest => 'إرسال الطلب';
+
+  @override
+  String get requestSubmitted => 'تم إرسال الطلب';
+
+  @override
+  String get noRequestsFound => 'لا توجد طلبات';
+
+  @override
+  String get openMail => 'فتح البريد';
+
+  @override
+  String get openCall => 'فتح الاتصال';
+
+  @override
+  String get archived => 'تمت الأرشفة';
+
+  @override
+  String get kpiDetails => 'تفاصيل مؤشر الأداء';
+
+  @override
+  String get metricBreakdown => 'تفصيل المؤشر';
+
+  @override
+  String get noKpisFound => 'لا توجد مؤشرات';
+
+  @override
+  String get searchAndFilter => 'بحث وتصفية';
+
+  @override
+  String get searchByDateOrStatus => 'ابحث بالتاريخ أو الحالة...';
+
+  @override
+  String get pendingManager => 'بانتظار المدير';
+
+  @override
+  String get pendingEmployee => 'بانتظار الموظف';
+
+  @override
+  String get newestFirst => 'الأحدث أولاً';
+
+  @override
+  String get oldestFirst => 'الأقدم أولاً';
+
+  @override
+  String get addNewKpi => 'إضافة مؤشر جديد';
+
+  @override
+  String get targetType => 'نوع الهدف';
+
+  @override
+  String get targetValue => 'قيمة الهدف';
+
+  @override
+  String get enterValue => 'أدخل القيمة';
+
+  @override
+  String get enterKpiDescription => 'أدخل وصف مؤشر الأداء...';
+
+  @override
+  String get saveKpi => 'حفظ المؤشر';
+
+  @override
+  String get overallGoal => 'الهدف العام';
+
+  @override
+  String get targetScore => 'الدرجة المستهدفة';
+
+  @override
+  String get currentScore => 'الدرجة الحالية';
+
+  @override
+  String get totalVolume => 'الحجم الإجمالي';
+
+  @override
+  String get reviewer => 'المراجع';
+
+  @override
+  String get yesterday => 'أمس';
+
+  @override
+  String get pendingReview => 'بانتظار المراجعة';
+
+  @override
+  String get sortBy => 'ترتيب حسب';
+
+  @override
+  String get applyFilters => 'تطبيق التصفية';
+
+  @override
+  String get phoneNumber => 'رقم الهاتف';
+
+  @override
+  String get taskDetails => 'تفاصيل المهمة';
+
+  @override
+  String get chooseTaskPriority => 'اختر أولوية المهمة';
+
+  @override
+  String get changesSaved => 'تم حفظ التغييرات';
+
+  @override
+  String get duplicate => 'نسخ';
+
+  @override
+  String get commentSubmitted => 'تم إرسال التعليق';
+
+  @override
+  String get taskCreatedLogSuffix => 'أنشأ هذه المهمة';
+
+  @override
+  String get taskStatusUpdatedTo => 'حدّث الحالة إلى';
+
+  @override
+  String get low => 'منخفض';
+
+  @override
+  String get medium => 'متوسط';
+
+  @override
+  String get high => 'مرتفع';
+
+  @override
+  String get required => 'مطلوب';
+
+  @override
+  String get dueDate => 'تاريخ الاستحقاق';
+
+  @override
+  String get endDate => 'تاريخ الانتهاء';
+
+  @override
+  String get submit => 'إرسال';
+
+  @override
+  String get attachments => 'المرفقات';
+
+  @override
+  String get manager => 'المدير';
+
+  @override
+  String get kpi => 'مؤشر الأداء';
+
+  @override
+  String get days => 'أيام';
+
+  @override
+  String get annual => 'سنوية';
+
+  @override
+  String get sick => 'مرضية';
+
+  @override
+  String get unpaid => 'غير مدفوعة';
+
+  @override
+  String get trackTime => 'تتبع الوقت';
+
+  @override
+  String get timeEstimate => 'تقدير الوقت';
+
+  @override
+  String get assignedTo => 'المسند إليه';
+
+  @override
+  String usersAssigned(int count) {
+    return '$count مستخدمين مسندين';
+  }
+
+  @override
+  String get image => 'صورة';
+
+  @override
+  String get noFileChosen => 'لم يتم اختيار ملف';
+
+  @override
+  String get chooseFile => 'اختر ملف';
+
+  @override
+  String get taskStatus => 'حالة المهمة';
+
+  @override
+  String get taskPriority => 'أولوية المهمة';
+
+  @override
+  String get addDescription => 'أضف وصفاً...';
+
+  @override
+  String get noSubtasks => 'لا توجد مهام فرعية';
+
+  @override
+  String get historyAndActivity => 'السجل والنشاط';
+
+  @override
+  String get addedAComment => ' أضاف تعليقاً';
+
+  @override
+  String get kpiStatusChangedTo => 'تم تغيير حالة المؤشر إلى ';
+
+  @override
+  String get updatedStatusTo => ' حدّث الحالة إلى ';
+
+  @override
+  String get openRequests => 'طلبات مفتوحة';
+
+  @override
+  String atRiskCount(int count) {
+    return '$count معرضة للخطر';
+  }
+
+  @override
+  String projectOverviewDetail(int active, int hold, int done) {
+    return 'نشط: $active  ·  معلق: $hold  ·  مكتمل: $done';
+  }
+
+  @override
+  String payrollSummaryDetail(String paid, String pending) {
+    return 'مدفوع: $paid  ·  معلق: $pending';
+  }
+
+  @override
+  String leaveRequestsDetail(int pending, int approved) {
+    return 'معلق: $pending  ·  معتمد هذا الشهر: $approved';
+  }
+
+  @override
+  String messageTo(String email) {
+    return 'رسالة إلى $email';
+  }
+
+  @override
+  String messageSentTo(String email) {
+    return 'تم إرسال الرسالة إلى $email';
+  }
+
+  @override
+  String get couldNotReadImage => 'تعذر قراءة الصورة';
+
+  @override
+  String get profilePhotoUpdated => 'تم تحديث صورة الملف';
+
+  @override
+  String daysRemainingAnnual(int days) {
+    return '$days أيام متبقية من رصيد الإجازة السنوية.';
+  }
+
+  @override
+  String daysTakenThisYear(int days) {
+    return '$days أيام مستخدمة هذا العام عبر الطلبات المعتمدة.';
+  }
+
+  @override
+  String daysCount(int count) {
+    return '$count أيام';
+  }
+
+  @override
+  String get filePicker => 'اختيار ملف';
+
+  @override
+  String get selfRating => 'التقييم الذاتي';
+
+  @override
+  String get select => 'اختر';
+
+  @override
+  String get start => 'بدء';
+
+  @override
+  String get stop => 'إيقاف';
+
+  @override
+  String get emptyHint => 'فارغ';
+
+  @override
+  String get cvExported => 'تم تصدير السيرة';
+
+  @override
+  String exportFailed(String error) {
+    return 'فشل التصدير: $error';
+  }
+
+  @override
+  String joinedPrefix(String date) {
+    return 'الالتحاق: $date';
+  }
+
+  @override
+  String addressPrefix(String value) {
+    return 'العنوان: $value';
+  }
+
+  @override
+  String departmentPrefix(String value) {
+    return 'القسم: $value';
+  }
+
+  @override
+  String locationPrefix(String value) {
+    return 'الموقع: $value';
+  }
+
+  @override
+  String statusPrefix(String value) {
+    return 'الحالة: $value';
+  }
+
+  @override
+  String get newOpportunity => 'فرصة جديدة';
+
+  @override
+  String get total => 'الإجمالي';
+
+  @override
+  String get subtasks => 'مهام فرعية';
+
+  @override
+  String get review => 'مراجعة';
+
+  @override
+  String get blocked => 'محظور';
+
+  @override
+  String get activityLogs => 'سجل النشاط';
+
+  @override
+  String copiedItem(String name) {
+    return 'تم نسخ $name';
+  }
+
+  @override
+  String downloadFailed(String error) {
+    return 'فشل التنزيل: $error';
+  }
+
+  @override
+  String get createNewTask => 'إنشاء مهمة جديدة';
+
+  @override
+  String get createTask => 'إنشاء المهمة';
+
+  @override
+  String get categoryPath => 'التصنيف / المسار';
+
+  @override
+  String get titleExampleHint => 'مثال: تنفيذ واجهة المستخدم';
+
+  @override
+  String get categoryPathHint => 'مثال: test sub 1 > task s 1';
+
+  @override
+  String get selectAssignees => 'اختر المسند إليهم';
+
+  @override
+  String get taskDuplicated => 'تم نسخ المهمة';
+
+  @override
+  String archiveTaskConfirm(String title) {
+    return 'أرشفة \"$title\"؟';
+  }
 }

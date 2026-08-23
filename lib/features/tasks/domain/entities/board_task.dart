@@ -1,3 +1,5 @@
+import 'package:giroz_erp/features/tasks/domain/task_assignees.dart';
+
 enum TaskBoardStatus { todo, inProgress, pending, complete }
 
 class TaskSubItem {
@@ -26,8 +28,9 @@ class BoardTask {
     this.dueAt,
     this.priority,
     this.progress,
-    this.assignees = const ['A', 'Y'],
+    this.assignees = TaskAssignees.defaults,
     this.subtasks = const [],
+    this.categoryPath,
   });
 
   final String id;
@@ -40,6 +43,7 @@ class BoardTask {
   final int? progress;
   final List<String> assignees;
   final List<TaskSubItem> subtasks;
+  final String? categoryPath;
 
   int get subtasksCount => subtasks.isEmpty ? 0 : subtasks.length;
 
@@ -76,6 +80,7 @@ class BoardTask {
     String? description,
     String? priority,
     List<String>? assignees,
+    String? categoryPath,
   }) {
     return BoardTask(
       id: id,
@@ -88,6 +93,7 @@ class BoardTask {
       progress: progress ?? this.progress,
       assignees: assignees ?? this.assignees,
       subtasks: subtasks ?? this.subtasks,
+      categoryPath: categoryPath ?? this.categoryPath,
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:giroz_erp/features/hr/presentation/widgets/hr_module_app_bar.dar
 import 'package:giroz_erp/features/kpi/domain/entities/kpi_record.dart';
 import 'package:giroz_erp/features/kpi/presentation/pages/kpi_details_page.dart';
 import 'package:giroz_erp/features/kpi/presentation/widgets/kpi_summary_card.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 class KpiDashboardPage extends StatefulWidget {
@@ -123,13 +124,14 @@ class _KpiDashboardPageState extends State<KpiDashboardPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
 
     return Column(
       children: [
         HrModuleAppBar(
           onHome: widget.onHome,
-          title: 'KPI',
+          title: l10n.kpi,
           searchActive: _filtersActive,
           onSearch: _openSearch,
         ),
@@ -140,7 +142,7 @@ class _KpiDashboardPageState extends State<KpiDashboardPage> {
                 child: _visible.isEmpty
                     ? Center(
                         child: Text(
-                          'No KPIs found',
+                          l10n.noKpisFound,
                           style: TextStyle(color: scheme.onSurfaceVariant),
                         ),
                       )
@@ -297,6 +299,7 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
@@ -319,9 +322,9 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                 padding: const EdgeInsets.fromLTRB(20, 16, 8, 12),
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Search & Filter',
+                        l10n.searchAndFilter,
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
@@ -345,7 +348,7 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Search',
+                      l10n.search,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -357,7 +360,7 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                       controller: _queryCtrl,
                       decoration: InputDecoration(
                         isDense: true,
-                        hintText: 'Search by date or status...',
+                        hintText: l10n.searchByDateOrStatus,
                         prefixIcon: const Icon(Icons.search_rounded),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
@@ -369,13 +372,13 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                       children: [
                         Expanded(
                           child: _Drop<KpiStatus?>(
-                            label: 'Status',
+                            label: l10n.status,
                             value: _status,
-                            items: const [
-                              (null, 'All Statuses'),
-                              (KpiStatus.pendingManager, 'Pending Manager'),
-                              (KpiStatus.pendingEmployee, 'Pending Employee'),
-                              (KpiStatus.confirmed, 'Confirmed'),
+                            items: [
+                              (null, l10n.allStatuses),
+                              (KpiStatus.pendingManager, l10n.pendingManager),
+                              (KpiStatus.pendingEmployee, l10n.pendingEmployee),
+                              (KpiStatus.confirmed, l10n.confirmed),
                             ],
                             onChanged: (v) => setState(() => _status = v),
                           ),
@@ -383,11 +386,11 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: _Drop<bool>(
-                            label: 'Sort By',
+                            label: l10n.sortBy,
                             value: _newestFirst,
-                            items: const [
-                              (true, 'Newest First'),
-                              (false, 'Oldest First'),
+                            items: [
+                              (true, l10n.newestFirst),
+                              (false, l10n.oldestFirst),
                             ],
                             onChanged: (v) =>
                                 setState(() => _newestFirst = v ?? true),
@@ -400,7 +403,7 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                       children: [
                         Expanded(
                           child: _DateTap(
-                            label: 'From Date',
+                            label: l10n.fromDate,
                             value: _from == null ? null : fmt.format(_from!),
                             onTap: () => _pick(from: true),
                           ),
@@ -408,7 +411,7 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: _DateTap(
-                            label: 'To Date',
+                            label: l10n.toDate,
                             value: _to == null ? null : fmt.format(_to!),
                             onTap: () => _pick(from: false),
                           ),
@@ -432,7 +435,7 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                           const _FilterResult(reset: true),
                         ),
                         child: Text(
-                          'Reset',
+                          l10n.reset,
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
                             color: scheme.onSurfaceVariant,
@@ -457,8 +460,8 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                           backgroundColor: AppColors.secondary,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
-                        child: const Text(
-                          'Apply Filters',
+                        child: Text(
+                          l10n.applyFilters,
                           style: TextStyle(fontWeight: FontWeight.w800),
                         ),
                       ),
@@ -540,6 +543,7 @@ class _AddKpiSheetState extends State<_AddKpiSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
@@ -564,9 +568,9 @@ class _AddKpiSheetState extends State<_AddKpiSheet> {
                 padding: const EdgeInsets.fromLTRB(20, 16, 8, 12),
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Add New KPI',
+                        l10n.addNewKpi,
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
@@ -592,7 +596,7 @@ class _AddKpiSheetState extends State<_AddKpiSheet> {
                       children: [
                         Expanded(
                           child: _DateTap(
-                            label: 'Start Date',
+                            label: l10n.startDate,
                             value: _start == null ? null : fmt.format(_start!),
                             onTap: () => _pick(start: true),
                           ),
@@ -600,7 +604,7 @@ class _AddKpiSheetState extends State<_AddKpiSheet> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: _DateTap(
-                            label: 'End Date',
+                            label: l10n.endDate,
                             value: _end == null ? null : fmt.format(_end!),
                             onTap: () => _pick(start: false),
                           ),
@@ -609,19 +613,19 @@ class _AddKpiSheetState extends State<_AddKpiSheet> {
                     ),
                     const SizedBox(height: 16),
                     _Drop<String>(
-                      label: 'Target Type',
+                      label: l10n.targetType,
                       value: _targetType,
-                      items: const [
-                        ('Employee', 'Employee'),
-                        ('Manager', 'Manager'),
-                        ('Department', 'Department'),
+                      items: [
+                        ('Employee', l10n.employee),
+                        ('Manager', l10n.manager),
+                        ('Department', l10n.department),
                       ],
                       onChanged: (v) =>
                           setState(() => _targetType = v ?? 'Employee'),
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Target Value',
+                      l10n.targetValue,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -633,7 +637,7 @@ class _AddKpiSheetState extends State<_AddKpiSheet> {
                       controller: _valueCtrl,
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
-                        hintText: 'Enter value',
+                        hintText: l10n.enterValue,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -641,19 +645,19 @@ class _AddKpiSheetState extends State<_AddKpiSheet> {
                     ),
                     const SizedBox(height: 16),
                     _Drop<String>(
-                      label: 'Status',
+                      label: l10n.status,
                       value: _statusLabel,
-                      items: const [
-                        ('Pending', 'Pending'),
-                        ('Confirmed', 'Confirmed'),
-                        ('In Progress', 'In Progress'),
+                      items: [
+                        ('Pending', l10n.pending),
+                        ('Confirmed', l10n.confirmed),
+                        ('In Progress', l10n.inProgress),
                       ],
                       onChanged: (v) =>
                           setState(() => _statusLabel = v ?? 'Pending'),
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Description',
+                      l10n.descriptionLabel,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -665,7 +669,7 @@ class _AddKpiSheetState extends State<_AddKpiSheet> {
                       controller: _descCtrl,
                       maxLines: 4,
                       decoration: InputDecoration(
-                        hintText: 'Enter KPI description...',
+                        hintText: l10n.enterKpiDescription,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -685,7 +689,7 @@ class _AddKpiSheetState extends State<_AddKpiSheet> {
                       child: TextButton(
                         onPressed: () => Navigator.pop(context),
                         child: Text(
-                          'Cancel',
+                          l10n.cancel,
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
                             color: scheme.onSurfaceVariant,
@@ -701,8 +705,8 @@ class _AddKpiSheetState extends State<_AddKpiSheet> {
                           backgroundColor: AppColors.secondary,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
-                        child: const Text(
-                          'Save KPI',
+                        child: Text(
+                          l10n.saveKpi,
                           style: TextStyle(fontWeight: FontWeight.w800),
                         ),
                       ),
@@ -786,6 +790,7 @@ class _DateTap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -812,7 +817,7 @@ class _DateTap extends StatelessWidget {
                   const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
             ),
             child: Text(
-              value ?? 'Select',
+              value ?? l10n.select,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

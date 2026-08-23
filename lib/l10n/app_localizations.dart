@@ -377,7 +377,7 @@ abstract class AppLocalizations {
   /// No description provided for @completed.
   ///
   /// In en, this message translates to:
-  /// **'Completed'**
+  /// **'COMPLETED'**
   String get completed;
 
   /// No description provided for @cancelled.
@@ -3541,6 +3541,1176 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pickup Address'**
   String get pickupAddress;
+
+  /// No description provided for @allTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'All Tasks'**
+  String get allTasks;
+
+  /// No description provided for @kanban.
+  ///
+  /// In en, this message translates to:
+  /// **'Kanban'**
+  String get kanban;
+
+  /// No description provided for @calendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendarTitle;
+
+  /// No description provided for @filterByStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'FILTER BY STATUS'**
+  String get filterByStatus;
+
+  /// No description provided for @noTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks'**
+  String get noTasks;
+
+  /// No description provided for @noTasksFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks found'**
+  String get noTasksFound;
+
+  /// No description provided for @tasksCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tasks'**
+  String tasksCount(int count);
+
+  /// No description provided for @editTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Task'**
+  String get editTask;
+
+  /// No description provided for @changeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Status'**
+  String get changeStatus;
+
+  /// No description provided for @assignUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign Users'**
+  String get assignUsers;
+
+  /// No description provided for @deleteTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Task'**
+  String get deleteTask;
+
+  /// No description provided for @deleteTaskConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{title}\"? This cannot be undone.'**
+  String deleteTaskConfirm(String title);
+
+  /// No description provided for @taskUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Task updated'**
+  String get taskUpdated;
+
+  /// No description provided for @assigneesUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignees updated'**
+  String get assigneesUpdated;
+
+  /// No description provided for @taskDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Task deleted'**
+  String get taskDeleted;
+
+  /// No description provided for @searchTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tasks…'**
+  String get searchTasks;
+
+  /// No description provided for @quickActionsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick actions'**
+  String get quickActionsTooltip;
+
+  /// No description provided for @urgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent'**
+  String get urgent;
+
+  /// No description provided for @taskManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Task Management'**
+  String get taskManagement;
+
+  /// No description provided for @titleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get titleLabel;
+
+  /// No description provided for @descriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get descriptionLabel;
+
+  /// No description provided for @searchCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared'**
+  String get searchCleared;
+
+  /// No description provided for @searchQuery.
+  ///
+  /// In en, this message translates to:
+  /// **'Search: {query}'**
+  String searchQuery(String query);
+
+  /// No description provided for @movedToStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {status}'**
+  String movedToStatus(String status);
+
+  /// No description provided for @statusTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'To Do'**
+  String get statusTodo;
+
+  /// No description provided for @statusComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get statusComplete;
+
+  /// No description provided for @statusDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get statusDone;
+
+  /// No description provided for @subtasksLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-tasks: {count}'**
+  String subtasksLabel(int count);
+
+  /// No description provided for @projectPulse.
+  ///
+  /// In en, this message translates to:
+  /// **'PROJECT PULSE'**
+  String get projectPulse;
+
+  /// No description provided for @totalTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'TOTAL TASKS'**
+  String get totalTasks;
+
+  /// No description provided for @activeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get activeLabel;
+
+  /// No description provided for @priority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get priority;
+
+  /// No description provided for @taskBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'TASK BREAKDOWN'**
+  String get taskBreakdown;
+
+  /// No description provided for @priorityFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'PRIORITY FOCUS'**
+  String get priorityFocus;
+
+  /// No description provided for @urgentPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'URGENT PRIORITY'**
+  String get urgentPriority;
+
+  /// No description provided for @noUrgentTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No urgent tasks'**
+  String get noUrgentTasks;
+
+  /// No description provided for @duePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Due: {date}'**
+  String duePrefix(String date);
+
+  /// No description provided for @tasksCompletedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} tasks completed'**
+  String tasksCompletedOf(int done, int total);
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @actionNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Action Needed'**
+  String actionNeeded(int count);
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @searchEmployeeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Search employee name...'**
+  String get searchEmployeeName;
+
+  /// No description provided for @department.
+  ///
+  /// In en, this message translates to:
+  /// **'Department'**
+  String get department;
+
+  /// No description provided for @position.
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get position;
+
+  /// No description provided for @contractType.
+  ///
+  /// In en, this message translates to:
+  /// **'Contract Type'**
+  String get contractType;
+
+  /// No description provided for @showTerminatedEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'Show terminated employees'**
+  String get showTerminatedEmployees;
+
+  /// No description provided for @newEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'New Employee'**
+  String get newEmployee;
+
+  /// No description provided for @addEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Employee'**
+  String get addEmployee;
+
+  /// No description provided for @chooseDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Department'**
+  String get chooseDepartment;
+
+  /// No description provided for @choosePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Position'**
+  String get choosePosition;
+
+  /// No description provided for @roleDesignation.
+  ///
+  /// In en, this message translates to:
+  /// **'Role/Designation'**
+  String get roleDesignation;
+
+  /// No description provided for @inactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get inactive;
+
+  /// No description provided for @filterLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter Logs'**
+  String get filterLogs;
+
+  /// No description provided for @selectDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date'**
+  String get selectDate;
+
+  /// No description provided for @allDepartments.
+  ///
+  /// In en, this message translates to:
+  /// **'All Departments'**
+  String get allDepartments;
+
+  /// No description provided for @fromDate.
+  ///
+  /// In en, this message translates to:
+  /// **'From Date'**
+  String get fromDate;
+
+  /// No description provided for @toDate.
+  ///
+  /// In en, this message translates to:
+  /// **'To Date'**
+  String get toDate;
+
+  /// No description provided for @employee.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get employee;
+
+  /// No description provided for @message.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get message;
+
+  /// No description provided for @send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get send;
+
+  /// No description provided for @subject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get subject;
+
+  /// No description provided for @editPersonalDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Personal Details'**
+  String get editPersonalDetails;
+
+  /// No description provided for @dateOfBirth.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of Birth'**
+  String get dateOfBirth;
+
+  /// No description provided for @personalDetailsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal details saved'**
+  String get personalDetailsSaved;
+
+  /// No description provided for @remainingBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining Balance'**
+  String get remainingBalance;
+
+  /// No description provided for @totalLeaveTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Leave Taken'**
+  String get totalLeaveTaken;
+
+  /// No description provided for @employmentInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Employment Info'**
+  String get employmentInfo;
+
+  /// No description provided for @employmentType.
+  ///
+  /// In en, this message translates to:
+  /// **'Employment Type'**
+  String get employmentType;
+
+  /// No description provided for @probationStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Probation Status'**
+  String get probationStatus;
+
+  /// No description provided for @reportingManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Reporting Manager'**
+  String get reportingManager;
+
+  /// No description provided for @documents.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get documents;
+
+  /// No description provided for @uploadNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload New'**
+  String get uploadNew;
+
+  /// No description provided for @exportCv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CV'**
+  String get exportCv;
+
+  /// No description provided for @joinDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Join Date'**
+  String get joinDate;
+
+  /// No description provided for @location.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get location;
+
+  /// No description provided for @roleHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Role History'**
+  String get roleHistory;
+
+  /// No description provided for @period.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get period;
+
+  /// No description provided for @type.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get type;
+
+  /// No description provided for @reviewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'REVIEW DETAILS'**
+  String get reviewDetails;
+
+  /// No description provided for @viewReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'VIEW RECEIPT'**
+  String get viewReceipt;
+
+  /// No description provided for @archive.
+  ///
+  /// In en, this message translates to:
+  /// **'ARCHIVE'**
+  String get archive;
+
+  /// No description provided for @hrRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HR Requests'**
+  String get hrRequestsTitle;
+
+  /// No description provided for @searchRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Requests'**
+  String get searchRequests;
+
+  /// No description provided for @searchRequestsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, type, or code…'**
+  String get searchRequestsHint;
+
+  /// No description provided for @newRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'New Request'**
+  String get newRequest;
+
+  /// No description provided for @employeeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee name'**
+  String get employeeName;
+
+  /// No description provided for @requestType.
+  ///
+  /// In en, this message translates to:
+  /// **'Request type'**
+  String get requestType;
+
+  /// No description provided for @submitRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Request'**
+  String get submitRequest;
+
+  /// No description provided for @requestSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Request submitted'**
+  String get requestSubmitted;
+
+  /// No description provided for @noRequestsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests found'**
+  String get noRequestsFound;
+
+  /// No description provided for @openMail.
+  ///
+  /// In en, this message translates to:
+  /// **'Open mail'**
+  String get openMail;
+
+  /// No description provided for @openCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Open call'**
+  String get openCall;
+
+  /// No description provided for @archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get archived;
+
+  /// No description provided for @kpiDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'KPI Details'**
+  String get kpiDetails;
+
+  /// No description provided for @metricBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Metric Breakdown'**
+  String get metricBreakdown;
+
+  /// No description provided for @noKpisFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No KPIs found'**
+  String get noKpisFound;
+
+  /// No description provided for @searchAndFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Search & Filter'**
+  String get searchAndFilter;
+
+  /// No description provided for @searchByDateOrStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by date or status...'**
+  String get searchByDateOrStatus;
+
+  /// No description provided for @pendingManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Manager'**
+  String get pendingManager;
+
+  /// No description provided for @pendingEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Employee'**
+  String get pendingEmployee;
+
+  /// No description provided for @newestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest First'**
+  String get newestFirst;
+
+  /// No description provided for @oldestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest First'**
+  String get oldestFirst;
+
+  /// No description provided for @addNewKpi.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New KPI'**
+  String get addNewKpi;
+
+  /// No description provided for @targetType.
+  ///
+  /// In en, this message translates to:
+  /// **'Target Type'**
+  String get targetType;
+
+  /// No description provided for @targetValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Target Value'**
+  String get targetValue;
+
+  /// No description provided for @enterValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter value'**
+  String get enterValue;
+
+  /// No description provided for @enterKpiDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter KPI description...'**
+  String get enterKpiDescription;
+
+  /// No description provided for @saveKpi.
+  ///
+  /// In en, this message translates to:
+  /// **'Save KPI'**
+  String get saveKpi;
+
+  /// No description provided for @overallGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'OVERALL GOAL'**
+  String get overallGoal;
+
+  /// No description provided for @targetScore.
+  ///
+  /// In en, this message translates to:
+  /// **'TARGET SCORE'**
+  String get targetScore;
+
+  /// No description provided for @currentScore.
+  ///
+  /// In en, this message translates to:
+  /// **'CURRENT SCORE'**
+  String get currentScore;
+
+  /// No description provided for @totalVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Volume'**
+  String get totalVolume;
+
+  /// No description provided for @reviewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewer'**
+  String get reviewer;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'YESTERDAY'**
+  String get yesterday;
+
+  /// No description provided for @pendingReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Review'**
+  String get pendingReview;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort By'**
+  String get sortBy;
+
+  /// No description provided for @applyFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Filters'**
+  String get applyFilters;
+
+  /// No description provided for @phoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get phoneNumber;
+
+  /// No description provided for @taskDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Task Details'**
+  String get taskDetails;
+
+  /// No description provided for @chooseTaskPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Task Priority'**
+  String get chooseTaskPriority;
+
+  /// No description provided for @changesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved'**
+  String get changesSaved;
+
+  /// No description provided for @duplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get duplicate;
+
+  /// No description provided for @commentSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment submitted'**
+  String get commentSubmitted;
+
+  /// No description provided for @taskCreatedLogSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'created this task'**
+  String get taskCreatedLogSuffix;
+
+  /// No description provided for @taskStatusUpdatedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'updated status to'**
+  String get taskStatusUpdatedTo;
+
+  /// No description provided for @low.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get low;
+
+  /// No description provided for @medium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get medium;
+
+  /// No description provided for @high.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get high;
+
+  /// No description provided for @required.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get required;
+
+  /// No description provided for @dueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due Date'**
+  String get dueDate;
+
+  /// No description provided for @endDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End Date'**
+  String get endDate;
+
+  /// No description provided for @submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submit;
+
+  /// No description provided for @attachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get attachments;
+
+  /// No description provided for @manager.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager'**
+  String get manager;
+
+  /// No description provided for @kpi.
+  ///
+  /// In en, this message translates to:
+  /// **'KPI'**
+  String get kpi;
+
+  /// No description provided for @days.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get days;
+
+  /// No description provided for @annual.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual'**
+  String get annual;
+
+  /// No description provided for @sick.
+  ///
+  /// In en, this message translates to:
+  /// **'Sick'**
+  String get sick;
+
+  /// No description provided for @unpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get unpaid;
+
+  /// No description provided for @trackTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Time'**
+  String get trackTime;
+
+  /// No description provided for @timeEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Estimate'**
+  String get timeEstimate;
+
+  /// No description provided for @assignedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned To'**
+  String get assignedTo;
+
+  /// No description provided for @usersAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Users assigned'**
+  String usersAssigned(int count);
+
+  /// No description provided for @image.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get image;
+
+  /// No description provided for @noFileChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'No file chosen'**
+  String get noFileChosen;
+
+  /// No description provided for @chooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose File'**
+  String get chooseFile;
+
+  /// No description provided for @taskStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Task Status'**
+  String get taskStatus;
+
+  /// No description provided for @taskPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Task Priority'**
+  String get taskPriority;
+
+  /// No description provided for @addDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a description...'**
+  String get addDescription;
+
+  /// No description provided for @noSubtasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No subtasks'**
+  String get noSubtasks;
+
+  /// No description provided for @historyAndActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'History & Activity'**
+  String get historyAndActivity;
+
+  /// No description provided for @addedAComment.
+  ///
+  /// In en, this message translates to:
+  /// **' added a comment'**
+  String get addedAComment;
+
+  /// No description provided for @kpiStatusChangedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'KPI status changed to '**
+  String get kpiStatusChangedTo;
+
+  /// No description provided for @updatedStatusTo.
+  ///
+  /// In en, this message translates to:
+  /// **' updated status to '**
+  String get updatedStatusTo;
+
+  /// No description provided for @openRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'open requests'**
+  String get openRequests;
+
+  /// No description provided for @atRiskCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} at risk'**
+  String atRiskCount(int count);
+
+  /// No description provided for @projectOverviewDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Active: {active}  ·  On hold: {hold}  ·  Done: {done}'**
+  String projectOverviewDetail(int active, int hold, int done);
+
+  /// No description provided for @payrollSummaryDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid: {paid}  ·  Pending: {pending}'**
+  String payrollSummaryDetail(String paid, String pending);
+
+  /// No description provided for @leaveRequestsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending: {pending}  ·  Approved this month: {approved}'**
+  String leaveRequestsDetail(int pending, int approved);
+
+  /// No description provided for @messageTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Message to {email}'**
+  String messageTo(String email);
+
+  /// No description provided for @messageSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Message sent to {email}'**
+  String messageSentTo(String email);
+
+  /// No description provided for @couldNotReadImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read image'**
+  String get couldNotReadImage;
+
+  /// No description provided for @profilePhotoUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo updated'**
+  String get profilePhotoUpdated;
+
+  /// No description provided for @daysRemainingAnnual.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days remaining of annual leave entitlement.'**
+  String daysRemainingAnnual(int days);
+
+  /// No description provided for @daysTakenThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days taken this year across approved requests.'**
+  String daysTakenThisYear(int days);
+
+  /// No description provided for @daysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Days'**
+  String daysCount(int count);
+
+  /// No description provided for @filePicker.
+  ///
+  /// In en, this message translates to:
+  /// **'File picker'**
+  String get filePicker;
+
+  /// No description provided for @selfRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-Rating'**
+  String get selfRating;
+
+  /// No description provided for @select.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get select;
+
+  /// No description provided for @start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get start;
+
+  /// No description provided for @stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stop;
+
+  /// No description provided for @emptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get emptyHint;
+
+  /// No description provided for @cvExported.
+  ///
+  /// In en, this message translates to:
+  /// **'CV exported'**
+  String get cvExported;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: {error}'**
+  String exportFailed(String error);
+
+  /// No description provided for @joinedPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined: {date}'**
+  String joinedPrefix(String date);
+
+  /// No description provided for @addressPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Address: {value}'**
+  String addressPrefix(String value);
+
+  /// No description provided for @departmentPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Department: {value}'**
+  String departmentPrefix(String value);
+
+  /// No description provided for @locationPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Location: {value}'**
+  String locationPrefix(String value);
+
+  /// No description provided for @statusPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: {value}'**
+  String statusPrefix(String value);
+
+  /// No description provided for @newOpportunity.
+  ///
+  /// In en, this message translates to:
+  /// **'New Opportunity'**
+  String get newOpportunity;
+
+  /// No description provided for @total.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get total;
+
+  /// No description provided for @subtasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtasks'**
+  String get subtasks;
+
+  /// No description provided for @review.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get review;
+
+  /// No description provided for @blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get blocked;
+
+  /// No description provided for @activityLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'ACTIVITY LOGS'**
+  String get activityLogs;
+
+  /// No description provided for @copiedItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied {name}'**
+  String copiedItem(String name);
+
+  /// No description provided for @downloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed: {error}'**
+  String downloadFailed(String error);
+
+  /// No description provided for @createNewTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Create New Task'**
+  String get createNewTask;
+
+  /// No description provided for @createTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Task'**
+  String get createTask;
+
+  /// No description provided for @categoryPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Category / Path'**
+  String get categoryPath;
+
+  /// No description provided for @titleExampleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., UI Implementation'**
+  String get titleExampleHint;
+
+  /// No description provided for @categoryPathHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., test sub 1 > task s 1'**
+  String get categoryPathHint;
+
+  /// No description provided for @selectAssignees.
+  ///
+  /// In en, this message translates to:
+  /// **'Select assignees'**
+  String get selectAssignees;
+
+  /// No description provided for @taskDuplicated.
+  ///
+  /// In en, this message translates to:
+  /// **'Task duplicated'**
+  String get taskDuplicated;
+
+  /// No description provided for @archiveTaskConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive \"{title}\"?'**
+  String archiveTaskConfirm(String title);
 }
 
 class _AppLocalizationsDelegate

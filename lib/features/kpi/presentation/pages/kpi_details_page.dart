@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/presentation/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/kpi/domain/entities/kpi_record.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 class KpiDetailsPage extends StatelessWidget {
@@ -41,12 +42,12 @@ class KpiDetailsPage extends StatelessWidget {
                     currentScore: record.currentScore,
                   ),
                   const SizedBox(height: 24),
-                  const _SectionTitle(label: 'Metric Breakdown'),
+                  _SectionTitle(label: AppLocalizations.of(context).metricBreakdown),
                   const SizedBox(height: 12),
                   const _MetricBreakdownGrid(),
                   const SizedBox(height: 24),
                   _SectionTitle(
-                    label: 'History & Activity',
+                    label: AppLocalizations.of(context).historyAndActivity,
                     trailing: TextButton(
                       onPressed: () {},
                       style: TextButton.styleFrom(
@@ -55,8 +56,8 @@ class KpiDetailsPage extends StatelessWidget {
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text(
-                        'View All',
+                      child: Text(
+                        AppLocalizations.of(context).viewAll,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -113,8 +114,8 @@ class _DetailsAppBar extends StatelessWidget {
                       size: 22,
                     ),
                   ),
-                  const Text(
-                    'KPI Details',
+                  Text(
+                    AppLocalizations.of(context).kpiDetails,
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
@@ -221,10 +222,11 @@ class _PendingBadgeState extends State<_PendingBadge>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final label = switch (widget.status) {
-      KpiStatus.pendingManager => 'Pending',
-      KpiStatus.pendingEmployee => 'Pending',
-      KpiStatus.confirmed => 'Confirmed',
+      KpiStatus.pendingManager => l10n.pending,
+      KpiStatus.pendingEmployee => l10n.pending,
+      KpiStatus.confirmed => l10n.confirmed,
     };
 
     final (bg, fg, dot) = switch (widget.status) {
@@ -340,6 +342,7 @@ class _GoalProgressCardState extends State<_GoalProgressCard>
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context);
     final pct = (widget.progress * 100).round();
 
     return Container(
@@ -388,7 +391,7 @@ class _GoalProgressCardState extends State<_GoalProgressCard>
                           ),
                         ),
                         Text(
-                          'OVERALL GOAL',
+                          l10n.overallGoal,
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
@@ -417,7 +420,7 @@ class _GoalProgressCardState extends State<_GoalProgressCard>
                 children: [
                   Expanded(
                     child: _ScoreCell(
-                      label: 'TARGET SCORE',
+                      label: l10n.targetScore,
                       value: widget.targetScore.toStringAsFixed(2),
                       valueColor: AppColors.secondary,
                     ),
@@ -428,7 +431,7 @@ class _GoalProgressCardState extends State<_GoalProgressCard>
                   ),
                   Expanded(
                     child: _ScoreCell(
-                      label: 'CURRENT SCORE',
+                      label: l10n.currentScore,
                       value: widget.currentScore.toStringAsFixed(2),
                       valueColor: scheme.onSurface,
                     ),
@@ -581,42 +584,43 @@ class _SectionTitle extends StatelessWidget {
 class _MetricBreakdownGrid extends StatelessWidget {
   const _MetricBreakdownGrid();
 
-  static const _items = [
-    (
-      Icons.stacked_bar_chart_rounded,
-      'Total Volume',
-      156,
-      2.4,
-      true,
-    ),
-    (
-      Icons.person_search_rounded,
-      'Self-Rating',
-      148,
-      -0.8,
-      false,
-    ),
-    (
-      Icons.verified_user_rounded,
-      'Reviewer',
-      162,
-      4.1,
-      true,
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final items = [
+      (
+        Icons.stacked_bar_chart_rounded,
+        l10n.totalVolume,
+        156,
+        2.4,
+        true,
+      ),
+      (
+        Icons.person_search_rounded,
+        l10n.selfRating,
+        148,
+        -0.8,
+        false,
+      ),
+      (
+        Icons.verified_user_rounded,
+        l10n.reviewer,
+        162,
+        4.1,
+        true,
+      ),
+    ];
+
     return Column(
       children: [
-        for (var i = 0; i < _items.length; i++) ...[
+        for (var i = 0; i < items.length; i++) ...[
           if (i > 0) const SizedBox(height: 12),
           _MetricCard(
-            icon: _items[i].$1,
-            label: _items[i].$2,
-            value: _items[i].$3,
-            trend: _items[i].$4,
-            positive: _items[i].$5,
+            icon: items[i].$1,
+            label: items[i].$2,
+            value: items[i].$3,
+            trend: items[i].$4,
+            positive: items[i].$5,
           ),
         ],
       ],
@@ -738,6 +742,7 @@ class _ActivityTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -795,16 +800,16 @@ class _ActivityTimeline extends StatelessWidget {
             title: RichText(
               text: TextSpan(
                 style: TextStyle(fontSize: 14, color: scheme.onSurface),
-                children: const [
-                  TextSpan(
+                children: [
+                  const TextSpan(
                     text: 'John Doe',
                     style: TextStyle(fontWeight: FontWeight.w800),
                   ),
-                  TextSpan(text: ' added a comment'),
+                  TextSpan(text: l10n.addedAComment),
                 ],
               ),
             ),
-            time: 'YESTERDAY',
+            time: l10n.yesterday,
           ),
           const SizedBox(height: 24),
           _TimelineRow(
@@ -817,7 +822,7 @@ class _ActivityTimeline extends StatelessWidget {
               text: TextSpan(
                 style: TextStyle(fontSize: 14, color: scheme.onSurface),
                 children: [
-                  const TextSpan(text: 'KPI status changed to '),
+                  TextSpan(text: l10n.kpiStatusChangedTo),
                   WidgetSpan(
                     alignment: PlaceholderAlignment.middle,
                     child: Container(
@@ -829,8 +834,8 @@ class _ActivityTimeline extends StatelessWidget {
                         color: AppColors.accentGreen.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(99),
                       ),
-                      child: const Text(
-                        'Pending Review',
+                      child: Text(
+                        l10n.pendingReview,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,

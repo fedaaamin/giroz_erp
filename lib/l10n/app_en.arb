@@ -747,5 +747,345 @@
   "refundMethod": "Refund Method",
   "warehouse": "Warehouse",
   "approvedBy": "Approved By",
-  "pickupAddress": "Pickup Address"
+  "pickupAddress": "Pickup Address",
+  "allTasks": "All Tasks",
+  "kanban": "Kanban",
+  "calendarTitle": "Calendar",
+  "filterByStatus": "FILTER BY STATUS",
+  "noTasks": "No tasks",
+  "noTasksFound": "No tasks found",
+  "tasksCount": "{count} tasks",
+  "@tasksCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "editTask": "Edit Task",
+  "changeStatus": "Change Status",
+  "assignUsers": "Assign Users",
+  "deleteTask": "Delete Task",
+  "deleteTaskConfirm": "Delete \"{title}\"? This cannot be undone.",
+  "@deleteTaskConfirm": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "taskUpdated": "Task updated",
+  "assigneesUpdated": "Assignees updated",
+  "taskDeleted": "Task deleted",
+  "searchTasks": "Search tasks…",
+  "quickActionsTooltip": "Quick actions",
+  "urgent": "Urgent",
+  "taskManagement": "Task Management",
+  "titleLabel": "Title",
+  "descriptionLabel": "Description",
+  "searchCleared": "Cleared",
+  "searchQuery": "Search: {query}",
+  "@searchQuery": {
+    "placeholders": {
+      "query": {"type": "String"}
+    }
+  },
+  "movedToStatus": "Moved to {status}",
+  "@movedToStatus": {
+    "placeholders": {
+      "status": {"type": "String"}
+    }
+  },
+  "statusTodo": "To Do",
+  "statusComplete": "Complete",
+  "statusDone": "Done",
+  "subtasksLabel": "Sub-tasks: {count}",
+  "@subtasksLabel": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "projectPulse": "PROJECT PULSE",
+  "totalTasks": "TOTAL TASKS",
+  "completed": "COMPLETED",
+  "activeLabel": "Active",
+  "priority": "Priority",
+  "taskBreakdown": "TASK BREAKDOWN",
+  "priorityFocus": "PRIORITY FOCUS",
+  "urgentPriority": "URGENT PRIORITY",
+  "noUrgentTasks": "No urgent tasks",
+  "duePrefix": "Due: {date}",
+  "@duePrefix": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "tasksCompletedOf": "{done} of {total} tasks completed",
+  "@tasksCompletedOf": {
+    "placeholders": {
+      "done": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "today": "Today",
+  "actionNeeded": "{count} Action Needed",
+  "@actionNeeded": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "filters": "Filters",
+  "searchEmployeeName": "Search employee name...",
+  "department": "Department",
+  "position": "Position",
+  "contractType": "Contract Type",
+  "showTerminatedEmployees": "Show terminated employees",
+  "newEmployee": "New Employee",
+  "addEmployee": "Add Employee",
+  "chooseDepartment": "Choose Department",
+  "choosePosition": "Choose Position",
+  "roleDesignation": "Role/Designation",
+  "inactive": "Inactive",
+  "filterLogs": "Filter Logs",
+  "selectDate": "Select date",
+  "allDepartments": "All Departments",
+  "fromDate": "From Date",
+  "toDate": "To Date",
+  "employee": "Employee",
+  "message": "Message",
+  "send": "Send",
+  "subject": "Subject",
+  "editPersonalDetails": "Edit Personal Details",
+  "dateOfBirth": "Date of Birth",
+  "personalDetailsSaved": "Personal details saved",
+  "remainingBalance": "Remaining Balance",
+  "totalLeaveTaken": "Total Leave Taken",
+  "employmentInfo": "Employment Info",
+  "employmentType": "Employment Type",
+  "probationStatus": "Probation Status",
+  "reportingManager": "Reporting Manager",
+  "documents": "Documents",
+  "uploadNew": "Upload New",
+  "exportCv": "Export CV",
+  "joinDate": "Join Date",
+  "location": "Location",
+  "roleHistory": "Role History",
+  "period": "Period",
+  "type": "Type",
+  "reviewDetails": "REVIEW DETAILS",
+  "viewReceipt": "VIEW RECEIPT",
+  "archive": "ARCHIVE",
+  "rejected": "Rejected",
+  "hrRequestsTitle": "HR Requests",
+  "searchRequests": "Search Requests",
+  "searchRequestsHint": "Name, type, or code…",
+  "newRequest": "New Request",
+  "employeeName": "Employee name",
+  "requestType": "Request type",
+  "submitRequest": "Submit Request",
+  "requestSubmitted": "Request submitted",
+  "noRequestsFound": "No requests found",
+  "openMail": "Open mail",
+  "openCall": "Open call",
+  "archived": "Archived",
+  "kpiDetails": "KPI Details",
+  "metricBreakdown": "Metric Breakdown",
+  "viewAll": "View All",
+  "noKpisFound": "No KPIs found",
+  "searchAndFilter": "Search & Filter",
+  "searchByDateOrStatus": "Search by date or status...",
+  "allStatuses": "All Statuses",
+  "pendingManager": "Pending Manager",
+  "pendingEmployee": "Pending Employee",
+  "confirmed": "Confirmed",
+  "newestFirst": "Newest First",
+  "oldestFirst": "Oldest First",
+  "addNewKpi": "Add New KPI",
+  "targetType": "Target Type",
+  "targetValue": "Target Value",
+  "enterValue": "Enter value",
+  "enterKpiDescription": "Enter KPI description...",
+  "saveKpi": "Save KPI",
+  "overallGoal": "OVERALL GOAL",
+  "targetScore": "TARGET SCORE",
+  "currentScore": "CURRENT SCORE",
+  "totalVolume": "Total Volume",
+  "reviewer": "Reviewer",
+  "yesterday": "YESTERDAY",
+  "pendingReview": "Pending Review",
+  "sortBy": "Sort By",
+  "applyFilters": "Apply Filters",
+  "phoneNumber": "Phone Number",
+  "taskDetails": "Task Details",
+  "chooseTaskPriority": "Choose Task Priority",
+  "changesSaved": "Changes saved",
+  "duplicate": "Duplicate",
+  "commentSubmitted": "Comment submitted",
+  "taskCreatedLogSuffix": "created this task",
+  "taskStatusUpdatedTo": "updated status to",
+  "low": "Low",
+  "medium": "Medium",
+  "high": "High",
+  "required": "Required",
+  "dueDate": "Due Date",
+  "endDate": "End Date",
+  "submit": "Submit",
+  "attachments": "Attachments",
+  "manager": "Manager",
+  "kpi": "KPI",
+  "days": "Days",
+  "annual": "Annual",
+  "sick": "Sick",
+  "unpaid": "Unpaid",
+  "trackTime": "Track Time",
+  "timeEstimate": "Time Estimate",
+  "assignedTo": "Assigned To",
+  "usersAssigned": "{count} Users assigned",
+  "@usersAssigned": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "image": "Image",
+  "noFileChosen": "No file chosen",
+  "chooseFile": "Choose File",
+  "taskStatus": "Task Status",
+  "taskPriority": "Task Priority",
+  "addDescription": "Add a description...",
+  "noSubtasks": "No subtasks",
+  "historyAndActivity": "History & Activity",
+  "addedAComment": " added a comment",
+  "kpiStatusChangedTo": "KPI status changed to ",
+  "updatedStatusTo": " updated status to ",
+  "openRequests": "open requests",
+  "atRiskCount": "{count} at risk",
+  "@atRiskCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "projectOverviewDetail": "Active: {active}  ·  On hold: {hold}  ·  Done: {done}",
+  "@projectOverviewDetail": {
+    "placeholders": {
+      "active": {"type": "int"},
+      "hold": {"type": "int"},
+      "done": {"type": "int"}
+    }
+  },
+  "payrollSummaryDetail": "Paid: {paid}  ·  Pending: {pending}",
+  "@payrollSummaryDetail": {
+    "placeholders": {
+      "paid": {"type": "String"},
+      "pending": {"type": "String"}
+    }
+  },
+  "leaveRequestsDetail": "Pending: {pending}  ·  Approved this month: {approved}",
+  "@leaveRequestsDetail": {
+    "placeholders": {
+      "pending": {"type": "int"},
+      "approved": {"type": "int"}
+    }
+  },
+  "messageTo": "Message to {email}",
+  "@messageTo": {
+    "placeholders": {
+      "email": {"type": "String"}
+    }
+  },
+  "messageSentTo": "Message sent to {email}",
+  "@messageSentTo": {
+    "placeholders": {
+      "email": {"type": "String"}
+    }
+  },
+  "couldNotReadImage": "Could not read image",
+  "profilePhotoUpdated": "Profile photo updated",
+  "daysRemainingAnnual": "{days} days remaining of annual leave entitlement.",
+  "@daysRemainingAnnual": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "daysTakenThisYear": "{days} days taken this year across approved requests.",
+  "@daysTakenThisYear": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "daysCount": "{count} Days",
+  "@daysCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "filePicker": "File picker",
+  "selfRating": "Self-Rating",
+  "select": "Select",
+  "start": "Start",
+  "stop": "Stop",
+  "emptyHint": "Empty",
+  "cvExported": "CV exported",
+  "exportFailed": "Export failed: {error}",
+  "@exportFailed": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "joinedPrefix": "Joined: {date}",
+  "@joinedPrefix": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "addressPrefix": "Address: {value}",
+  "@addressPrefix": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "departmentPrefix": "Department: {value}",
+  "@departmentPrefix": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "locationPrefix": "Location: {value}",
+  "@locationPrefix": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "statusPrefix": "Status: {value}",
+  "@statusPrefix": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "newOpportunity": "New Opportunity",
+  "total": "Total",
+  "subtasks": "Subtasks",
+  "review": "Review",
+  "blocked": "Blocked",
+  "activityLogs": "ACTIVITY LOGS",
+  "copiedItem": "Copied {name}",
+  "@copiedItem": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "downloadFailed": "Download failed: {error}",
+  "@downloadFailed": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "createNewTask": "Create New Task",
+  "createTask": "Create Task",
+  "categoryPath": "Category / Path",
+  "titleExampleHint": "e.g., UI Implementation",
+  "categoryPathHint": "e.g., test sub 1 > task s 1",
+  "selectAssignees": "Select assignees",
+  "taskDuplicated": "Task duplicated",
+  "archiveTaskConfirm": "Archive \"{title}\"?",
+  "@archiveTaskConfirm": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  }
 }

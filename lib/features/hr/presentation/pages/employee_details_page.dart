@@ -56,14 +56,17 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
     if (result == null || result.files.isEmpty) return;
     final bytes = await result.files.first.readAsBytes();
     if (bytes.isEmpty) {
-      _snack('Could not read image');
+      if (!mounted) return;
+      _snack(AppLocalizations.of(context).couldNotReadImage);
       return;
     }
     setState(() => _avatarBytes = Uint8List.fromList(bytes));
-    _snack('Profile photo updated');
+    if (!mounted) return;
+    _snack(AppLocalizations.of(context).profilePhotoUpdated);
   }
 
   Future<void> _message() async {
+    final l10n = AppLocalizations.of(context);
     final body = TextEditingController();
     final subject = TextEditingController(text: 'Hello ${_employee.name}');
     final sent = await showModalBottomSheet<bool>(
@@ -72,8 +75,8 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => _ActionSheet(
-        title: 'Message',
-        primaryLabel: 'Send',
+        title: l10n.message,
+        primaryLabel: l10n.send,
         onPrimary: () {
           if (body.text.trim().isEmpty) return;
           Navigator.pop(ctx, true);
@@ -82,9 +85,9 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
           children: [
             TextField(
               controller: subject,
-              decoration: const InputDecoration(
-                labelText: 'Subject',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.subject,
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
@@ -93,7 +96,7 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
               minLines: 4,
               maxLines: 6,
               decoration: InputDecoration(
-                labelText: 'Message to ${_employee.email}',
+                labelText: l10n.messageTo(_employee.email),
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -105,14 +108,18 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
       body.dispose();
       subject.dispose();
     });
-    if (sent == true) _snack('Message sent to ${_employee.email}');
+    if (sent == true) _snack(l10n.messageSentTo(_employee.email));
   }
 
   Future<void> _exportCv() async {
     if (_busy) return;
     setState(() => _busy = true);
+    final l10n = AppLocalizations.of(context);
     try {
       final joinFmt = DateFormat('MMM d, yyyy');
+      final statusLabel = _employee.status.toLowerCase() == 'active'
+          ? l10n.activeLabel
+          : l10n.inactive;
       final doc = pw.Document();
       doc.addPage(
         pw.Page(
@@ -135,12 +142,12 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
               pw.SizedBox(height: 16),
               pw.Divider(),
               pw.SizedBox(height: 12),
-              pw.Text('Department: ${_employee.departmentLabel}'),
-              pw.Text('Location: $_location'),
-              pw.Text('Joined: ${joinFmt.format(_employee.hireDate)}'),
-              pw.Text('Status: ${_employee.status}'),
+              pw.Text(l10n.departmentPrefix(_employee.departmentLabel)),
+              pw.Text(l10n.locationPrefix(_location)),
+              pw.Text(l10n.joinedPrefix(joinFmt.format(_employee.hireDate))),
+              pw.Text(l10n.statusPrefix(statusLabel)),
               pw.SizedBox(height: 12),
-              pw.Text('Address: $_address'),
+              pw.Text(l10n.addressPrefix(_address)),
             ],
           ),
         ),
@@ -154,15 +161,16 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
       final path = p.join(dir.path, fileName);
       await File(path).writeAsBytes(bytes, flush: true);
       await OpenFilex.open(path, type: 'application/pdf');
-      _snack('CV exported');
+      _snack(l10n.cvExported);
     } catch (e) {
-      _snack('Export failed: $e');
+      _snack(l10n.exportFailed('$e'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _editPersonal() async {
+    final l10n = AppLocalizations.of(context);
     final name = TextEditingController(text: _employee.name);
     final email = TextEditingController(text: _employee.email);
     final phone = TextEditingController(text: _employee.phone ?? '');
@@ -178,8 +186,8 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
         return StatefulBuilder(
           builder: (ctx, setModal) {
             return _ActionSheet(
-              title: 'Edit Personal Details',
-              primaryLabel: 'Save',
+              title: l10n.editPersonalDetails,
+              primaryLabel: l10n.save,
               onPrimary: () {
                 if (name.text.trim().isEmpty || email.text.trim().isEmpty) {
                   return;
@@ -190,31 +198,31 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
                 children: [
                   TextField(
                     controller: name,
-                    decoration: const InputDecoration(
-                      labelText: 'Full Name',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.fullName,
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: email,
-                    decoration: const InputDecoration(
-                      labelText: 'Email Address',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.emailAddress,
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: phone,
-                    decoration: const InputDecoration(
-                      labelText: 'Phone Number',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.phoneNumber,
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 12),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Date of Birth'),
+                    title: Text(l10n.dateOfBirth),
                     subtitle: Text(DateFormat('MMMM d, yyyy').format(dob)),
                     trailing: const Icon(Icons.calendar_today_rounded),
                     onTap: () async {
@@ -232,9 +240,9 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
                     controller: address,
                     minLines: 2,
                     maxLines: 3,
-                    decoration: const InputDecoration(
-                      labelText: 'Residential Address',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.residentialAddress,
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                 ],
@@ -255,7 +263,7 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
         _dob = dob;
         _address = address.text.trim();
       });
-      _snack('Personal details saved');
+      _snack(l10n.personalDetailsSaved);
     }
     Future<void>.delayed(const Duration(milliseconds: 350), () {
       name.dispose();
@@ -330,21 +338,24 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
         return;
       }
       await Clipboard.setData(ClipboardData(text: doc.name));
-      _snack('Copied ${doc.name}');
+      if (!mounted) return;
+      _snack(AppLocalizations.of(context).copiedItem(doc.name));
     } catch (e) {
-      _snack('Download failed: $e');
+      if (!mounted) return;
+      _snack(AppLocalizations.of(context).downloadFailed('$e'));
     }
   }
 
   Future<void> _openLeave({required bool remaining}) async {
+    final l10n = AppLocalizations.of(context);
     final taken = _employee.leaveTaken;
     final balance = _employee.leaveBalance;
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (ctx) => _ActionSheet(
-        title: remaining ? 'Remaining Balance' : 'Total Leave Taken',
-        primaryLabel: 'Close',
+        title: remaining ? l10n.remainingBalance : l10n.totalLeaveTaken,
+        primaryLabel: l10n.close,
         onPrimary: () => Navigator.pop(ctx),
         showCancel: false,
         child: Column(
@@ -352,39 +363,39 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
           children: [
             Text(
               remaining
-                  ? '$balance days remaining of annual leave entitlement.'
-                  : '$taken days taken this year across approved requests.',
+                  ? l10n.daysRemainingAnnual(balance)
+                  : l10n.daysTakenThisYear(taken),
               style: Theme.of(ctx).textTheme.bodyMedium,
             ),
             const SizedBox(height: 16),
             if (taken == 0 && !remaining) ...[
-              const _LeaveLine(label: 'Annual', value: '0'),
-              const _LeaveLine(label: 'Sick', value: '0'),
-              const _LeaveLine(label: 'Unpaid', value: '0'),
+              _LeaveLine(label: l10n.annual, value: '0'),
+              _LeaveLine(label: l10n.sick, value: '0'),
+              _LeaveLine(label: l10n.unpaid, value: '0'),
             ] else if (remaining) ...[
               _LeaveLine(
-                label: 'Annual',
+                label: l10n.annual,
                 value: '${(balance * 0.78).round()}',
               ),
               _LeaveLine(
-                label: 'Sick',
+                label: l10n.sick,
                 value: '${(balance * 0.17).round()}',
               ),
               _LeaveLine(
-                label: 'Unpaid',
+                label: l10n.unpaid,
                 value: '${balance - (balance * 0.78).round() - (balance * 0.17).round()}',
               ),
             ] else ...[
               _LeaveLine(
-                label: 'Annual',
+                label: l10n.annual,
                 value: '${(taken * 0.67).round()}',
               ),
               _LeaveLine(
-                label: 'Sick',
+                label: l10n.sick,
                 value: '${(taken * 0.25).round()}',
               ),
               _LeaveLine(
-                label: 'Unpaid',
+                label: l10n.unpaid,
                 value: '${taken - (taken * 0.67).round() - (taken * 0.25).round()}',
               ),
             ],
@@ -438,8 +449,8 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
                       icon: Icons.calendar_today_rounded,
                       iconBg: const Color(0xFFD5E3FC),
                       iconColor: const Color(0xFF57657A),
-                      label: 'Total Leave Taken',
-                      value: '${profile.leaveTaken} Days',
+                      label: l10n.totalLeaveTaken,
+                      value: l10n.daysCount(profile.leaveTaken),
                       valueColor:
                           isDark ? scheme.onSurface : AppColors.onSurface,
                       isDark: isDark,
@@ -451,8 +462,8 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
                       icon: Icons.event_available_rounded,
                       iconBg: const Color(0xFF2563EB),
                       iconColor: Colors.white,
-                      label: 'Remaining Balance',
-                      value: '${profile.leaveBalance} Days',
+                      label: l10n.remainingBalance,
+                      value: l10n.daysCount(profile.leaveBalance),
                       valueColor: AppColors.secondary,
                       isDark: isDark,
                       scheme: scheme,
@@ -460,13 +471,13 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
                     ),
                     const SizedBox(height: 16),
                     _SectionCard(
-                      title: 'Personal Details',
+                      title: l10n.personalDetails,
                       isDark: isDark,
                       scheme: scheme,
                       trailing: TextButton.icon(
                         onPressed: _editPersonal,
                         icon: const Icon(Icons.edit_rounded, size: 18),
-                        label: const Text('Edit'),
+                        label: Text(l10n.edit),
                         style: TextButton.styleFrom(
                           foregroundColor: AppColors.secondary,
                         ),
@@ -474,27 +485,27 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
                       child: Column(
                         children: [
                           _DetailField(
-                            label: 'Full Name',
+                            label: l10n.fullName,
                             value: _employee.name,
                             scheme: scheme,
                           ),
                           _DetailField(
-                            label: 'Email Address',
+                            label: l10n.emailAddress,
                             value: _employee.email,
                             scheme: scheme,
                           ),
                           _DetailField(
-                            label: 'Phone Number',
+                            label: l10n.phoneNumber,
                             value: _employee.phone ?? '—',
                             scheme: scheme,
                           ),
                           _DetailField(
-                            label: 'Date of Birth',
+                            label: l10n.dateOfBirth,
                             value: dobFmt.format(_dob),
                             scheme: scheme,
                           ),
                           _DetailField(
-                            label: 'Residential Address',
+                            label: l10n.residentialAddress,
                             value: _address,
                             scheme: scheme,
                             isLast: true,
@@ -504,14 +515,14 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
                     ),
                     const SizedBox(height: 16),
                     _SectionCard(
-                      title: 'Employment Info',
+                      title: l10n.employmentInfo,
                       isDark: isDark,
                       scheme: scheme,
                       child: Column(
                         children: [
                           _InfoMiniCard(
                             icon: Icons.work_outline_rounded,
-                            label: 'Employment Type',
+                            label: l10n.employmentType,
                             isDark: isDark,
                             scheme: scheme,
                             child: Text(
@@ -528,7 +539,7 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
                           const SizedBox(height: 12),
                           _InfoMiniCard(
                             icon: Icons.event_available_outlined,
-                            label: 'Probation Status',
+                            label: l10n.probationStatus,
                             isDark: isDark,
                             scheme: scheme,
                             child: Text(
@@ -545,7 +556,7 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
                           const SizedBox(height: 12),
                           _InfoMiniCard(
                             icon: Icons.supervisor_account_outlined,
-                            label: 'Reporting Manager',
+                            label: l10n.reportingManager,
                             isDark: isDark,
                             scheme: scheme,
                             child: Row(
@@ -594,13 +605,13 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
                     ),
                     const SizedBox(height: 16),
                     _SectionCard(
-                      title: 'Documents',
+                      title: l10n.documents,
                       isDark: isDark,
                       scheme: scheme,
                       trailing: FilledButton.icon(
                         onPressed: _uploadDoc,
                         icon: const Icon(Icons.upload_rounded, size: 18),
-                        label: const Text('Upload New'),
+                        label: Text(l10n.uploadNew),
                         style: FilledButton.styleFrom(
                           backgroundColor: const Color(0xFF2563EB),
                           foregroundColor: Colors.white,
@@ -889,6 +900,7 @@ class _ProfileHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final initials = employee.name
         .split(RegExp(r'\s+'))
         .where((p) => p.isNotEmpty)
@@ -1026,8 +1038,8 @@ class _ProfileHeaderCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
-                    'Message',
+                  child: Text(
+                    l10n.message,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -1050,8 +1062,8 @@ class _ProfileHeaderCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
-                    'Export CV',
+                  child: Text(
+                    l10n.exportCv,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -1069,7 +1081,7 @@ class _ProfileHeaderCard extends StatelessWidget {
             children: [
               Expanded(
                 child: _MetaCell(
-                  label: 'Department',
+                  label: l10n.department,
                   value: employee.departmentLabel,
                   scheme: scheme,
                   isDark: isDark,
@@ -1077,7 +1089,7 @@ class _ProfileHeaderCard extends StatelessWidget {
               ),
               Expanded(
                 child: _MetaCell(
-                  label: 'Location',
+                  label: l10n.location,
                   value: location,
                   scheme: scheme,
                   isDark: isDark,
@@ -1090,7 +1102,7 @@ class _ProfileHeaderCard extends StatelessWidget {
             children: [
               Expanded(
                 child: _MetaCell(
-                  label: 'Join Date',
+                  label: l10n.joinDate,
                   value: joinLabel,
                   scheme: scheme,
                   isDark: isDark,
@@ -1101,7 +1113,7 @@ class _ProfileHeaderCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'STATUS',
+                      l10n.status.toUpperCase(),
                       style: TextStyle(
                         fontSize: 11,
                         letterSpacing: 1.2,
@@ -1124,7 +1136,7 @@ class _ProfileHeaderCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          employee.status,
+                          active ? l10n.activeLabel : l10n.inactive,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -1467,6 +1479,7 @@ class _RoleHistoryTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
@@ -1484,9 +1497,9 @@ class _RoleHistoryTable extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             child: Row(
               children: [
-                Expanded(flex: 5, child: _th('Role History', scheme)),
-                Expanded(flex: 4, child: _th('Period', scheme)),
-                Expanded(flex: 3, child: _th('Type', scheme)),
+                Expanded(flex: 5, child: _th(l10n.roleHistory, scheme)),
+                Expanded(flex: 4, child: _th(l10n.period, scheme)),
+                Expanded(flex: 3, child: _th(l10n.type, scheme)),
               ],
             ),
           ),

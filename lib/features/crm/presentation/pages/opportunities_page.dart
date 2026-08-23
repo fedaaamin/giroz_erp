@@ -39,7 +39,7 @@ class OpportunitiesPage extends StatelessWidget {
             cubit.add(
               Opportunity(
                 id: id,
-                title: 'New Opportunity',
+                title: l10n.newOpportunity,
                 customerName: 'New Customer',
                 amount: 10000,
                 stage: 'Qualification',

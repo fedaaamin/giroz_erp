@@ -129,7 +129,7 @@ class MiniFavoriteWidgetCard extends StatelessWidget {
       DashboardWidgetType.projectOverview => _StatMini(
           title: l10n.widgetProjectOverview,
           value: '12',
-          subtitle: '3 at risk',
+          subtitle: l10n.atRiskCount(3),
           icon: Icons.folder_outlined,
           accent: AppColors.secondary,
         ),
@@ -146,7 +146,7 @@ class MiniFavoriteWidgetCard extends StatelessWidget {
       DashboardWidgetType.leaveRequests => _StatMini(
           title: l10n.leaveRequests,
           value: '${metrics.leaveRequestsCount}',
-          subtitle: 'open',
+          subtitle: l10n.open,
           icon: Icons.event_busy_outlined,
           accent: const Color(0xFFBA1A1A),
         ),
@@ -525,11 +525,12 @@ class _WinRatioMini extends StatelessWidget {
 class _TaskStatusMini extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final items = [
-      ('Done', 0.62, AppColors.accentGreen),
-      ('In Progress', 0.28, AppColors.secondary),
-      ('Blocked', 0.10, const Color(0xFFBA1A1A)),
+      (l10n.statusDone, 0.62, AppColors.accentGreen),
+      (l10n.inProgress, 0.28, AppColors.secondary),
+      (l10n.blocked, 0.10, const Color(0xFFBA1A1A)),
     ];
 
     return _CardShell(

@@ -260,15 +260,15 @@ class _FiltersChip extends StatelessWidget {
               ),
             ],
           ),
-          child: const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
             child: Row(
               children: [
-                Icon(Icons.tune_rounded, size: 18, color: Colors.white),
-                SizedBox(width: 6),
+                const Icon(Icons.tune_rounded, size: 18, color: Colors.white),
+                const SizedBox(width: 6),
                 Text(
-                  'Filters',
-                  style: TextStyle(
+                  AppLocalizations.of(context).filters,
+                  style: const TextStyle(
                     fontSize: 12,
                     letterSpacing: 0.6,
                     fontWeight: FontWeight.w700,
@@ -691,7 +691,7 @@ class _EmployeeFilterSheetState extends State<_EmployeeFilterSheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Filters',
+                      l10n.filters,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
@@ -725,7 +725,7 @@ class _EmployeeFilterSheetState extends State<_EmployeeFilterSheet> {
                     Icons.search_rounded,
                     color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
                   ),
-                ).copyWith(hintText: 'Search employee name...'),
+                ).copyWith(hintText: l10n.searchEmployeeName),
               ),
               const SizedBox(height: 14),
               Row(
@@ -735,7 +735,7 @@ class _EmployeeFilterSheetState extends State<_EmployeeFilterSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Department',
+                          l10n.department,
                           style: TextStyle(
                             fontSize: 12,
                             letterSpacing: 0.6,
@@ -748,8 +748,8 @@ class _EmployeeFilterSheetState extends State<_EmployeeFilterSheet> {
                           isExpanded: true,
                           initialValue: _department,
                           decoration: _deco(scheme, isDark),
-                          hint: const Text(
-                            'Choose Department',
+                          hint: Text(
+                            l10n.chooseDepartment,
                             overflow: TextOverflow.ellipsis,
                           ),
                           items: [
@@ -773,7 +773,7 @@ class _EmployeeFilterSheetState extends State<_EmployeeFilterSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Position',
+                          l10n.position,
                           style: TextStyle(
                             fontSize: 12,
                             letterSpacing: 0.6,
@@ -786,8 +786,8 @@ class _EmployeeFilterSheetState extends State<_EmployeeFilterSheet> {
                           isExpanded: true,
                           initialValue: _position,
                           decoration: _deco(scheme, isDark),
-                          hint: const Text(
-                            'Choose Position',
+                          hint: Text(
+                            l10n.choosePosition,
                             overflow: TextOverflow.ellipsis,
                           ),
                           items: [
@@ -809,7 +809,7 @@ class _EmployeeFilterSheetState extends State<_EmployeeFilterSheet> {
               ),
               const SizedBox(height: 14),
               Text(
-                'Contract Type',
+                l10n.contractType,
                 style: TextStyle(
                   fontSize: 12,
                   letterSpacing: 0.6,
@@ -847,7 +847,7 @@ class _EmployeeFilterSheetState extends State<_EmployeeFilterSheet> {
                     setState(() => _showTerminated = v ?? false),
                 controlAffinity: ListTileControlAffinity.leading,
                 title: Text(
-                  'Show terminated employees',
+                  l10n.showTerminatedEmployees,
                   style: TextStyle(
                     fontSize: 14,
                     color: isDark ? scheme.onSurface : AppColors.onSurface,
@@ -1021,7 +1021,7 @@ class _NewEmployeeSheetState extends State<_NewEmployeeSheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      'New Employee',
+                      l10n.newEmployee,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
@@ -1087,7 +1087,7 @@ class _NewEmployeeSheetState extends State<_NewEmployeeSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Department',
+                          l10n.department,
                           style: TextStyle(
                             fontSize: 12,
                             letterSpacing: 0.6,
@@ -1136,14 +1136,14 @@ class _NewEmployeeSheetState extends State<_NewEmployeeSheet> {
                           isExpanded: true,
                           initialValue: _status,
                           decoration: _deco(scheme, isDark),
-                          items: const [
+                          items: [
                             DropdownMenuItem(
                               value: 'Active',
-                              child: Text('Active'),
+                              child: Text(l10n.activeLabel),
                             ),
                             DropdownMenuItem(
                               value: 'Inactive',
-                              child: Text('Inactive'),
+                              child: Text(l10n.inactive),
                             ),
                           ],
                           onChanged: (v) {
@@ -1157,7 +1157,7 @@ class _NewEmployeeSheetState extends State<_NewEmployeeSheet> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Role/Designation',
+                l10n.roleDesignation,
                 style: TextStyle(
                   fontSize: 12,
                   letterSpacing: 0.6,
@@ -1198,7 +1198,7 @@ class _NewEmployeeSheetState extends State<_NewEmployeeSheet> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text('Add Employee'),
+                      child: Text(l10n.addEmployee),
                     ),
                   ),
                 ],

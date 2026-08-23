@@ -157,8 +157,8 @@ class DetailedFavoriteWidget extends StatelessWidget {
           type: type,
           title: l10n.widgetProjectOverview,
           value: '12',
-          subtitle: '3 at risk',
-          detail: 'Active: 7  ·  On hold: 2  ·  Done: 3',
+          subtitle: l10n.atRiskCount(3),
+          detail: l10n.projectOverviewDetail(7, 2, 3),
           icon: Icons.folder_outlined,
           accent: AppColors.secondary,
           chartValues: const [4, 6, 5, 8, 7, 9, 8],
@@ -169,7 +169,7 @@ class DetailedFavoriteWidget extends StatelessWidget {
           title: l10n.widgetPayrollSummary,
           value: '\$84k',
           subtitle: l10n.payroll,
-          detail: 'Paid: \$72k  ·  Pending: \$12k',
+          detail: l10n.payrollSummaryDetail('\$72k', '\$12k'),
           icon: Icons.payments_outlined,
           accent: AppColors.accentGreen,
           chartValues: const [50, 55, 60, 58, 70, 68, 74],
@@ -178,9 +178,8 @@ class DetailedFavoriteWidget extends StatelessWidget {
           type: type,
           title: l10n.leaveRequests,
           value: '${metrics.leaveRequestsCount}',
-          subtitle: 'open requests',
-          detail:
-              'Pending: ${metrics.leaveRequestsCount}  ·  Approved this month: 9',
+          subtitle: l10n.openRequests,
+          detail: l10n.leaveRequestsDetail(metrics.leaveRequestsCount, 9),
           icon: Icons.event_busy_outlined,
           accent: const Color(0xFFBA1A1A),
           chartValues: [
@@ -453,12 +452,13 @@ class _TaskStatusDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final items = const [
-      ('Todo', 18, Color(0xFF5A6270)),
-      ('In Progress', 24, AppColors.secondary),
-      ('Review', 9, Color(0xFFE8A317)),
-      ('Done', 41, AppColors.accentGreen),
+    final items = [
+      (l10n.statusTodo, 18, const Color(0xFF5A6270)),
+      (l10n.inProgress, 24, AppColors.secondary),
+      (l10n.review, 9, const Color(0xFFE8A317)),
+      (l10n.statusDone, 41, AppColors.accentGreen),
     ];
     final total = items.fold<int>(0, (a, b) => a + b.$2);
 
@@ -481,7 +481,7 @@ class _TaskStatusDetail extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '$total tasks',
+            l10n.tasksCount(total),
             style: TextStyle(
               color: scheme.onSurfaceVariant,
               fontWeight: FontWeight.w600,
@@ -532,11 +532,12 @@ class _PriorityMatrixDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cells = const [
-      ('Urgent', '8', Color(0xFFBA1A1A)),
-      ('High', '14', Color(0xFFE8A317)),
-      ('Medium', '22', AppColors.secondary),
-      ('Low', '19', AppColors.accentGreen),
+    final l10n = AppLocalizations.of(context);
+    final cells = [
+      (l10n.urgent, '8', const Color(0xFFBA1A1A)),
+      (l10n.high, '14', const Color(0xFFE8A317)),
+      (l10n.medium, '22', AppColors.secondary),
+      (l10n.low, '19', AppColors.accentGreen),
     ];
 
     return _DetailShell(

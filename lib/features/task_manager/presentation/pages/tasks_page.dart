@@ -39,7 +39,7 @@ class TasksPage extends StatelessWidget {
             cubit.add(
               TaskItem(
                 id: id,
-                title: 'New Task',
+                title: l10n.newTask,
                 projectName: 'ERP Mobile Rollout',
                 assignee: 'Unassigned',
                 priority: 'Medium',

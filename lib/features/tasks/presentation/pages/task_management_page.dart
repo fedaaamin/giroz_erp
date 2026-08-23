@@ -8,10 +8,13 @@ import 'package:giroz_erp/features/dashboard/presentation/pages/dashboard_screen
 import 'package:giroz_erp/features/hr/presentation/widgets/hr_module_app_bar.dart';
 import 'package:giroz_erp/features/profile/presentation/pages/profile_page.dart';
 import 'package:giroz_erp/features/tasks/domain/entities/board_task.dart';
+import 'package:giroz_erp/features/tasks/domain/task_assignees.dart';
 import 'package:giroz_erp/features/tasks/presentation/pages/all_tasks_screen.dart';
 import 'package:giroz_erp/features/tasks/presentation/pages/task_details_page.dart';
+import 'package:giroz_erp/features/tasks/presentation/widgets/create_task_dialog.dart';
 import 'package:giroz_erp/features/tasks/presentation/widgets/task_board_card.dart';
 import 'package:giroz_erp/features/tasks/presentation/widgets/task_bottom_nav.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class TaskManagementPage extends StatefulWidget {
   const TaskManagementPage({super.key, this.onHome});
@@ -68,7 +71,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
   }
 
   Future<void> _editTask(BoardTask task) async {
-    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final l10n = AppLocalizations.of(context);
     final title = TextEditingController(text: task.title);
     final desc = TextEditingController(text: task.description);
     final updated = await showModalBottomSheet<BoardTask>(
@@ -88,14 +91,14 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    isAr ? 'تعديل المهمة' : 'Edit Task',
+                    l10n.editTask,
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: title,
                     decoration: InputDecoration(
-                      labelText: isAr ? 'العنوان' : 'Title',
+                      labelText: l10n.titleLabel,
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -103,7 +106,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                   TextField(
                     controller: desc,
                     decoration: InputDecoration(
-                      labelText: isAr ? 'الوصف' : 'Description',
+                      labelText: l10n.descriptionLabel,
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -127,7 +130,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.secondary,
                       ),
-                      child: Text(isAr ? 'حفظ' : 'Save'),
+                      child: Text(l10n.save),
                     ),
                   ),
                 ],
@@ -143,11 +146,11 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
     });
     if (updated == null || !mounted) return;
     _updateTask(updated);
-    _snack(isAr ? 'تم تحديث المهمة' : 'Task updated');
+    _snack(l10n.taskUpdated);
   }
 
   Future<void> _changeTaskStatus(BoardTask task) async {
-    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final l10n = AppLocalizations.of(context);
     final next = await showModalBottomSheet<TaskBoardStatus>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -165,7 +168,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    isAr ? 'تغيير الحالة' : 'Change Status',
+                    l10n.changeStatus,
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 8),
@@ -175,7 +178,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                         TaskBoardCard.statusIcon(status),
                         color: TaskBoardCard.statusColor(status),
                       ),
-                      title: Text(TaskBoardCard.statusLabel(status)),
+                      title: Text(TaskBoardCard.statusLabel(status, context)),
                       trailing: task.status == status
                           ? const Icon(Icons.check_rounded,
                               color: AppColors.secondary)
@@ -191,16 +194,12 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
     );
     if (next == null || !mounted) return;
     _setStatus(task.id, next);
-    _snack(
-      isAr
-          ? 'تم النقل إلى ${TaskBoardCard.statusLabel(next)}'
-          : 'Moved to ${TaskBoardCard.statusLabel(next)}',
-    );
+    _snack(l10n.movedToStatus(TaskBoardCard.statusLabel(next, context)));
   }
 
   Future<void> _assignUsers(BoardTask task) async {
-    final isAr = Localizations.localeOf(context).languageCode == 'ar';
-    const pool = ['A', 'Y', 'SJ', 'MC', 'AR', 'DM'];
+    final l10n = AppLocalizations.of(context);
+    const pool = TaskAssignees.names;
     var selected = Set<String>.from(task.assignees);
     final result = await showModalBottomSheet<List<String>>(
       context: context,
@@ -221,7 +220,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        isAr ? 'تعيين المستخدمين' : 'Assign Users',
+                        l10n.assignUsers,
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
@@ -255,7 +254,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.secondary,
                         ),
-                        child: Text(isAr ? 'حفظ' : 'Save'),
+                        child: Text(l10n.save),
                       ),
                     ],
                   ),
@@ -268,36 +267,32 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
     );
     if (result == null || !mounted) return;
     _updateTask(task.copyWith(assignees: result));
-    _snack(isAr ? 'تم تحديث المعيّنين' : 'Assignees updated');
+    _snack(l10n.assigneesUpdated);
   }
 
   Future<void> _confirmDeleteTask(BoardTask task) async {
-    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(isAr ? 'حذف المهمة' : 'Delete Task'),
-        content: Text(
-          isAr
-              ? 'حذف "${task.title}"؟ لا يمكن التراجع.'
-              : 'Delete "${task.title}"? This cannot be undone.',
-        ),
+        title: Text(l10n.deleteTask),
+        content: Text(l10n.deleteTaskConfirm(task.title)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(isAr ? 'إلغاء' : 'Cancel'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
-            child: Text(isAr ? 'حذف' : 'Delete'),
+            child: Text(l10n.delete),
           ),
         ],
       ),
     );
     if (ok != true || !mounted) return;
     _deleteTask(task.id);
-    _snack(isAr ? 'تم حذف المهمة' : 'Task deleted');
+    _snack(l10n.taskDeleted);
   }
 
   void _snack(String msg) {
@@ -306,7 +301,36 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
     );
   }
 
+  Future<void> _openDetails(BoardTask task) async {
+    final l10n = AppLocalizations.of(context);
+    final result = await Navigator.of(context).push<TaskDetailsResult>(
+      AppPageRoute(
+        builder: (_) => TaskDetailsPage(taskId: task.id, task: task),
+      ),
+    );
+    if (result == null || !mounted) return;
+    switch (result.action) {
+      case TaskDetailsAction.saved:
+        if (result.task != null) {
+          _updateTask(result.task!);
+          _snack(l10n.changesSaved);
+        }
+      case TaskDetailsAction.deleted:
+        _deleteTask(task.id);
+        _snack(l10n.taskDeleted);
+      case TaskDetailsAction.duplicated:
+        if (result.task != null) {
+          setState(() => _tasks = [result.task!, ..._tasks]);
+          _snack(l10n.taskDuplicated);
+        }
+      case TaskDetailsAction.archived:
+        _deleteTask(task.id);
+        _snack(l10n.archived);
+    }
+  }
+
   Future<void> _openSearch() async {
+    final l10n = AppLocalizations.of(context);
     final ctrl = TextEditingController();
     final q = await showModalBottomSheet<String>(
       context: context,
@@ -327,10 +351,10 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                   TextField(
                     controller: ctrl,
                     autofocus: true,
-                    decoration: const InputDecoration(
-                      hintText: 'Search tasks…',
-                      prefixIcon: Icon(Icons.search_rounded),
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      hintText: AppLocalizations.of(ctx).searchTasks,
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      border: const OutlineInputBorder(),
                     ),
                     onSubmitted: (v) => Navigator.pop(ctx, v),
                   ),
@@ -340,7 +364,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.secondary,
                     ),
-                    child: const Text('Search'),
+                    child: Text(AppLocalizations.of(ctx).search),
                   ),
                 ],
               ),
@@ -352,7 +376,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
     // Sheet still animating — dispose after route tear-down.
     Future<void>.delayed(const Duration(milliseconds: 350), ctrl.dispose);
     if (q == null || !mounted) return;
-    _snack(q.trim().isEmpty ? 'Cleared' : 'Search: $q');
+    _snack(q.trim().isEmpty ? l10n.searchCleared : l10n.searchQuery(q));
   }
 
   Future<void> _openStatusSheet(TaskBoardStatus status) async {
@@ -363,6 +387,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
       backgroundColor: Colors.transparent,
       builder: (ctx) {
         final color = TaskBoardCard.statusColor(status);
+        final l10n = AppLocalizations.of(ctx);
         return DraggableScrollableSheet(
           initialChildSize: 0.55,
           minChildSize: 0.35,
@@ -389,7 +414,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                       children: [
                         Expanded(
                           child: Text(
-                            '${TaskBoardCard.statusLabel(status)} Tasks',
+                            '${TaskBoardCard.statusLabel(status, context)} ${l10n.tasks}',
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
@@ -406,7 +431,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                             borderRadius: BorderRadius.circular(99),
                           ),
                           child: Text(
-                            '${items.length} tasks',
+                            '${items.length} ${l10n.tasks}',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
@@ -419,9 +444,9 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                   ),
                   Expanded(
                     child: items.isEmpty
-                        ? const Center(
+                        ? Center(
                             child: Text(
-                              'No tasks found',
+                              l10n.noTasksFound,
                               style: TextStyle(
                                 fontStyle: FontStyle.italic,
                                 color: Colors.black38,
@@ -498,10 +523,10 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
       builder: (ctx) {
         final list = task.subtasks.isNotEmpty
             ? task.subtasks
-            : const [
+            : [
                 TaskSubItem(
                   title: 'Task item placeholder',
-                  description: 'No sub-tasks defined for this task.',
+                  description: AppLocalizations.of(ctx).noSubtasks,
                 ),
               ];
         return Dialog(
@@ -563,7 +588,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                                   ),
                                 ),
                                 Text(
-                                  TaskBoardCard.statusLabel(st.status),
+                                  TaskBoardCard.statusLabel(st.status, ctx),
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w800,
@@ -625,7 +650,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                         vertical: 12,
                       ),
                     ),
-                    child: const Text('Done'),
+                    child: Text(AppLocalizations.of(ctx).close),
                   ),
                 ),
               ],
@@ -637,81 +662,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
   }
 
   Future<void> _addTask() async {
-    final title = TextEditingController();
-    final desc = TextEditingController();
-    final created = await showModalBottomSheet<BoardTask>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        final inset = MediaQuery.viewInsetsOf(ctx).bottom;
-        return Padding(
-          padding: EdgeInsets.only(bottom: inset),
-          child: Material(
-            color: Theme.of(ctx).colorScheme.surfaceContainerLowest,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    'New Task',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: title,
-                    decoration: const InputDecoration(
-                      labelText: 'Title',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: desc,
-                    decoration: const InputDecoration(
-                      labelText: 'Description',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: () {
-                        final t = title.text.trim();
-                        if (t.isEmpty) return;
-                        Navigator.pop(
-                          ctx,
-                          BoardTask(
-                            id: 'pt${DateTime.now().millisecondsSinceEpoch}',
-                            title: t,
-                            description: desc.text.trim().isEmpty
-                                ? 'New task'
-                                : desc.text.trim(),
-                            status: TaskBoardStatus.todo,
-                            dueDate: 'Tomorrow',
-                          ),
-                        );
-                      },
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.secondary,
-                      ),
-                      child: const Text('Add'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-    Future<void>.delayed(const Duration(milliseconds: 350), () {
-      title.dispose();
-      desc.dispose();
-    });
+    final created = await CreateTaskDialog.show(context);
     if (created == null || !mounted) return;
     setState(() => _tasks = [created, ..._tasks]);
   }
@@ -719,6 +670,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
 
     return AppScaffoldBackground(
       child: Scaffold(
@@ -727,7 +679,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
           children: [
             HrModuleAppBar(
               onHome: widget.onHome ?? () => Navigator.of(context).maybePop(),
-              title: 'Task Management',
+              title: l10n.taskManagement,
               onSearch: _openSearch,
               onAvatar: () {
                 Navigator.of(context).push(
@@ -763,16 +715,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                                 return TaskBoardCard(
                                   task: t,
                                   compact: false,
-                                  onTap: () {
-                                    Navigator.of(context).push(
-                                      AppPageRoute<void>(
-                                        builder: (_) => TaskDetailsPage(
-                                          taskId: t.id,
-                                          task: t,
-                                        ),
-                                      ),
-                                    );
-                                  },
+                                  onTap: () => _openDetails(t),
                                   onSubtasks: () => _openSubtasks(t),
                                   onDragStarted: () =>
                                       setState(() => _draggingId = t.id),
@@ -799,8 +742,12 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                 2 => CalendarScreen(
                     tasks: _tasks,
                     onAdd: _addTask,
+                    onOpenTask: _openDetails,
                   ),
-                3 => DashboardScreen(tasks: _tasks),
+                3 => DashboardScreen(
+                    tasks: _tasks,
+                    onOpenTask: _openDetails,
+                  ),
                 _ => AllTasksScreen(
                     tasks: _tasks,
                     onAdd: _addTask,
@@ -808,6 +755,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                     onChangeStatus: _changeTaskStatus,
                     onAssignUsers: _assignUsers,
                     onDelete: _confirmDeleteTask,
+                    onOpenTask: _openDetails,
                   ),
               },
             ),
@@ -1002,7 +950,7 @@ final _seedTasks = <BoardTask>[
     dueDate: '09-06-2026',
     dueAt: DateTime(2026, 6, 9),
     priority: 'Urgent',
-    assignees: const ['AR', 'ML'],
+    assignees: const ['Ahmed Hassan', 'Michael Chen'],
     subtasks: const [
       TaskSubItem(
         title: 'Define folder structure',

@@ -4,6 +4,68 @@ import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/settings/domain/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
+String _hrText(BuildContext context, String en) {
+  final isAr = Localizations.localeOf(context).languageCode == 'ar';
+  if (!isAr) return en;
+  return switch (en) {
+    'Last 30 Days' => 'آخر 30 يوم',
+    'Last Quarter' => 'الربع الأخير',
+    'Year to Date' => 'من بداية السنة',
+    'TOTAL EMPLOYEES' => 'إجمالي الموظفين',
+    'TOTAL PAYROLL' => 'إجمالي الرواتب',
+    'Payrolled by Department' => 'الرواتب حسب القسم',
+    'Annualized Salary Breakdown' => 'تفصيل الرواتب السنوي',
+    'Employees Attendance Per Department' => 'حضور الموظفين حسب القسم',
+    'Monthly Tracking Analysis' => 'تحليل المتابعة الشهرية',
+    'Employee Distribution' => 'توزيع الموظفين',
+    'List view' => 'عرض قائمة',
+    'Pie chart' => 'مخطط دائري',
+    'Leave Requests' => 'طلبات الإجازات',
+    'Pending & recent leave activity' => 'الطلبات المعلقة والأنشطة الأخيرة',
+    'Employee PaySlips Analysis' => 'تحليل قسائم الرواتب',
+    'Select PayRoll' => 'اختر فترة الرواتب',
+    'Select Department' => 'اختر القسم',
+    'Select Employees' => 'اختر الموظف',
+    'finance department' => 'قسم المالية',
+    'engineering' => 'الهندسة',
+    'human resources' => 'الموارد البشرية',
+    'Annual' => 'سنوية',
+    'Sick' => 'مرضية',
+    'Unpaid' => 'غير مدفوعة',
+    'Pending' => 'معلق',
+    'Approved' => 'معتمد',
+    'Finance' => 'المالية',
+    'HR' => 'الموارد',
+    'Sales' => 'المبيعات',
+    'Eng' => 'هندسة',
+    '(Attendance)' => '(حضور)',
+    '(Absence)' => '(غياب)',
+    '(Required)' => '(مطلوب)',
+    'DAY 1' => 'اليوم 1',
+    'DAY 5' => 'اليوم 5',
+    'DAY 10' => 'اليوم 10',
+    'DAY 15' => 'اليوم 15',
+    'DAY 20' => 'اليوم 20',
+    'Engineering' => 'الهندسة',
+    'Operations' => 'العمليات',
+    'Marketing' => 'التسويق',
+    'Customer Support' => 'دعم العملاء',
+    'TOTAL' => 'الإجمالي',
+    'Eng (42%)' => 'هندسة (42%)',
+    'Ops (28%)' => 'العمليات (28%)',
+    'Mkt (15%)' => 'التسويق (15%)',
+    'Supp (15%)' => 'الدعم (15%)',
+    'JAN' => 'ينا',
+    'FEB' => 'فبر',
+    'MAR' => 'مار',
+    'APR' => 'أبر',
+    'Gross Salary' => 'الراتب الإجمالي',
+    'Net Salary' => 'صافي الراتب',
+    'Bonuses' => 'المكافآت',
+    _ => en,
+  };
+}
+
 /// HR Connect dashboard body — app theme cards + interactive filters.
 class HrDashboardPage extends StatefulWidget {
   const HrDashboardPage({super.key});
@@ -29,7 +91,11 @@ class _HrDashboardPageState extends State<HrDashboardPage> {
         title: l10n.filterOptions,
         label: l10n.dateRangeType,
         value: _dateRange,
-        options: const ['Last 30 Days', 'Last Quarter', 'Year to Date'],
+        options: [
+          _hrText(context, 'Last 30 Days'),
+          _hrText(context, 'Last Quarter'),
+          _hrText(context, 'Year to Date'),
+        ],
         applyLabel: l10n.apply,
         cancelLabel: l10n.close,
       ),
@@ -67,7 +133,7 @@ class _HrDashboardPageState extends State<HrDashboardPage> {
             Expanded(
               child: _MetricCard(
                 icon: Icons.groups_outlined,
-                title: 'TOTAL EMPLOYEES',
+                title: _hrText(context, 'TOTAL EMPLOYEES'),
                 value: '1,284',
                 badge: '+4%',
                 isDark: isDark,
@@ -78,7 +144,7 @@ class _HrDashboardPageState extends State<HrDashboardPage> {
             Expanded(
               child: _MetricCard(
                 icon: Icons.payments_outlined,
-                title: 'TOTAL PAYROLL',
+                title: _hrText(context, 'TOTAL PAYROLL'),
                 value: '\$4.2M',
                 isDark: isDark,
                 scheme: scheme,
@@ -89,8 +155,8 @@ class _HrDashboardPageState extends State<HrDashboardPage> {
         ),
         const SizedBox(height: 16),
         _SectionCard(
-          title: 'Payrolled by Department',
-          subtitle: 'Annualized Salary Breakdown',
+          title: _hrText(context, 'Payrolled by Department'),
+          subtitle: _hrText(context, 'Annualized Salary Breakdown'),
           isDark: isDark,
           scheme: scheme,
           favoriteType: DashboardWidgetType.payrollSummary,
@@ -103,8 +169,8 @@ class _HrDashboardPageState extends State<HrDashboardPage> {
         ),
         const SizedBox(height: 16),
         _SectionCard(
-          title: 'Employees Attendance Per Department',
-          subtitle: 'Monthly Tracking Analysis',
+          title: _hrText(context, 'Employees Attendance Per Department'),
+          subtitle: _hrText(context, 'Monthly Tracking Analysis'),
           isDark: isDark,
           scheme: scheme,
           favoriteType: DashboardWidgetType.attendanceGauge,
@@ -127,11 +193,13 @@ class _HrDashboardPageState extends State<HrDashboardPage> {
         ),
         const SizedBox(height: 16),
         _SectionCard(
-          title: 'Employee Distribution',
+          title: _hrText(context, 'Employee Distribution'),
           isDark: isDark,
           scheme: scheme,
           action: IconButton(
-            tooltip: _showPieDistribution ? 'List view' : 'Pie chart',
+            tooltip: _showPieDistribution
+                ? _hrText(context, 'List view')
+                : _hrText(context, 'Pie chart'),
             onPressed: () =>
                 setState(() => _showPieDistribution = !_showPieDistribution),
             icon: Icon(
@@ -153,8 +221,8 @@ class _HrDashboardPageState extends State<HrDashboardPage> {
         ),
         const SizedBox(height: 16),
         _SectionCard(
-          title: 'Leave Requests',
-          subtitle: 'Pending & recent leave activity',
+          title: _hrText(context, 'Leave Requests'),
+          subtitle: _hrText(context, 'Pending & recent leave activity'),
           isDark: isDark,
           scheme: scheme,
           favoriteType: DashboardWidgetType.leaveRequests,
@@ -162,7 +230,7 @@ class _HrDashboardPageState extends State<HrDashboardPage> {
         ),
         const SizedBox(height: 16),
         _SectionCard(
-          title: 'Employee PaySlips Analysis',
+          title: _hrText(context, 'Employee PaySlips Analysis'),
           isDark: isDark,
           scheme: scheme,
           favoriteType: DashboardWidgetType.payrollSummary,
@@ -468,12 +536,12 @@ class _PayslipFilterSheetState extends State<_PayslipFilterSheet> {
                 ],
               ),
               const SizedBox(height: 8),
-              _label(context, 'Select PayRoll'),
+              _label(context, _hrText(context, 'Select PayRoll')),
               DropdownButtonFormField<String>(
                 isExpanded: true,
                 initialValue: _payroll,
                 decoration: _fieldDeco(scheme, isDark),
-                items: const [
+                items: [
                   DropdownMenuItem(
                     value: '08-July_14-July_2026',
                     child: Text(
@@ -492,35 +560,35 @@ class _PayslipFilterSheetState extends State<_PayslipFilterSheet> {
                 onChanged: (v) => setState(() => _payroll = v),
               ),
               const SizedBox(height: 12),
-              _label(context, 'Select Department'),
+              _label(context, _hrText(context, 'Select Department')),
               DropdownButtonFormField<String>(
                 isExpanded: true,
                 initialValue: _department,
                 decoration: _fieldDeco(scheme, isDark),
-                items: const [
+                items: [
                   DropdownMenuItem(
                     value: 'finance department',
-                    child: Text('finance department'),
+                    child: Text(_hrText(context, 'finance department')),
                   ),
                   DropdownMenuItem(
                     value: 'engineering',
-                    child: Text('engineering'),
+                    child: Text(_hrText(context, 'engineering')),
                   ),
                   DropdownMenuItem(
                     value: 'human resources',
-                    child: Text('human resources'),
+                    child: Text(_hrText(context, 'human resources')),
                   ),
                 ],
                 onChanged: (v) => setState(() => _department = v),
               ),
               const SizedBox(height: 12),
-              _label(context, 'Select Employees'),
+              _label(context, _hrText(context, 'Select Employees')),
               DropdownButtonFormField<String>(
                 isExpanded: true,
                 initialValue: _employee,
                 decoration: _fieldDeco(scheme, isDark),
                 hint: Text(l10n.pleaseSelect),
-                items: const [
+                items: [
                   DropdownMenuItem(
                     value: 'Elena Rodriguez',
                     child: Text('Elena Rodriguez'),
@@ -675,7 +743,7 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Select PayRoll',
+                _hrText(context, 'Select PayRoll'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -687,7 +755,7 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                 isExpanded: true,
                 initialValue: _payroll,
                 decoration: _fieldDeco(scheme, isDark),
-                items: const [
+                items: [
                   DropdownMenuItem(
                     value: '08-July_14-July_2026',
                     child: Text(
@@ -707,7 +775,7 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Select Department',
+                _hrText(context, 'Select Department'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -719,25 +787,25 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                 isExpanded: true,
                 initialValue: _department,
                 decoration: _fieldDeco(scheme, isDark),
-                items: const [
+                items: [
                   DropdownMenuItem(
                     value: 'finance department',
-                    child: Text('finance department'),
+                    child: Text(_hrText(context, 'finance department')),
                   ),
                   DropdownMenuItem(
                     value: 'engineering',
-                    child: Text('engineering'),
+                    child: Text(_hrText(context, 'engineering')),
                   ),
                   DropdownMenuItem(
                     value: 'human resources',
-                    child: Text('human resources'),
+                    child: Text(_hrText(context, 'human resources')),
                   ),
                 ],
                 onChanged: (v) => setState(() => _department = v),
               ),
               const SizedBox(height: 12),
               Text(
-                'Select Employees',
+                _hrText(context, 'Select Employees'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -750,7 +818,7 @@ class _SearchFilterSheetState extends State<_SearchFilterSheet> {
                 initialValue: _employee,
                 decoration: _fieldDeco(scheme, isDark),
                 hint: Text(l10n.pleaseSelect),
-                items: const [
+                items: [
                   DropdownMenuItem(value: 'John Doe', child: Text('John Doe')),
                   DropdownMenuItem(
                     value: 'Jane Smith',
@@ -1091,7 +1159,7 @@ class _LeaveRequestsPreview extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  item.$2,
+                  _hrText(context, item.$2),
                   style: TextStyle(
                     fontSize: 12,
                     color: scheme.onSurfaceVariant,
@@ -1108,7 +1176,7 @@ class _LeaveRequestsPreview extends StatelessWidget {
                     borderRadius: BorderRadius.circular(99),
                   ),
                   child: Text(
-                    item.$3,
+                    _hrText(context, item.$3),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -1175,7 +1243,7 @@ class _PayrollBars extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    labels[i],
+                    _hrText(context, labels[i]),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -1222,9 +1290,9 @@ class _AttendanceLegend extends StatelessWidget {
       spacing: 14,
       runSpacing: 6,
       children: [
-        item(AppColors.accentGreen, '(Attendance)'),
-        item(AppColors.danger, '(Absence)'),
-        item(AppColors.secondary, '(Required)'),
+        item(AppColors.accentGreen, _hrText(context, '(Attendance)')),
+        item(AppColors.danger, _hrText(context, '(Absence)')),
+        item(AppColors.secondary, _hrText(context, '(Required)')),
       ],
     );
   }
@@ -1253,7 +1321,7 @@ class _AttendanceChart extends StatelessWidget {
                 'DAY 20',
               ])
                 Text(
-                  d,
+                  _hrText(context, d),
                   style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.w800,
@@ -1346,7 +1414,7 @@ class _DistributionList extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      row.$1,
+                      _hrText(context, row.$1),
                       style: TextStyle(fontSize: 14, color: scheme.onSurface),
                     ),
                   ),
@@ -1403,7 +1471,7 @@ class _DistributionPie extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'TOTAL',
+                    _hrText(context, 'TOTAL'),
                     style: TextStyle(
                       fontSize: 10,
                       letterSpacing: 0.6,
@@ -1422,10 +1490,18 @@ class _DistributionPie extends StatelessWidget {
           spacing: 16,
           runSpacing: 8,
           children: [
-            _PieLegend(AppColors.secondary, 'Eng (42%)', scheme),
-            _PieLegend(AppColors.accentAmber, 'Ops (28%)', scheme),
-            _PieLegend(AppColors.onSurface, 'Mkt (15%)', scheme),
-            _PieLegend(AppColors.outlineVariant, 'Supp (15%)', scheme),
+            _PieLegend(AppColors.secondary, _hrText(context, 'Eng (42%)'), scheme),
+            _PieLegend(
+              AppColors.accentAmber,
+              _hrText(context, 'Ops (28%)'),
+              scheme,
+            ),
+            _PieLegend(AppColors.onSurface, _hrText(context, 'Mkt (15%)'), scheme),
+            _PieLegend(
+              AppColors.outlineVariant,
+              _hrText(context, 'Supp (15%)'),
+              scheme,
+            ),
           ],
         ),
       ],
@@ -1549,7 +1625,7 @@ class _PayslipBars extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  labels[i],
+                  _hrText(context, labels[i]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -1598,9 +1674,9 @@ class _PayslipLegend extends StatelessWidget {
       runSpacing: 6,
       alignment: WrapAlignment.center,
       children: [
-        item(AppColors.danger, 'Gross Salary'),
-        item(AppColors.accentGreen, 'Net Salary'),
-        item(AppColors.accentAmber, 'Bonuses'),
+        item(AppColors.danger, _hrText(context, 'Gross Salary')),
+        item(AppColors.accentGreen, _hrText(context, 'Net Salary')),
+        item(AppColors.accentAmber, _hrText(context, 'Bonuses')),
       ],
     );
   }

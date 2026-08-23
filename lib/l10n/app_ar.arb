@@ -731,5 +731,345 @@
   "refundMethod": "طريقة الاسترداد",
   "warehouse": "المخزن",
   "approvedBy": "اعتمد بواسطة",
-  "pickupAddress": "عنوان الاستلام"
+  "pickupAddress": "عنوان الاستلام",
+  "allTasks": "كل المهام",
+  "kanban": "كانبان",
+  "calendarTitle": "التقويم",
+  "filterByStatus": "تصفية حسب الحالة",
+  "noTasks": "لا توجد مهام",
+  "noTasksFound": "لم يتم العثور على مهام",
+  "tasksCount": "{count} مهام",
+  "@tasksCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "editTask": "تعديل المهمة",
+  "changeStatus": "تغيير الحالة",
+  "assignUsers": "تعيين المستخدمين",
+  "deleteTask": "حذف المهمة",
+  "deleteTaskConfirm": "حذف \"{title}\"؟ لا يمكن التراجع.",
+  "@deleteTaskConfirm": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "taskUpdated": "تم تحديث المهمة",
+  "assigneesUpdated": "تم تحديث المعيّنين",
+  "taskDeleted": "تم حذف المهمة",
+  "searchTasks": "بحث في المهام…",
+  "quickActionsTooltip": "إجراءات سريعة",
+  "urgent": "عاجل",
+  "taskManagement": "إدارة المهام",
+  "titleLabel": "العنوان",
+  "descriptionLabel": "الوصف",
+  "searchCleared": "تم المسح",
+  "searchQuery": "بحث: {query}",
+  "@searchQuery": {
+    "placeholders": {
+      "query": {"type": "String"}
+    }
+  },
+  "movedToStatus": "تم النقل إلى {status}",
+  "@movedToStatus": {
+    "placeholders": {
+      "status": {"type": "String"}
+    }
+  },
+  "statusTodo": "للقيام",
+  "statusComplete": "مكتمل",
+  "statusDone": "منجز",
+  "subtasksLabel": "المهام الفرعية: {count}",
+  "@subtasksLabel": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "projectPulse": "نبض المشروع",
+  "totalTasks": "إجمالي المهام",
+  "completed": "مكتمل",
+  "activeLabel": "نشط",
+  "priority": "الأولوية",
+  "taskBreakdown": "توزيع المهام",
+  "priorityFocus": "التركيز على الأولوية",
+  "urgentPriority": "أولوية عاجلة",
+  "noUrgentTasks": "لا توجد مهام عاجلة",
+  "duePrefix": "الاستحقاق: {date}",
+  "@duePrefix": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "tasksCompletedOf": "{done} من {total} مهام مكتملة",
+  "@tasksCompletedOf": {
+    "placeholders": {
+      "done": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "today": "اليوم",
+  "actionNeeded": "{count} إجراء مطلوب",
+  "@actionNeeded": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "filters": "عوامل التصفية",
+  "searchEmployeeName": "ابحث باسم الموظف...",
+  "department": "القسم",
+  "position": "المنصب",
+  "contractType": "نوع العقد",
+  "showTerminatedEmployees": "إظهار الموظفين المنتهية خدماتهم",
+  "newEmployee": "موظف جديد",
+  "addEmployee": "إضافة موظف",
+  "chooseDepartment": "اختر القسم",
+  "choosePosition": "اختر المنصب",
+  "roleDesignation": "الدور / المسمى الوظيفي",
+  "inactive": "غير نشط",
+  "filterLogs": "تصفية السجلات",
+  "selectDate": "اختر التاريخ",
+  "allDepartments": "كل الأقسام",
+  "fromDate": "من تاريخ",
+  "toDate": "إلى تاريخ",
+  "employee": "الموظف",
+  "message": "رسالة",
+  "send": "إرسال",
+  "subject": "الموضوع",
+  "editPersonalDetails": "تعديل البيانات الشخصية",
+  "dateOfBirth": "تاريخ الميلاد",
+  "personalDetailsSaved": "تم حفظ البيانات الشخصية",
+  "remainingBalance": "الرصيد المتبقي",
+  "totalLeaveTaken": "إجمالي الإجازات المستخدمة",
+  "employmentInfo": "معلومات التوظيف",
+  "employmentType": "نوع التوظيف",
+  "probationStatus": "حالة فترة التجربة",
+  "reportingManager": "المدير المسؤول",
+  "documents": "المستندات",
+  "uploadNew": "رفع جديد",
+  "exportCv": "تصدير السيرة",
+  "joinDate": "تاريخ الالتحاق",
+  "location": "الموقع",
+  "roleHistory": "سجل الأدوار",
+  "period": "الفترة",
+  "type": "النوع",
+  "reviewDetails": "مراجعة التفاصيل",
+  "viewReceipt": "عرض الإيصال",
+  "archive": "أرشفة",
+  "rejected": "مرفوض",
+  "hrRequestsTitle": "طلبات الموارد البشرية",
+  "searchRequests": "بحث في الطلبات",
+  "searchRequestsHint": "الاسم أو النوع أو الكود…",
+  "newRequest": "طلب جديد",
+  "employeeName": "اسم الموظف",
+  "requestType": "نوع الطلب",
+  "submitRequest": "إرسال الطلب",
+  "requestSubmitted": "تم إرسال الطلب",
+  "noRequestsFound": "لا توجد طلبات",
+  "openMail": "فتح البريد",
+  "openCall": "فتح الاتصال",
+  "archived": "تمت الأرشفة",
+  "kpiDetails": "تفاصيل مؤشر الأداء",
+  "metricBreakdown": "تفصيل المؤشر",
+  "viewAll": "عرض الكل",
+  "noKpisFound": "لا توجد مؤشرات",
+  "searchAndFilter": "بحث وتصفية",
+  "searchByDateOrStatus": "ابحث بالتاريخ أو الحالة...",
+  "allStatuses": "كل الحالات",
+  "pendingManager": "بانتظار المدير",
+  "pendingEmployee": "بانتظار الموظف",
+  "confirmed": "مؤكد",
+  "newestFirst": "الأحدث أولاً",
+  "oldestFirst": "الأقدم أولاً",
+  "addNewKpi": "إضافة مؤشر جديد",
+  "targetType": "نوع الهدف",
+  "targetValue": "قيمة الهدف",
+  "enterValue": "أدخل القيمة",
+  "enterKpiDescription": "أدخل وصف مؤشر الأداء...",
+  "saveKpi": "حفظ المؤشر",
+  "overallGoal": "الهدف العام",
+  "targetScore": "الدرجة المستهدفة",
+  "currentScore": "الدرجة الحالية",
+  "totalVolume": "الحجم الإجمالي",
+  "reviewer": "المراجع",
+  "yesterday": "أمس",
+  "pendingReview": "بانتظار المراجعة",
+  "sortBy": "ترتيب حسب",
+  "applyFilters": "تطبيق التصفية",
+  "phoneNumber": "رقم الهاتف",
+  "taskDetails": "تفاصيل المهمة",
+  "chooseTaskPriority": "اختر أولوية المهمة",
+  "changesSaved": "تم حفظ التغييرات",
+  "duplicate": "نسخ",
+  "commentSubmitted": "تم إرسال التعليق",
+  "taskCreatedLogSuffix": "أنشأ هذه المهمة",
+  "taskStatusUpdatedTo": "حدّث الحالة إلى",
+  "low": "منخفض",
+  "medium": "متوسط",
+  "high": "مرتفع",
+  "required": "مطلوب",
+  "dueDate": "تاريخ الاستحقاق",
+  "endDate": "تاريخ الانتهاء",
+  "submit": "إرسال",
+  "attachments": "المرفقات",
+  "manager": "المدير",
+  "kpi": "مؤشر الأداء",
+  "days": "أيام",
+  "annual": "سنوية",
+  "sick": "مرضية",
+  "unpaid": "غير مدفوعة",
+  "trackTime": "تتبع الوقت",
+  "timeEstimate": "تقدير الوقت",
+  "assignedTo": "المسند إليه",
+  "usersAssigned": "{count} مستخدمين مسندين",
+  "@usersAssigned": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "image": "صورة",
+  "noFileChosen": "لم يتم اختيار ملف",
+  "chooseFile": "اختر ملف",
+  "taskStatus": "حالة المهمة",
+  "taskPriority": "أولوية المهمة",
+  "addDescription": "أضف وصفاً...",
+  "noSubtasks": "لا توجد مهام فرعية",
+  "historyAndActivity": "السجل والنشاط",
+  "addedAComment": " أضاف تعليقاً",
+  "kpiStatusChangedTo": "تم تغيير حالة المؤشر إلى ",
+  "updatedStatusTo": " حدّث الحالة إلى ",
+  "openRequests": "طلبات مفتوحة",
+  "atRiskCount": "{count} معرضة للخطر",
+  "@atRiskCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "projectOverviewDetail": "نشط: {active}  ·  معلق: {hold}  ·  مكتمل: {done}",
+  "@projectOverviewDetail": {
+    "placeholders": {
+      "active": {"type": "int"},
+      "hold": {"type": "int"},
+      "done": {"type": "int"}
+    }
+  },
+  "payrollSummaryDetail": "مدفوع: {paid}  ·  معلق: {pending}",
+  "@payrollSummaryDetail": {
+    "placeholders": {
+      "paid": {"type": "String"},
+      "pending": {"type": "String"}
+    }
+  },
+  "leaveRequestsDetail": "معلق: {pending}  ·  معتمد هذا الشهر: {approved}",
+  "@leaveRequestsDetail": {
+    "placeholders": {
+      "pending": {"type": "int"},
+      "approved": {"type": "int"}
+    }
+  },
+  "messageTo": "رسالة إلى {email}",
+  "@messageTo": {
+    "placeholders": {
+      "email": {"type": "String"}
+    }
+  },
+  "messageSentTo": "تم إرسال الرسالة إلى {email}",
+  "@messageSentTo": {
+    "placeholders": {
+      "email": {"type": "String"}
+    }
+  },
+  "couldNotReadImage": "تعذر قراءة الصورة",
+  "profilePhotoUpdated": "تم تحديث صورة الملف",
+  "daysRemainingAnnual": "{days} أيام متبقية من رصيد الإجازة السنوية.",
+  "@daysRemainingAnnual": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "daysTakenThisYear": "{days} أيام مستخدمة هذا العام عبر الطلبات المعتمدة.",
+  "@daysTakenThisYear": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "daysCount": "{count} أيام",
+  "@daysCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "filePicker": "اختيار ملف",
+  "selfRating": "التقييم الذاتي",
+  "select": "اختر",
+  "start": "بدء",
+  "stop": "إيقاف",
+  "emptyHint": "فارغ",
+  "cvExported": "تم تصدير السيرة",
+  "exportFailed": "فشل التصدير: {error}",
+  "@exportFailed": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "joinedPrefix": "الالتحاق: {date}",
+  "@joinedPrefix": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "addressPrefix": "العنوان: {value}",
+  "@addressPrefix": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "departmentPrefix": "القسم: {value}",
+  "@departmentPrefix": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "locationPrefix": "الموقع: {value}",
+  "@locationPrefix": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "statusPrefix": "الحالة: {value}",
+  "@statusPrefix": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "newOpportunity": "فرصة جديدة",
+  "total": "الإجمالي",
+  "subtasks": "مهام فرعية",
+  "review": "مراجعة",
+  "blocked": "محظور",
+  "activityLogs": "سجل النشاط",
+  "copiedItem": "تم نسخ {name}",
+  "@copiedItem": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "downloadFailed": "فشل التنزيل: {error}",
+  "@downloadFailed": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "taskDuplicated": "تم نسخ المهمة",
+  "createNewTask": "إنشاء مهمة جديدة",
+  "createTask": "إنشاء المهمة",
+  "categoryPath": "التصنيف / المسار",
+  "titleExampleHint": "مثال: تنفيذ واجهة المستخدم",
+  "categoryPathHint": "مثال: test sub 1 > task s 1",
+  "selectAssignees": "اختر المسند إليهم",
+  "archiveTaskConfirm": "أرشفة \"{title}\"؟",
+  "@archiveTaskConfirm": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  }
 }

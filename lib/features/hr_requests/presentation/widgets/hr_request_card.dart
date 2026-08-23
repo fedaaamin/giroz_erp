@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/hr_requests/domain/entities/hr_request.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class HrRequestCard extends StatelessWidget {
   const HrRequestCard({
@@ -251,24 +252,25 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final (bg, fg, border, label) = switch (status) {
       HrRequestStatus.pending => (
           const Color(0xFFFEF3C7),
           const Color(0xFF92400E),
           const Color(0xFFF59E0B).withValues(alpha: 0.2),
-          'Pending',
+          l10n.pending,
         ),
       HrRequestStatus.approved => (
           const Color(0xFFDCFCE7),
           const Color(0xFF166534),
           const Color(0xFF22C55E).withValues(alpha: 0.2),
-          'Approved',
+          l10n.approved,
         ),
       HrRequestStatus.rejected => (
           const Color(0xFFFFDAD6),
           const Color(0xFF93000A),
           AppColors.danger.withValues(alpha: 0.2),
-          'Rejected',
+          l10n.rejected,
         ),
     };
 
@@ -312,6 +314,7 @@ class _Footer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
 
     return switch (request.status) {
       HrRequestStatus.pending => Row(
@@ -331,20 +334,20 @@ class _Footer extends StatelessWidget {
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: const FittedBox(
+                  child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'REVIEW DETAILS',
-                          style: TextStyle(
+                          l10n.reviewDetails,
+                          style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.4,
                           ),
                         ),
-                        Icon(Icons.chevron_right_rounded, size: 18),
+                        const Icon(Icons.chevron_right_rounded, size: 18),
                       ],
                     ),
                   ),
@@ -372,21 +375,21 @@ class _Footer extends StatelessWidget {
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const FittedBox(
+              child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'VIEW RECEIPT',
-                      style: TextStyle(
+                      l10n.viewReceipt,
+                      style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.4,
                       ),
                     ),
-                    SizedBox(width: 4),
-                    Icon(Icons.open_in_new_rounded, size: 18),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.open_in_new_rounded, size: 18),
                   ],
                 ),
               ),
@@ -404,12 +407,12 @@ class _Footer extends StatelessWidget {
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'ARCHIVE',
-                    style: TextStyle(
+                    l10n.archive,
+                    style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.8,
