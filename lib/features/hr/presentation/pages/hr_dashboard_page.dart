@@ -66,6 +66,147 @@ String _hrText(BuildContext context, String en) {
   };
 }
 
+/// Same HR dashboard chart/metric cards used on Favorite Dashboard.
+class HrDashboardFavoriteCard extends StatelessWidget {
+  const HrDashboardFavoriteCard({super.key, required this.type});
+
+  final DashboardWidgetType type;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return switch (type) {
+      DashboardWidgetType.totalEmployees => _MetricCard(
+          icon: Icons.groups_outlined,
+          title: _hrText(context, 'TOTAL EMPLOYEES'),
+          value: '1,284',
+          badge: '+4%',
+          isDark: isDark,
+          scheme: scheme,
+          favoriteType: DashboardWidgetType.totalEmployees,
+        ),
+      DashboardWidgetType.payrollSummary => _MetricCard(
+          icon: Icons.payments_outlined,
+          title: _hrText(context, 'TOTAL PAYROLL'),
+          value: '\$4.2M',
+          isDark: isDark,
+          scheme: scheme,
+          favoriteType: DashboardWidgetType.payrollSummary,
+        ),
+      DashboardWidgetType.payrollByDepartment => _SectionCard(
+          title: _hrText(context, 'Payrolled by Department'),
+          subtitle: _hrText(context, 'Annualized Salary Breakdown'),
+          isDark: isDark,
+          scheme: scheme,
+          favoriteType: DashboardWidgetType.payrollByDepartment,
+          child: const _PayrollBars(),
+        ),
+      DashboardWidgetType.attendanceGauge => _SectionCard(
+          title: _hrText(context, 'Employees Attendance Per Department'),
+          subtitle: _hrText(context, 'Monthly Tracking Analysis'),
+          isDark: isDark,
+          scheme: scheme,
+          favoriteType: DashboardWidgetType.attendanceGauge,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _AttendanceLegend(scheme: scheme),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 220,
+                child: _AttendanceChart(scheme: scheme),
+              ),
+            ],
+          ),
+        ),
+      DashboardWidgetType.employeeDistribution => _FavoriteDistributionCard(
+          isDark: isDark,
+          scheme: scheme,
+        ),
+      DashboardWidgetType.leaveRequests => _SectionCard(
+          title: _hrText(context, 'Leave Requests'),
+          subtitle: _hrText(context, 'Pending & recent leave activity'),
+          isDark: isDark,
+          scheme: scheme,
+          favoriteType: DashboardWidgetType.leaveRequests,
+          child: const _LeaveRequestsPreview(),
+        ),
+      DashboardWidgetType.payslipAnalysis => _SectionCard(
+          title: _hrText(context, 'Employee PaySlips Analysis'),
+          isDark: isDark,
+          scheme: scheme,
+          favoriteType: DashboardWidgetType.payslipAnalysis,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                height: 220,
+                child: _PayslipBars(scheme: scheme),
+              ),
+              const SizedBox(height: 12),
+              _PayslipLegend(scheme: scheme),
+            ],
+          ),
+        ),
+      _ => const SizedBox.shrink(),
+    };
+  }
+}
+
+class _FavoriteDistributionCard extends StatefulWidget {
+  const _FavoriteDistributionCard({
+    required this.isDark,
+    required this.scheme,
+  });
+
+  final bool isDark;
+  final ColorScheme scheme;
+
+  @override
+  State<_FavoriteDistributionCard> createState() =>
+      _FavoriteDistributionCardState();
+}
+
+class _FavoriteDistributionCardState extends State<_FavoriteDistributionCard> {
+  bool _showPie = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return _SectionCard(
+      title: _hrText(context, 'Employee Distribution'),
+      isDark: widget.isDark,
+      scheme: widget.scheme,
+      favoriteType: DashboardWidgetType.employeeDistribution,
+      action: IconButton(
+        tooltip: _showPie
+            ? _hrText(context, 'List view')
+            : _hrText(context, 'Pie chart'),
+        onPressed: () => setState(() => _showPie = !_showPie),
+        icon: Icon(
+          _showPie
+              ? Icons.list_alt_rounded
+              : Icons.pie_chart_outline_rounded,
+          color: widget.scheme.onSurfaceVariant,
+        ),
+      ),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 280),
+        child: _showPie
+            ? _DistributionPie(
+                key: const ValueKey('pie'),
+                scheme: widget.scheme,
+              )
+            : _DistributionList(
+                key: const ValueKey('list'),
+                scheme: widget.scheme,
+              ),
+      ),
+    );
+  }
+}
+
 /// HR Connect dashboard body — app theme cards + interactive filters.
 class HrDashboardPage extends StatefulWidget {
   const HrDashboardPage({super.key});
@@ -138,6 +279,7 @@ class _HrDashboardPageState extends State<HrDashboardPage> {
                 badge: '+4%',
                 isDark: isDark,
                 scheme: scheme,
+                favoriteType: DashboardWidgetType.totalEmployees,
               ),
             ),
             const SizedBox(width: 12),
@@ -159,7 +301,7 @@ class _HrDashboardPageState extends State<HrDashboardPage> {
           subtitle: _hrText(context, 'Annualized Salary Breakdown'),
           isDark: isDark,
           scheme: scheme,
-          favoriteType: DashboardWidgetType.payrollSummary,
+          favoriteType: DashboardWidgetType.payrollByDepartment,
           action: IconButton(
             tooltip: AppLocalizations.of(context).filterOptions,
             onPressed: _openDateRangeFilter,
@@ -196,6 +338,7 @@ class _HrDashboardPageState extends State<HrDashboardPage> {
           title: _hrText(context, 'Employee Distribution'),
           isDark: isDark,
           scheme: scheme,
+          favoriteType: DashboardWidgetType.employeeDistribution,
           action: IconButton(
             tooltip: _showPieDistribution
                 ? _hrText(context, 'List view')
@@ -233,7 +376,7 @@ class _HrDashboardPageState extends State<HrDashboardPage> {
           title: _hrText(context, 'Employee PaySlips Analysis'),
           isDark: isDark,
           scheme: scheme,
-          favoriteType: DashboardWidgetType.payrollSummary,
+          favoriteType: DashboardWidgetType.payslipAnalysis,
           action: IconButton(
             tooltip: AppLocalizations.of(context).filter,
             onPressed: _openPayslipFilter,
@@ -950,78 +1093,88 @@ class _MetricCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          Row(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  color: AppColors.secondary.withValues(alpha: 0.12),
-                ),
-                child: Icon(icon, size: 18, color: AppColors.secondary),
+              Row(
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      color: AppColors.secondary.withValues(alpha: 0.12),
+                    ),
+                    child: Icon(icon, size: 18, color: AppColors.secondary),
+                  ),
+                  const Spacer(),
+                  if (badge != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF16A34A).withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.trending_up_rounded,
+                            size: 12,
+                            color: Color(0xFF16A34A),
+                          ),
+                          const SizedBox(width: 2),
+                          Text(
+                            badge!,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF16A34A),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
               ),
-              const Spacer(),
-              if (favoriteType != null)
-                WidgetFavoriteButton(type: favoriteType!, size: 18),
-              if (badge != null)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF16A34A).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.trending_up_rounded,
-                        size: 12,
-                        color: Color(0xFF16A34A),
-                      ),
-                      const SizedBox(width: 2),
-                      Text(
-                        badge!,
-                        style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF16A34A),
-                        ),
-                      ),
-                    ],
-                  ),
+              const SizedBox(height: 14),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  letterSpacing: 0.8,
+                  fontWeight: FontWeight.w700,
+                  color: scheme.onSurfaceVariant,
                 ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 24,
+                  height: 1.1,
+                  letterSpacing: -0.4,
+                  fontWeight: FontWeight.w800,
+                  color: isDark ? scheme.onSurface : AppColors.onSurface,
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 14),
-          Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 11,
-              letterSpacing: 0.8,
-              fontWeight: FontWeight.w700,
-              color: scheme.onSurfaceVariant,
+          if (favoriteType != null)
+            Positioned(
+              top: -2,
+              right: -2,
+              child: WidgetFavoriteButton(type: favoriteType!, size: 18),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 24,
-              height: 1.1,
-              letterSpacing: -0.4,
-              fontWeight: FontWeight.w800,
-              color: isDark ? scheme.onSurface : AppColors.onSurface,
-            ),
-          ),
         ],
       ),
     );

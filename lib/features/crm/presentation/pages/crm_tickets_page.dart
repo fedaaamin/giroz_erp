@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/l10n/mock_l10n.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/crm/presentation/widgets/crm_catalog_card.dart';
 import 'package:giroz_erp/features/crm/presentation/widgets/crm_module_app_bar.dart';
@@ -318,9 +319,9 @@ class _CrmTicketsPageState extends State<CrmTicketsPage>
                     itemBuilder: (context, index) {
                       final ticket = items[index];
                       return CrmCatalogCard(
-                        title: ticket.title,
+                        title: ticket.title.mock(context),
                         description:
-                            '${ticket.customer} • ${ticket.status}\n${ticket.description}',
+                            '${ticket.customer.mock(context)} • ${ticket.status.mock(context)}\n${ticket.description.mock(context)}',
                         icon: ticket.icon,
                         isErrorAccent: ticket.isErrorAccent,
                         onMore: () => _showActions(ticket),

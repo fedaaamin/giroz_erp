@@ -97,6 +97,32 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     );
   }
 
+  /// Latest day per employee after filters (employee cards).
+  List<Attendance> employeeCards(List<Attendance> filtered) {
+    final latest = <String, Attendance>{};
+    for (final item in filtered) {
+      final key = item.employeeName.trim().toLowerCase();
+      final existing = latest[key];
+      if (existing == null || item.date.isAfter(existing.date)) {
+        latest[key] = item;
+      }
+    }
+    final list = latest.values.toList(growable: false)
+      ..sort((a, b) => b.date.compareTo(a.date));
+    return list;
+  }
+
+  /// Attendance for [employeeName] in same calendar month as [month].
+  List<Attendance> monthHistoryFor(String employeeName, DateTime month) {
+    final name = employeeName.trim().toLowerCase();
+    final list = state.items.where((item) {
+      if (item.employeeName.trim().toLowerCase() != name) return false;
+      return item.date.year == month.year && item.date.month == month.month;
+    }).toList(growable: false)
+      ..sort((a, b) => b.date.compareTo(a.date));
+    return list;
+  }
+
   List<Attendance> _apply(List<Attendance> source, AttendanceState filters) {
     final q = filters.employeeQuery.trim().toLowerCase();
     return source.where((item) {

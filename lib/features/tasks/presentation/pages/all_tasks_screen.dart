@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/l10n/mock_entity_l10n.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/tasks/domain/entities/board_task.dart';
 import 'package:giroz_erp/features/tasks/domain/task_assignees.dart';
@@ -309,7 +310,8 @@ class _AllTaskListCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final scheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
-    final urgent = task.priority == 'Urgent' || task.priority == 'High';
+    final urgent = this.task.priority == 'Urgent' || this.task.priority == 'High';
+    final task = this.task.localized(context);
 
     return Material(
       color: isDark

@@ -20,6 +20,11 @@ class TaskBottomNav extends StatelessWidget {
 
     final items = <(IconData, IconData, String)>[
       (
+        Icons.dashboard_outlined,
+        Icons.dashboard_rounded,
+        l10n.dashboard,
+      ),
+      (
         Icons.view_list_outlined,
         Icons.view_list_rounded,
         l10n.allTasks,
@@ -33,11 +38,6 @@ class TaskBottomNav extends StatelessWidget {
         Icons.calendar_today_outlined,
         Icons.calendar_today_rounded,
         l10n.calendarTitle,
-      ),
-      (
-        Icons.dashboard_outlined,
-        Icons.dashboard_rounded,
-        AppLocalizations.of(context).dashboard,
       ),
     ];
 

@@ -31,7 +31,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   late DateTime _focusedMonth;
   late DateTime _selectedDay;
 
-  static final _monthFmt = DateFormat('MMMM yyyy');
+
   static final _dayFmt = DateFormat('MMMM d, yyyy');
 
   @override

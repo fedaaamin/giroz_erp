@@ -1,10 +1,14 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/navigation/app_page_route.dart';
 import 'package:giroz_erp/core/presentation/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/kpi/domain/entities/kpi_record.dart';
+import 'package:giroz_erp/features/kpi/domain/kpi_activity.dart';
+import 'package:giroz_erp/features/kpi/presentation/pages/kpi_activity_history_page.dart';
+import 'package:giroz_erp/features/kpi/presentation/widgets/kpi_activity_timeline.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -14,11 +18,14 @@ class KpiDetailsPage extends StatelessWidget {
   final KpiRecord record;
 
   static final _dateFmt = DateFormat('d MMM yyyy');
+  static const _previewCount = 3;
 
   @override
   Widget build(BuildContext context) {
     final range =
         '${_dateFmt.format(record.startDate)} - ${_dateFmt.format(record.endDate)}';
+    final activities = kpiActivitySeed(record.managerName);
+    final preview = activities.take(_previewCount).toList(growable: false);
 
     return AppScaffoldBackground(
       child: Scaffold(
@@ -49,7 +56,16 @@ class KpiDetailsPage extends StatelessWidget {
                   _SectionTitle(
                     label: AppLocalizations.of(context).historyAndActivity,
                     trailing: TextButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          AppPageRoute<void>(
+                            builder: (_) => KpiActivityHistoryPage(
+                              kpiTitle: record.title,
+                              activities: activities,
+                            ),
+                          ),
+                        );
+                      },
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.secondary,
                         padding: EdgeInsets.zero,
@@ -66,7 +82,7 @@ class KpiDetailsPage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _ActivityTimeline(managerName: record.managerName),
+                  KpiActivityTimeline(items: preview),
                 ],
               ),
             ),
@@ -735,240 +751,3 @@ class _MetricCard extends StatelessWidget {
   }
 }
 
-class _ActivityTimeline extends StatelessWidget {
-  const _ActivityTimeline({required this.managerName});
-
-  final String managerName;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: isDark
-            ? scheme.surfaceContainerHigh
-            : scheme.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.55),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          _TimelineRow(
-            showLine: true,
-            icon: Icons.edit_note_rounded,
-            iconBg: AppColors.secondary,
-            iconFg: scheme.onPrimary,
-            title: RichText(
-              text: TextSpan(
-                style: TextStyle(fontSize: 14, color: scheme.onSurface),
-                children: [
-                  TextSpan(
-                    text: 'Manager $managerName',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.secondary,
-                    ),
-                  ),
-                  const TextSpan(text: ' updated weight'),
-                ],
-              ),
-            ),
-            time: 'TODAY, 10:45',
-            quote:
-                'Adjusted attendance weighting to 15% of total score per Q2 update.',
-          ),
-          const SizedBox(height: 24),
-          _TimelineRow(
-            showLine: true,
-            icon: Icons.chat_bubble_outline_rounded,
-            iconBg: scheme.surfaceContainerHigh,
-            iconFg: scheme.onSurfaceVariant,
-            iconBorder: scheme.outlineVariant.withValues(alpha: 0.55),
-            title: RichText(
-              text: TextSpan(
-                style: TextStyle(fontSize: 14, color: scheme.onSurface),
-                children: [
-                  const TextSpan(
-                    text: 'John Doe',
-                    style: TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  TextSpan(text: l10n.addedAComment),
-                ],
-              ),
-            ),
-            time: l10n.yesterday,
-          ),
-          const SizedBox(height: 24),
-          _TimelineRow(
-            showLine: false,
-            icon: Icons.task_alt_rounded,
-            iconBg: AppColors.accentGreen.withValues(alpha: 0.12),
-            iconFg: AppColors.accentGreen,
-            iconBorder: AppColors.accentGreen.withValues(alpha: 0.28),
-            title: RichText(
-              text: TextSpan(
-                style: TextStyle(fontSize: 14, color: scheme.onSurface),
-                children: [
-                  TextSpan(text: l10n.kpiStatusChangedTo),
-                  WidgetSpan(
-                    alignment: PlaceholderAlignment.middle,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.accentGreen.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                      child: Text(
-                        l10n.pendingReview,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.accentGreen,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            time: '28 JUN',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TimelineRow extends StatelessWidget {
-  const _TimelineRow({
-    required this.showLine,
-    required this.icon,
-    required this.iconBg,
-    required this.iconFg,
-    required this.title,
-    required this.time,
-    this.iconBorder,
-    this.quote,
-  });
-
-  final bool showLine;
-  final IconData icon;
-  final Color iconBg;
-  final Color iconFg;
-  final Color? iconBorder;
-  final Widget title;
-  final String time;
-  final String? quote;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 32,
-            child: Column(
-              children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: iconBg,
-                    shape: BoxShape.circle,
-                    border: iconBorder != null
-                        ? Border.all(color: iconBorder!)
-                        : null,
-                    boxShadow: iconBorder == null
-                        ? [
-                            BoxShadow(
-                              color: AppColors.secondary.withValues(alpha: 0.25),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Icon(icon, size: 18, color: iconFg),
-                ),
-                if (showLine)
-                  Expanded(
-                    child: Container(
-                      width: 1,
-                      margin: const EdgeInsets.symmetric(vertical: 4),
-                      color: scheme.outlineVariant.withValues(alpha: 0.6),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: title),
-                    const SizedBox(width: 8),
-                    Text(
-                      time,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.4,
-                        color: scheme.outline.withValues(alpha: 0.85),
-                      ),
-                    ),
-                  ],
-                ),
-                if (quote != null) ...[
-                  const SizedBox(height: 8),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: scheme.surfaceContainerLow.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(8),
-                      border: const Border(
-                        left: BorderSide(color: AppColors.secondary, width: 2),
-                      ),
-                    ),
-                    child: Text(
-                      '"$quote"',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontStyle: FontStyle.italic,
-                        color: scheme.onSurfaceVariant,
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

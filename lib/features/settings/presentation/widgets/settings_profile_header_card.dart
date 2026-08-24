@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
+import 'package:giroz_erp/core/l10n/mock_l10n.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class SettingsProfileHeaderCard extends StatelessWidget {
@@ -55,7 +56,7 @@ class SettingsProfileHeaderCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Alexander Vance',
+                      'Alexander Vance'.mock(context),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),

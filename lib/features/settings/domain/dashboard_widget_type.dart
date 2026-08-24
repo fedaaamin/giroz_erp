@@ -22,13 +22,18 @@ enum DashboardWidgetType {
   campaignPerformance,
   revenueWinRatio,
   // Task Management Dashboard
+  projectOverview,
+  totalTasks,
   taskStatus,
   priorityMatrix,
-  projectOverview,
   // Human Resources (HR) Dashboard
-  attendanceGauge,
+  totalEmployees,
   payrollSummary,
-  leaveRequests;
+  payrollByDepartment,
+  attendanceGauge,
+  employeeDistribution,
+  leaveRequests,
+  payslipAnalysis;
 
   DashboardWidgetCategory get category => switch (this) {
         DashboardWidgetType.salesNetPerformance ||
@@ -45,13 +50,18 @@ enum DashboardWidgetType {
         DashboardWidgetType.campaignPerformance ||
         DashboardWidgetType.revenueWinRatio =>
           DashboardWidgetCategory.crm,
+        DashboardWidgetType.projectOverview ||
+        DashboardWidgetType.totalTasks ||
         DashboardWidgetType.taskStatus ||
-        DashboardWidgetType.priorityMatrix ||
-        DashboardWidgetType.projectOverview =>
+        DashboardWidgetType.priorityMatrix =>
           DashboardWidgetCategory.taskManagement,
-        DashboardWidgetType.attendanceGauge ||
+        DashboardWidgetType.totalEmployees ||
         DashboardWidgetType.payrollSummary ||
-        DashboardWidgetType.leaveRequests =>
+        DashboardWidgetType.payrollByDepartment ||
+        DashboardWidgetType.attendanceGauge ||
+        DashboardWidgetType.employeeDistribution ||
+        DashboardWidgetType.leaveRequests ||
+        DashboardWidgetType.payslipAnalysis =>
           DashboardWidgetCategory.hr,
       };
 
@@ -104,6 +114,9 @@ enum DashboardWidgetType {
       'activeTasks': DashboardWidgetType.taskStatus,
       'priorityBoard': DashboardWidgetType.priorityMatrix,
       'attendance': DashboardWidgetType.attendanceGauge,
+      'tasksInProgress': DashboardWidgetType.totalTasks,
+      'urgentTasks': DashboardWidgetType.totalTasks,
+      'completedTasks': DashboardWidgetType.totalTasks,
     };
     if (aliases.containsKey(name)) return aliases[name];
     for (final value in values) {

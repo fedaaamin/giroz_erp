@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/l10n/mock_l10n.dart';
 import 'package:giroz_erp/core/presentation/widgets/widget_favorite_button.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/crm/domain/entities/crm_analytics.dart';
 import 'package:giroz_erp/features/dashboard/domain/entities/dashboard_metrics.dart';
+import 'package:giroz_erp/features/dashboard/presentation/pages/dashboard_screen.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/charts/doughnut_chart.dart';
 
 import 'package:giroz_erp/features/dashboard/presentation/widgets/widget_menu_bottom_sheet.dart';
@@ -67,14 +69,14 @@ class MiniFavoriteWidgetCard extends StatelessWidget {
       DashboardWidgetType.salesTopCustomers => _StatMini(
           title: l10n.topCustomers,
           value: '\$1.2M',
-          subtitle: 'Global Solutions',
+          subtitle: 'Global Solutions'.mock(context),
           icon: Icons.business_rounded,
           accent: AppColors.secondary,
         ),
       DashboardWidgetType.salesPerformanceRankings => _StatMini(
           title: l10n.performanceRankings,
           value: '1.27M',
-          subtitle: 'ahmed c',
+          subtitle: 'ahmed c'.mock(context),
           icon: Icons.emoji_events_outlined,
           accent: const Color(0xFFFFC107),
         ),
@@ -124,24 +126,48 @@ class MiniFavoriteWidgetCard extends StatelessWidget {
           metrics: metrics,
           analytics: crmAnalytics,
         ),
-      DashboardWidgetType.taskStatus => _TaskStatusMini(),
-      DashboardWidgetType.priorityMatrix => _PriorityMini(),
-      DashboardWidgetType.projectOverview => _StatMini(
-          title: l10n.widgetProjectOverview,
-          value: '12',
-          subtitle: l10n.atRiskCount(3),
-          icon: Icons.folder_outlined,
-          accent: AppColors.secondary,
-        ),
+      DashboardWidgetType.projectOverview ||
+      DashboardWidgetType.totalTasks ||
+      DashboardWidgetType.taskStatus ||
+      DashboardWidgetType.priorityMatrix =>
+        TaskDashboardFavoriteCard(type: type),
       DashboardWidgetType.attendanceGauge => _AttendanceGaugeMini(
           metrics: metrics,
         ),
       DashboardWidgetType.payrollSummary => _StatMini(
           title: l10n.widgetPayrollSummary,
-          value: '\$84k',
+          value: '\$4.2M',
           subtitle: l10n.payroll,
           icon: Icons.payments_outlined,
           accent: AppColors.accentGreen,
+        ),
+      DashboardWidgetType.totalEmployees => _StatMini(
+          title: l10n.widgetTotalEmployees,
+          value: '1,284',
+          subtitle: l10n.activeEmployees,
+          icon: Icons.groups_outlined,
+          accent: AppColors.secondary,
+        ),
+      DashboardWidgetType.payrollByDepartment => _StatMini(
+          title: l10n.widgetPayrollByDepartment,
+          value: '\$4.2M',
+          subtitle: l10n.payroll,
+          icon: Icons.account_balance_outlined,
+          accent: AppColors.secondary,
+        ),
+      DashboardWidgetType.employeeDistribution => _StatMini(
+          title: l10n.widgetEmployeeDistribution,
+          value: '1,284',
+          subtitle: l10n.activeEmployees,
+          icon: Icons.pie_chart_outline_rounded,
+          accent: AppColors.secondaryBright,
+        ),
+      DashboardWidgetType.payslipAnalysis => _StatMini(
+          title: l10n.widgetPayslipAnalysis,
+          value: '\$8.4k',
+          subtitle: l10n.payroll,
+          icon: Icons.receipt_long_outlined,
+          accent: AppColors.accentAmber,
         ),
       DashboardWidgetType.leaveRequests => _StatMini(
           title: l10n.leaveRequests,

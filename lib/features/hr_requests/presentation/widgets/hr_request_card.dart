@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/l10n/mock_entity_l10n.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/hr_requests/domain/entities/hr_request.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
@@ -23,6 +24,7 @@ class HrRequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final request = this.request.localized(context);
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final faded = request.status == HrRequestStatus.rejected;

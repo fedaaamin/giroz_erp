@@ -7,8 +7,9 @@ import 'package:giroz_erp/features/crm/presentation/widgets/kpi_card_grid.dart';
 import 'package:giroz_erp/features/crm/presentation/widgets/revenue_win_ratio_card.dart';
 import 'package:giroz_erp/features/crm/presentation/widgets/sales_stages_chart.dart';
 import 'package:giroz_erp/features/dashboard/domain/entities/dashboard_metrics.dart';
-import 'package:giroz_erp/features/dashboard/presentation/widgets/charts/doughnut_chart.dart';
+import 'package:giroz_erp/features/dashboard/presentation/pages/dashboard_screen.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/charts/line_chart_painter.dart';
+import 'package:giroz_erp/features/hr/presentation/pages/hr_dashboard_page.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/widget_menu_bottom_sheet.dart';
 import 'package:giroz_erp/features/sales/domain/entities/dashboard/sales_dashboard.dart';
 import 'package:giroz_erp/features/sales/presentation/dashboard/cubit/sales_analytics_state.dart';
@@ -151,47 +152,19 @@ class DetailedFavoriteWidget extends StatelessWidget {
                 dealsLost: '34',
               ),
         ),
-      DashboardWidgetType.taskStatus => const _TaskStatusDetail(),
-      DashboardWidgetType.priorityMatrix => const _PriorityMatrixDetail(),
-      DashboardWidgetType.projectOverview => _StatDetailCard(
-          type: type,
-          title: l10n.widgetProjectOverview,
-          value: '12',
-          subtitle: l10n.atRiskCount(3),
-          detail: l10n.projectOverviewDetail(7, 2, 3),
-          icon: Icons.folder_outlined,
-          accent: AppColors.secondary,
-          chartValues: const [4, 6, 5, 8, 7, 9, 8],
-        ),
-      DashboardWidgetType.attendanceGauge => _AttendanceDetail(metrics: metrics),
-      DashboardWidgetType.payrollSummary => _StatDetailCard(
-          type: type,
-          title: l10n.widgetPayrollSummary,
-          value: '\$84k',
-          subtitle: l10n.payroll,
-          detail: l10n.payrollSummaryDetail('\$72k', '\$12k'),
-          icon: Icons.payments_outlined,
-          accent: AppColors.accentGreen,
-          chartValues: const [50, 55, 60, 58, 70, 68, 74],
-        ),
-      DashboardWidgetType.leaveRequests => _StatDetailCard(
-          type: type,
-          title: l10n.leaveRequests,
-          value: '${metrics.leaveRequestsCount}',
-          subtitle: l10n.openRequests,
-          detail: l10n.leaveRequestsDetail(metrics.leaveRequestsCount, 9),
-          icon: Icons.event_busy_outlined,
-          accent: const Color(0xFFBA1A1A),
-          chartValues: [
-            2,
-            4,
-            3,
-            5,
-            4,
-            6,
-            metrics.leaveRequestsCount.toDouble(),
-          ],
-        ),
+      DashboardWidgetType.projectOverview ||
+      DashboardWidgetType.totalTasks ||
+      DashboardWidgetType.taskStatus ||
+      DashboardWidgetType.priorityMatrix =>
+        TaskDashboardFavoriteCard(type: type),
+      DashboardWidgetType.attendanceGauge ||
+      DashboardWidgetType.payrollSummary ||
+      DashboardWidgetType.totalEmployees ||
+      DashboardWidgetType.payrollByDepartment ||
+      DashboardWidgetType.employeeDistribution ||
+      DashboardWidgetType.payslipAnalysis ||
+      DashboardWidgetType.leaveRequests =>
+        HrDashboardFavoriteCard(type: type),
     };
   }
 }
@@ -345,101 +318,6 @@ class _StatDetailCard extends StatelessWidget {
                 fillColor: accent.withValues(alpha: 0.16),
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AttendanceDetail extends StatelessWidget {
-  const _AttendanceDetail({required this.metrics});
-
-  final DashboardMetrics metrics;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final rate = metrics.attendancePresentRate;
-
-    return _DetailShell(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.widgetAttendanceGauge,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
-              ),
-              const WidgetFavoriteButton(
-                type: DashboardWidgetType.attendanceGauge,
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.attendanceOverview,
-            style: TextStyle(color: scheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.presentRate,
-                      style: TextStyle(color: scheme.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${(rate * 100).toStringAsFixed(0)}%',
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.accentGreen,
-                          ),
-                    ),
-                    const SizedBox(height: 12),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: LinearProgressIndicator(
-                        value: rate,
-                        minHeight: 8,
-                        color: AppColors.accentGreen,
-                        backgroundColor:
-                            AppColors.accentGreen.withValues(alpha: 0.15),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      '${l10n.activeEmployees}: ${metrics.activeEmployees}',
-                      style: TextStyle(
-                        color: scheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              DoughnutChart(
-                progress: rate,
-                color: AppColors.accentGreen,
-                child: const Icon(
-                  Icons.fingerprint,
-                  color: AppColors.accentGreen,
-                  size: 22,
-                ),
-              ),
-            ],
           ),
         ],
       ),

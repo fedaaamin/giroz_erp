@@ -14,6 +14,7 @@ import 'package:giroz_erp/features/tasks/presentation/pages/task_details_page.da
 import 'package:giroz_erp/features/tasks/presentation/widgets/create_task_dialog.dart';
 import 'package:giroz_erp/features/tasks/presentation/widgets/task_board_card.dart';
 import 'package:giroz_erp/features/tasks/presentation/widgets/task_bottom_nav.dart';
+import 'package:giroz_erp/features/tasks/presentation/widgets/tasks_search_sheet.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class TaskManagementPage extends StatefulWidget {
@@ -28,8 +29,11 @@ class TaskManagementPage extends StatefulWidget {
 class _TaskManagementPageState extends State<TaskManagementPage> {
   late int _tab;
   String? _draggingId;
+  TasksSearchFilters _filters = TasksSearchFilters.empty;
 
   late List<BoardTask> _tasks;
+
+  List<BoardTask> get _visibleTasks => _filters.apply(_tasks);
 
   @override
   void initState() {
@@ -44,7 +48,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
   }
 
   int _count(TaskBoardStatus s) =>
-      _tasks.where((t) => t.status == s).length;
+      _visibleTasks.where((t) => t.status == s).length;
 
   void _setStatus(String id, TaskBoardStatus status) {
     setState(() {
@@ -233,7 +237,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                         children: [
                           for (final user in pool)
                             FilterChip(
-                              label: Text(user),
+                              label: Text(TaskAssignees.label(ctx, user)),
                               selected: selected.contains(user),
                               onSelected: (v) {
                                 setModal(() {
@@ -331,56 +335,23 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
 
   Future<void> _openSearch() async {
     final l10n = AppLocalizations.of(context);
-    final ctrl = TextEditingController();
-    final q = await showModalBottomSheet<String>(
+    final result = await showTasksSearchSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        final inset = MediaQuery.viewInsetsOf(ctx).bottom;
-        return Padding(
-          padding: EdgeInsets.only(bottom: inset),
-          child: Material(
-            color: Theme.of(ctx).colorScheme.surfaceContainerLowest,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    controller: ctrl,
-                    autofocus: true,
-                    decoration: InputDecoration(
-                      hintText: AppLocalizations.of(ctx).searchTasks,
-                      prefixIcon: const Icon(Icons.search_rounded),
-                      border: const OutlineInputBorder(),
-                    ),
-                    onSubmitted: (v) => Navigator.pop(ctx, v),
-                  ),
-                  const SizedBox(height: 12),
-                  FilledButton(
-                    onPressed: () => Navigator.pop(ctx, ctrl.text),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.secondary,
-                    ),
-                    child: Text(AppLocalizations.of(ctx).search),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
+      initial: _filters,
     );
-    // Sheet still animating — dispose after route tear-down.
-    Future<void>.delayed(const Duration(milliseconds: 350), ctrl.dispose);
-    if (q == null || !mounted) return;
-    _snack(q.trim().isEmpty ? l10n.searchCleared : l10n.searchQuery(q));
+    if (result == null || !mounted) return;
+    setState(() => _filters = result);
+    _snack(
+      result.isEmpty
+          ? l10n.searchCleared
+          : (result.query.isEmpty
+              ? l10n.filter
+              : l10n.searchQuery(result.query)),
+    );
   }
 
   Future<void> _openStatusSheet(TaskBoardStatus status) async {
-    final items = _tasks.where((t) => t.status == status).toList();
+    final items = _visibleTasks.where((t) => t.status == status).toList();
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -689,7 +660,11 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
             ),
             Expanded(
               child: switch (_tab) {
-                1 => Padding(
+                0 => DashboardScreen(
+                    tasks: _visibleTasks,
+                    onOpenTask: _openDetails,
+                  ),
+                2 => Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -707,11 +682,11 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                             ),
                             child: ListView.separated(
                               padding: const EdgeInsets.all(16),
-                              itemCount: _tasks.length,
+                              itemCount: _visibleTasks.length,
                               separatorBuilder: (_, _) =>
                                   const SizedBox(height: 12),
                               itemBuilder: (context, i) {
-                                final t = _tasks[i];
+                                final t = _visibleTasks[i];
                                 return TaskBoardCard(
                                   task: t,
                                   compact: false,
@@ -739,17 +714,13 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
                       ],
                     ),
                   ),
-                2 => CalendarScreen(
-                    tasks: _tasks,
+                3 => CalendarScreen(
+                    tasks: _visibleTasks,
                     onAdd: _addTask,
                     onOpenTask: _openDetails,
                   ),
-                3 => DashboardScreen(
-                    tasks: _tasks,
-                    onOpenTask: _openDetails,
-                  ),
                 _ => AllTasksScreen(
-                    tasks: _tasks,
+                    tasks: _visibleTasks,
                     onAdd: _addTask,
                     onEdit: _editTask,
                     onChangeStatus: _changeTaskStatus,
@@ -761,7 +732,7 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
             ),
           ],
         ),
-        floatingActionButton: _tab == 1
+        floatingActionButton: _tab == 2
             ? Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: FloatingActionButton(

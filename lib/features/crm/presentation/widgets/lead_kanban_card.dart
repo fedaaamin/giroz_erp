@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/l10n/mock_entity_l10n.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead_stage.dart';
@@ -31,6 +32,7 @@ class LeadKanbanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lead = this.lead.localized(context);
     // Separate instances required — one Widget cannot be child + feedback
     // + childWhenDragging at the same time (content goes blank).
     if (lead.stage.isTerminal) {
@@ -45,7 +47,7 @@ class LeadKanbanCard extends StatelessWidget {
     }
 
     return LongPressDraggable<Lead>(
-      data: lead,
+      data: this.lead,
       onDragStarted: onDragStarted,
       onDragUpdate: (details) => onDragUpdate(details.globalPosition),
       onDragEnd: (_) => onDragEnded(),

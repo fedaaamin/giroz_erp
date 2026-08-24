@@ -108,6 +108,40 @@ class AppLocalizationsAr extends AppLocalizations {
   String get attendance => 'الحضور';
 
   @override
+  String attendanceMonthHistory(int count) {
+    return '$count سجلات هذا الشهر';
+  }
+
+  @override
+  String get noAttendanceThisMonth => 'لا توجد سجلات حضور لهذا الشهر';
+
+  @override
+  String get attendanceMonthTitle => 'حضور الشهر';
+
+  @override
+  String attendanceMonthSummary(int completed, int total) {
+    return '$completed من $total أيام مكتملة الخروج';
+  }
+
+  @override
+  String get presentLabel => 'حاضر';
+
+  @override
+  String get lateLabel => 'متأخر';
+
+  @override
+  String get entryTime => 'دخول';
+
+  @override
+  String get exitTime => 'خروج';
+
+  @override
+  String get durationLabel => 'المدة';
+
+  @override
+  String get daysShort => 'أيام';
+
+  @override
   String get leaveRequests => 'الطلبات ';
 
   @override
@@ -1257,6 +1291,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get widgetPayrollSummary => 'ملخص الرواتب';
 
   @override
+  String get widgetTotalEmployees => 'إجمالي الموظفين';
+
+  @override
+  String get widgetPayrollByDepartment => 'الرواتب حسب القسم';
+
+  @override
+  String get widgetEmployeeDistribution => 'توزيع الموظفين';
+
+  @override
+  String get widgetPayslipAnalysis => 'تحليل قسائم الرواتب';
+
+  @override
   String get widgetPriorityHigh => 'عالية';
 
   @override
@@ -1848,6 +1894,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchTasks => 'بحث في المهام…';
 
   @override
+  String get tasksSearch => 'بحث المهام';
+
+  @override
+  String get searchDots => 'بحث...';
+
+  @override
+  String get selectStatus => 'اختر الحالة';
+
+  @override
+  String get selectPriority => 'اختر الأولوية';
+
+  @override
+  String get dateTimeHint => 'mm/dd/yyyy --:-- --';
+
+  @override
   String get quickActionsTooltip => 'إجراءات سريعة';
 
   @override
@@ -2265,6 +2326,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get historyAndActivity => 'السجل والنشاط';
+
+  @override
+  String get kpiUpdatedWeight => 'حدّث الوزن';
+
+  @override
+  String get kpiUpdatedTarget => 'حدّث الهدف';
+
+  @override
+  String get kpiLoggedScore => 'سجّل تحديث درجة';
+
+  @override
+  String kpiActivityCount(int count) {
+    return '$count أنشطة';
+  }
 
   @override
   String get addedAComment => ' أضاف تعليقاً';

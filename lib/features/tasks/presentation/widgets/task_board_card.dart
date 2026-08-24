@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/l10n/mock_entity_l10n.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/tasks/domain/entities/board_task.dart';
 import 'package:giroz_erp/features/tasks/domain/task_assignees.dart';
@@ -48,6 +49,7 @@ class TaskBoardCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localized = task.localized(context);
     return LongPressDraggable<String>(
       data: task.id,
       onDragStarted: onDragStarted,
@@ -59,18 +61,18 @@ class TaskBoardCard extends StatelessWidget {
         child: SizedBox(
           width: 240,
           child: _TaskBoardCardBody(
-            task: task,
+            task: localized,
             compact: compact,
           ),
         ),
       ),
       childWhenDragging: _TaskBoardCardBody(
-        task: task,
+        task: localized,
         compact: compact,
         ghost: true,
       ),
       child: _TaskBoardCardBody(
-        task: task,
+        task: localized,
         compact: compact,
         onTap: onTap,
         onSubtasks: onSubtasks,

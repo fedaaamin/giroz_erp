@@ -108,6 +108,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attendance => 'Attendance';
 
   @override
+  String attendanceMonthHistory(int count) {
+    return '$count records this month';
+  }
+
+  @override
+  String get noAttendanceThisMonth => 'No attendance records for this month';
+
+  @override
+  String get attendanceMonthTitle => 'Monthly Attendance';
+
+  @override
+  String attendanceMonthSummary(int completed, int total) {
+    return '$completed of $total days completed checkout';
+  }
+
+  @override
+  String get presentLabel => 'Present';
+
+  @override
+  String get lateLabel => 'Late';
+
+  @override
+  String get entryTime => 'Entry';
+
+  @override
+  String get exitTime => 'Exit';
+
+  @override
+  String get durationLabel => 'Duration';
+
+  @override
+  String get daysShort => 'Days';
+
+  @override
   String get leaveRequests => 'Requests';
 
   @override
@@ -1257,6 +1291,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetPayrollSummary => 'Payroll Summary';
 
   @override
+  String get widgetTotalEmployees => 'Total Employees';
+
+  @override
+  String get widgetPayrollByDepartment => 'Payroll by Department';
+
+  @override
+  String get widgetEmployeeDistribution => 'Employee Distribution';
+
+  @override
+  String get widgetPayslipAnalysis => 'Payslip Analysis';
+
+  @override
   String get widgetPriorityHigh => 'High';
 
   @override
@@ -1848,6 +1894,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchTasks => 'Search tasks…';
 
   @override
+  String get tasksSearch => 'Tasks Search';
+
+  @override
+  String get searchDots => 'Search...';
+
+  @override
+  String get selectStatus => 'Select Status';
+
+  @override
+  String get selectPriority => 'Select Priority';
+
+  @override
+  String get dateTimeHint => 'mm/dd/yyyy --:-- --';
+
+  @override
   String get quickActionsTooltip => 'Quick actions';
 
   @override
@@ -2265,6 +2326,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyAndActivity => 'History & Activity';
+
+  @override
+  String get kpiUpdatedWeight => 'updated weight';
+
+  @override
+  String get kpiUpdatedTarget => 'updated target';
+
+  @override
+  String get kpiLoggedScore => 'logged a score update';
+
+  @override
+  String kpiActivityCount(int count) {
+    return '$count activities';
+  }
 
   @override
   String get addedAComment => ' added a comment';

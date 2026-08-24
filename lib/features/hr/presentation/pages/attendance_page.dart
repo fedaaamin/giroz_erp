@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/core/navigation/app_page_route.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/hr/presentation/cubit/attendance_cubit.dart';
 import 'package:giroz_erp/features/hr/presentation/cubit/attendance_state.dart';
+import 'package:giroz_erp/features/hr/presentation/pages/employee_attendance_month_page.dart';
 import 'package:giroz_erp/features/hr/presentation/widgets/attendance_card.dart';
 import 'package:giroz_erp/features/hr/presentation/widgets/hr_module_app_bar.dart';
 import 'package:giroz_erp/injection_container.dart';
@@ -148,22 +150,30 @@ class _AttendanceView extends StatelessWidget {
                   ),
                 )
               else
-                ...state.visibleItems.map(
+                ...cubit.employeeCards(state.visibleItems).map(
                   (record) => Padding(
                     padding: const EdgeInsets.only(bottom: 16),
                     child: AttendanceCard(
                       record: record,
-                      onTap: () async {
-                        if (!record.hasCheckedOut &&
-                            record.checkIn != '-' &&
-                            record.checkIn.isNotEmpty) {
-                          await cubit.update(
-                            record.copyWith(
-                              checkOut: '17:00:00',
-                              status: 'Present',
+                      onTap: () {
+                        final month = DateTime(
+                          record.date.year,
+                          record.date.month,
+                        );
+                        final history = cubit.monthHistoryFor(
+                          record.employeeName,
+                          month,
+                        );
+                        Navigator.of(context).push(
+                          AppPageRoute<void>(
+                            builder: (_) => EmployeeAttendanceMonthPage(
+                              employeeName: record.employeeName,
+                              department: record.department,
+                              month: month,
+                              records: history,
                             ),
-                          );
-                        }
+                          ),
+                        );
                       },
                     ),
                   ),

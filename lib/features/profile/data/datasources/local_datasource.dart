@@ -8,7 +8,7 @@ class ProfileLocalDataSource {
     fullName: 'Alexander Sterling Vance',
     email: 'alexander.vance@gmail.com',
     phone: '+201852345678',
-    address: '722 Westview Terrace, Palo Alto, CA 94301',
+    address: '12 Nile Corniche, Cairo, Egypt',
     role: 'Administrator',
     twoFactorEnabled: true,
   );

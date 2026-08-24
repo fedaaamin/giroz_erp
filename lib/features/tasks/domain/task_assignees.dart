@@ -1,3 +1,6 @@
+import 'package:flutter/widgets.dart';
+import 'package:giroz_erp/core/l10n/mock_l10n.dart';
+
 /// Shared assignee names for the tasks module (display + picker).
 abstract final class TaskAssignees {
   static const names = [
@@ -10,6 +13,12 @@ abstract final class TaskAssignees {
   ];
 
   static const defaults = ['Ahmed Hassan', 'Yara Ali'];
+
+  static String label(BuildContext context, String name) =>
+      mockL10n(context, name);
+
+  static List<String> labels(BuildContext context) =>
+      mockL10nList(context, names);
 
   static String initials(String name) {
     final parts =

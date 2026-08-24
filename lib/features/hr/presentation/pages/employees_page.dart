@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/core/l10n/mock_entity_l10n.dart';
 import 'package:giroz_erp/core/navigation/app_page_route.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/hr/domain/entities/employee.dart';
@@ -354,10 +355,10 @@ class _EmployeeCard extends StatelessWidget {
   final VoidCallback onMail;
   final VoidCallback onTap;
 
-  bool get _active => employee.status.toLowerCase() == 'active';
-
   @override
   Widget build(BuildContext context) {
+    final active = this.employee.status.toLowerCase() == 'active';
+    final employee = this.employee.localized(context);
     final initials = employee.name
         .split(RegExp(r'\s+'))
         .where((p) => p.isNotEmpty)
@@ -454,7 +455,7 @@ class _EmployeeCard extends StatelessWidget {
                                 vertical: 3,
                               ),
                               decoration: BoxDecoration(
-                                color: _active
+                                color: active
                                     ? AppColors.accentGreen
                                         .withValues(alpha: 0.12)
                                     : scheme.outlineVariant
@@ -467,7 +468,7 @@ class _EmployeeCard extends StatelessWidget {
                                   fontSize: 10,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: 0.8,
-                                  color: _active
+                                  color: active
                                       ? AppColors.accentGreen
                                       : scheme.onSurfaceVariant,
                                 ),

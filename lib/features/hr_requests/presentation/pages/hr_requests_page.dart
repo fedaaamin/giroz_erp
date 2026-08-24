@@ -370,11 +370,7 @@ class _HrRequestsPageState extends State<HrRequestsPage> {
                         _StatChip(
                           label: _hrReqText(context, 'PENDING'),
                           value: '$pending',
-                          valueColor: AppColors.onSurface,
-                          trailing: const WidgetFavoriteButton(
-                            type: DashboardWidgetType.leaveRequests,
-                            size: 18,
-                          ),
+                          valueColor: AppColors.danger,
                         ),
                         const SizedBox(width: 12),
                         _StatChip(

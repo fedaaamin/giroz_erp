@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/core/l10n/mock_entity_l10n.dart';
 import 'package:giroz_erp/core/presentation/list_view_state.dart';
 import 'package:giroz_erp/core/presentation/widgets/entity_list_scaffold.dart';
 import 'package:giroz_erp/features/hr/domain/entities/payroll.dart';
@@ -28,10 +29,10 @@ class PayrollPage extends StatelessWidget {
           onStatusFilterChanged: cubit.filterByStatus,
           errorMessage: state.errorMessage,
           onRetry: cubit.load,
-          titleBuilder: (item) => item.employeeName,
+          titleBuilder: (item) => item.localized(context).employeeName,
           subtitleBuilder: (item) =>
               '${item.period} • Net ${item.netPay.toStringAsFixed(2)} / Gross ${item.grossPay.toStringAsFixed(2)}',
-          statusBuilder: (item) => item.status,
+          statusBuilder: (item) => item.localized(context).status,
           onAdd: () {
             final id = DateTime.now().millisecondsSinceEpoch.toString();
             cubit.add(

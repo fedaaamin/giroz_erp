@@ -270,7 +270,7 @@ class _TaskDetailsPageState extends State<TaskDetailsPage> {
                         children: [
                           for (final user in pool)
                             FilterChip(
-                              label: Text(user),
+                              label: Text(TaskAssignees.label(ctx, user)),
                               selected: selected.contains(user),
                               onSelected: (v) {
                                 setModal(() {

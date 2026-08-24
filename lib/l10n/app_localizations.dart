@@ -296,6 +296,66 @@ abstract class AppLocalizations {
   /// **'Attendance'**
   String get attendance;
 
+  /// No description provided for @attendanceMonthHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} records this month'**
+  String attendanceMonthHistory(int count);
+
+  /// No description provided for @noAttendanceThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'No attendance records for this month'**
+  String get noAttendanceThisMonth;
+
+  /// No description provided for @attendanceMonthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Attendance'**
+  String get attendanceMonthTitle;
+
+  /// No description provided for @attendanceMonthSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {total} days completed checkout'**
+  String attendanceMonthSummary(int completed, int total);
+
+  /// No description provided for @presentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get presentLabel;
+
+  /// No description provided for @lateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get lateLabel;
+
+  /// No description provided for @entryTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry'**
+  String get entryTime;
+
+  /// No description provided for @exitTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get exitTime;
+
+  /// No description provided for @durationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get durationLabel;
+
+  /// No description provided for @daysShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get daysShort;
+
   /// No description provided for @leaveRequests.
   ///
   /// In en, this message translates to:
@@ -2492,6 +2552,30 @@ abstract class AppLocalizations {
   /// **'Payroll Summary'**
   String get widgetPayrollSummary;
 
+  /// No description provided for @widgetTotalEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Employees'**
+  String get widgetTotalEmployees;
+
+  /// No description provided for @widgetPayrollByDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payroll by Department'**
+  String get widgetPayrollByDepartment;
+
+  /// No description provided for @widgetEmployeeDistribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee Distribution'**
+  String get widgetEmployeeDistribution;
+
+  /// No description provided for @widgetPayslipAnalysis.
+  ///
+  /// In en, this message translates to:
+  /// **'Payslip Analysis'**
+  String get widgetPayslipAnalysis;
+
   /// No description provided for @widgetPriorityHigh.
   ///
   /// In en, this message translates to:
@@ -3638,6 +3722,36 @@ abstract class AppLocalizations {
   /// **'Search tasks…'**
   String get searchTasks;
 
+  /// No description provided for @tasksSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks Search'**
+  String get tasksSearch;
+
+  /// No description provided for @searchDots.
+  ///
+  /// In en, this message translates to:
+  /// **'Search...'**
+  String get searchDots;
+
+  /// No description provided for @selectStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Status'**
+  String get selectStatus;
+
+  /// No description provided for @selectPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Priority'**
+  String get selectPriority;
+
+  /// No description provided for @dateTimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'mm/dd/yyyy --:-- --'**
+  String get dateTimeHint;
+
   /// No description provided for @quickActionsTooltip.
   ///
   /// In en, this message translates to:
@@ -4447,6 +4561,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'History & Activity'**
   String get historyAndActivity;
+
+  /// No description provided for @kpiUpdatedWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'updated weight'**
+  String get kpiUpdatedWeight;
+
+  /// No description provided for @kpiUpdatedTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'updated target'**
+  String get kpiUpdatedTarget;
+
+  /// No description provided for @kpiLoggedScore.
+  ///
+  /// In en, this message translates to:
+  /// **'logged a score update'**
+  String get kpiLoggedScore;
+
+  /// No description provided for @kpiActivityCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} activities'**
+  String kpiActivityCount(int count);
 
   /// No description provided for @addedAComment.
   ///

@@ -336,7 +336,7 @@ class _CreateTaskDialogBodyState extends State<_CreateTaskDialogBody> {
                         children: [
                           for (final user in CreateTaskDialog._assigneePool)
                             FilterChip(
-                              label: Text(user),
+                              label: Text(TaskAssignees.label(context, user)),
                               selected: _assignees.contains(user),
                               onSelected: (v) {
                                 setState(() {

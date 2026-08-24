@@ -33,6 +33,29 @@
   "returns": "المرتجعات",
   "employees": "الموظفون",
   "attendance": "الحضور",
+  "attendanceMonthHistory": "{count} سجلات هذا الشهر",
+  "@attendanceMonthHistory": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noAttendanceThisMonth": "لا توجد سجلات حضور لهذا الشهر",
+  "attendanceMonthTitle": "حضور الشهر",
+  "attendanceMonthSummary": "{completed} من {total} أيام مكتملة الخروج",
+  "@attendanceMonthSummary": {
+    "placeholders": {
+      "completed": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "presentLabel": "حاضر",
+  "lateLabel": "متأخر",
+  "entryTime": "دخول",
+  "exitTime": "خروج",
+  "durationLabel": "المدة",
+  "daysShort": "أيام",
   "leaveRequests": "الطلبات ",
   "payroll": "المكآفات",
   "tasks": "المهام",
@@ -536,6 +559,10 @@
   "widgetProjectOverview": "نظرة عامة على المشاريع",
   "widgetAttendanceGauge": "مقياس الحضور",
   "widgetPayrollSummary": "ملخص الرواتب",
+  "widgetTotalEmployees": "إجمالي الموظفين",
+  "widgetPayrollByDepartment": "الرواتب حسب القسم",
+  "widgetEmployeeDistribution": "توزيع الموظفين",
+  "widgetPayslipAnalysis": "تحليل قسائم الرواتب",
   "widgetPriorityHigh": "عالية",
   "widgetPriorityMed": "متوسطة",
   "widgetPriorityLow": "منخفضة",
@@ -758,6 +785,11 @@
   "assigneesUpdated": "تم تحديث المعيّنين",
   "taskDeleted": "تم حذف المهمة",
   "searchTasks": "بحث في المهام…",
+  "tasksSearch": "بحث المهام",
+  "searchDots": "بحث...",
+  "selectStatus": "اختر الحالة",
+  "selectPriority": "اختر الأولوية",
+  "dateTimeHint": "mm/dd/yyyy --:-- --",
   "quickActionsTooltip": "إجراءات سريعة",
   "urgent": "عاجل",
   "taskManagement": "إدارة المهام",
@@ -934,6 +966,15 @@
   "addDescription": "أضف وصفاً...",
   "noSubtasks": "لا توجد مهام فرعية",
   "historyAndActivity": "السجل والنشاط",
+  "kpiUpdatedWeight": "حدّث الوزن",
+  "kpiUpdatedTarget": "حدّث الهدف",
+  "kpiLoggedScore": "سجّل تحديث درجة",
+  "kpiActivityCount": "{count} أنشطة",
+  "@kpiActivityCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "addedAComment": " أضاف تعليقاً",
   "kpiStatusChangedTo": "تم تغيير حالة المؤشر إلى ",
   "updatedStatusTo": " حدّث الحالة إلى ",

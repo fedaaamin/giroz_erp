@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/l10n/mock_entity_l10n.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/core/utils/date_formatter.dart';
 import 'package:giroz_erp/features/crm/domain/entities/deleted_lead.dart';
@@ -15,6 +16,7 @@ class DeletedLeadCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lead = this.lead.localized(context);
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;

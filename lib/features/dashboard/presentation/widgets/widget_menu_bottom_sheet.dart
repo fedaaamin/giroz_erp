@@ -383,12 +383,17 @@ String dashboardWidgetLabel(BuildContext context, DashboardWidgetType type) {
     DashboardWidgetType.salesStagesRadial => l10n.widgetSalesStagesRadial,
     DashboardWidgetType.campaignPerformance => l10n.crmCampaignPerformance,
     DashboardWidgetType.revenueWinRatio => l10n.crmRevenueWinRatio,
+    DashboardWidgetType.projectOverview => l10n.widgetProjectOverview,
+    DashboardWidgetType.totalTasks => l10n.totalTasks,
     DashboardWidgetType.taskStatus => l10n.widgetTaskStatus,
     DashboardWidgetType.priorityMatrix => l10n.widgetPriorityMatrix,
-    DashboardWidgetType.projectOverview => l10n.widgetProjectOverview,
     DashboardWidgetType.attendanceGauge => l10n.widgetAttendanceGauge,
     DashboardWidgetType.payrollSummary => l10n.widgetPayrollSummary,
+    DashboardWidgetType.totalEmployees => l10n.widgetTotalEmployees,
+    DashboardWidgetType.payrollByDepartment => l10n.widgetPayrollByDepartment,
+    DashboardWidgetType.employeeDistribution => l10n.widgetEmployeeDistribution,
     DashboardWidgetType.leaveRequests => l10n.leaveRequests,
+    DashboardWidgetType.payslipAnalysis => l10n.widgetPayslipAnalysis,
   };
 }
 

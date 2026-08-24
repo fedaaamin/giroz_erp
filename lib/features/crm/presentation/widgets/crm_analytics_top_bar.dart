@@ -58,13 +58,14 @@ class CrmAnalyticsTopBar extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              // IconButton(
-              //   onPressed: onNotifications,
-              //   icon: Icon(
-              //     Icons.notifications_outlined,
-              //     color: scheme.onSurfaceVariant,
-              //   ),
-              // ),
+              IconButton(
+                tooltip: l10n.notifications,
+                onPressed: onNotifications,
+                icon: Icon(
+                  Icons.notifications_outlined,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
               const SizedBox(width: 4),
               InkWell(
                 onTap: onAvatar,

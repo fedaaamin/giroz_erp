@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/core/l10n/mock_entity_l10n.dart';
 import 'package:giroz_erp/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:giroz_erp/features/profile/domain/entities/user_profile.dart';
 import 'package:giroz_erp/features/profile/presentation/cubit/profile_cubit.dart';
@@ -18,6 +19,7 @@ class ProfileBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final profile = this.profile.localized(context);
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
 

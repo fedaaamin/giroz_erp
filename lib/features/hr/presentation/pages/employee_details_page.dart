@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:giroz_erp/core/l10n/mock_entity_l10n.dart';
+import 'package:giroz_erp/core/l10n/mock_l10n.dart';
 import 'package:giroz_erp/core/presentation/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/hr/domain/entities/employee.dart';
@@ -434,8 +436,8 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
                   children: [
                     _ProfileHeaderCard(
-                      employee: _employee,
-                      location: _location,
+                      employee: _employee.localized(context),
+                      location: _location.mock(context),
                       joinLabel: joinFmt.format(_employee.hireDate),
                       avatarBytes: _avatarBytes,
                       isDark: isDark,
@@ -486,7 +488,7 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
                         children: [
                           _DetailField(
                             label: l10n.fullName,
-                            value: _employee.name,
+                            value: _employee.name.mock(context),
                             scheme: scheme,
                           ),
                           _DetailField(
@@ -506,7 +508,7 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
                           ),
                           _DetailField(
                             label: l10n.residentialAddress,
-                            value: _address,
+                            value: _address.mock(context),
                             scheme: scheme,
                             isLast: true,
                           ),
@@ -526,7 +528,7 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
                             isDark: isDark,
                             scheme: scheme,
                             child: Text(
-                              profile.employmentType,
+                              profile.employmentType.mock(context),
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
@@ -543,7 +545,7 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
                             isDark: isDark,
                             scheme: scheme,
                             child: Text(
-                              profile.probationStatus,
+                              profile.probationStatus.mock(context),
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
@@ -581,7 +583,7 @@ class _EmployeeDetailsPageState extends State<EmployeeDetailsPage> {
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    profile.managerName,
+                                    profile.managerName.mock(context),
                                     style: TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,
@@ -787,9 +789,9 @@ class _EmployeeProfileView {
   factory _EmployeeProfileView.of(Employee e) {
     final year = e.hireDate.year;
     return _EmployeeProfileView(
-      location: 'London, UK',
+      location: 'Cairo, Egypt',
       dateOfBirth: DateTime(1991, 9, 24),
-      address: '24 Canary Wharf, Heron Quays, London E14 4HJ',
+      address: '12 Nile Corniche, Cairo, Egypt',
       employmentType: e.contractType == 'Full-time'
           ? 'Full-Time Permanent'
           : e.contractType,
@@ -1014,7 +1016,7 @@ class _ProfileHeaderCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(99),
                 ),
                 child: Text(
-                  employee.position,
+                  employee.position.mock(context),
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -1516,7 +1518,7 @@ class _RoleHistoryTable extends StatelessWidget {
                   Expanded(
                     flex: 5,
                     child: Text(
-                      rows[i].role,
+                      rows[i].role.mock(context),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -1557,7 +1559,7 @@ class _RoleHistoryTable extends StatelessWidget {
                             borderRadius: BorderRadius.circular(99),
                           ),
                           child: Text(
-                            rows[i].type,
+                            rows[i].type.mock(context),
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
@@ -1652,7 +1654,7 @@ class _DocumentRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  doc.name,
+                  doc.name.mock(context),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -1663,7 +1665,7 @@ class _DocumentRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  doc.meta,
+                  doc.meta.mock(context),
                   style: TextStyle(
                     fontSize: 10,
                     color: scheme.onSurfaceVariant.withValues(alpha: 0.75),

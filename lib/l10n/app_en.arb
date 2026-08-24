@@ -33,6 +33,29 @@
   "returns": "Returns",
   "employees": "Employees",
   "attendance": "Attendance",
+  "attendanceMonthHistory": "{count} records this month",
+  "@attendanceMonthHistory": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noAttendanceThisMonth": "No attendance records for this month",
+  "attendanceMonthTitle": "Monthly Attendance",
+  "attendanceMonthSummary": "{completed} of {total} days completed checkout",
+  "@attendanceMonthSummary": {
+    "placeholders": {
+      "completed": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "presentLabel": "Present",
+  "lateLabel": "Late",
+  "entryTime": "Entry",
+  "exitTime": "Exit",
+  "durationLabel": "Duration",
+  "daysShort": "Days",
   "leaveRequests": "Requests",
   "payroll": "KPI",
   "tasks": "Tasks",
@@ -537,6 +560,10 @@
   "widgetProjectOverview": "Project Overview",
   "widgetAttendanceGauge": "Attendance Gauge",
   "widgetPayrollSummary": "Payroll Summary",
+  "widgetTotalEmployees": "Total Employees",
+  "widgetPayrollByDepartment": "Payroll by Department",
+  "widgetEmployeeDistribution": "Employee Distribution",
+  "widgetPayslipAnalysis": "Payslip Analysis",
   "widgetPriorityHigh": "High",
   "widgetPriorityMed": "Medium",
   "widgetPriorityLow": "Low",
@@ -774,6 +801,11 @@
   "assigneesUpdated": "Assignees updated",
   "taskDeleted": "Task deleted",
   "searchTasks": "Search tasks…",
+  "tasksSearch": "Tasks Search",
+  "searchDots": "Search...",
+  "selectStatus": "Select Status",
+  "selectPriority": "Select Priority",
+  "dateTimeHint": "mm/dd/yyyy --:-- --",
   "quickActionsTooltip": "Quick actions",
   "urgent": "Urgent",
   "taskManagement": "Task Management",
@@ -950,6 +982,15 @@
   "addDescription": "Add a description...",
   "noSubtasks": "No subtasks",
   "historyAndActivity": "History & Activity",
+  "kpiUpdatedWeight": "updated weight",
+  "kpiUpdatedTarget": "updated target",
+  "kpiLoggedScore": "logged a score update",
+  "kpiActivityCount": "{count} activities",
+  "@kpiActivityCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "addedAComment": " added a comment",
   "kpiStatusChangedTo": "KPI status changed to ",
   "updatedStatusTo": " updated status to ",
