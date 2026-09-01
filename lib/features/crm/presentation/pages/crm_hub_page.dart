@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:giroz_erp/features/crm/presentation/cubit/customers_cubit.dart';
-import 'package:giroz_erp/features/crm/presentation/cubit/leads_cubit.dart';
-import 'package:giroz_erp/features/crm/presentation/cubit/opportunities_cubit.dart';
+import 'package:giroz_erp/features/crm/presentation/cubits/customers_cubit.dart';
+import 'package:giroz_erp/features/crm/presentation/cubits/leads_cubit.dart';
+import 'package:giroz_erp/features/crm/presentation/cubits/opportunities_cubit.dart';
 import 'package:giroz_erp/features/crm/presentation/pages/customers_page.dart';
 import 'package:giroz_erp/features/crm/presentation/pages/leads_page.dart';
 import 'package:giroz_erp/features/crm/presentation/pages/opportunities_page.dart';
-import 'package:giroz_erp/injection_container.dart';
+import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class CrmHubPage extends StatelessWidget {

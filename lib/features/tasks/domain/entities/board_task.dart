@@ -1,4 +1,4 @@
-import 'package:giroz_erp/features/tasks/domain/task_assignees.dart';
+﻿import 'package:giroz_erp/features/tasks/domain/entities/task_assignees.dart';
 
 enum TaskBoardStatus { todo, inProgress, pending, complete }
 

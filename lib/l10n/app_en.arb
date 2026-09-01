@@ -334,6 +334,16 @@
   "crmCommentHint": "Write your comment...",
   "crmPostComment": "Post Comment",
   "crmCommentAdded": "Comment added",
+  "crmDeleteNoteTitle": "Delete note?",
+  "crmDeleteNoteBody": "Remove this note from the lead?\n\n\"{preview}\"",
+  "@crmDeleteNoteBody": {
+    "placeholders": {
+      "preview": {
+        "type": "String"
+      }
+    }
+  },
+  "crmNoteRemoved": "Note removed",
   "crmLeadUpdated": "Lead updated",
   "crmStageMovedTitle": "Stage changed",
   "crmStageMovedBody": "{actor} moved this lead from {from} to {to}",
@@ -368,6 +378,23 @@
   "crmAllCustomerLeadsDetails": "All leads for this customer",
   "crmAllCustomerLeadsDetailsHint": "Shown because this lead is Closed Won or Closed Lost.",
   "crmSameCustomerLeadsClosedHint": "Full lead details for every customer lead appear when this lead is Closed Won or Closed Lost.",
+  "crmMergedCustomerCards": "Customers",
+  "crmMergedLeadsCount": "{count} merged leads",
+  "@crmMergedLeadsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "crmLeadsTotalCount": "{count} leads total",
+  "@crmLeadsTotalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "crmTimelineFollowUp": "Follow-up Call Made",
   "crmTimelineFollowUpBody": "Discussed the implementation roadmap and adjusted user seat counts in the proposal.",
   "crmTimelineTwoHoursAgo": "2h ago",

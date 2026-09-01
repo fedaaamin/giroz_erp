@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/l10n/mock_entity_l10n.dart';
-import 'package:giroz_erp/core/presentation/list_view_state.dart';
-import 'package:giroz_erp/core/presentation/widgets/entity_list_scaffold.dart';
+import 'package:giroz_erp/core/utils/list_view_state.dart';
+import 'package:giroz_erp/core/widgets/entity_list_scaffold.dart';
 import 'package:giroz_erp/features/hr/domain/entities/payroll.dart';
-import 'package:giroz_erp/features/hr/presentation/cubit/payroll_cubit.dart';
+import 'package:giroz_erp/features/hr/presentation/cubits/payroll_cubit.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class PayrollPage extends StatelessWidget {

@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/navigation/app_page_route.dart';
-import 'package:giroz_erp/core/settings/app_settings_cubit.dart';
-import 'package:giroz_erp/core/settings/app_settings_state.dart';
+import 'package:giroz_erp/features/settings/presentation/cubits/app_settings_cubit.dart';
+import 'package:giroz_erp/features/settings/presentation/cubits/app_settings_state.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/core/theme/app_ui.dart';
 import 'package:giroz_erp/features/profile/presentation/pages/profile_page.dart';

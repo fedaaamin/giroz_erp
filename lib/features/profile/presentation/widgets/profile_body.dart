@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/l10n/mock_entity_l10n.dart';
-import 'package:giroz_erp/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:giroz_erp/features/auth/presentation/cubits/auth_cubit.dart';
 import 'package:giroz_erp/features/profile/domain/entities/user_profile.dart';
-import 'package:giroz_erp/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:giroz_erp/features/profile/presentation/cubits/profile_cubit.dart';
 import 'package:giroz_erp/features/profile/presentation/widgets/profile_card.dart';
 import 'package:giroz_erp/features/profile/presentation/widgets/profile_detail_row.dart';
 import 'package:giroz_erp/features/profile/presentation/widgets/profile_icon_box.dart';

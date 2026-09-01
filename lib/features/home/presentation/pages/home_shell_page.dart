@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:giroz_erp/features/crm/presentation/pages/crm_analytics_page.dart';
-import 'package:giroz_erp/features/dashboard/domain/module_deep_link.dart';
+import 'package:giroz_erp/features/dashboard/domain/entities/module_deep_link.dart';
 import 'package:giroz_erp/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:giroz_erp/features/hr/presentation/pages/hr_hub_page.dart';
-import 'package:giroz_erp/features/sales/presentation/dashboard/pages/sales_analytics_page.dart';
+import 'package:giroz_erp/features/sales/presentation/pages/sales_analytics_page.dart';
 import 'package:giroz_erp/features/task_manager/presentation/pages/task_manager_hub_page.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 

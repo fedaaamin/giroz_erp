@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/tasks/domain/entities/board_task.dart';
-import 'package:giroz_erp/features/tasks/domain/task_assignees.dart';
+import 'package:giroz_erp/features/tasks/domain/entities/task_assignees.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 

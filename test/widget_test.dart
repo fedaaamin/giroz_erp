@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:giroz_erp/app.dart';
-import 'package:giroz_erp/injection_container.dart';
+import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

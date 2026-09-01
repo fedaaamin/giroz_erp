@@ -853,6 +853,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get crmCommentAdded => 'تمت إضافة التعليق';
 
   @override
+  String get crmDeleteNoteTitle => 'حذف الملاحظة؟';
+
+  @override
+  String crmDeleteNoteBody(String preview) {
+    return 'إزالة هذه الملاحظة من العميل المحتمل؟\n\n\"$preview\"';
+  }
+
+  @override
+  String get crmNoteRemoved => 'تمت إزالة الملاحظة';
+
+  @override
   String get crmLeadUpdated => 'تم تحديث العميل المحتمل';
 
   @override
@@ -900,6 +911,19 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get crmSameCustomerLeadsClosedHint =>
       'تظهر تفاصيل كل العملاء المحتملين عند إغلاق هذا العميل كفوز أو خسارة.';
+
+  @override
+  String get crmMergedCustomerCards => 'عملاء';
+
+  @override
+  String crmMergedLeadsCount(int count) {
+    return '$count ليد مدمج';
+  }
+
+  @override
+  String crmLeadsTotalCount(int count) {
+    return '$count ليد إجمالي';
+  }
 
   @override
   String get crmTimelineFollowUp => 'تم إجراء مكالمة متابعة';

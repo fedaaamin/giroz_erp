@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
-import 'package:giroz_erp/features/dashboard/domain/dashboard_home_module.dart';
+import 'package:giroz_erp/features/dashboard/domain/entities/dashboard_home_module.dart';
 import 'package:giroz_erp/features/settings/domain/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 

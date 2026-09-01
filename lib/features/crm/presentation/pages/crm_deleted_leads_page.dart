@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/crm/domain/entities/deleted_lead.dart';
-import 'package:giroz_erp/features/crm/presentation/cubit/crm_cubit.dart';
-import 'package:giroz_erp/features/crm/presentation/cubit/crm_state.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/crm_module_app_bar.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/deleted_lead_card.dart';
+import 'package:giroz_erp/features/crm/presentation/cubits/crm_cubit.dart';
+import 'package:giroz_erp/features/crm/presentation/cubits/crm_state.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/desgin/crm_module_app_bar.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/deleted/deleted_lead_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class CrmDeletedLeadsPage extends StatefulWidget {

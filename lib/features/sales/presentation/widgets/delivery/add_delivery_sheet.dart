@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/sales/domain/entities/delivery.dart';
-import 'package:giroz_erp/features/sales/presentation/cubit/deliveries_cubit.dart';
+import 'package:giroz_erp/features/sales/presentation/cubits/deliveries_cubit.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 

@@ -1,16 +1,16 @@
-
+﻿
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/presentation/widgets/app_scaffold_background.dart';
+import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../domain/entities/sales_order.dart';
-import '../cubit/orders_cubit.dart';
-import '../cubit/orders_state.dart';
-import '../services/sales_order_pdf_service.dart';
+import 'package:giroz_erp/features/sales/presentation/cubits/orders_cubit.dart';
+import 'package:giroz_erp/features/sales/presentation/cubits/orders_state.dart';
+import 'package:giroz_erp/features/sales/data/services/sales_order_pdf_service.dart';
 import '../widgets/sales_order/add_sales_order_sheet.dart';
 import '../widgets/sales_order/order_details/order_bento_tile.dart';
 import '../widgets/sales_order/order_details/order_customer_card.dart';

@@ -1,19 +1,19 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/navigation/app_page_route.dart';
-import 'package:giroz_erp/core/presentation/widgets/app_scaffold_background.dart';
-import 'package:giroz_erp/features/crm/presentation/cubit/crm_cubit.dart';
-import 'package:giroz_erp/features/crm/presentation/cubit/crm_state.dart';
+import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
+import 'package:giroz_erp/features/crm/presentation/cubits/crm_cubit.dart';
+import 'package:giroz_erp/features/crm/presentation/cubits/crm_state.dart';
 import 'package:giroz_erp/features/crm/presentation/pages/crm_deleted_leads_page.dart';
 import 'package:giroz_erp/features/crm/presentation/pages/crm_feedback_page.dart';
 import 'package:giroz_erp/features/crm/presentation/pages/crm_leads_page.dart';
 import 'package:giroz_erp/features/crm/presentation/pages/crm_tickets_page.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/crm_analytics_body.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/crm_analytics_top_bar.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/crm_bottom_nav.dart';
-import 'package:giroz_erp/features/dashboard/domain/module_deep_link.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/dashboard/crm_analytics_body.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/dashboard/crm_analytics_top_bar.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/desgin/crm_bottom_nav.dart';
+import 'package:giroz_erp/features/dashboard/domain/entities/module_deep_link.dart';
 import 'package:giroz_erp/features/profile/presentation/pages/profile_page.dart';
-import 'package:giroz_erp/injection_container.dart';
+import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class CrmAnalyticsPage extends StatelessWidget {

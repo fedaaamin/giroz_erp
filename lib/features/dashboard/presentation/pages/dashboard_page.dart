@@ -1,18 +1,18 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/navigation/app_page_route.dart';
-import 'package:giroz_erp/core/presentation/widgets/app_scaffold_background.dart';
-import 'package:giroz_erp/features/dashboard/presentation/cubit/dashboard_cubit.dart';
-import 'package:giroz_erp/features/dashboard/presentation/cubit/dashboard_state.dart';
+import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
+import 'package:giroz_erp/features/dashboard/presentation/cubits/dashboard_cubit.dart';
+import 'package:giroz_erp/features/dashboard/presentation/cubits/dashboard_state.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/dashboard_header.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/dashboard_modules_grid.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/dashboard_quick_actions.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/favorite_dashboard_section.dart';
 import 'package:giroz_erp/features/profile/presentation/pages/profile_page.dart';
-import 'package:giroz_erp/features/settings/presentation/cubit/preferences_cubit.dart';
-import 'package:giroz_erp/features/settings/presentation/cubit/preferences_state.dart';
+import 'package:giroz_erp/features/settings/presentation/cubits/preferences_cubit.dart';
+import 'package:giroz_erp/features/settings/presentation/cubits/preferences_state.dart';
 import 'package:giroz_erp/features/settings/presentation/pages/settings_page.dart';
-import 'package:giroz_erp/injection_container.dart';
+import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class DashboardPage extends StatelessWidget {

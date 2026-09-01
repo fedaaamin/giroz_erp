@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/crm_feedback_card.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/crm_feedback_editor_sheet.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/crm_feedback_models.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/crm_module_app_bar.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/feedback/crm_feedback_card.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/feedback/crm_feedback_editor_sheet.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/feedback/crm_feedback_models.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/desgin/crm_module_app_bar.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class CrmFeedbackPage extends StatefulWidget {

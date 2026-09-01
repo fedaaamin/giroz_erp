@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/navigation/app_page_route.dart';
-import 'package:giroz_erp/core/presentation/widgets/app_scaffold_background.dart';
+import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead_source_channel.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead_source_filter.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead_stage.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/add_lead_form_body.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/add_lead/add_lead_form_body.dart';
 import 'package:giroz_erp/features/profile/presentation/pages/profile_page.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 

@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:giroz_erp/features/profile/presentation/cubit/profile_cubit.dart';
-import 'package:giroz_erp/features/profile/presentation/cubit/profile_state.dart';
+import 'package:giroz_erp/features/profile/presentation/cubits/profile_cubit.dart';
+import 'package:giroz_erp/features/profile/presentation/cubits/profile_state.dart';
 import 'package:giroz_erp/features/profile/presentation/widgets/profile_body.dart';
-import 'package:giroz_erp/injection_container.dart';
+import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class ProfilePage extends StatelessWidget {

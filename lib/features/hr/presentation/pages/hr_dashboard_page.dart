@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:giroz_erp/core/presentation/widgets/widget_favorite_button.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/widgets/widget_favorite_button.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/settings/domain/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';

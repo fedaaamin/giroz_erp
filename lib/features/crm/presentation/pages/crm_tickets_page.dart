@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/l10n/mock_l10n.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/crm_catalog_card.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/crm_module_app_bar.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/crm_ticket_editor_sheet.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/crm_ticket_models.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/ticket/crm_catalog_card.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/desgin/crm_module_app_bar.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/ticket/crm_ticket_editor_sheet.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/ticket/crm_ticket_models.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class CrmTicketsPage extends StatefulWidget {

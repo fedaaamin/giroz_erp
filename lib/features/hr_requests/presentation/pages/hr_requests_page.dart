@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/navigation/app_page_route.dart';
-import 'package:giroz_erp/core/presentation/widgets/widget_favorite_button.dart';
+import 'package:giroz_erp/core/widgets/widget_favorite_button.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/hr/presentation/widgets/hr_module_app_bar.dart';
 import 'package:giroz_erp/features/hr_requests/domain/entities/hr_request.dart';

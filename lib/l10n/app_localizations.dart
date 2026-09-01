@@ -1736,6 +1736,24 @@ abstract class AppLocalizations {
   /// **'Comment added'**
   String get crmCommentAdded;
 
+  /// No description provided for @crmDeleteNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete note?'**
+  String get crmDeleteNoteTitle;
+
+  /// No description provided for @crmDeleteNoteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this note from the lead?\n\n\"{preview}\"'**
+  String crmDeleteNoteBody(String preview);
+
+  /// No description provided for @crmNoteRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Note removed'**
+  String get crmNoteRemoved;
+
   /// No description provided for @crmLeadUpdated.
   ///
   /// In en, this message translates to:
@@ -1819,6 +1837,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Full lead details for every customer lead appear when this lead is Closed Won or Closed Lost.'**
   String get crmSameCustomerLeadsClosedHint;
+
+  /// No description provided for @crmMergedCustomerCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get crmMergedCustomerCards;
+
+  /// No description provided for @crmMergedLeadsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} merged leads'**
+  String crmMergedLeadsCount(int count);
+
+  /// No description provided for @crmLeadsTotalCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} leads total'**
+  String crmLeadsTotalCount(int count);
 
   /// No description provided for @crmTimelineFollowUp.
   ///

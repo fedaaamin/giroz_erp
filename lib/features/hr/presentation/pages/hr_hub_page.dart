@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/navigation/app_page_route.dart';
-import 'package:giroz_erp/core/presentation/widgets/app_scaffold_background.dart';
-import 'package:giroz_erp/features/dashboard/domain/module_deep_link.dart';
+import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
+import 'package:giroz_erp/features/dashboard/domain/entities/module_deep_link.dart';
 import 'package:giroz_erp/features/hr/presentation/pages/attendance_page.dart';
 import 'package:giroz_erp/features/hr/presentation/pages/employees_page.dart';
 import 'package:giroz_erp/features/hr/presentation/pages/hr_dashboard_page.dart';

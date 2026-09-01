@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/navigation/app_page_route.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
@@ -8,10 +8,10 @@ import 'package:giroz_erp/features/dashboard/domain/entities/dashboard_metrics.d
 import 'package:giroz_erp/features/dashboard/presentation/pages/favorite_dashboard_page.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/detailed_favorite_widgets.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/widget_menu_bottom_sheet.dart';
-import 'package:giroz_erp/features/settings/presentation/cubit/preferences_cubit.dart';
-import 'package:giroz_erp/features/settings/presentation/cubit/preferences_state.dart';
+import 'package:giroz_erp/features/settings/presentation/cubits/preferences_cubit.dart';
+import 'package:giroz_erp/features/settings/presentation/cubits/preferences_state.dart';
 import 'package:giroz_erp/features/settings/domain/dashboard_widget_type.dart';
-import 'package:giroz_erp/injection_container.dart';
+import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class FavoriteDashboardSection extends StatefulWidget {

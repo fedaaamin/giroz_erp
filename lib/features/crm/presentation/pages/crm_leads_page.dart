@@ -1,22 +1,23 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead.dart';
+import 'package:giroz_erp/features/crm/domain/entities/lead_customer_key.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead_stage.dart';
-import 'package:giroz_erp/features/crm/presentation/cubit/crm_cubit.dart';
-import 'package:giroz_erp/features/crm/presentation/cubit/crm_state.dart';
+import 'package:giroz_erp/features/crm/presentation/cubits/crm_cubit.dart';
+import 'package:giroz_erp/features/crm/presentation/cubits/crm_state.dart';
 import 'package:giroz_erp/core/navigation/app_page_route.dart';
 import 'package:giroz_erp/features/crm/presentation/pages/add_lead_page.dart';
 import 'package:giroz_erp/features/crm/presentation/pages/lead_details_page.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/crm_add_lead_fab.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/add_lead/crm_add_lead_fab.dart';
 import 'package:giroz_erp/features/crm/presentation/widgets/crm_advanced_search_sheet.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/crm_module_app_bar.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/desgin/crm_module_app_bar.dart';
 import 'package:giroz_erp/features/crm/presentation/widgets/crm_quotation_flow.dart';
 import 'package:giroz_erp/features/crm/presentation/widgets/crm_sales_order_flow.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/crm_stage_move_dialogs.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/crm_stage_rail.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/lead_deletion_flow.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/lead_kanban_card.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/stage/crm_stage_move_dialogs.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/stage/crm_stage_rail.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/deleted/lead_deletion_flow.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/lead_details/lead_kanban_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -261,7 +262,13 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
         final cubit = context.read<CrmCubit>();
         final leads = state.visibleLeads;
         final selectedStage = state.stageFilter;
+        final mergeByCustomer = selectedStage?.isTerminal ?? false;
+        final leadGroups = mergeByCustomer
+            ? LeadCustomerKey.groupByCustomer(leads)
+            : leads.map((lead) => [lead]).toList(growable: false);
         final stageLeadsCount = selectedStage == null ? 0 : leads.length;
+        final stageCardCount =
+            selectedStage == null ? 0 : leadGroups.length;
         final totalAmount = selectedStage == null
             ? 0.0
             : cubit.calculateTotalAmountForStage(selectedStage);
@@ -367,7 +374,9 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                '$stageLeadsCount Leads',
+                                mergeByCustomer
+                                    ? '$stageCardCount ${l10n.crmMergedCustomerCards} • $stageLeadsCount ${l10n.leads}'
+                                    : '$stageLeadsCount ${l10n.leads}',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
@@ -424,41 +433,67 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
                                         8,
                                         88,
                                       ),
-                                      itemCount: leads.length,
+                                      itemCount: leadGroups.length,
                                       separatorBuilder: (_, _) =>
                                           const SizedBox(height: 12),
                                       itemBuilder: (context, index) {
-                                        final lead = leads[index];
+                                        final group = leadGroups[index];
+                                        final representative = group.first;
+                                        final mergedCount = group.length;
+                                        final summedValue = group.fold<double>(
+                                          0,
+                                          (sum, item) => sum + item.value,
+                                        );
+                                        final displayLead = mergedCount > 1
+                                            ? representative.copyWith(
+                                                value: summedValue,
+                                                quotationNumber: null,
+                                              )
+                                            : representative;
                                         final customerKey = cubit
-                                            .customerKeyForLead(lead);
-                                        final lifetimeTotal = lead.stage.isTerminal
-                                            ? cubit.calculateLifetimeTotalForCustomer(
+                                            .customerKeyForLead(representative);
+                                        final lifetimeTotal =
+                                            representative.stage.isTerminal
+                                            ? cubit
+                                                .calculateLifetimeTotalForCustomer(
                                                 customerKey,
                                               )
                                             : 0.0;
                                         final customerLeadCount =
-                                            lead.stage.isTerminal
-                                            ? cubit.calculateLifetimeLeadCountForCustomer(
-                                                customerKey,
-                                              )
+                                            representative.stage.isTerminal
+                                            ? mergedCount
                                             : 0;
                                         return KeyedSubtree(
-                                          key: ValueKey(lead.id),
+                                          key: ValueKey(
+                                            mergedCount > 1
+                                                ? 'customer-$customerKey'
+                                                : representative.id,
+                                          ),
                                           child: LeadKanbanCard(
-                                            lead: lead,
-                                            customerLifetimeTotal: lifetimeTotal,
-                                            customerLeadCount: customerLeadCount,
-                                            onTap: () =>
-                                                _openLeadDetails(lead),
-                                            onEdit: lead.stage.canEditOrDelete
-                                                ? () => _openEditLead(lead)
+                                            lead: displayLead,
+                                            mergedLeadCount: mergedCount,
+                                            customerLifetimeTotal:
+                                                lifetimeTotal,
+                                            customerLeadCount:
+                                                customerLeadCount,
+                                            onTap: () => _openLeadDetails(
+                                              representative,
+                                            ),
+                                            onEdit: representative
+                                                    .stage.canEditOrDelete
+                                                ? () => _openEditLead(
+                                                      representative,
+                                                    )
                                                 : null,
-                                            onDelete: lead.stage.canEditOrDelete
-                                                ? () => _deleteLead(lead)
+                                            onDelete: representative
+                                                    .stage.canEditOrDelete
+                                                ? () => _deleteLead(
+                                                      representative,
+                                                    )
                                                 : null,
                                             onDragStarted: () => context
                                                 .read<CrmCubit>()
-                                                .startDrag(lead),
+                                                .startDrag(representative),
                                             onDragUpdate: (global) =>
                                                 _stageRailKey.currentState
                                                     ?.handleDragPointer(

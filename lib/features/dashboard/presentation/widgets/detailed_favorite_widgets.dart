@@ -1,27 +1,27 @@
-import 'package:flutter/material.dart';
-import 'package:giroz_erp/core/presentation/widgets/widget_favorite_button.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/widgets/widget_favorite_button.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/crm/domain/entities/crm_analytics.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/campaign_performance.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/kpi_card_grid.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/revenue_win_ratio_card.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/sales_stages_chart.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/dashboard/campaign_performance.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/dashboard/kpi_card_grid.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/dashboard/revenue_win_ratio_card.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/dashboard/sales_stages_chart.dart';
 import 'package:giroz_erp/features/dashboard/domain/entities/dashboard_metrics.dart';
 import 'package:giroz_erp/features/dashboard/presentation/pages/dashboard_screen.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/charts/line_chart_painter.dart';
 import 'package:giroz_erp/features/hr/presentation/pages/hr_dashboard_page.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/widget_menu_bottom_sheet.dart';
 import 'package:giroz_erp/features/sales/domain/entities/dashboard/sales_dashboard.dart';
-import 'package:giroz_erp/features/sales/presentation/dashboard/cubit/sales_analytics_state.dart';
+import 'package:giroz_erp/features/sales/presentation/cubits/sales_analytics_state.dart';
 
-import 'package:giroz_erp/features/sales/presentation/dashboard/widgets/sales_performance_rankings.dart';
+import 'package:giroz_erp/features/sales/presentation/widgets/dashboard/sales_performance_rankings.dart';
 
-import 'package:giroz_erp/features/sales/presentation/dashboard/widgets/sales_top_customers_section.dart';
+import 'package:giroz_erp/features/sales/presentation/widgets/dashboard/sales_top_customers_section.dart';
 import 'package:giroz_erp/features/settings/domain/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
-import 'package:giroz_erp/features/sales/presentation/dashboard/widgets/sales_net_performance_card.dart';
-import 'package:giroz_erp/features/sales/presentation/dashboard/widgets/sales_status_bar_chart.dart';
+import 'package:giroz_erp/features/sales/presentation/widgets/dashboard/sales_net_performance_card.dart';
+import 'package:giroz_erp/features/sales/presentation/widgets/dashboard/sales_status_bar_chart.dart';
 
 /// Full-detail favorite chart/widget for the Favorite Dashboard.
 class DetailedFavoriteWidget extends StatelessWidget {

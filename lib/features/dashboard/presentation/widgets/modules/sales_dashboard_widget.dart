@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:giroz_erp/core/presentation/widgets/widget_favorite_button.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/widgets/widget_favorite_button.dart';
 import 'package:giroz_erp/features/dashboard/domain/entities/dashboard_metrics.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/charts/doughnut_chart.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/charts/line_chart_painter.dart';

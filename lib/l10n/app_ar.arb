@@ -333,6 +333,16 @@
   "crmCommentHint": "اكتب تعليقك...",
   "crmPostComment": "نشر التعليق",
   "crmCommentAdded": "تمت إضافة التعليق",
+  "crmDeleteNoteTitle": "حذف الملاحظة؟",
+  "crmDeleteNoteBody": "إزالة هذه الملاحظة من العميل المحتمل؟\n\n\"{preview}\"",
+  "@crmDeleteNoteBody": {
+    "placeholders": {
+      "preview": {
+        "type": "String"
+      }
+    }
+  },
+  "crmNoteRemoved": "تمت إزالة الملاحظة",
   "crmLeadUpdated": "تم تحديث العميل المحتمل",
   "crmStageMovedTitle": "تغيير المرحلة",
   "crmStageMovedBody": "{actor} نقل هذا العميل من {from} إلى {to}",
@@ -367,6 +377,23 @@
   "crmAllCustomerLeadsDetails": "كل العملاء المحتملين لهذا العميل",
   "crmAllCustomerLeadsDetailsHint": "يظهر لأن هذا العميل المحتمل مغلق كفوز أو خسارة.",
   "crmSameCustomerLeadsClosedHint": "تظهر تفاصيل كل العملاء المحتملين عند إغلاق هذا العميل كفوز أو خسارة.",
+  "crmMergedCustomerCards": "عملاء",
+  "crmMergedLeadsCount": "{count} ليد مدمج",
+  "@crmMergedLeadsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "crmLeadsTotalCount": "{count} ليد إجمالي",
+  "@crmLeadsTotalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "crmTimelineFollowUp": "تم إجراء مكالمة متابعة",
   "crmTimelineFollowUpBody": "تمت مناقشة خارطة طريق التنفيذ وتعديل عدد المقاعد في العرض.",
   "crmTimelineTwoHoursAgo": "منذ ساعتين",

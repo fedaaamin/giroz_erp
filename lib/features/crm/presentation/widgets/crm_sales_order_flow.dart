@@ -1,7 +1,7 @@
-import 'package:giroz_erp/features/crm/domain/entities/lead.dart';
+﻿import 'package:giroz_erp/features/crm/domain/entities/lead.dart';
 import 'package:giroz_erp/features/sales/domain/entities/sales_order.dart';
-import 'package:giroz_erp/features/sales/presentation/cubit/orders_cubit.dart';
-import 'package:giroz_erp/injection_container.dart';
+import 'package:giroz_erp/features/sales/presentation/cubits/orders_cubit.dart';
+import 'package:giroz_erp/core/di/injection_container.dart';
 
 Future<SalesOrder> createSalesOrderFromClosedWonLead(Lead lead) async {
   final timestamp = DateTime.now().millisecondsSinceEpoch;

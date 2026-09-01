@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:giroz_erp/core/presentation/list_view_state.dart';
-import 'package:giroz_erp/core/presentation/widgets/entity_list_scaffold.dart';
+import 'package:giroz_erp/core/utils/list_view_state.dart';
+import 'package:giroz_erp/core/widgets/entity_list_scaffold.dart';
 import 'package:giroz_erp/features/task_manager/domain/entities/project.dart';
-import 'package:giroz_erp/features/task_manager/presentation/cubit/projects_cubit.dart';
+import 'package:giroz_erp/features/task_manager/presentation/cubits/projects_cubit.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class ProjectsPage extends StatelessWidget {

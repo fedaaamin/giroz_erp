@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead.dart';
-import 'package:giroz_erp/features/crm/presentation/cubit/crm_cubit.dart';
+import 'package:giroz_erp/features/crm/presentation/cubits/crm_cubit.dart';
 import 'package:giroz_erp/features/sales/domain/entities/quotation_lead_prefill.dart';
-import 'package:giroz_erp/features/sales/presentation/cubit/quotations_cubit.dart';
+import 'package:giroz_erp/features/sales/presentation/cubits/quotations_cubit.dart';
 import 'package:giroz_erp/features/sales/presentation/widgets/quotation/add_quotation_sheet.dart';
-import 'package:giroz_erp/injection_container.dart';
+import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 Future<void> runCrmQuotationCreationFlow({

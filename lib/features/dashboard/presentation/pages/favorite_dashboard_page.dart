@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:giroz_erp/core/presentation/widgets/app_scaffold_background.dart';
+import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/features/crm/domain/entities/crm_analytics.dart';
 import 'package:giroz_erp/features/crm/domain/usecases/crm_usecases.dart';
 import 'package:giroz_erp/features/dashboard/domain/entities/dashboard_metrics.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/detailed_favorite_widgets.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/widget_menu_bottom_sheet.dart';
-import 'package:giroz_erp/features/settings/presentation/cubit/preferences_cubit.dart';
-import 'package:giroz_erp/features/settings/presentation/cubit/preferences_state.dart';
-import 'package:giroz_erp/injection_container.dart';
+import 'package:giroz_erp/features/settings/presentation/cubits/preferences_cubit.dart';
+import 'package:giroz_erp/features/settings/presentation/cubits/preferences_state.dart';
+import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class FavoriteDashboardPage extends StatefulWidget {

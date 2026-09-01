@@ -853,6 +853,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get crmCommentAdded => 'Comment added';
 
   @override
+  String get crmDeleteNoteTitle => 'Delete note?';
+
+  @override
+  String crmDeleteNoteBody(String preview) {
+    return 'Remove this note from the lead?\n\n\"$preview\"';
+  }
+
+  @override
+  String get crmNoteRemoved => 'Note removed';
+
+  @override
   String get crmLeadUpdated => 'Lead updated';
 
   @override
@@ -899,6 +910,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get crmSameCustomerLeadsClosedHint =>
       'Full lead details for every customer lead appear when this lead is Closed Won or Closed Lost.';
+
+  @override
+  String get crmMergedCustomerCards => 'Customers';
+
+  @override
+  String crmMergedLeadsCount(int count) {
+    return '$count merged leads';
+  }
+
+  @override
+  String crmLeadsTotalCount(int count) {
+    return '$count leads total';
+  }
 
   @override
   String get crmTimelineFollowUp => 'Follow-up Call Made';

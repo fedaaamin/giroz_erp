@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/navigation/app_page_route.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/crm/domain/usecases/crm_usecases.dart';
 import 'package:giroz_erp/features/crm/presentation/pages/add_lead_page.dart';
-import 'package:giroz_erp/features/dashboard/domain/module_deep_link.dart';
+import 'package:giroz_erp/features/dashboard/domain/entities/module_deep_link.dart';
 import 'package:giroz_erp/features/settings/domain/favorite_dashboard_type.dart';
 import 'package:giroz_erp/features/settings/presentation/widgets/quick_action_menu_bottom_sheet.dart';
-import 'package:giroz_erp/injection_container.dart';
+import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class DashboardQuickActionsRow extends StatelessWidget {

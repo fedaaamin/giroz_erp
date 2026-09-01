@@ -1,11 +1,11 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/core/presentation/widgets/app_scaffold_background.dart';
+import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/tasks/domain/entities/board_task.dart';
-import 'package:giroz_erp/features/tasks/domain/task_assignees.dart';
+import 'package:giroz_erp/features/tasks/domain/entities/task_assignees.dart';
 import 'package:giroz_erp/features/tasks/presentation/widgets/task_board_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';

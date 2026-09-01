@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
-import 'package:giroz_erp/features/sales/presentation/cubit/quotations_cubit.dart';
+import 'package:giroz_erp/features/sales/presentation/cubits/quotations_cubit.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class QuotationsSearchFilters {

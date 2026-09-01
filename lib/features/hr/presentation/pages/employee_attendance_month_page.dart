@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/l10n/mock_l10n.dart';
-import 'package:giroz_erp/core/presentation/widgets/app_scaffold_background.dart';
+import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/hr/domain/entities/attendance.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';

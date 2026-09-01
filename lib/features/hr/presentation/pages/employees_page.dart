@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/l10n/mock_entity_l10n.dart';
 import 'package:giroz_erp/core/navigation/app_page_route.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/hr/domain/entities/employee.dart';
-import 'package:giroz_erp/features/hr/presentation/cubit/employees_cubit.dart';
-import 'package:giroz_erp/features/hr/presentation/cubit/employees_state.dart';
+import 'package:giroz_erp/features/hr/presentation/cubits/employees_cubit.dart';
+import 'package:giroz_erp/features/hr/presentation/cubits/employees_state.dart';
 import 'package:giroz_erp/features/hr/presentation/pages/employee_details_page.dart';
-import 'package:giroz_erp/injection_container.dart';
+import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class EmployeesPage extends StatelessWidget {

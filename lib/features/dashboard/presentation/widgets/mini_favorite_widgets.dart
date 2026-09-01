@@ -1,8 +1,8 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/l10n/mock_l10n.dart';
-import 'package:giroz_erp/core/presentation/widgets/widget_favorite_button.dart';
+import 'package:giroz_erp/core/widgets/widget_favorite_button.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/crm/domain/entities/crm_analytics.dart';
 import 'package:giroz_erp/features/dashboard/domain/entities/dashboard_metrics.dart';

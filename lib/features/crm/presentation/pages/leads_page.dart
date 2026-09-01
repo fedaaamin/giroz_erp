@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:giroz_erp/core/presentation/list_view_state.dart';
-import 'package:giroz_erp/core/presentation/widgets/entity_list_scaffold.dart';
+import 'package:giroz_erp/core/utils/list_view_state.dart';
+import 'package:giroz_erp/core/widgets/entity_list_scaffold.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead_stage.dart';
-import 'package:giroz_erp/features/crm/presentation/cubit/leads_cubit.dart';
+import 'package:giroz_erp/features/crm/presentation/cubits/leads_cubit.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class LeadsPage extends StatelessWidget {

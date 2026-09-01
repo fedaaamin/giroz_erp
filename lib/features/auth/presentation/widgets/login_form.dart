@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
-import 'package:giroz_erp/features/auth/presentation/cubit/auth_cubit.dart';
-import 'package:giroz_erp/features/auth/presentation/cubit/auth_state.dart';
+import 'package:giroz_erp/features/auth/presentation/cubits/auth_cubit.dart';
+import 'package:giroz_erp/features/auth/presentation/cubits/auth_state.dart';
 import 'package:giroz_erp/features/auth/presentation/widgets/custom_auth_text_field.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 

@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:giroz_erp/core/presentation/list_view_state.dart';
-import 'package:giroz_erp/core/presentation/widgets/app_scaffold_background.dart';
+import 'package:giroz_erp/core/utils/list_view_state.dart';
+import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/core/utils/date_formatter.dart';
 import 'package:giroz_erp/features/sales/domain/entities/quotation.dart';
-import 'package:giroz_erp/features/sales/presentation/cubit/quotations_cubit.dart';
+import 'package:giroz_erp/features/sales/presentation/cubits/quotations_cubit.dart';
 import 'package:giroz_erp/features/sales/presentation/widgets/quotation/quotation_line_item_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
