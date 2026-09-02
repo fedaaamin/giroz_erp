@@ -60,7 +60,7 @@ class LeadKanbanCard extends StatelessWidget {
         elevation: 8,
         borderRadius: BorderRadius.circular(16),
         child: Opacity(
-          opacity: 0.50,
+          opacity: 0.35,
           child: SizedBox(
             width: MediaQuery.sizeOf(context).width * 0.75,
 
