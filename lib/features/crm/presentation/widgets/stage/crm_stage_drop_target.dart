@@ -50,17 +50,17 @@ class CrmStageDropTarget extends StatelessWidget {
               color: hovering && canAccept
                   ? const Color(0xFF4EDEA3).withValues(alpha: 0.18)
                   : selected
-                      ? AppColors.secondary.withValues(alpha: 0.1)
-                      : Colors.transparent,
+                  ? AppColors.secondary.withValues(alpha: 0.1)
+                  : Colors.transparent,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: validGlow
                     ? (hovering
-                        ? const Color(0xFF4EDEA3)
-                        : AppColors.secondary.withValues(alpha: 0.55))
+                          ? const Color(0xFF4EDEA3)
+                          : AppColors.secondary.withValues(alpha: 0.55))
                     : selected
-                        ? AppColors.secondary
-                        : Colors.transparent,
+                    ? AppColors.secondary
+                    : Colors.transparent,
                 width: validGlow || selected ? 2 : 1,
               ),
               boxShadow: validGlow
@@ -107,9 +107,7 @@ class CrmStageDropTarget extends StatelessWidget {
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.1,
-                        color: isLose
-                            ? scheme.error
-                            : scheme.onSurfaceVariant,
+                        color: isLose ? scheme.error : scheme.onSurfaceVariant,
                       ),
                     ),
                   ),

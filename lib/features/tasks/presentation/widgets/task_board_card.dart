@@ -58,18 +58,24 @@ class TaskBoardCard extends StatelessWidget {
         color: Colors.transparent,
         elevation: 8,
         borderRadius: BorderRadius.circular(12),
-        child: SizedBox(
-          width: 240,
-          child: _TaskBoardCardBody(
-            task: localized,
-            compact: compact,
+        child: Opacity(
+          opacity: 0.35,
+          child: SizedBox(
+            width: 240,
+            child: _TaskBoardCardBody(
+              task: localized,
+              compact: compact,
+            ),
           ),
         ),
       ),
-      childWhenDragging: _TaskBoardCardBody(
-        task: localized,
-        compact: compact,
-        ghost: true,
+      childWhenDragging: Opacity(
+        opacity: 0.35,
+        child: _TaskBoardCardBody(
+          task: localized,
+          compact: compact,
+          ghost: true,
+        ),
       ),
       child: _TaskBoardCardBody(
         task: localized,

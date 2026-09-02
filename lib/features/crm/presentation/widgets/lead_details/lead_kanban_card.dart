@@ -56,14 +56,19 @@ class LeadKanbanCard extends StatelessWidget {
       onDragEnd: (_) => onDragEnded(),
       feedback: Material(
         color: Colors.transparent,
+        shadowColor: Colors.transparent,
         elevation: 8,
         borderRadius: BorderRadius.circular(16),
-        child: SizedBox(
-          width: MediaQuery.sizeOf(context).width * 0.72,
-          child: _LeadCardBody(
-            lead: lead,
-            customerLifetimeTotal: customerLifetimeTotal,
-            customerLeadCount: customerLeadCount,
+        child: Opacity(
+          opacity: 0.50,
+          child: SizedBox(
+            width: MediaQuery.sizeOf(context).width * 0.75,
+
+            child: _LeadCardBody(
+              lead: lead,
+              customerLifetimeTotal: customerLifetimeTotal,
+              customerLeadCount: customerLeadCount,
+            ),
           ),
         ),
       ),
