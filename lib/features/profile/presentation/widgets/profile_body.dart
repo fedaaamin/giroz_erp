@@ -80,7 +80,7 @@ class ProfileBody extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  l10n.administrator,
+                  profile.role,
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,

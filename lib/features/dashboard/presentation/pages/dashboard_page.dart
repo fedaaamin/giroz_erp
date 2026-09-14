@@ -2,6 +2,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/navigation/app_page_route.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
+import 'package:giroz_erp/features/auth/presentation/cubits/auth_cubit.dart';
+import 'package:giroz_erp/features/auth/presentation/cubits/auth_state.dart';
 import 'package:giroz_erp/features/dashboard/presentation/cubits/dashboard_cubit.dart';
 import 'package:giroz_erp/features/dashboard/presentation/cubits/dashboard_state.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/dashboard_header.dart';
@@ -67,13 +69,22 @@ class _DashboardView extends StatelessWidget {
               }
 
               final metrics = state.metrics!;
+              final auth = context.watch<AuthCubit>().state;
+              final userName = auth is AuthSuccess
+                  ? auth.user.displayName.trim()
+                  : '';
+              final greetingName = userName.isNotEmpty
+                  ? userName
+                  : (metrics.userName.trim().isNotEmpty
+                      ? metrics.userName.trim()
+                      : l10n.employee);
               return RefreshIndicator(
                 onRefresh: () => context.read<DashboardCubit>().load(),
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                   children: [
                     DashboardHeader(
-                      name: metrics.userName,
+                      name: greetingName,
                       onSettings: () {
                         Navigator.of(context).push(
                           AppPageRoute<void>(

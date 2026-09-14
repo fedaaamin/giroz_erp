@@ -1,14 +1,15 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/navigation/app_page_route.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
+import 'package:giroz_erp/features/auth/domain/entities/user_role.dart';
+import 'package:giroz_erp/features/auth/presentation/cubits/auth_cubit.dart';
+import 'package:giroz_erp/features/auth/presentation/cubits/auth_state.dart';
 import 'package:giroz_erp/features/dashboard/domain/entities/module_deep_link.dart';
-import 'package:giroz_erp/features/hr/presentation/pages/attendance_page.dart';
-import 'package:giroz_erp/features/hr/presentation/pages/employees_page.dart';
+import 'package:giroz_erp/features/hr/presentation/config/hr_module_config.dart';
 import 'package:giroz_erp/features/hr/presentation/pages/hr_dashboard_page.dart';
 import 'package:giroz_erp/features/hr/presentation/widgets/hr_bottom_nav.dart';
 import 'package:giroz_erp/features/hr/presentation/widgets/hr_module_app_bar.dart';
-import 'package:giroz_erp/features/hr_requests/presentation/pages/hr_requests_page.dart';
-import 'package:giroz_erp/features/kpi/presentation/pages/kpi_dashboard_page.dart';
 import 'package:giroz_erp/features/profile/presentation/pages/profile_page.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
@@ -43,10 +44,23 @@ class _HrHubPageState extends State<HrHubPage> {
     );
   }
 
+  UserRole _roleOf(AuthState state) {
+    if (state is AuthSuccess) return state.user.role;
+    return UserRole.employee;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final index = _index.clamp(0, 4);
+    final authState = context.watch<AuthCubit>().state;
+    final role = _roleOf(authState);
+    final tabs = HrModuleConfig.tabsFor(role, l10n);
+    final index = _index.clamp(0, tabs.length - 1);
+    if (index != _index) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _index = index);
+      });
+    }
 
     return AppScaffoldBackground(
       child: Scaffold(
@@ -54,39 +68,49 @@ class _HrHubPageState extends State<HrHubPage> {
         body: IndexedStack(
           index: index,
           children: [
-            Column(
-              children: [
-                HrModuleAppBar(
+            for (final tab in tabs)
+              if (tab.id == HrTabId.overview)
+                Column(
+                  children: [
+                    HrModuleAppBar(
+                      onHome: widget.onBack,
+                      title: l10n.dashboard,
+                      searchActive: _searchActive,
+                      onSearch: role.isManager ? _openSearch : null,
+                      onAvatar: _openAvatar,
+                    ),
+                    Expanded(
+                      child: tab.builder(
+                        onHome: widget.onBack,
+                        onAvatar: _openAvatar,
+                      ),
+                    ),
+                  ],
+                )
+              else if (tab.id == HrTabId.attendance ||
+                  tab.id == HrTabId.payroll ||
+                  tab.id == HrTabId.kpi ||
+                  tab.id == HrTabId.payslips ||
+                  tab.id == HrTabId.myRequests)
+                tab.builder(
                   onHome: widget.onBack,
-                  title: l10n.hrOverview,
-                  searchActive: _searchActive,
-                  onSearch: _openSearch,
                   onAvatar: _openAvatar,
+                )
+              else
+                _HrTabShell(
+                  onHome: widget.onBack,
+                  title: tab.label,
+                  onAvatar: _openAvatar,
+                  child: tab.builder(
+                    onHome: widget.onBack,
+                    onAvatar: _openAvatar,
+                  ),
                 ),
-                Expanded(
-                  child: const HrDashboardPage(),
-                ),
-              ],
-            ),
-            _HrTabShell(
-              onHome: widget.onBack,
-              title: l10n.employees,
-              onAvatar: _openAvatar,
-              child: const EmployeesPage(),
-            ),
-            AttendanceTabView(
-              onHome: widget.onBack,
-              onAvatar: _openAvatar,
-            ),
-            KpiDashboardPage(onHome: widget.onBack),
-            HrRequestsPage(
-              onHome: widget.onBack,
-              onAvatar: _openAvatar,
-            ),
           ],
         ),
         bottomNavigationBar: HrBottomNav(
           index: index,
+          tabs: tabs,
           onChanged: (i) => setState(() => _index = i),
         ),
       ),
@@ -99,14 +123,12 @@ class _HrTabShell extends StatelessWidget {
     required this.title,
     required this.child,
     this.onHome,
-    this.onSearch,
     this.onAvatar,
   });
 
   final String title;
   final Widget child;
   final VoidCallback? onHome;
-  final VoidCallback? onSearch;
   final VoidCallback? onAvatar;
 
   @override
@@ -116,7 +138,6 @@ class _HrTabShell extends StatelessWidget {
         HrModuleAppBar(
           onHome: onHome,
           title: title,
-          onSearch: onSearch,
           onAvatar: onAvatar,
         ),
         Expanded(child: child),

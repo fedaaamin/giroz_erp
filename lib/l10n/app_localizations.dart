@@ -365,8 +365,110 @@ abstract class AppLocalizations {
   /// No description provided for @payroll.
   ///
   /// In en, this message translates to:
-  /// **'KPI'**
+  /// **'Payroll'**
   String get payroll;
+
+  /// No description provided for @latest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get latest;
+
+  /// No description provided for @confirmSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Selected'**
+  String get confirmSelected;
+
+  /// No description provided for @editable.
+  ///
+  /// In en, this message translates to:
+  /// **'Editable'**
+  String get editable;
+
+  /// No description provided for @cycleType.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle Type'**
+  String get cycleType;
+
+  /// No description provided for @totalGrossSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Gross Salary'**
+  String get totalGrossSalary;
+
+  /// No description provided for @totalTaxes.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Taxes'**
+  String get totalTaxes;
+
+  /// No description provided for @totalBonuses.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Bonuses'**
+  String get totalBonuses;
+
+  /// No description provided for @totalDeduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Deduction'**
+  String get totalDeduction;
+
+  /// No description provided for @totalNetSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Net Salary'**
+  String get totalNetSalary;
+
+  /// No description provided for @benefit.
+  ///
+  /// In en, this message translates to:
+  /// **'Benefit'**
+  String get benefit;
+
+  /// No description provided for @totalLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Loans'**
+  String get totalLoans;
+
+  /// No description provided for @paymentStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Status'**
+  String get paymentStatus;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
+
+  /// No description provided for @latestEditableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the latest payroll can be edited and confirmed.'**
+  String get latestEditableHint;
+
+  /// No description provided for @searchPayroll.
+  ///
+  /// In en, this message translates to:
+  /// **'Search payroll by name or date'**
+  String get searchPayroll;
+
+  /// No description provided for @noPayrollFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No payroll periods found'**
+  String get noPayrollFound;
+
+  /// No description provided for @noSearchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No results match your search'**
+  String get noSearchResults;
 
   /// No description provided for @tasks.
   ///
@@ -427,18 +529,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Approved'**
   String get approved;
-
-  /// No description provided for @rejected.
-  ///
-  /// In en, this message translates to:
-  /// **'Rejected'**
-  String get rejected;
-
-  /// No description provided for @completed.
-  ///
-  /// In en, this message translates to:
-  /// **'COMPLETED'**
-  String get completed;
 
   /// No description provided for @cancelled.
   ///
@@ -577,6 +667,414 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All fields are required'**
   String get authFieldsRequired;
+
+  /// No description provided for @authInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email, password, or company ID'**
+  String get authInvalidCredentials;
+
+  /// No description provided for @authNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach HR server. Check internet and try again.'**
+  String get authNetworkError;
+
+  /// No description provided for @loginDemoAccountsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'API login uses real HR users.\nDemo manager: manager@giroz.com / 123456\nDemo employee: employee@giroz.com / 123456'**
+  String get loginDemoAccountsHint;
+
+  /// No description provided for @profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profile;
+
+  /// No description provided for @employeePortal.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee portal'**
+  String get employeePortal;
+
+  /// No description provided for @employeeRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get employeeRequests;
+
+  /// No description provided for @employeeHomeTasksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'View and update your assigned tasks'**
+  String get employeeHomeTasksHint;
+
+  /// No description provided for @employeeHomeAttendanceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your attendance record'**
+  String get employeeHomeAttendanceHint;
+
+  /// No description provided for @employeeHomeRequestsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit and track HR requests'**
+  String get employeeHomeRequestsHint;
+
+  /// No description provided for @employeeHomeProfileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and security settings'**
+  String get employeeHomeProfileHint;
+
+  /// No description provided for @hrCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check In'**
+  String get hrCheckIn;
+
+  /// No description provided for @hrCheckOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Out'**
+  String get hrCheckOut;
+
+  /// No description provided for @hrForceCheckOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Force check out (reset)'**
+  String get hrForceCheckOut;
+
+  /// No description provided for @hrCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked In'**
+  String get hrCheckedIn;
+
+  /// No description provided for @hrCheckedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked Out'**
+  String get hrCheckedOut;
+
+  /// No description provided for @hrCheckInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint, face ID, and location are required for check-in/out'**
+  String get hrCheckInHint;
+
+  /// No description provided for @hrSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get hrSummary;
+
+  /// No description provided for @hrWorkHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Work Hours'**
+  String get hrWorkHours;
+
+  /// No description provided for @hrVacationBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Vacation Balance'**
+  String get hrVacationBalance;
+
+  /// No description provided for @hrPendingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Requests'**
+  String get hrPendingRequests;
+
+  /// No description provided for @hrApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get hrApproved;
+
+  /// No description provided for @hrUnitDays.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get hrUnitDays;
+
+  /// No description provided for @hrUnitHours.
+  ///
+  /// In en, this message translates to:
+  /// **'hrs'**
+  String get hrUnitHours;
+
+  /// No description provided for @hrUnitDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'days left'**
+  String get hrUnitDaysLeft;
+
+  /// No description provided for @hrEnableLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable location'**
+  String get hrEnableLocation;
+
+  /// No description provided for @hrBiometricReasonCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify fingerprint or Face ID to check in'**
+  String get hrBiometricReasonCheckIn;
+
+  /// No description provided for @hrBiometricReasonCheckOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify fingerprint or Face ID to check out'**
+  String get hrBiometricReasonCheckOut;
+
+  /// No description provided for @hrBiometricRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint or Face ID required for check-in/out'**
+  String get hrBiometricRequired;
+
+  /// No description provided for @hrBiometricUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up fingerprint or Face ID on this device'**
+  String get hrBiometricUnavailable;
+
+  /// No description provided for @hrBiometricCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric verification canceled'**
+  String get hrBiometricCanceled;
+
+  /// No description provided for @hrKpi.
+  ///
+  /// In en, this message translates to:
+  /// **'KPI'**
+  String get hrKpi;
+
+  /// No description provided for @hrMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get hrMore;
+
+  /// No description provided for @payslips.
+  ///
+  /// In en, this message translates to:
+  /// **'Payslips'**
+  String get payslips;
+
+  /// No description provided for @payslipDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Payslip Details'**
+  String get payslipDetails;
+
+  /// No description provided for @payslipHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Payslip history'**
+  String get payslipHistory;
+
+  /// No description provided for @noPayslipsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No payslips found'**
+  String get noPayslipsFound;
+
+  /// No description provided for @yearlySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly summary'**
+  String get yearlySummary;
+
+  /// No description provided for @netSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Net salary'**
+  String get netSalary;
+
+  /// No description provided for @grossSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross salary'**
+  String get grossSalary;
+
+  /// No description provided for @basicSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic salary'**
+  String get basicSalary;
+
+  /// No description provided for @taxes.
+  ///
+  /// In en, this message translates to:
+  /// **'Taxes'**
+  String get taxes;
+
+  /// No description provided for @insurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance'**
+  String get insurance;
+
+  /// No description provided for @loanRepayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan repayments'**
+  String get loanRepayments;
+
+  /// No description provided for @loanDeduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan deduction'**
+  String get loanDeduction;
+
+  /// No description provided for @remainingLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining loan'**
+  String get remainingLoan;
+
+  /// No description provided for @totalDeductions.
+  ///
+  /// In en, this message translates to:
+  /// **'Total deductions'**
+  String get totalDeductions;
+
+  /// No description provided for @bonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus'**
+  String get bonus;
+
+  /// No description provided for @bonuses.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonuses'**
+  String get bonuses;
+
+  /// No description provided for @totalBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Total bonus'**
+  String get totalBonus;
+
+  /// No description provided for @otherEarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Other earnings'**
+  String get otherEarnings;
+
+  /// No description provided for @overtimePay.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime pay'**
+  String get overtimePay;
+
+  /// No description provided for @currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get currency;
+
+  /// No description provided for @notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notes;
+
+  /// No description provided for @earnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings'**
+  String get earnings;
+
+  /// No description provided for @deductions.
+  ///
+  /// In en, this message translates to:
+  /// **'Deductions'**
+  String get deductions;
+
+  /// No description provided for @attendanceSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance summary'**
+  String get attendanceSummary;
+
+  /// No description provided for @salaryBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary breakdown'**
+  String get salaryBreakdown;
+
+  /// No description provided for @workingDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Working days'**
+  String get workingDays;
+
+  /// No description provided for @presentDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Present days'**
+  String get presentDays;
+
+  /// No description provided for @absentDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent days'**
+  String get absentDays;
+
+  /// No description provided for @overtimeHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime hours'**
+  String get overtimeHours;
+
+  /// No description provided for @myAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'My Attendance'**
+  String get myAttendance;
+
+  /// No description provided for @requestDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Details'**
+  String get requestDetails;
+
+  /// No description provided for @myRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Requests'**
+  String get myRequestsTitle;
+
+  /// No description provided for @details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get details;
+
+  /// No description provided for @showAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get showAll;
+
+  /// No description provided for @searchByRequestTypeOrId.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by request type or ID'**
+  String get searchByRequestTypeOrId;
+
+  /// No description provided for @showingRequestsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing {count} requests'**
+  String showingRequestsCount(int count);
 
   /// No description provided for @dashboard.
   ///
@@ -727,12 +1225,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Inventory Flow'**
   String get inventoryFlow;
-
-  /// No description provided for @showMore.
-  ///
-  /// In en, this message translates to:
-  /// **'Show More'**
-  String get showMore;
 
   /// No description provided for @appMode.
   ///
@@ -1118,12 +1610,6 @@ abstract class AppLocalizations {
   /// **'Quotation Number'**
   String get crmQuotationNumber;
 
-  /// No description provided for @crmEstimatedValue.
-  ///
-  /// In en, this message translates to:
-  /// **'Estimated Value'**
-  String get crmEstimatedValue;
-
   /// No description provided for @crmQuotationFreezeTitle.
   ///
   /// In en, this message translates to:
@@ -1495,6 +1981,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Targeted Amount'**
   String get crmTargetedAmount;
+
+  /// No description provided for @crmEstimatedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated Value'**
+  String get crmEstimatedValue;
 
   /// No description provided for @crmAssignedSalesperson.
   ///
@@ -2642,6 +3134,12 @@ abstract class AppLocalizations {
   /// **'Customize'**
   String get customize;
 
+  /// No description provided for @showMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show More'**
+  String get showMore;
+
   /// No description provided for @openWidgetMenu.
   ///
   /// In en, this message translates to:
@@ -2762,12 +3260,6 @@ abstract class AppLocalizations {
   /// **'Name'**
   String get profileName;
 
-  /// No description provided for @viewAll.
-  ///
-  /// In en, this message translates to:
-  /// **'View All'**
-  String get viewAll;
-
   /// No description provided for @performanceRankings.
   ///
   /// In en, this message translates to:
@@ -2797,12 +3289,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yearly'**
   String get yearly;
-
-  /// No description provided for @confirmed.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirmed'**
-  String get confirmed;
 
   /// No description provided for @partially.
   ///
@@ -2923,12 +3409,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All Sales Representatives'**
   String get allSalesRepresentatives;
-
-  /// No description provided for @allStatuses.
-  ///
-  /// In en, this message translates to:
-  /// **'All Statuses'**
-  String get allStatuses;
 
   /// No description provided for @searchCustomerOrId.
   ///
@@ -3872,6 +4352,12 @@ abstract class AppLocalizations {
   /// **'TOTAL TASKS'**
   String get totalTasks;
 
+  /// No description provided for @completed.
+  ///
+  /// In en, this message translates to:
+  /// **'COMPLETED'**
+  String get completed;
+
   /// No description provided for @activeLabel.
   ///
   /// In en, this message translates to:
@@ -4178,6 +4664,12 @@ abstract class AppLocalizations {
   /// **'ARCHIVE'**
   String get archive;
 
+  /// No description provided for @rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get rejected;
+
   /// No description provided for @hrRequestsTitle.
   ///
   /// In en, this message translates to:
@@ -4262,6 +4754,12 @@ abstract class AppLocalizations {
   /// **'Metric Breakdown'**
   String get metricBreakdown;
 
+  /// No description provided for @viewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View All'**
+  String get viewAll;
+
   /// No description provided for @noKpisFound.
   ///
   /// In en, this message translates to:
@@ -4280,6 +4778,12 @@ abstract class AppLocalizations {
   /// **'Search by date or status...'**
   String get searchByDateOrStatus;
 
+  /// No description provided for @allStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'All Statuses'**
+  String get allStatuses;
+
   /// No description provided for @pendingManager.
   ///
   /// In en, this message translates to:
@@ -4291,6 +4795,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pending Employee'**
   String get pendingEmployee;
+
+  /// No description provided for @confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get confirmed;
+
+  /// No description provided for @weight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get weight;
+
+  /// No description provided for @minLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Min'**
+  String get minLabel;
+
+  /// No description provided for @readOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only'**
+  String get readOnly;
+
+  /// No description provided for @employeeScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee score'**
+  String get employeeScore;
+
+  /// No description provided for @employeeScorePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee score %'**
+  String get employeeScorePercent;
+
+  /// No description provided for @employeeComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee comment'**
+  String get employeeComment;
+
+  /// No description provided for @managerScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager score'**
+  String get managerScore;
+
+  /// No description provided for @managerScorePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager score %'**
+  String get managerScorePercent;
+
+  /// No description provided for @managerComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager comment'**
+  String get managerComment;
+
+  /// No description provided for @viewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get viewAction;
+
+  /// No description provided for @latestKpiEditableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the latest KPI can be edited and confirmed.'**
+  String get latestKpiEditableHint;
+
+  /// No description provided for @summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get summary;
 
   /// No description provided for @newestFirst.
   ///
@@ -4418,6 +5000,24 @@ abstract class AppLocalizations {
   /// **'Changes saved'**
   String get changesSaved;
 
+  /// No description provided for @editRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit request'**
+  String get editRequest;
+
+  /// No description provided for @cancelRequestConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this pending request?'**
+  String get cancelRequestConfirm;
+
+  /// No description provided for @requestCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Request cancelled'**
+  String get requestCancelled;
+
   /// No description provided for @duplicate.
   ///
   /// In en, this message translates to:
@@ -4489,6 +5089,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Attachments'**
   String get attachments;
+
+  /// No description provided for @downloadAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get downloadAttachment;
+
+  /// No description provided for @attachmentDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment downloaded'**
+  String get attachmentDownloaded;
+
+  /// No description provided for @viewImage.
+  ///
+  /// In en, this message translates to:
+  /// **'View image'**
+  String get viewImage;
+
+  /// No description provided for @imageLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load image'**
+  String get imageLoadFailed;
 
   /// No description provided for @manager.
   ///

@@ -145,7 +145,58 @@ class AppLocalizationsAr extends AppLocalizations {
   String get leaveRequests => 'الطلبات ';
 
   @override
-  String get payroll => 'المكآفات';
+  String get payroll => 'الرواتب';
+
+  @override
+  String get latest => 'الأحدث';
+
+  @override
+  String get confirmSelected => 'تأكيد المحدد';
+
+  @override
+  String get editable => 'قابل للتعديل';
+
+  @override
+  String get cycleType => 'نوع الدورة';
+
+  @override
+  String get totalGrossSalary => 'إجمالي الراتب الإجمالي';
+
+  @override
+  String get totalTaxes => 'إجمالي الضرائب';
+
+  @override
+  String get totalBonuses => 'إجمالي المكافآت';
+
+  @override
+  String get totalDeduction => 'إجمالي الخصومات';
+
+  @override
+  String get totalNetSalary => 'إجمالي صافي الراتب';
+
+  @override
+  String get benefit => 'بدل';
+
+  @override
+  String get totalLoans => 'إجمالي القروض';
+
+  @override
+  String get paymentStatus => 'حالة الدفع';
+
+  @override
+  String get selectAll => 'تحديد الكل';
+
+  @override
+  String get latestEditableHint => 'يمكن تعديل وتأكيد أحدث راتب فقط.';
+
+  @override
+  String get searchPayroll => 'بحث في الرواتب بالاسم أو التاريخ';
+
+  @override
+  String get noPayrollFound => 'لا توجد فترات رواتب';
+
+  @override
+  String get noSearchResults => 'لا توجد نتائج مطابقة للبحث';
 
   @override
   String get tasks => 'المهام';
@@ -176,12 +227,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get approved => 'موافق عليه';
-
-  @override
-  String get rejected => 'مرفوض';
-
-  @override
-  String get completed => 'مكتمل';
 
   @override
   String get cancelled => 'ملغى';
@@ -254,6 +299,219 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authFieldsRequired => 'جميع الحقول مطلوبة';
+
+  @override
+  String get authInvalidCredentials =>
+      'البريد أو كلمة المرور أو رقم الشركة غير صحيح';
+
+  @override
+  String get authNetworkError =>
+      'تعذر الاتصال بخادم الموارد البشرية. تحقق من الإنترنت وحاول مرة أخرى.';
+
+  @override
+  String get loginDemoAccountsHint =>
+      'دخول الـ API بحساب HR الحقيقي.\nتجريبي مدير: manager@giroz.com / 123456\nتجريبي موظف: employee@giroz.com / 123456';
+
+  @override
+  String get profile => 'الملف الشخصي';
+
+  @override
+  String get employeePortal => 'بوابة الموظف';
+
+  @override
+  String get employeeRequests => 'الطلبات';
+
+  @override
+  String get employeeHomeTasksHint => 'عرض وتحديث مهامك';
+
+  @override
+  String get employeeHomeAttendanceHint => 'سجل الحضور الخاص بك';
+
+  @override
+  String get employeeHomeRequestsHint => 'تقديم ومتابعة طلبات الموارد البشرية';
+
+  @override
+  String get employeeHomeProfileHint => 'إعدادات الحساب والأمان';
+
+  @override
+  String get hrCheckIn => 'تسجيل حضور';
+
+  @override
+  String get hrCheckOut => 'تسجيل انصراف';
+
+  @override
+  String get hrForceCheckOut => 'إجبار الانصراف (إعادة تعيين)';
+
+  @override
+  String get hrCheckedIn => 'تم الحضور';
+
+  @override
+  String get hrCheckedOut => 'تم الانصراف';
+
+  @override
+  String get hrCheckInHint =>
+      'البصمة أو Face ID والموقع مطلوبة لتسجيل الحضور/الانصراف';
+
+  @override
+  String get hrSummary => 'الملخص';
+
+  @override
+  String get hrWorkHours => 'ساعات العمل';
+
+  @override
+  String get hrVacationBalance => 'رصيد الإجازات';
+
+  @override
+  String get hrPendingRequests => 'طلبات معلقة';
+
+  @override
+  String get hrApproved => 'معتمد';
+
+  @override
+  String get hrUnitDays => 'أيام';
+
+  @override
+  String get hrUnitHours => 'ساعات';
+
+  @override
+  String get hrUnitDaysLeft => 'أيام متبقية';
+
+  @override
+  String get hrEnableLocation => 'فعّل الموقع';
+
+  @override
+  String get hrBiometricReasonCheckIn =>
+      'تحقق بالبصمة أو Face ID لتسجيل الحضور';
+
+  @override
+  String get hrBiometricReasonCheckOut =>
+      'تحقق بالبصمة أو Face ID لتسجيل الانصراف';
+
+  @override
+  String get hrBiometricRequired =>
+      'البصمة أو Face ID مطلوبة لتسجيل الحضور/الانصراف';
+
+  @override
+  String get hrBiometricUnavailable => 'فعّل البصمة أو Face ID على هذا الجهاز';
+
+  @override
+  String get hrBiometricCanceled => 'تم إلغاء التحقق البيومتري';
+
+  @override
+  String get hrKpi => 'مؤشرات الأداء';
+
+  @override
+  String get hrMore => 'المزيد';
+
+  @override
+  String get payslips => 'قسائم الرواتب';
+
+  @override
+  String get payslipDetails => 'تفاصيل القسيمة';
+
+  @override
+  String get payslipHistory => 'سجل القسائم';
+
+  @override
+  String get noPayslipsFound => 'لا توجد قسائم رواتب';
+
+  @override
+  String get yearlySummary => 'ملخص سنوي';
+
+  @override
+  String get netSalary => 'صافي الراتب';
+
+  @override
+  String get grossSalary => 'الراتب الإجمالي';
+
+  @override
+  String get basicSalary => 'الراتب الأساسي';
+
+  @override
+  String get taxes => 'الضرائب';
+
+  @override
+  String get insurance => 'التأمين';
+
+  @override
+  String get loanRepayments => 'سداد القروض';
+
+  @override
+  String get loanDeduction => 'خصم القرض';
+
+  @override
+  String get remainingLoan => 'القرض المتبقي';
+
+  @override
+  String get totalDeductions => 'إجمالي الخصومات';
+
+  @override
+  String get bonus => 'مكافأة';
+
+  @override
+  String get bonuses => 'المكافآت';
+
+  @override
+  String get totalBonus => 'إجمالي المكافآت';
+
+  @override
+  String get otherEarnings => 'مستحقات أخرى';
+
+  @override
+  String get overtimePay => 'أجر الإضافي';
+
+  @override
+  String get currency => 'العملة';
+
+  @override
+  String get notes => 'ملاحظات';
+
+  @override
+  String get earnings => 'المستحقات';
+
+  @override
+  String get deductions => 'الخصومات';
+
+  @override
+  String get attendanceSummary => 'ملخص الحضور';
+
+  @override
+  String get salaryBreakdown => 'تفصيل الراتب';
+
+  @override
+  String get workingDays => 'أيام العمل';
+
+  @override
+  String get presentDays => 'أيام الحضور';
+
+  @override
+  String get absentDays => 'أيام الغياب';
+
+  @override
+  String get overtimeHours => 'ساعات إضافية';
+
+  @override
+  String get myAttendance => 'حضوري';
+
+  @override
+  String get requestDetails => 'تفاصيل الطلب';
+
+  @override
+  String get myRequestsTitle => 'طلباتي';
+
+  @override
+  String get details => 'التفاصيل';
+
+  @override
+  String get showAll => 'عرض الكل';
+
+  @override
+  String get searchByRequestTypeOrId => 'بحث بنوع الطلب أو الرقم';
+
+  @override
+  String showingRequestsCount(int count) {
+    return 'عرض $count طلبات';
+  }
 
   @override
   String get dashboard => 'لوحة التحكم';
@@ -331,9 +589,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get inventoryFlow => 'تدفق المخزون';
-
-  @override
-  String get showMore => 'عرض المزيد';
 
   @override
   String get appMode => 'وضع التطبيق';
@@ -534,9 +789,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get crmQuotationNumber => 'رقم عرض السعر';
 
   @override
-  String get crmEstimatedValue => 'القيمة التقديرية';
-
-  @override
   String get crmQuotationFreezeTitle => 'فحص إنهاء عرض السعر';
 
   @override
@@ -730,6 +982,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get crmTargetedAmount => 'المبلغ المستهدف';
+
+  @override
+  String get crmEstimatedValue => 'القيمة التقديرية';
 
   @override
   String get crmAssignedSalesperson => 'مسؤول المبيعات';
@@ -1342,6 +1597,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customize => 'تخصيص';
 
   @override
+  String get showMore => 'عرض المزيد';
+
+  @override
   String get openWidgetMenu => 'فتح قائمة الودجات';
 
   @override
@@ -1406,9 +1664,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileName => 'الاسم';
 
   @override
-  String get viewAll => 'عرض الكل';
-
-  @override
   String get performanceRankings => 'ترتيب الأداء';
 
   @override
@@ -1422,9 +1677,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get yearly => 'سنوي';
-
-  @override
-  String get confirmed => 'مؤكد';
 
   @override
   String get partially => 'جزئي';
@@ -1485,9 +1737,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get allSalesRepresentatives => 'كل مندوبي المبيعات';
-
-  @override
-  String get allStatuses => 'كل الحالات';
 
   @override
   String get searchCustomerOrId => 'ابحث عن عميل أو رقم...';
@@ -1981,6 +2230,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get totalTasks => 'إجمالي المهام';
 
   @override
+  String get completed => 'مكتمل';
+
+  @override
   String get activeLabel => 'نشط';
 
   @override
@@ -2140,6 +2392,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get archive => 'أرشفة';
 
   @override
+  String get rejected => 'مرفوض';
+
+  @override
   String get hrRequestsTitle => 'طلبات الموارد البشرية';
 
   @override
@@ -2182,6 +2437,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get metricBreakdown => 'تفصيل المؤشر';
 
   @override
+  String get viewAll => 'عرض الكل';
+
+  @override
   String get noKpisFound => 'لا توجد مؤشرات';
 
   @override
@@ -2191,10 +2449,52 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchByDateOrStatus => 'ابحث بالتاريخ أو الحالة...';
 
   @override
+  String get allStatuses => 'كل الحالات';
+
+  @override
   String get pendingManager => 'بانتظار المدير';
 
   @override
   String get pendingEmployee => 'بانتظار الموظف';
+
+  @override
+  String get confirmed => 'مؤكد';
+
+  @override
+  String get weight => 'الوزن';
+
+  @override
+  String get minLabel => 'الحد الأدنى';
+
+  @override
+  String get readOnly => 'للقراءة فقط';
+
+  @override
+  String get employeeScore => 'درجة الموظف';
+
+  @override
+  String get employeeScorePercent => 'نسبة درجة الموظف';
+
+  @override
+  String get employeeComment => 'تعليق الموظف';
+
+  @override
+  String get managerScore => 'درجة المدير';
+
+  @override
+  String get managerScorePercent => 'نسبة درجة المدير';
+
+  @override
+  String get managerComment => 'تعليق المدير';
+
+  @override
+  String get viewAction => 'عرض';
+
+  @override
+  String get latestKpiEditableHint => 'يمكن تعديل وتأكيد أحدث مؤشر أداء فقط.';
+
+  @override
+  String get summary => 'الملخص';
 
   @override
   String get newestFirst => 'الأحدث أولاً';
@@ -2260,6 +2560,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get changesSaved => 'تم حفظ التغييرات';
 
   @override
+  String get editRequest => 'تعديل الطلب';
+
+  @override
+  String get cancelRequestConfirm => 'إلغاء هذا الطلب المعلّق؟';
+
+  @override
+  String get requestCancelled => 'تم إلغاء الطلب';
+
+  @override
   String get duplicate => 'نسخ';
 
   @override
@@ -2294,6 +2603,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attachments => 'المرفقات';
+
+  @override
+  String get downloadAttachment => 'تحميل';
+
+  @override
+  String get attachmentDownloaded => 'تم تحميل المرفق';
+
+  @override
+  String get viewImage => 'عرض الصورة';
+
+  @override
+  String get imageLoadFailed => 'تعذر تحميل الصورة';
 
   @override
   String get manager => 'المدير';

@@ -53,4 +53,26 @@ class HrRepositoryImpl implements HrRepository {
   @override
   Future<PayrollRecord> updatePayroll(PayrollRecord record) =>
       _local.updatePayroll(record);
+
+  @override
+  Future<List<PayrollPeriod>> getPayrollPeriods() =>
+      _local.getPayrollPeriods();
+
+  @override
+  Future<PayrollPeriod?> getPayrollPeriodById(String id) =>
+      _local.getPayrollPeriodById(id);
+
+  @override
+  Future<PayrollPeriod> updatePayrollEmployeeLine({
+    required String periodId,
+    required PayrollEmployeeLine line,
+  }) =>
+      _local.updatePayrollEmployeeLine(periodId: periodId, line: line);
+
+  @override
+  Future<PayrollPeriod> confirmPayrollLines({
+    required String periodId,
+    required Set<String> lineIds,
+  }) =>
+      _local.confirmPayrollLines(periodId: periodId, lineIds: lineIds);
 }

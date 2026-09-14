@@ -7,7 +7,7 @@ import 'package:giroz_erp/features/crm/presentation/widgets/dashboard/kpi_card_g
 import 'package:giroz_erp/features/crm/presentation/widgets/dashboard/revenue_win_ratio_card.dart';
 import 'package:giroz_erp/features/crm/presentation/widgets/dashboard/sales_stages_chart.dart';
 import 'package:giroz_erp/features/dashboard/domain/entities/dashboard_metrics.dart';
-import 'package:giroz_erp/features/dashboard/presentation/pages/dashboard_screen.dart';
+import 'package:giroz_erp/features/dashboard/presentation/widgets/tasks/task_dashboard_cards.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/charts/line_chart_painter.dart';
 import 'package:giroz_erp/features/hr/presentation/pages/hr_dashboard_page.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/widget_menu_bottom_sheet.dart';

@@ -1,150 +1,193 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/core/theme/app_colors.dart';
-import 'package:giroz_erp/l10n/app_localizations.dart';
+import 'package:giroz_erp/features/hr/presentation/config/hr_module_config.dart';
 
+/// Bottom nav like design: 5 slots, raised center FAB item, clear labels.
 class HrBottomNav extends StatelessWidget {
   const HrBottomNav({
     super.key,
     required this.index,
+    required this.tabs,
     required this.onChanged,
   });
 
   final int index;
+  final List<HrTabSpec> tabs;
   final ValueChanged<int> onChanged;
+
+  static const _active = Color(0xFF0058BE);
+  static const _inactive = Color(0xFF9AA3AF);
+  static const _fab = Color(0xFF5BA8F5);
+  static const _barHeight = 64.0;
+  static const _fabSize = 52.0;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final center = tabs.length.isOdd ? tabs.length ~/ 2 : -1;
 
-    final items = <(IconData, IconData, String)>[
-      (Icons.grid_view_rounded, Icons.grid_view_rounded, l10n.dashboard),
-      (Icons.badge_outlined, Icons.badge_rounded, l10n.employees),
-      (
-        Icons.calendar_today_outlined,
-        Icons.calendar_today_rounded,
-        l10n.attendance,
-      ),
-      (Icons.analytics_outlined, Icons.analytics_rounded, l10n.payroll),
-      (
-        Icons.pending_actions_outlined,
-        Icons.pending_actions_rounded,
-        l10n.leaveRequests,
-      ),
-    ];
-
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Material(
-          color: isDark
-              ? scheme.surface.withValues(alpha: 0.82)
-              : AppColors.glassLight,
-          elevation: 0,
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(
-                  color: isDark
-                      ? scheme.outlineVariant.withValues(alpha: 0.28)
-                      : AppColors.outlineVariant.withValues(alpha: 0.4),
-                ),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF004AC6).withValues(alpha: 0.05),
-                  blurRadius: 24,
-                  offset: const Offset(0, -8),
-                ),
-              ],
-            ),
+    return Material(
+      color: Colors.transparent,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // // Space so raised FAB is not clipped by body.
+          // const SizedBox(height: 22),
+          ColoredBox(
+            color: isDark ? scheme.surface : Colors.white,
             child: SafeArea(
               top: false,
               child: SizedBox(
-                height: 68,
-                child: Row(
-                  children: List.generate(items.length, (i) {
-                    final selected = i == index;
-                    final color = selected
-                        ? AppColors.secondary
-                        : scheme.onSurfaceVariant.withValues(alpha: 0.55);
-                    return Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 2,
-                          vertical: 6,
-                        ),
-                        child: InkWell(
-                          onTap: () => onChanged(i),
-                          borderRadius: BorderRadius.circular(18),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 220),
-                            curve: Curves.easeOutCubic,
-                            decoration: BoxDecoration(
-                              color: selected
-                                  ? (isDark
-                                      ? AppColors.secondary
-                                          .withValues(alpha: 0.2)
-                                      : AppColors.secondary
-                                          .withValues(alpha: 0.1))
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                if (selected)
-                                  Positioned(
-                                    top: 2,
-                                    child: Container(
-                                      width: 22,
-                                      height: 3,
-                                      decoration: BoxDecoration(
-                                        color: AppColors.secondary,
-                                        borderRadius: BorderRadius.circular(99),
-                                      ),
-                                    ),
-                                  ),
-                                Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      selected ? items[i].$2 : items[i].$1,
-                                      size: 22,
-                                      color: color,
-                                    ),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      items[i].$3,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        height: 1.1,
-                                        letterSpacing: 0.2,
-                                        fontWeight: selected
-                                            ? FontWeight.w800
-                                            : FontWeight.w600,
-                                        color: color,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
+                height: _barHeight,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Row(
+                      children: List.generate(tabs.length, (i) {
+                        final tab = tabs[i];
+                        final selected = i == index;
+                        final isCenter = i == center;
+                        if (isCenter) {
+                          return const Expanded(child: SizedBox.shrink());
+                        }
+                        return Expanded(
+                          child: _SideNavItem(
+                            label: tab.label,
+                            icon: selected ? tab.selectedIcon : tab.icon,
+                            selected: selected,
+                            onTap: () => onChanged(i),
+                          ),
+                        );
+                      }),
+                    ),
+                    if (center >= 0)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        top: -22,
+                        bottom: 0,
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: _CenterFabItem(
+                            label: tabs[center].label,
+                            icon: index == center
+                                ? tabs[center].selectedIcon
+                                : tabs[center].icon,
+                            selected: index == center,
+                            onTap: () => onChanged(center),
                           ),
                         ),
                       ),
-                    );
-                  }),
+                  ],
                 ),
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SideNavItem extends StatelessWidget {
+  const _SideNavItem({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? HrBottomNav._active : HrBottomNav._inactive;
+    return InkWell(
+      onTap: onTap,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 22, color: color),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 10,
+              height: 1.1,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CenterFabItem extends StatelessWidget {
+  const _CenterFabItem({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final labelColor =
+        selected ? HrBottomNav._active : HrBottomNav._inactive;
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        width: 72,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: HrBottomNav._fabSize,
+              height: HrBottomNav._fabSize,
+              decoration: BoxDecoration(
+                color: HrBottomNav._fab,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: HrBottomNav._fab.withValues(alpha: 0.35),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+                border: selected
+                    ? Border.all(color: Colors.white, width: 3)
+                    : null,
+              ),
+              child: Icon(icon, color: Colors.white, size: 24),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 10,
+                height: 1.1,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: labelColor,
+              ),
+            ),
+          ],
         ),
       ),
     );

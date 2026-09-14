@@ -1,6 +1,10 @@
 ﻿import 'package:get_it/get_it.dart';
+import 'package:giroz_erp/core/network/api_client.dart';
+import 'package:giroz_erp/core/security/biometric_auth_service.dart';
+import 'package:giroz_erp/core/storage/token_storage.dart';
 import 'package:giroz_erp/features/settings/presentation/cubits/app_settings_cubit.dart';
 import 'package:giroz_erp/features/auth/data/datasources/auth_local_datasource.dart';
+import 'package:giroz_erp/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:giroz_erp/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:giroz_erp/features/auth/domain/repositories/auth_repository.dart';
 import 'package:giroz_erp/features/auth/domain/usecases/login_usecase.dart';
@@ -24,14 +28,29 @@ import 'package:giroz_erp/features/crm/presentation/cubits/crm_cubit.dart';
 import 'package:giroz_erp/features/crm/presentation/cubits/customers_cubit.dart';
 import 'package:giroz_erp/features/crm/presentation/cubits/leads_cubit.dart';
 import 'package:giroz_erp/features/crm/presentation/cubits/opportunities_cubit.dart';
+import 'package:giroz_erp/features/hr/data/datasources/hr_remote_datasource.dart';
 import 'package:giroz_erp/features/hr/data/datasources/local_datasource.dart';
 import 'package:giroz_erp/features/hr/data/repositories/hr_repository_impl.dart';
 import 'package:giroz_erp/features/hr/domain/repositories/hr_repository.dart';
 import 'package:giroz_erp/features/hr/domain/usecases/hr_usecases.dart';
 import 'package:giroz_erp/features/hr/presentation/cubits/attendance_cubit.dart';
+import 'package:giroz_erp/features/hr/presentation/cubits/employee_dashboard_cubit.dart';
 import 'package:giroz_erp/features/hr/presentation/cubits/employees_cubit.dart';
+import 'package:giroz_erp/features/hr/presentation/cubits/my_attendance_cubit.dart';
+import 'package:giroz_erp/features/hr_requests/presentation/cubits/my_requests_cubit.dart';
+import 'package:giroz_erp/features/hr_requests/data/repositories/hr_requests_repository_impl.dart';
+import 'package:giroz_erp/features/hr_requests/domain/repositories/hr_requests_repository.dart';
+import 'package:giroz_erp/features/hr_requests/domain/usecases/hr_requests_usecases.dart';
+import 'package:giroz_erp/features/kpi/presentation/cubits/kpi_score_detail_cubit.dart';
+import 'package:giroz_erp/features/kpi/presentation/cubits/kpi_scores_cubit.dart';
+import 'package:giroz_erp/features/kpi/presentation/cubits/manager_kpi_cubit.dart';
+import 'package:giroz_erp/features/kpi/data/datasources/manager_kpi_local_datasource.dart';
 import 'package:giroz_erp/features/hr/presentation/cubits/leave_requests_cubit.dart';
 import 'package:giroz_erp/features/hr/presentation/cubits/payroll_cubit.dart';
+import 'package:giroz_erp/features/hr/presentation/cubits/payroll_detail_cubit.dart';
+import 'package:giroz_erp/features/hr/presentation/cubits/payroll_periods_cubit.dart';
+import 'package:giroz_erp/features/hr/presentation/cubits/payslip_detail_cubit.dart';
+import 'package:giroz_erp/features/hr/presentation/cubits/payslips_cubit.dart';
 import 'package:giroz_erp/features/sales/data/datasources/local_datasource.dart';
 import 'package:giroz_erp/features/sales/data/repositories/sales_repository_impl.dart';
 import 'package:giroz_erp/features/sales/domain/repositories/sales_repository.dart';
@@ -58,13 +77,23 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton(() => AppSettingsCubit(sl()));
   sl.registerLazySingleton(() => PreferencesCubit(sl()));
 
+  _registerNetwork();
+  _registerProfile();
   _registerAuth();
   _registerDashboard();
-  _registerProfile();
   _registerSales();
   _registerHr();
   _registerTaskManager();
   _registerCrm();
+
+  // Wire 401 → logout after AuthCubit exists.
+  sl<ApiClient>().setUnauthorizedHandler(() => sl<AuthCubit>().logout());
+}
+
+void _registerNetwork() {
+  sl.registerLazySingleton(() => TokenStorage());
+  sl.registerLazySingleton(() => BiometricAuthService());
+  sl.registerLazySingleton(() => ApiClient(tokenStorage: sl()));
 }
 
 void _registerDashboard() {
@@ -95,7 +124,14 @@ void _registerProfile() {
 
 void _registerAuth() {
   sl.registerLazySingleton(() => AuthLocalDataSource(sl()));
-  sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()));
+  sl.registerLazySingleton(() => AuthRemoteDataSource(sl()));
+  sl.registerLazySingleton<AuthRepository>(
+    () => AuthRepositoryImpl(
+      remote: sl(),
+      local: sl(),
+      tokenStorage: sl(),
+    ),
+  );
   sl.registerLazySingleton(() => LoginUseCase(sl()));
   sl.registerLazySingleton(() => RestoreSessionUseCase(sl()));
   sl.registerLazySingleton(() => LogoutUseCase(sl()));
@@ -104,6 +140,7 @@ void _registerAuth() {
       loginUseCase: sl(),
       restoreSessionUseCase: sl(),
       logoutUseCase: sl(),
+      profileLocal: sl(),
     ),
   );
 }
@@ -163,7 +200,11 @@ void _registerSales() {
 
 void _registerHr() {
   sl.registerLazySingleton(() => HrLocalDataSource());
+  sl.registerLazySingleton(() => HrRemoteDataSource(sl()));
   sl.registerLazySingleton<HrRepository>(() => HrRepositoryImpl(sl()));
+  sl.registerLazySingleton<HrRequestsRepository>(
+    () => HrRequestsRepositoryImpl(sl()),
+  );
 
   sl.registerLazySingleton(() => GetEmployees(sl()));
   sl.registerLazySingleton(() => AddEmployee(sl()));
@@ -177,6 +218,16 @@ void _registerHr() {
   sl.registerLazySingleton(() => GetPayroll(sl()));
   sl.registerLazySingleton(() => AddPayroll(sl()));
   sl.registerLazySingleton(() => UpdatePayroll(sl()));
+  sl.registerLazySingleton(() => GetPayrollPeriods(sl()));
+  sl.registerLazySingleton(() => GetPayrollPeriodById(sl()));
+  sl.registerLazySingleton(() => UpdatePayrollEmployeeLine(sl()));
+  sl.registerLazySingleton(() => ConfirmPayrollLines(sl()));
+  sl.registerLazySingleton(() => GetMyRequests(sl()));
+  sl.registerLazySingleton(() => GetRequestById(sl()));
+  sl.registerLazySingleton(() => GetRequestTypes(sl()));
+  sl.registerLazySingleton(() => CreateEmployeeRequest(sl()));
+  sl.registerLazySingleton(() => UpdateEmployeeRequest(sl()));
+  sl.registerLazySingleton(() => CancelEmployeeRequest(sl()));
 
   sl.registerFactory(
     () => EmployeesCubit(
@@ -193,10 +244,42 @@ void _registerHr() {
     ),
   );
   sl.registerFactory(
+    () => EmployeeDashboardCubit(remote: sl(), biometric: sl()),
+  );
+  sl.registerFactory(() => MyAttendanceCubit(remote: sl()));
+  sl.registerFactory(
+    () => MyRequestsCubit(
+      getMyRequests: sl(),
+      getRequestById: sl(),
+      getRequestTypes: sl(),
+      createEmployeeRequest: sl(),
+      updateEmployeeRequest: sl(),
+      cancelEmployeeRequest: sl(),
+    ),
+  );
+  sl.registerFactory(() => KpiScoresCubit(remote: sl()));
+  sl.registerFactory(() => KpiScoreDetailCubit(remote: sl()));
+  sl.registerLazySingleton(() => ManagerKpiLocalDataSource());
+  sl.registerFactory(() => ManagerKpiListCubit(local: sl()));
+  sl.registerFactory(() => ManagerKpiDetailCubit(local: sl()));
+  sl.registerFactory(() => PayslipsCubit(remote: sl()));
+  sl.registerFactory(() => PayslipDetailCubit(remote: sl()));
+  sl.registerFactory(
     () => LeaveRequestsCubit(
       getLeaveRequests: sl(),
       addLeaveRequest: sl(),
       updateLeaveRequest: sl(),
+    ),
+  );
+  sl.registerFactory(
+    () => PayrollPeriodsCubit(getPayrollPeriods: sl()),
+  );
+  sl.registerFactory(
+    () => PayrollDetailCubit(
+      getById: sl(),
+      getPeriods: sl(),
+      updateLine: sl(),
+      confirmLines: sl(),
     ),
   );
   sl.registerFactory(

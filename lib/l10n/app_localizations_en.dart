@@ -145,7 +145,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String get leaveRequests => 'Requests';
 
   @override
-  String get payroll => 'KPI';
+  String get payroll => 'Payroll';
+
+  @override
+  String get latest => 'Latest';
+
+  @override
+  String get confirmSelected => 'Confirm Selected';
+
+  @override
+  String get editable => 'Editable';
+
+  @override
+  String get cycleType => 'Cycle Type';
+
+  @override
+  String get totalGrossSalary => 'Total Gross Salary';
+
+  @override
+  String get totalTaxes => 'Total Taxes';
+
+  @override
+  String get totalBonuses => 'Total Bonuses';
+
+  @override
+  String get totalDeduction => 'Total Deduction';
+
+  @override
+  String get totalNetSalary => 'Total Net Salary';
+
+  @override
+  String get benefit => 'Benefit';
+
+  @override
+  String get totalLoans => 'Total Loans';
+
+  @override
+  String get paymentStatus => 'Payment Status';
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String get latestEditableHint =>
+      'Only the latest payroll can be edited and confirmed.';
+
+  @override
+  String get searchPayroll => 'Search payroll by name or date';
+
+  @override
+  String get noPayrollFound => 'No payroll periods found';
+
+  @override
+  String get noSearchResults => 'No results match your search';
 
   @override
   String get tasks => 'Tasks';
@@ -176,12 +228,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get approved => 'Approved';
-
-  @override
-  String get rejected => 'Rejected';
-
-  @override
-  String get completed => 'COMPLETED';
 
   @override
   String get cancelled => 'Cancelled';
@@ -254,6 +300,219 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authFieldsRequired => 'All fields are required';
+
+  @override
+  String get authInvalidCredentials => 'Invalid email, password, or company ID';
+
+  @override
+  String get authNetworkError =>
+      'Cannot reach HR server. Check internet and try again.';
+
+  @override
+  String get loginDemoAccountsHint =>
+      'API login uses real HR users.\nDemo manager: manager@giroz.com / 123456\nDemo employee: employee@giroz.com / 123456';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get employeePortal => 'Employee portal';
+
+  @override
+  String get employeeRequests => 'Requests';
+
+  @override
+  String get employeeHomeTasksHint => 'View and update your assigned tasks';
+
+  @override
+  String get employeeHomeAttendanceHint => 'Check your attendance record';
+
+  @override
+  String get employeeHomeRequestsHint => 'Submit and track HR requests';
+
+  @override
+  String get employeeHomeProfileHint => 'Account and security settings';
+
+  @override
+  String get hrCheckIn => 'Check In';
+
+  @override
+  String get hrCheckOut => 'Check Out';
+
+  @override
+  String get hrForceCheckOut => 'Force check out (reset)';
+
+  @override
+  String get hrCheckedIn => 'Checked In';
+
+  @override
+  String get hrCheckedOut => 'Checked Out';
+
+  @override
+  String get hrCheckInHint =>
+      'Fingerprint, face ID, and location are required for check-in/out';
+
+  @override
+  String get hrSummary => 'Summary';
+
+  @override
+  String get hrWorkHours => 'Work Hours';
+
+  @override
+  String get hrVacationBalance => 'Vacation Balance';
+
+  @override
+  String get hrPendingRequests => 'Pending Requests';
+
+  @override
+  String get hrApproved => 'Approved';
+
+  @override
+  String get hrUnitDays => 'days';
+
+  @override
+  String get hrUnitHours => 'hrs';
+
+  @override
+  String get hrUnitDaysLeft => 'days left';
+
+  @override
+  String get hrEnableLocation => 'Enable location';
+
+  @override
+  String get hrBiometricReasonCheckIn =>
+      'Verify fingerprint or Face ID to check in';
+
+  @override
+  String get hrBiometricReasonCheckOut =>
+      'Verify fingerprint or Face ID to check out';
+
+  @override
+  String get hrBiometricRequired =>
+      'Fingerprint or Face ID required for check-in/out';
+
+  @override
+  String get hrBiometricUnavailable =>
+      'Set up fingerprint or Face ID on this device';
+
+  @override
+  String get hrBiometricCanceled => 'Biometric verification canceled';
+
+  @override
+  String get hrKpi => 'KPI';
+
+  @override
+  String get hrMore => 'More';
+
+  @override
+  String get payslips => 'Payslips';
+
+  @override
+  String get payslipDetails => 'Payslip Details';
+
+  @override
+  String get payslipHistory => 'Payslip history';
+
+  @override
+  String get noPayslipsFound => 'No payslips found';
+
+  @override
+  String get yearlySummary => 'Yearly summary';
+
+  @override
+  String get netSalary => 'Net salary';
+
+  @override
+  String get grossSalary => 'Gross salary';
+
+  @override
+  String get basicSalary => 'Basic salary';
+
+  @override
+  String get taxes => 'Taxes';
+
+  @override
+  String get insurance => 'Insurance';
+
+  @override
+  String get loanRepayments => 'Loan repayments';
+
+  @override
+  String get loanDeduction => 'Loan deduction';
+
+  @override
+  String get remainingLoan => 'Remaining loan';
+
+  @override
+  String get totalDeductions => 'Total deductions';
+
+  @override
+  String get bonus => 'Bonus';
+
+  @override
+  String get bonuses => 'Bonuses';
+
+  @override
+  String get totalBonus => 'Total bonus';
+
+  @override
+  String get otherEarnings => 'Other earnings';
+
+  @override
+  String get overtimePay => 'Overtime pay';
+
+  @override
+  String get currency => 'Currency';
+
+  @override
+  String get notes => 'Notes';
+
+  @override
+  String get earnings => 'Earnings';
+
+  @override
+  String get deductions => 'Deductions';
+
+  @override
+  String get attendanceSummary => 'Attendance summary';
+
+  @override
+  String get salaryBreakdown => 'Salary breakdown';
+
+  @override
+  String get workingDays => 'Working days';
+
+  @override
+  String get presentDays => 'Present days';
+
+  @override
+  String get absentDays => 'Absent days';
+
+  @override
+  String get overtimeHours => 'Overtime hours';
+
+  @override
+  String get myAttendance => 'My Attendance';
+
+  @override
+  String get requestDetails => 'Request Details';
+
+  @override
+  String get myRequestsTitle => 'My Requests';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get showAll => 'Show all';
+
+  @override
+  String get searchByRequestTypeOrId => 'Search by request type or ID';
+
+  @override
+  String showingRequestsCount(int count) {
+    return 'Showing $count requests';
+  }
 
   @override
   String get dashboard => 'Dashboard';
@@ -331,9 +590,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inventoryFlow => 'Inventory Flow';
-
-  @override
-  String get showMore => 'Show More';
 
   @override
   String get appMode => 'App Mode';
@@ -534,9 +790,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get crmQuotationNumber => 'Quotation Number';
 
   @override
-  String get crmEstimatedValue => 'Estimated Value';
-
-  @override
   String get crmQuotationFreezeTitle => 'Quotation Finalization Check';
 
   @override
@@ -730,6 +983,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get crmTargetedAmount => 'Targeted Amount';
+
+  @override
+  String get crmEstimatedValue => 'Estimated Value';
 
   @override
   String get crmAssignedSalesperson => 'Assigned Salesperson';
@@ -1342,6 +1598,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customize => 'Customize';
 
   @override
+  String get showMore => 'Show More';
+
+  @override
   String get openWidgetMenu => 'Open Widget Menu';
 
   @override
@@ -1406,9 +1665,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileName => 'Name';
 
   @override
-  String get viewAll => 'View All';
-
-  @override
   String get performanceRankings => 'Performance Rankings';
 
   @override
@@ -1422,9 +1678,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yearly => 'Yearly';
-
-  @override
-  String get confirmed => 'Confirmed';
 
   @override
   String get partially => 'Partially';
@@ -1485,9 +1738,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allSalesRepresentatives => 'All Sales Representatives';
-
-  @override
-  String get allStatuses => 'All Statuses';
 
   @override
   String get searchCustomerOrId => 'Search customer or ID...';
@@ -1981,6 +2231,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalTasks => 'TOTAL TASKS';
 
   @override
+  String get completed => 'COMPLETED';
+
+  @override
   String get activeLabel => 'Active';
 
   @override
@@ -2140,6 +2393,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get archive => 'ARCHIVE';
 
   @override
+  String get rejected => 'Rejected';
+
+  @override
   String get hrRequestsTitle => 'HR Requests';
 
   @override
@@ -2182,6 +2438,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get metricBreakdown => 'Metric Breakdown';
 
   @override
+  String get viewAll => 'View All';
+
+  @override
   String get noKpisFound => 'No KPIs found';
 
   @override
@@ -2191,10 +2450,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchByDateOrStatus => 'Search by date or status...';
 
   @override
+  String get allStatuses => 'All Statuses';
+
+  @override
   String get pendingManager => 'Pending Manager';
 
   @override
   String get pendingEmployee => 'Pending Employee';
+
+  @override
+  String get confirmed => 'Confirmed';
+
+  @override
+  String get weight => 'Weight';
+
+  @override
+  String get minLabel => 'Min';
+
+  @override
+  String get readOnly => 'Read only';
+
+  @override
+  String get employeeScore => 'Employee score';
+
+  @override
+  String get employeeScorePercent => 'Employee score %';
+
+  @override
+  String get employeeComment => 'Employee comment';
+
+  @override
+  String get managerScore => 'Manager score';
+
+  @override
+  String get managerScorePercent => 'Manager score %';
+
+  @override
+  String get managerComment => 'Manager comment';
+
+  @override
+  String get viewAction => 'View';
+
+  @override
+  String get latestKpiEditableHint =>
+      'Only the latest KPI can be edited and confirmed.';
+
+  @override
+  String get summary => 'Summary';
 
   @override
   String get newestFirst => 'Newest First';
@@ -2260,6 +2562,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changesSaved => 'Changes saved';
 
   @override
+  String get editRequest => 'Edit request';
+
+  @override
+  String get cancelRequestConfirm => 'Cancel this pending request?';
+
+  @override
+  String get requestCancelled => 'Request cancelled';
+
+  @override
   String get duplicate => 'Duplicate';
 
   @override
@@ -2294,6 +2605,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attachments => 'Attachments';
+
+  @override
+  String get downloadAttachment => 'Download';
+
+  @override
+  String get attachmentDownloaded => 'Attachment downloaded';
+
+  @override
+  String get viewImage => 'View image';
+
+  @override
+  String get imageLoadFailed => 'Could not load image';
 
   @override
   String get manager => 'Manager';

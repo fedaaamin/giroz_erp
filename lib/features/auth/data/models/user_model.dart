@@ -1,4 +1,5 @@
 import 'package:giroz_erp/features/auth/domain/entities/user_entity.dart';
+import 'package:giroz_erp/features/auth/domain/entities/user_role.dart';
 
 class UserModel extends UserEntity {
   const UserModel({
@@ -6,6 +7,8 @@ class UserModel extends UserEntity {
     required super.identifier,
     required super.companyId,
     required super.displayName,
+    required super.role,
+    super.email = '',
   });
 
   factory UserModel.fromEntity(UserEntity entity) {
@@ -14,6 +17,8 @@ class UserModel extends UserEntity {
       identifier: entity.identifier,
       companyId: entity.companyId,
       displayName: entity.displayName,
+      role: entity.role,
+      email: entity.email,
     );
   }
 
@@ -25,6 +30,8 @@ class UserModel extends UserEntity {
       'identifier': identifier,
       'companyId': companyId,
       'displayName': displayName,
+      'role': role.name,
+      'email': email,
     };
   }
 
@@ -34,6 +41,8 @@ class UserModel extends UserEntity {
       identifier: json['identifier'] as String,
       companyId: json['companyId'] as String,
       displayName: json['displayName'] as String,
+      role: UserRole.fromPersisted(json['role'] as String?) ?? UserRole.employee,
+      email: (json['email'] as String?) ?? '',
     );
   }
 }

@@ -49,7 +49,13 @@ class GirozErpApp extends StatelessWidget {
               );
             },
             home: BlocBuilder<AuthCubit, AuthState>(
-              buildWhen: (prev, next) => prev.runtimeType != next.runtimeType,
+              buildWhen: (prev, next) {
+                if (prev.runtimeType != next.runtimeType) return true;
+                if (prev is AuthSuccess && next is AuthSuccess) {
+                  return prev.user != next.user;
+                }
+                return false;
+              },
               builder: (context, authState) {
                 final Widget child;
                 final String key;

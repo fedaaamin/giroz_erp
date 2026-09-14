@@ -17,7 +17,9 @@ import 'package:giroz_erp/features/crm/presentation/widgets/crm_sales_order_flow
 import 'package:giroz_erp/features/crm/presentation/widgets/stage/crm_stage_move_dialogs.dart';
 import 'package:giroz_erp/features/crm/presentation/widgets/stage/crm_stage_rail.dart';
 import 'package:giroz_erp/features/crm/presentation/widgets/deleted/lead_deletion_flow.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/lead_details/lead_kanban_card.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/lead_details/crm_leads_list_pane.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/lead_details/crm_leads_stage_summary_card.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/lead_details/crm_leads_stage_toolbar.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -308,208 +310,46 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> {
               Expanded(
                 child: Column(
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                      child: Row(
-                        children: [
-                          FilledButton.icon(
-                            onPressed: () =>
-                                context.read<CrmCubit>().clearStageFilter(),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: state.stageFilter == null
-                                  ? AppColors.secondaryBright
-                                  : scheme.surfaceContainerHigh,
-                              foregroundColor: state.stageFilter == null
-                                  ? Colors.white
-                                  : scheme.onSurface,
-                            ),
-                            icon: const Icon(Icons.apps_rounded, size: 18),
-                            label: Text(l10n.crmAllLeads),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              state.stageFilter == null
-                                  ? l10n.crmShowingAllStages
-                                  : l10n.crmShowingStage(
-                                      state.stageFilter!.badgeLabel,
-                                    ),
-                              style: TextStyle(
-                                color: scheme.onSurfaceVariant,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                    CrmLeadsStageToolbar(
+                      stageFilter: state.stageFilter,
+                      onClearStage: () =>
+                          context.read<CrmCubit>().clearStageFilter(),
                     ),
                     if (selectedStage != null)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                        child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                          decoration: BoxDecoration(
-                            color: AppColors.secondaryBright.withValues(
-                              alpha: 0.1,
-                            ),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: AppColors.secondaryBright.withValues(
-                                alpha: 0.35,
-                              ),
-                            ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${selectedStage.badgeLabel.toUpperCase()} Stage Summary',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.secondaryBright,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                mergeByCustomer
-                                    ? '$stageCardCount ${l10n.crmMergedCustomerCards} • $stageLeadsCount ${l10n.leads}'
-                                    : '$stageLeadsCount ${l10n.leads}',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: scheme.onSurface,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Total Amount: $formattedAmount',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: scheme.onSurface,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                      CrmLeadsStageSummaryCard(
+                        stage: selectedStage,
+                        mergeByCustomer: mergeByCustomer,
+                        stageCardCount: stageCardCount,
+                        stageLeadsCount: stageLeadsCount,
+                        formattedAmount: formattedAmount,
                       ),
                     Expanded(
-                      child: state.leadsLoading && state.leads.isEmpty
-                          ? const Center(child: CircularProgressIndicator())
-                          : state.errorMessage != null && state.leads.isEmpty
-                              ? Center(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(state.errorMessage!),
-                                      const SizedBox(height: 12),
-                                      FilledButton(
-                                        onPressed: () => context
-                                            .read<CrmCubit>()
-                                            .loadLeads(),
-                                        child: Text(l10n.retry),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              : leads.isEmpty
-                                  ? Center(
-                                      child: Text(
-                                        l10n.noResults,
-                                        style: TextStyle(
-                                          color: scheme.onSurfaceVariant,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    )
-                                  : ListView.separated(
-                                      controller: _leadsScrollController,
-                                      padding: const EdgeInsets.fromLTRB(
-                                        16,
-                                        4,
-                                        8,
-                                        88,
-                                      ),
-                                      itemCount: leadGroups.length,
-                                      separatorBuilder: (_, _) =>
-                                          const SizedBox(height: 12),
-                                      itemBuilder: (context, index) {
-                                        final group = leadGroups[index];
-                                        final representative = group.first;
-                                        final mergedCount = group.length;
-                                        final summedValue = group.fold<double>(
-                                          0,
-                                          (sum, item) => sum + item.value,
-                                        );
-                                        final displayLead = mergedCount > 1
-                                            ? representative.copyWith(
-                                                value: summedValue,
-                                                quotationNumber: null,
-                                              )
-                                            : representative;
-                                        final customerKey = cubit
-                                            .customerKeyForLead(representative);
-                                        final lifetimeTotal =
-                                            representative.stage.isTerminal
-                                            ? cubit
-                                                .calculateLifetimeTotalForCustomer(
-                                                customerKey,
-                                              )
-                                            : 0.0;
-                                        final customerLeadCount =
-                                            representative.stage.isTerminal
-                                            ? mergedCount
-                                            : 0;
-                                        return KeyedSubtree(
-                                          key: ValueKey(
-                                            mergedCount > 1
-                                                ? 'customer-$customerKey'
-                                                : representative.id,
-                                          ),
-                                          child: LeadKanbanCard(
-                                            lead: displayLead,
-                                            mergedLeadCount: mergedCount,
-                                            customerLifetimeTotal:
-                                                lifetimeTotal,
-                                            customerLeadCount:
-                                                customerLeadCount,
-                                            onTap: () => _openLeadDetails(
-                                              representative,
-                                            ),
-                                            onEdit: representative
-                                                    .stage.canEditOrDelete
-                                                ? () => _openEditLead(
-                                                      representative,
-                                                    )
-                                                : null,
-                                            onDelete: representative
-                                                    .stage.canEditOrDelete
-                                                ? () => _deleteLead(
-                                                      representative,
-                                                    )
-                                                : null,
-                                            onDragStarted: () => context
-                                                .read<CrmCubit>()
-                                                .startDrag(representative),
-                                            onDragUpdate: (global) =>
-                                                _stageRailKey.currentState
-                                                    ?.handleDragPointer(
-                                                  global,
-                                                ),
-                                            onDragEnded: () {
-                                              _stageRailKey.currentState
-                                                  ?.stopAutoScroll();
-                                              context
-                                                  .read<CrmCubit>()
-                                                  .endDrag();
-                                            },
-                                          ),
-                                        );
-                                      },
-                                    ),
+                      child: CrmLeadsListPane(
+                        loading: state.leadsLoading,
+                        errorMessage: state.errorMessage,
+                        leadsEmpty: state.leads.isEmpty,
+                        leadGroups: leadGroups,
+                        scrollController: _leadsScrollController,
+                        onRetry: () => context.read<CrmCubit>().loadLeads(),
+                        customerKeyForLead: cubit.customerKeyForLead,
+                        lifetimeTotalFor:
+                            cubit.calculateLifetimeTotalForCustomer,
+                        onOpenLead: _openLeadDetails,
+                        onEditLead: _openEditLead,
+                        onDeleteLead: (lead) {
+                          _deleteLead(lead);
+                        },
+                        onDragStarted: (lead) =>
+                            context.read<CrmCubit>().startDrag(lead),
+                        onDragUpdate: (global) =>
+                            _stageRailKey.currentState?.handleDragPointer(
+                          global,
+                        ),
+                        onDragEnded: () {
+                          _stageRailKey.currentState?.stopAutoScroll();
+                          context.read<CrmCubit>().endDrag();
+                        },
+                      ),
                     ),
                   ],
                 ),

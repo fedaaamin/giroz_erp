@@ -83,3 +83,36 @@ class UpdatePayroll {
   Future<PayrollRecord> call(PayrollRecord record) =>
       _repository.updatePayroll(record);
 }
+
+class GetPayrollPeriods {
+  const GetPayrollPeriods(this._repository);
+  final HrRepository _repository;
+  Future<List<PayrollPeriod>> call() => _repository.getPayrollPeriods();
+}
+
+class GetPayrollPeriodById {
+  const GetPayrollPeriodById(this._repository);
+  final HrRepository _repository;
+  Future<PayrollPeriod?> call(String id) =>
+      _repository.getPayrollPeriodById(id);
+}
+
+class UpdatePayrollEmployeeLine {
+  const UpdatePayrollEmployeeLine(this._repository);
+  final HrRepository _repository;
+  Future<PayrollPeriod> call({
+    required String periodId,
+    required PayrollEmployeeLine line,
+  }) =>
+      _repository.updatePayrollEmployeeLine(periodId: periodId, line: line);
+}
+
+class ConfirmPayrollLines {
+  const ConfirmPayrollLines(this._repository);
+  final HrRepository _repository;
+  Future<PayrollPeriod> call({
+    required String periodId,
+    required Set<String> lineIds,
+  }) =>
+      _repository.confirmPayrollLines(periodId: periodId, lineIds: lineIds);
+}

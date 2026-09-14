@@ -321,10 +321,14 @@ class _Footer extends StatelessWidget {
     return switch (request.status) {
       HrRequestStatus.pending => Row(
           children: [
-            _CircleIconBtn(icon: Icons.mail_outline_rounded, onTap: onMail),
-            const SizedBox(width: 8),
-            _CircleIconBtn(icon: Icons.call_outlined, onTap: onCall),
-            const SizedBox(width: 8),
+            if (onMail != null) ...[
+              _CircleIconBtn(icon: Icons.mail_outline_rounded, onTap: onMail),
+              const SizedBox(width: 8),
+            ],
+            if (onCall != null) ...[
+              _CircleIconBtn(icon: Icons.call_outlined, onTap: onCall),
+              const SizedBox(width: 8),
+            ],
             Expanded(
               child: Align(
                 alignment: Alignment.centerRight,
@@ -370,7 +374,7 @@ class _Footer extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             TextButton(
-              onPressed: onViewReceipt,
+              onPressed: onViewReceipt ?? onReview,
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.secondary,
                 padding: EdgeInsets.zero,
@@ -383,7 +387,9 @@ class _Footer extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      l10n.viewReceipt,
+                      onViewReceipt != null
+                          ? l10n.viewReceipt
+                          : l10n.reviewDetails,
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -401,30 +407,55 @@ class _Footer extends StatelessWidget {
       HrRequestStatus.rejected => Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            TextButton(
-              onPressed: onArchive,
-              style: TextButton.styleFrom(
-                foregroundColor: scheme.onSurfaceVariant,
-                padding: EdgeInsets.zero,
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    l10n.archive,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.8,
+            if (onArchive != null)
+              TextButton(
+                onPressed: onArchive,
+                style: TextButton.styleFrom(
+                  foregroundColor: scheme.onSurfaceVariant,
+                  padding: EdgeInsets.zero,
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.archive,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
+                      ),
                     ),
-                  ),
-                  SizedBox(width: 4),
-                  Icon(Icons.archive_outlined, size: 18),
-                ],
+                    const SizedBox(width: 4),
+                    const Icon(Icons.archive_outlined, size: 18),
+                  ],
+                ),
+              )
+            else
+              TextButton(
+                onPressed: onReview,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.secondary,
+                  padding: EdgeInsets.zero,
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.reviewDetails,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded, size: 18),
+                  ],
+                ),
               ),
-            ),
           ],
         ),
     };

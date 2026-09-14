@@ -19,4 +19,15 @@ abstract class HrRepository {
   Future<List<PayrollRecord>> getPayroll();
   Future<PayrollRecord> addPayroll(PayrollRecord record);
   Future<PayrollRecord> updatePayroll(PayrollRecord record);
+
+  Future<List<PayrollPeriod>> getPayrollPeriods();
+  Future<PayrollPeriod?> getPayrollPeriodById(String id);
+  Future<PayrollPeriod> updatePayrollEmployeeLine({
+    required String periodId,
+    required PayrollEmployeeLine line,
+  });
+  Future<PayrollPeriod> confirmPayrollLines({
+    required String periodId,
+    required Set<String> lineIds,
+  });
 }

@@ -211,19 +211,24 @@ class SalesOrderPdfService {
     await File(path).writeAsBytes(bytes, flush: true);
 
     if (!Platform.isAndroid && !Platform.isIOS) {
-      final savedPath = await FilePicker.saveFile(
+      final savedUri = await FilePicker.saveFile(
         dialogTitle: 'Save Sales Order PDF',
         fileName: fileName,
         type: FileType.custom,
         allowedExtensions: const ['pdf'],
         bytes: bytes,
+        mimeType: 'application/pdf',
       );
-      if (savedPath != null && savedPath.isNotEmpty) {
+      if (savedUri != null) {
+        final savedPath = savedUri.scheme == 'file' || savedUri.scheme.isEmpty
+            ? savedUri.toFilePath()
+            : savedUri.toString();
         final out = File(savedPath);
         if (!await out.exists() || await out.length() == 0) {
           await out.writeAsBytes(bytes, flush: true);
         }
-        final desktopOpen = await OpenFilex.open(savedPath, type: 'application/pdf');
+        final desktopOpen =
+            await OpenFilex.open(savedPath, type: 'application/pdf');
         if (desktopOpen.type != ResultType.done) {
           // Still return saved path even if no PDF viewer.
           return savedPath;

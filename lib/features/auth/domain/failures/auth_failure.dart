@@ -1,5 +1,7 @@
 enum AuthFailureCode {
   emptyFields,
+  invalidCredentials,
+  network,
   unknown,
 }
 

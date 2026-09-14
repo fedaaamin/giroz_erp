@@ -1,4 +1,6 @@
 import 'package:giroz_erp/core/constants/app_constants.dart';
+import 'package:giroz_erp/features/auth/domain/entities/user_entity.dart';
+import 'package:giroz_erp/features/auth/domain/entities/user_role.dart';
 import 'package:giroz_erp/features/profile/domain/entities/user_profile.dart';
 
 class ProfileLocalDataSource {
@@ -12,6 +14,19 @@ class ProfileLocalDataSource {
     role: 'Administrator',
     twoFactorEnabled: true,
   );
+
+  void syncFromAuth(UserEntity user) {
+    _profile = UserProfile(
+      id: user.id,
+      displayName: user.displayName,
+      fullName: user.displayName,
+      email: user.primaryEmail,
+      phone: _profile.phone,
+      address: _profile.address,
+      role: user.role.label,
+      twoFactorEnabled: user.role == UserRole.manager,
+    );
+  }
 
   Future<UserProfile> getProfile() async {
     await Future<void>.delayed(AppConstants.mockLatency);

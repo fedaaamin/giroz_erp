@@ -6,7 +6,7 @@ import 'package:giroz_erp/core/widgets/widget_favorite_button.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/crm/domain/entities/crm_analytics.dart';
 import 'package:giroz_erp/features/dashboard/domain/entities/dashboard_metrics.dart';
-import 'package:giroz_erp/features/dashboard/presentation/pages/dashboard_screen.dart';
+import 'package:giroz_erp/features/dashboard/presentation/widgets/tasks/task_dashboard_cards.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/charts/doughnut_chart.dart';
 
 import 'package:giroz_erp/features/dashboard/presentation/widgets/widget_menu_bottom_sheet.dart';

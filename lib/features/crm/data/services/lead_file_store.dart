@@ -38,16 +38,16 @@ class LeadFileStore {
   }
 
   Future<List<LeadAttachment>> pickAndCopy({required String leadId}) async {
-    final result = await FilePicker.pickFiles(
+    final files = await FilePicker.pickFiles(
       type: FileType.any,
     );
-    if (result == null || result.files.isEmpty) return const [];
+    if (files.isEmpty) return const [];
 
     final dir = await _leadDir(leadId);
     final now = DateTime.now();
     final out = <LeadAttachment>[];
 
-    for (final file in result.files) {
+    for (final file in files) {
       final safeName = p.basename(
         file.name.trim().isEmpty ? 'file_${now.millisecondsSinceEpoch}' : file.name,
       );
@@ -64,13 +64,15 @@ class LeadFileStore {
         await dest.writeAsBytes(bytes, flush: true);
       }
 
-      final size = file.size > 0 ? file.size : await dest.length();
+      final sizeBytes = (await dest.length()) > 0
+          ? await dest.length()
+          : await file.length();
       out.add(
         LeadAttachment(
           id: 'att_$stamp',
           name: safeName,
           path: destPath,
-          sizeBytes: size,
+          sizeBytes: sizeBytes,
           addedAt: now,
           kind: kindForName(safeName),
         ),
@@ -91,17 +93,25 @@ class LeadFileStore {
     if (!await src.exists()) throw StateError('missing');
 
     final bytes = Uint8List.fromList(await src.readAsBytes());
-    final savedPath = await FilePicker.saveFile(
+    final savedUri = await FilePicker.saveFile(
       dialogTitle: 'Save file',
       fileName: attachment.name,
       bytes: bytes,
     );
-    if (savedPath == null || savedPath.isEmpty) throw StateError('cancelled');
+    if (savedUri == null) throw StateError('cancelled');
 
+    final savedPath = _pathFromUri(savedUri);
     final out = File(savedPath);
     if (!await out.exists() || await out.length() == 0) {
       await out.writeAsBytes(bytes, flush: true);
     }
     return savedPath;
+  }
+
+  String _pathFromUri(Uri uri) {
+    if (uri.scheme == 'file' || uri.scheme.isEmpty) {
+      return uri.toFilePath();
+    }
+    return uri.toString();
   }
 }

@@ -32,7 +32,9 @@ class _LoginFormState extends State<LoginForm> {
     context.read<AuthCubit>().login(
           identifier: _identifierController.text,
           password: _passwordController.text,
-          companyId: _companyIdController.text,
+          companyId: _companyIdController.text.trim().isEmpty
+              ? 'GIROZ'
+              : _companyIdController.text,
           rememberMe: _rememberMe,
         );
   }
@@ -78,7 +80,7 @@ class _LoginFormState extends State<LoginForm> {
         const SizedBox(height: 16),
         CustomAuthTextField(
           label: l10n.companyId,
-          hintText: l10n.companyIdHint,
+          hintText: '${l10n.companyIdHint} (optional)',
           prefixIcon: Icons.domain,
           controller: _companyIdController,
           enabled: !isLoading,

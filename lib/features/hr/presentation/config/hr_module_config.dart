@@ -1,0 +1,149 @@
+import 'package:flutter/material.dart';
+import 'package:giroz_erp/features/auth/domain/entities/user_role.dart';
+import 'package:giroz_erp/features/hr/presentation/pages/employee_hr_dashboard_page.dart';
+import 'package:giroz_erp/features/hr/presentation/pages/employees_page.dart';
+import 'package:giroz_erp/features/hr/presentation/pages/employee_payslips_page.dart';
+import 'package:giroz_erp/features/hr/presentation/pages/hr_dashboard_page.dart';
+import 'package:giroz_erp/features/hr/presentation/pages/my_attendance_page.dart';
+import 'package:giroz_erp/features/hr/presentation/pages/payroll_page.dart';
+import 'package:giroz_erp/features/hr_requests/presentation/pages/hr_requests_page.dart';
+import 'package:giroz_erp/features/hr_requests/presentation/pages/my_requests_page.dart';
+import 'package:giroz_erp/features/kpi/presentation/pages/employee_kpi_page.dart';
+import 'package:giroz_erp/features/kpi/presentation/pages/manager_kpi_page.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
+
+enum HrTabId {
+  overview,
+  employees,
+  attendance,
+  payroll,
+  leaveRequests,
+  myRequests,
+  kpi,
+  payslips,
+}
+
+class HrTabSpec {
+  const HrTabSpec({
+    required this.id,
+    required this.label,
+    required this.icon,
+    required this.selectedIcon,
+    required this.builder,
+  });
+
+  final HrTabId id;
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
+  final Widget Function({
+    required VoidCallback? onHome,
+    required VoidCallback? onAvatar,
+  }) builder;
+}
+
+/// Role-based HR module tabs — same hub shell, different options.
+abstract final class HrModuleConfig {
+  static List<HrTabSpec> tabsFor(UserRole role, AppLocalizations l10n) {
+    if (role.isManager) {
+      // 5 tabs — middle item is raised FAB (Payroll).
+      return [
+        HrTabSpec(
+          id: HrTabId.overview,
+          label: l10n.dashboard,
+          icon: Icons.home_outlined,
+          selectedIcon: Icons.home_rounded,
+          builder: ({onHome, onAvatar}) => const HrDashboardPage(),
+        ),
+        HrTabSpec(
+          id: HrTabId.employees,
+          label: l10n.employees,
+          icon: Icons.badge_outlined,
+          selectedIcon: Icons.badge_rounded,
+          builder: ({onHome, onAvatar}) => const EmployeesPage(),
+        ),
+        HrTabSpec(
+          id: HrTabId.payroll,
+          label: l10n.payroll,
+          icon: Icons.payments_rounded,
+          selectedIcon: Icons.payments_rounded,
+          builder: ({onHome, onAvatar}) => PayrollPage(
+            onHome: onHome,
+            onAvatar: onAvatar,
+          ),
+        ),
+        HrTabSpec(
+          id: HrTabId.kpi,
+          label: l10n.hrKpi,
+          icon: Icons.bar_chart_rounded,
+          selectedIcon: Icons.bar_chart_rounded,
+          builder: ({onHome, onAvatar}) => ManagerKpiPage(
+            onHome: onHome,
+            onAvatar: onAvatar,
+          ),
+        ),
+        HrTabSpec(
+          id: HrTabId.leaveRequests,
+          label: l10n.leaveRequests,
+          icon: Icons.pending_actions_outlined,
+          selectedIcon: Icons.pending_actions_rounded,
+          builder: ({onHome, onAvatar}) => HrRequestsPage(
+            onHome: onHome,
+            onAvatar: onAvatar,
+          ),
+        ),
+      ];
+    }
+
+    // Employee — self-service (matches HR mobile design)
+    return [
+      HrTabSpec(
+        id: HrTabId.overview,
+        label: l10n.dashboard,
+        icon: Icons.grid_view_rounded,
+        selectedIcon: Icons.grid_view_rounded,
+        builder: ({onHome, onAvatar}) => const EmployeeHrDashboardPage(),
+      ),
+      HrTabSpec(
+        id: HrTabId.attendance,
+        label: l10n.attendance,
+        icon: Icons.access_time_rounded,
+        selectedIcon: Icons.access_time_filled_rounded,
+        builder: ({onHome, onAvatar}) => MyAttendanceTabView(
+          onHome: onHome,
+          onAvatar: onAvatar,
+        ),
+      ),
+      HrTabSpec(
+        id: HrTabId.myRequests,
+        label: l10n.employeeRequests,
+        icon: Icons.description_outlined,
+        selectedIcon: Icons.description_rounded,
+        builder: ({onHome, onAvatar}) => MyRequestsPage(
+          onHome: onHome,
+          onAvatar: onAvatar,
+        ),
+      ),
+      HrTabSpec(
+        id: HrTabId.kpi,
+        label: l10n.hrKpi,
+        icon: Icons.bar_chart_rounded,
+        selectedIcon: Icons.bar_chart_rounded,
+        builder: ({onHome, onAvatar}) => EmployeeKpiPage(
+          onHome: onHome,
+          onAvatar: onAvatar,
+        ),
+      ),
+      HrTabSpec(
+        id: HrTabId.payslips,
+        label: l10n.payslips,
+        icon: Icons.receipt_long_outlined,
+        selectedIcon: Icons.receipt_long_rounded,
+        builder: ({onHome, onAvatar}) => EmployeePayslipsPage(
+          onHome: onHome,
+          onAvatar: onAvatar,
+        ),
+      ),
+    ];
+  }
+}

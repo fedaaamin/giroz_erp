@@ -3,20 +3,24 @@ import 'package:giroz_erp/features/auth/domain/entities/auth_params.dart';
 import 'package:giroz_erp/features/auth/domain/failures/auth_failure.dart';
 import 'package:giroz_erp/features/auth/domain/usecases/login_usecase.dart';
 import 'package:giroz_erp/features/auth/presentation/cubits/auth_state.dart';
+import 'package:giroz_erp/features/profile/data/datasources/local_datasource.dart';
 
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit({
     required LoginUseCase loginUseCase,
     required RestoreSessionUseCase restoreSessionUseCase,
     required LogoutUseCase logoutUseCase,
+    required ProfileLocalDataSource profileLocal,
   })  : _loginUseCase = loginUseCase,
         _restoreSessionUseCase = restoreSessionUseCase,
         _logoutUseCase = logoutUseCase,
+        _profileLocal = profileLocal,
         super(const AuthInitial());
 
   final LoginUseCase _loginUseCase;
   final RestoreSessionUseCase _restoreSessionUseCase;
   final LogoutUseCase _logoutUseCase;
+  final ProfileLocalDataSource _profileLocal;
   bool _restoring = false;
 
   void _safeEmit(AuthState state) {
@@ -31,6 +35,7 @@ class AuthCubit extends Cubit<AuthState> {
       final user = await _restoreSessionUseCase();
       if (isClosed) return;
       if (user != null) {
+        _profileLocal.syncFromAuth(user);
         _safeEmit(AuthSuccess(user));
       } else {
         _safeEmit(const AuthInitial());
@@ -58,6 +63,7 @@ class AuthCubit extends Cubit<AuthState> {
           rememberMe: rememberMe,
         ),
       );
+      _profileLocal.syncFromAuth(user);
       _safeEmit(AuthSuccess(user));
     } on AuthFailureException catch (error) {
       _safeEmit(AuthFailure(error.code));

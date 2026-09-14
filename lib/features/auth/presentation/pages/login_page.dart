@@ -20,6 +20,8 @@ class LoginPage extends StatelessWidget {
           final l10n = AppLocalizations.of(context);
           final message = switch (state.code) {
             AuthFailureCode.emptyFields => l10n.authFieldsRequired,
+            AuthFailureCode.invalidCredentials => l10n.authInvalidCredentials,
+            AuthFailureCode.network => l10n.authNetworkError,
             AuthFailureCode.unknown => l10n.errorGeneric,
           };
           ScaffoldMessenger.of(context)
@@ -100,6 +102,15 @@ class _LoginView extends StatelessWidget {
                           ),
                           const SizedBox(height: 22),
                           const LoginForm(),
+                          const SizedBox(height: 16),
+                          Text(
+                            l10n.loginDemoAccountsHint,
+                            style: TextStyle(
+                              fontSize: 11,
+                              height: 1.35,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
                         ],
                       ),
                     ),

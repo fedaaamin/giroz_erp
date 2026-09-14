@@ -11,6 +11,8 @@ abstract final class AppConstants {
   static const String prefsSessionIdentifierKey = 'auth_identifier';
   static const String prefsSessionCompanyIdKey = 'auth_company_id';
   static const String prefsSessionDisplayNameKey = 'auth_display_name';
+  static const String prefsSessionRoleKey = 'auth_role';
+  static const String prefsSessionEmailKey = 'auth_email';
 
   static const Duration mockLatency = Duration(milliseconds: 280);
 }

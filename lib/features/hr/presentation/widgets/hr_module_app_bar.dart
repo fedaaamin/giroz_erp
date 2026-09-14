@@ -13,6 +13,9 @@ class HrModuleAppBar extends StatelessWidget {
     this.onAvatar,
     this.onSearch,
     this.searchActive = false,
+    this.onFilter,
+    this.filterActive = false,
+    this.onAdd,
   });
 
   final VoidCallback? onHome;
@@ -20,6 +23,9 @@ class HrModuleAppBar extends StatelessWidget {
   final VoidCallback? onAvatar;
   final VoidCallback? onSearch;
   final bool searchActive;
+  final VoidCallback? onFilter;
+  final bool filterActive;
+  final VoidCallback? onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -82,44 +88,20 @@ class HrModuleAppBar extends StatelessWidget {
                 ),
               ),
               if (onSearch != null)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 6),
-                  child: Tooltip(
-                    message: l10n.filterOptions,
-                    child: Material(
-                      color: searchActive
-                          ? AppColors.secondary.withValues(alpha: 0.14)
-                          : (isDark
-                              ? scheme.surfaceContainerHighest
-                                  .withValues(alpha: 0.45)
-                              : const Color(0xFFEFF4FF)),
-                      borderRadius: BorderRadius.circular(14),
-                      child: InkWell(
-                        onTap: onSearch,
-                        borderRadius: BorderRadius.circular(14),
-                        child: SizedBox(
-                          width: 40,
-                          height: 40,
-                          child: Center(
-                            child: Badge(
-                              isLabelVisible: searchActive,
-                              smallSize: 8,
-                              backgroundColor: AppColors.accentGreen,
-                              child: Icon(
-                                Icons.search_rounded,
-                                size: 22,
-                                color: searchActive
-                                    ? AppColors.secondary
-                                    : (isDark
-                                        ? scheme.onSurface
-                                        : AppColors.secondary),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                _BarAction(
+                  active: searchActive,
+                  tooltip: l10n.filterOptions,
+                  onTap: onSearch!,
+                  icon: Icons.search_rounded,
+                  showBadge: searchActive,
+                ),
+              if (onFilter != null)
+                _BarAction(
+                  active: filterActive,
+                  tooltip: l10n.filters,
+                  onTap: onFilter!,
+                  icon: Icons.search_rounded,
+                  showBadge: filterActive,
                 ),
               InkWell(
                 onTap: onAvatar ??
@@ -155,6 +137,65 @@ class HrModuleAppBar extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BarAction extends StatelessWidget {
+  const _BarAction({
+    required this.active,
+    required this.tooltip,
+    required this.onTap,
+    required this.icon,
+    this.showBadge = false,
+  });
+
+  final bool active;
+  final String tooltip;
+  final VoidCallback onTap;
+  final IconData icon;
+  final bool showBadge;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 6),
+      child: Tooltip(
+        message: tooltip,
+        child: Material(
+          color: active
+              ? AppColors.secondary.withValues(alpha: 0.14)
+              : (isDark
+                  ? scheme.surfaceContainerHighest.withValues(alpha: 0.45)
+                  : const Color(0xFFEFF4FF)),
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(14),
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: Center(
+                child: Badge(
+                  isLabelVisible: showBadge,
+                  smallSize: 8,
+                  backgroundColor: AppColors.accentGreen,
+                  child: Icon(
+                    icon,
+                    size: 22,
+                    color: active
+                        ? AppColors.secondary
+                        : (isDark ? scheme.onSurface : AppColors.secondary),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),

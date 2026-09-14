@@ -13,6 +13,7 @@ class HrLocalDataSource {
   final List<Attendance> _attendance = [];
   final List<LeaveRequest> _leaveRequests = [];
   final List<PayrollRecord> _payroll = [];
+  final List<PayrollPeriod> _payrollPeriods = [];
 
   void _seed() {
     final now = DateTime.now();
@@ -316,6 +317,159 @@ class HrLocalDataSource {
         status: 'Pending',
       ),
     ]);
+
+    _payrollPeriods.addAll([
+      PayrollPeriod(
+        id: 'pp-sep',
+        name: '01-September_30-September_2026',
+        startDate: DateTime(2026, 9, 1),
+        endDate: DateTime(2026, 9, 30),
+        totalGrossSalary: 140444.935,
+        totalTaxes: 37732.568,
+        totalBonuses: 1612,
+        totalDeduction: -3,
+        totalNetSalary: 102709.367,
+        cycleType: 'Monthly',
+        lines: const [
+          PayrollEmployeeLine(
+            id: 'pp-sep-1',
+            employeeName: 'ahmed',
+            grossSalary: 72000,
+            taxes: 18800,
+            bonus: 800,
+            deduction: 0,
+            insurance: 1200,
+            benefit: 400,
+            netSalary: 53200,
+            totalLoans: 0,
+          ),
+          PayrollEmployeeLine(
+            id: 'pp-sep-2',
+            employeeName: 'khaled',
+            grossSalary: 68444.935,
+            taxes: 18932.568,
+            bonus: 812,
+            deduction: -3,
+            insurance: 1100,
+            benefit: 350,
+            netSalary: 49509.367,
+            totalLoans: 500,
+          ),
+        ],
+      ),
+      PayrollPeriod(
+        id: 'pp-aug',
+        name: '01-August_31-August_2026',
+        startDate: DateTime(2026, 8, 1),
+        endDate: DateTime(2026, 8, 31),
+        totalGrossSalary: 132100.5,
+        totalTaxes: 34100.2,
+        totalBonuses: 900,
+        totalDeduction: 120,
+        totalNetSalary: 98780.3,
+        cycleType: 'Monthly',
+        lines: const [
+          PayrollEmployeeLine(
+            id: 'pp-aug-1',
+            employeeName: 'ahmed',
+            grossSalary: 70000,
+            taxes: 18000,
+            bonus: 500,
+            deduction: 50,
+            insurance: 1200,
+            benefit: 400,
+            netSalary: 50750,
+            totalLoans: 0,
+            paymentStatus: 'Paid',
+            confirmed: true,
+          ),
+          PayrollEmployeeLine(
+            id: 'pp-aug-2',
+            employeeName: 'khaled',
+            grossSalary: 62100.5,
+            taxes: 16100.2,
+            bonus: 400,
+            deduction: 70,
+            insurance: 1100,
+            benefit: 350,
+            netSalary: 48030.3,
+            totalLoans: 500,
+            paymentStatus: 'Paid',
+            confirmed: true,
+          ),
+        ],
+      ),
+      PayrollPeriod(
+        id: 'pp-jul',
+        name: '01-July_31-July_2026',
+        startDate: DateTime(2026, 7, 1),
+        endDate: DateTime(2026, 7, 31),
+        totalGrossSalary: 128500,
+        totalTaxes: 32000,
+        totalBonuses: 700,
+        totalDeduction: 0,
+        totalNetSalary: 97200,
+        cycleType: 'Monthly',
+        lines: const [
+          PayrollEmployeeLine(
+            id: 'pp-jul-1',
+            employeeName: 'ahmed',
+            grossSalary: 68000,
+            taxes: 17000,
+            bonus: 400,
+            deduction: 0,
+            insurance: 1200,
+            benefit: 400,
+            netSalary: 50800,
+            totalLoans: 0,
+            paymentStatus: 'Paid',
+            confirmed: true,
+          ),
+        ],
+      ),
+      PayrollPeriod(
+        id: 'pp-jun-w1',
+        name: '01-June_07-June_2026',
+        startDate: DateTime(2026, 6, 1),
+        endDate: DateTime(2026, 6, 7),
+        totalGrossSalary: 70909.41,
+        totalTaxes: 10917.24,
+        totalBonuses: 44,
+        totalDeduction: -676,
+        totalNetSalary: 59316.17,
+        cycleType: 'Weekly',
+        lines: const [
+          PayrollEmployeeLine(
+            id: 'pp-jun-1',
+            employeeName: 'ahmed',
+            grossSalary: 35500,
+            taxes: 5500,
+            bonus: 22,
+            deduction: -300,
+            insurance: 600,
+            benefit: 200,
+            netSalary: 29922,
+            totalLoans: 0,
+            paymentStatus: 'Paid',
+            confirmed: true,
+          ),
+          PayrollEmployeeLine(
+            id: 'pp-jun-2',
+            employeeName: 'khaled',
+            grossSalary: 35409.41,
+            taxes: 5417.24,
+            bonus: 22,
+            deduction: -376,
+            insurance: 550,
+            benefit: 150,
+            netSalary: 29394.17,
+            totalLoans: 0,
+            paymentStatus: 'Paid',
+            confirmed: true,
+          ),
+        ],
+      ),
+    ]);
   }
 
   Future<void> _delay() => Future<void>.delayed(AppConstants.mockLatency);
@@ -394,5 +548,74 @@ class HrLocalDataSource {
     if (index == -1) throw StateError('Payroll record not found');
     _payroll[index] = record;
     return record;
+  }
+
+  Future<List<PayrollPeriod>> getPayrollPeriods() async {
+    await _delay();
+    final sorted = [..._payrollPeriods]
+      ..sort((a, b) => b.endDate.compareTo(a.endDate));
+    return List.unmodifiable(sorted);
+  }
+
+  Future<PayrollPeriod?> getPayrollPeriodById(String id) async {
+    await _delay();
+    for (final p in _payrollPeriods) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+
+  Future<PayrollPeriod> updatePayrollEmployeeLine({
+    required String periodId,
+    required PayrollEmployeeLine line,
+  }) async {
+    await _delay();
+    final pi = _payrollPeriods.indexWhere((e) => e.id == periodId);
+    if (pi == -1) throw StateError('Payroll period not found');
+    final period = _payrollPeriods[pi];
+    final lines = period.lines
+        .map((e) => e.id == line.id ? line : e)
+        .toList(growable: false);
+    final updated = _recalcPeriod(period.copyWith(lines: lines));
+    _payrollPeriods[pi] = updated;
+    return updated;
+  }
+
+  Future<PayrollPeriod> confirmPayrollLines({
+    required String periodId,
+    required Set<String> lineIds,
+  }) async {
+    await _delay();
+    final pi = _payrollPeriods.indexWhere((e) => e.id == periodId);
+    if (pi == -1) throw StateError('Payroll period not found');
+    final period = _payrollPeriods[pi];
+    final lines = period.lines
+        .map(
+          (e) => lineIds.contains(e.id)
+              ? e.copyWith(confirmed: true, paymentStatus: 'Confirmed')
+              : e,
+        )
+        .toList(growable: false);
+    final updated = period.copyWith(lines: lines);
+    _payrollPeriods[pi] = updated;
+    return updated;
+  }
+
+  PayrollPeriod _recalcPeriod(PayrollPeriod period) {
+    double gross = 0, taxes = 0, bonus = 0, ded = 0, net = 0;
+    for (final l in period.lines) {
+      gross += l.grossSalary;
+      taxes += l.taxes;
+      bonus += l.bonus;
+      ded += l.deduction;
+      net += l.netSalary;
+    }
+    return period.copyWith(
+      totalGrossSalary: gross,
+      totalTaxes: taxes,
+      totalBonuses: bonus,
+      totalDeduction: ded,
+      totalNetSalary: net,
+    );
   }
 }
