@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
-import 'package:giroz_erp/features/kpi/data/models/kpi_score_models.dart';
+import 'package:giroz_erp/features/kpi/domain/entities/kpi_score_models.dart';
 import 'package:giroz_erp/features/kpi/presentation/widgets/employee/employee_kpi_attribute_block.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 

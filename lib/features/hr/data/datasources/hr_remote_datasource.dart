@@ -9,7 +9,7 @@ import 'package:giroz_erp/features/hr/data/models/dashboard_summary_model.dart';
 import 'package:giroz_erp/features/hr/data/models/payslip_models.dart';
 import 'package:giroz_erp/features/hr/data/models/request_models.dart';
 import 'package:giroz_erp/features/hr/data/models/request_type_models.dart';
-import 'package:giroz_erp/features/kpi/data/models/kpi_score_models.dart';
+import 'package:giroz_erp/features/kpi/domain/entities/kpi_score_models.dart';
 
 class HrRemoteDataSource {
   HrRemoteDataSource(this._client);

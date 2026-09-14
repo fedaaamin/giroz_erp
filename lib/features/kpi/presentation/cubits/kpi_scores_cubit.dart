@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/network/api_exception.dart';
-import 'package:giroz_erp/features/hr/data/datasources/hr_remote_datasource.dart';
-import 'package:giroz_erp/features/kpi/data/models/kpi_score_models.dart';
+import 'package:giroz_erp/features/kpi/domain/entities/kpi_score_models.dart';
+import 'package:giroz_erp/features/kpi/domain/usecases/employee_kpi_usecases.dart';
 
 enum KpiScoresStatus { initial, loading, ready, failure }
 
@@ -38,16 +38,16 @@ class KpiScoresState extends Equatable {
 }
 
 class KpiScoresCubit extends Cubit<KpiScoresState> {
-  KpiScoresCubit({required HrRemoteDataSource remote})
-      : _remote = remote,
+  KpiScoresCubit({required GetKpiScores getScores})
+      : _getScores = getScores,
         super(const KpiScoresState());
 
-  final HrRemoteDataSource _remote;
+  final GetKpiScores _getScores;
 
   Future<void> load() async {
     emit(state.copyWith(status: KpiScoresStatus.loading, clearError: true));
     try {
-      final items = await _remote.getKpiScores();
+      final items = await _getScores();
       if (isClosed) return;
       emit(
         state.copyWith(

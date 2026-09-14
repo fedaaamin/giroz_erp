@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/auth/domain/entities/user_role.dart';
+import 'package:giroz_erp/features/hr/presentation/pages/attendance_page.dart';
 import 'package:giroz_erp/features/hr/presentation/pages/employee_hr_dashboard_page.dart';
 import 'package:giroz_erp/features/hr/presentation/pages/employees_page.dart';
 import 'package:giroz_erp/features/hr/presentation/pages/employee_payslips_page.dart';
@@ -46,7 +47,7 @@ class HrTabSpec {
 abstract final class HrModuleConfig {
   static List<HrTabSpec> tabsFor(UserRole role, AppLocalizations l10n) {
     if (role.isManager) {
-      // 5 tabs — middle item is raised FAB (Payroll).
+      // Same icons/names as before + attendance.
       return [
         HrTabSpec(
           id: HrTabId.overview,
@@ -61,6 +62,16 @@ abstract final class HrModuleConfig {
           icon: Icons.badge_outlined,
           selectedIcon: Icons.badge_rounded,
           builder: ({onHome, onAvatar}) => const EmployeesPage(),
+        ),
+        HrTabSpec(
+          id: HrTabId.attendance,
+          label: l10n.attendance,
+          icon: Icons.access_time_rounded,
+          selectedIcon: Icons.access_time_filled_rounded,
+          builder: ({onHome, onAvatar}) => AttendanceTabView(
+            onHome: onHome,
+            onAvatar: onAvatar,
+          ),
         ),
         HrTabSpec(
           id: HrTabId.payroll,
@@ -95,7 +106,7 @@ abstract final class HrModuleConfig {
       ];
     }
 
-    // Employee — self-service (matches HR mobile design)
+    // Employee — self-service; middle = raised attendance FAB icon
     return [
       HrTabSpec(
         id: HrTabId.overview,
@@ -105,21 +116,21 @@ abstract final class HrModuleConfig {
         builder: ({onHome, onAvatar}) => const EmployeeHrDashboardPage(),
       ),
       HrTabSpec(
-        id: HrTabId.attendance,
-        label: l10n.attendance,
-        icon: Icons.access_time_rounded,
-        selectedIcon: Icons.access_time_filled_rounded,
-        builder: ({onHome, onAvatar}) => MyAttendanceTabView(
-          onHome: onHome,
-          onAvatar: onAvatar,
-        ),
-      ),
-      HrTabSpec(
         id: HrTabId.myRequests,
         label: l10n.employeeRequests,
         icon: Icons.description_outlined,
         selectedIcon: Icons.description_rounded,
         builder: ({onHome, onAvatar}) => MyRequestsPage(
+          onHome: onHome,
+          onAvatar: onAvatar,
+        ),
+      ),
+      HrTabSpec(
+        id: HrTabId.attendance,
+        label: l10n.attendance,
+        icon: Icons.fingerprint_outlined,
+        selectedIcon: Icons.fingerprint,
+        builder: ({onHome, onAvatar}) => MyAttendanceTabView(
           onHome: onHome,
           onAvatar: onAvatar,
         ),

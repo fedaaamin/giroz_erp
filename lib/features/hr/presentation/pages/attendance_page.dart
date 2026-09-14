@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/features/hr/presentation/cubits/attendance_cubit.dart';
 import 'package:giroz_erp/features/hr/presentation/cubits/attendance_state.dart';
-import 'package:giroz_erp/features/hr/presentation/widgets/hr_module_app_bar.dart';
-import 'package:giroz_erp/core/di/injection_container.dart';
-import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:giroz_erp/features/hr/presentation/widgets/attendance/hr_attendance_view.dart';
-
+import 'package:giroz_erp/features/hr/presentation/widgets/hr_module_app_bar.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class AttendancePage extends StatelessWidget {
   const AttendancePage({super.key});
@@ -21,10 +20,7 @@ class AttendancePage extends StatelessWidget {
   }
 }
 
-/// Hub tab shell: app bar filter + attendance list.
-
-
-/// Hub tab shell: app bar filter + attendance list.
+/// Hub tab shell: app bar filter + my check-in + team list (local mock, no API).
 class AttendanceTabView extends StatelessWidget {
   const AttendanceTabView({
     super.key,

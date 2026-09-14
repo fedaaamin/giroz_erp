@@ -41,10 +41,16 @@ import 'package:giroz_erp/features/hr_requests/presentation/cubits/my_requests_c
 import 'package:giroz_erp/features/hr_requests/data/repositories/hr_requests_repository_impl.dart';
 import 'package:giroz_erp/features/hr_requests/domain/repositories/hr_requests_repository.dart';
 import 'package:giroz_erp/features/hr_requests/domain/usecases/hr_requests_usecases.dart';
+import 'package:giroz_erp/features/kpi/data/datasources/manager_kpi_local_datasource.dart';
+import 'package:giroz_erp/features/kpi/data/repositories/employee_kpi_repository_impl.dart';
+import 'package:giroz_erp/features/kpi/data/repositories/manager_kpi_repository_impl.dart';
+import 'package:giroz_erp/features/kpi/domain/repositories/employee_kpi_repository.dart';
+import 'package:giroz_erp/features/kpi/domain/repositories/manager_kpi_repository.dart';
+import 'package:giroz_erp/features/kpi/domain/usecases/employee_kpi_usecases.dart';
+import 'package:giroz_erp/features/kpi/domain/usecases/manager_kpi_usecases.dart';
 import 'package:giroz_erp/features/kpi/presentation/cubits/kpi_score_detail_cubit.dart';
 import 'package:giroz_erp/features/kpi/presentation/cubits/kpi_scores_cubit.dart';
 import 'package:giroz_erp/features/kpi/presentation/cubits/manager_kpi_cubit.dart';
-import 'package:giroz_erp/features/kpi/data/datasources/manager_kpi_local_datasource.dart';
 import 'package:giroz_erp/features/hr/presentation/cubits/leave_requests_cubit.dart';
 import 'package:giroz_erp/features/hr/presentation/cubits/payroll_cubit.dart';
 import 'package:giroz_erp/features/hr/presentation/cubits/payroll_detail_cubit.dart';
@@ -257,11 +263,34 @@ void _registerHr() {
       cancelEmployeeRequest: sl(),
     ),
   );
-  sl.registerFactory(() => KpiScoresCubit(remote: sl()));
-  sl.registerFactory(() => KpiScoreDetailCubit(remote: sl()));
   sl.registerLazySingleton(() => ManagerKpiLocalDataSource());
-  sl.registerFactory(() => ManagerKpiListCubit(local: sl()));
-  sl.registerFactory(() => ManagerKpiDetailCubit(local: sl()));
+  sl.registerLazySingleton<ManagerKpiRepository>(
+    () => ManagerKpiRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton(() => GetManagerKpiEmployees(sl()));
+  sl.registerLazySingleton(() => GetManagerKpiEmployeeById(sl()));
+  sl.registerLazySingleton(() => GetManagerKpiScore(sl()));
+  sl.registerLazySingleton(() => UpdateManagerKpiAttribute(sl()));
+  sl.registerLazySingleton(() => ConfirmManagerKpiScore(sl()));
+  sl.registerFactory(
+    () => ManagerKpiListCubit(getEmployees: sl()),
+  );
+  sl.registerFactory(
+    () => ManagerKpiDetailCubit(
+      getEmployeeById: sl(),
+      getScore: sl(),
+      updateAttribute: sl(),
+      confirmScore: sl(),
+    ),
+  );
+
+  sl.registerLazySingleton<EmployeeKpiRepository>(
+    () => EmployeeKpiRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton(() => GetKpiScores(sl()));
+  sl.registerLazySingleton(() => GetKpiScoreDetail(sl()));
+  sl.registerFactory(() => KpiScoresCubit(getScores: sl()));
+  sl.registerFactory(() => KpiScoreDetailCubit(getDetail: sl()));
   sl.registerFactory(() => PayslipsCubit(remote: sl()));
   sl.registerFactory(() => PayslipDetailCubit(remote: sl()));
   sl.registerFactory(

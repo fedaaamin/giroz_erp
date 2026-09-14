@@ -22,6 +22,7 @@ class AuthCubit extends Cubit<AuthState> {
   final LogoutUseCase _logoutUseCase;
   final ProfileLocalDataSource _profileLocal;
   bool _restoring = false;
+  bool _loggingOut = false;
 
   void _safeEmit(AuthState state) {
     if (!isClosed) emit(state);
@@ -73,8 +74,14 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<void> logout() async {
-    await _logoutUseCase();
-    _safeEmit(const AuthInitial());
+    if (_loggingOut || state is AuthInitial) return;
+    _loggingOut = true;
+    try {
+      await _logoutUseCase();
+      _safeEmit(const AuthInitial());
+    } finally {
+      _loggingOut = false;
+    }
   }
 
   void reset() => _safeEmit(const AuthInitial());

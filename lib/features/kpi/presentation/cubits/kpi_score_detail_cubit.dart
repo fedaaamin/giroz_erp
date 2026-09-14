@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/network/api_exception.dart';
-import 'package:giroz_erp/features/hr/data/datasources/hr_remote_datasource.dart';
-import 'package:giroz_erp/features/kpi/data/models/kpi_score_models.dart';
+import 'package:giroz_erp/features/kpi/domain/entities/kpi_score_models.dart';
+import 'package:giroz_erp/features/kpi/domain/usecases/employee_kpi_usecases.dart';
 
 enum KpiScoreDetailStatus { initial, loading, ready, failure }
 
@@ -43,18 +43,18 @@ class KpiScoreDetailState extends Equatable {
 }
 
 class KpiScoreDetailCubit extends Cubit<KpiScoreDetailState> {
-  KpiScoreDetailCubit({required HrRemoteDataSource remote})
-      : _remote = remote,
+  KpiScoreDetailCubit({required GetKpiScoreDetail getDetail})
+      : _getDetail = getDetail,
         super(const KpiScoreDetailState());
 
-  final HrRemoteDataSource _remote;
+  final GetKpiScoreDetail _getDetail;
   String? _id;
 
   Future<void> load(String id) async {
     _id = id;
     emit(state.copyWith(status: KpiScoreDetailStatus.loading, clearError: true));
     try {
-      final detail = await _remote.getKpiScoreById(id);
+      final detail = await _getDetail(id);
       if (isClosed) return;
       final expanded = <String>{
         if (detail.categories.isNotEmpty) detail.categories.first.id,

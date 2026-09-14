@@ -111,7 +111,10 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> logout() async {
-    await _remote.logout();
+    // Token already cleared on 401 — skip useless remote call.
+    if (_tokenStorage.hasToken) {
+      await _remote.logout();
+    }
     await _tokenStorage.clear();
     await _local.clearSession();
   }

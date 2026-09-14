@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:giroz_erp/features/kpi/data/datasources/manager_kpi_local_datasource.dart';
 import 'package:giroz_erp/features/kpi/domain/entities/manager_kpi.dart';
+import 'package:giroz_erp/features/kpi/domain/usecases/manager_kpi_usecases.dart';
 
 enum ManagerKpiListStatus { initial, loading, ready, failure }
 
@@ -86,16 +86,16 @@ class ManagerKpiListState extends Equatable {
 }
 
 class ManagerKpiListCubit extends Cubit<ManagerKpiListState> {
-  ManagerKpiListCubit({required ManagerKpiLocalDataSource local})
-      : _local = local,
+  ManagerKpiListCubit({required GetManagerKpiEmployees getEmployees})
+      : _getEmployees = getEmployees,
         super(const ManagerKpiListState());
 
-  final ManagerKpiLocalDataSource _local;
+  final GetManagerKpiEmployees _getEmployees;
 
   Future<void> load() async {
     emit(state.copyWith(status: ManagerKpiListStatus.loading));
     try {
-      final items = await _local.getEmployees();
+      final items = await _getEmployees();
       emit(
         state.copyWith(
           status: ManagerKpiListStatus.ready,
@@ -201,11 +201,21 @@ class ManagerKpiDetailState extends Equatable {
 }
 
 class ManagerKpiDetailCubit extends Cubit<ManagerKpiDetailState> {
-  ManagerKpiDetailCubit({required ManagerKpiLocalDataSource local})
-      : _local = local,
+  ManagerKpiDetailCubit({
+    required GetManagerKpiEmployeeById getEmployeeById,
+    required GetManagerKpiScore getScore,
+    required UpdateManagerKpiAttribute updateAttribute,
+    required ConfirmManagerKpiScore confirmScore,
+  })  : _getEmployeeById = getEmployeeById,
+        _getScore = getScore,
+        _updateAttribute = updateAttribute,
+        _confirmScore = confirmScore,
         super(const ManagerKpiDetailState());
 
-  final ManagerKpiLocalDataSource _local;
+  final GetManagerKpiEmployeeById _getEmployeeById;
+  final GetManagerKpiScore _getScore;
+  final UpdateManagerKpiAttribute _updateAttribute;
+  final ConfirmManagerKpiScore _confirmScore;
   late String _employeeId;
   late String _scoreId;
 
@@ -217,9 +227,9 @@ class ManagerKpiDetailCubit extends Cubit<ManagerKpiDetailState> {
     _scoreId = scoreId;
     emit(state.copyWith(status: ManagerKpiDetailStatus.loading));
     try {
-      final emp = await _local.getEmployeeById(employeeId);
+      final emp = await _getEmployeeById(employeeId);
       final score =
-          await _local.getScore(employeeId: employeeId, scoreId: scoreId);
+          await _getScore(employeeId: employeeId, scoreId: scoreId);
       if (emp == null || score == null) {
         emit(
           state.copyWith(
@@ -251,7 +261,7 @@ class ManagerKpiDetailCubit extends Cubit<ManagerKpiDetailState> {
     if (!state.canEdit) return;
     emit(state.copyWith(status: ManagerKpiDetailStatus.saving));
     try {
-      final emp = await _local.updateAttribute(
+      final emp = await _updateAttribute(
         employeeId: _employeeId,
         scoreId: _scoreId,
         attribute: attribute,
@@ -279,7 +289,7 @@ class ManagerKpiDetailCubit extends Cubit<ManagerKpiDetailState> {
     if (!state.canEdit) return;
     emit(state.copyWith(status: ManagerKpiDetailStatus.saving));
     try {
-      final emp = await _local.confirmScore(
+      final emp = await _confirmScore(
         employeeId: _employeeId,
         scoreId: _scoreId,
       );

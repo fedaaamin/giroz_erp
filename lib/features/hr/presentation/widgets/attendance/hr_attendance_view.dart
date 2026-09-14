@@ -5,15 +5,20 @@ import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/hr/presentation/cubits/attendance_cubit.dart';
 import 'package:giroz_erp/features/hr/presentation/cubits/attendance_state.dart';
 import 'package:giroz_erp/features/hr/presentation/pages/employee_attendance_month_page.dart';
+import 'package:giroz_erp/features/hr/presentation/widgets/attendance/hr_attendance_filter_sheet.dart';
+import 'package:giroz_erp/features/hr/presentation/widgets/attendance/hr_my_check_in_card.dart';
 import 'package:giroz_erp/features/hr/presentation/widgets/attendance_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
-import 'package:giroz_erp/features/hr/presentation/widgets/attendance/hr_attendance_filter_sheet.dart';
-
 
 class HrAttendanceView extends StatelessWidget {
-  const HrAttendanceView({super.key, this.showAppBar = true});
+  const HrAttendanceView({
+    super.key,
+    this.showAppBar = true,
+    this.showMyCheckIn = true,
+  });
 
   final bool showAppBar;
+  final bool showMyCheckIn;
 
   static Future<void> openFilters(BuildContext context) async {
     final cubit = context.read<AttendanceCubit>();
@@ -44,6 +49,9 @@ class HrAttendanceView extends StatelessWidget {
     );
   }
 
+  Future<void> _refresh(BuildContext context) =>
+      context.read<AttendanceCubit>().load();
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -53,11 +61,11 @@ class HrAttendanceView extends StatelessWidget {
       builder: (context, state) {
         final cubit = context.read<AttendanceCubit>();
 
-        if (state.isLoading && state.items.isEmpty) {
+        if (!showMyCheckIn && state.isLoading && state.items.isEmpty) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        if (state.hasError && state.items.isEmpty) {
+        if (!showMyCheckIn && state.hasError && state.items.isEmpty) {
           return Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -74,8 +82,9 @@ class HrAttendanceView extends StatelessWidget {
         }
 
         return RefreshIndicator(
-          onRefresh: cubit.load,
+          onRefresh: () => _refresh(context),
           child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: [
               if (showAppBar) ...[
@@ -88,9 +97,41 @@ class HrAttendanceView extends StatelessWidget {
                   ),
                 ),
               ],
-              if (state.visibleItems.isEmpty)
+              if (showMyCheckIn) ...[
+                const HrMyCheckInCard(),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.employees,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: scheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
+              if (state.isLoading && state.items.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 32),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (state.hasError && state.items.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(top: 48),
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Column(
+                    children: [
+                      Text(state.errorMessage ?? l10n.errorGeneric),
+                      const SizedBox(height: 12),
+                      FilledButton(
+                        onPressed: cubit.load,
+                        child: Text(l10n.retry),
+                      ),
+                    ],
+                  ),
+                )
+              else if (state.visibleItems.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 32),
                   child: Center(
                     child: Text(
                       l10n.noResults,

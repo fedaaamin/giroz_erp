@@ -17,12 +17,37 @@ class MyAttendanceCubit extends Cubit<MyAttendanceState> {
 
   final HrRemoteDataSource _remote;
   String _employeeName = '';
+  bool _localOnly = false;
+  List<Attendance> _localAll = const [];
 
   void setEmployeeName(String name) {
     _employeeName = name.trim().isEmpty ? 'Me' : name.trim();
   }
 
+  /// Seed from local mock — no remote calls.
+  void seedLocal(List<Attendance> items) {
+    _localOnly = true;
+    _localAll = List<Attendance>.unmodifiable(items);
+    emit(
+      state.copyWith(
+        status: MyAttendanceStatus.ready,
+        items: _filterLocal(_localAll, state),
+        clearError: true,
+      ),
+    );
+  }
+
   Future<void> load() async {
+    if (_localOnly) {
+      emit(
+        state.copyWith(
+          status: MyAttendanceStatus.ready,
+          items: _filterLocal(_localAll, state),
+          clearError: true,
+        ),
+      );
+      return;
+    }
     emit(
       state.copyWith(
         status: MyAttendanceStatus.loading,
@@ -88,6 +113,33 @@ class MyAttendanceCubit extends Cubit<MyAttendanceState> {
       ),
     );
     await load();
+  }
+
+  static List<Attendance> _filterLocal(
+    List<Attendance> source,
+    MyAttendanceState filters,
+  ) {
+    return source.where((item) {
+      final d = DateTime(item.date.year, item.date.month, item.date.day);
+      if (filters.startDate != null) {
+        final from = DateTime(
+          filters.startDate!.year,
+          filters.startDate!.month,
+          filters.startDate!.day,
+        );
+        if (d.isBefore(from)) return false;
+      }
+      if (filters.endDate != null) {
+        final to = DateTime(
+          filters.endDate!.year,
+          filters.endDate!.month,
+          filters.endDate!.day,
+        );
+        if (d.isAfter(to)) return false;
+      }
+      return true;
+    }).toList(growable: false)
+      ..sort((a, b) => b.date.compareTo(a.date));
   }
 
   static DateTime? _endOfDay(DateTime? d) {

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
-import 'package:giroz_erp/features/kpi/data/datasources/manager_kpi_local_datasource.dart';
 import 'package:giroz_erp/features/kpi/domain/entities/manager_kpi.dart';
+import 'package:giroz_erp/features/kpi/domain/usecases/manager_kpi_usecases.dart';
 import 'package:giroz_erp/features/kpi/presentation/widgets/manager/manager_employee_kpi_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
@@ -42,8 +42,7 @@ class _ManagerEmployeeKpisPageState extends State<ManagerEmployeeKpisPage> {
       _error = null;
     });
     try {
-      final emp = await sl<ManagerKpiLocalDataSource>()
-          .getEmployeeById(widget.employeeId);
+      final emp = await sl<GetManagerKpiEmployeeById>()(widget.employeeId);
       if (!mounted) return;
       setState(() {
         _employee = emp;

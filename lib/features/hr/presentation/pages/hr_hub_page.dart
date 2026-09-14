@@ -29,7 +29,7 @@ class _HrHubPageState extends State<HrHubPage> {
   @override
   void initState() {
     super.initState();
-    _index = ModuleDeepLink.consumeHr().clamp(0, 4);
+    _index = ModuleDeepLink.consumeHr().clamp(0, 5);
   }
 
   Future<void> _openSearch() async {
@@ -62,55 +62,62 @@ class _HrHubPageState extends State<HrHubPage> {
       });
     }
 
+    final tab = tabs[index];
+    final Widget body;
+    if (tab.id == HrTabId.overview) {
+      body = Column(
+        children: [
+          HrModuleAppBar(
+            onHome: widget.onBack,
+            title: l10n.dashboard,
+            searchActive: _searchActive,
+            onSearch: role.isManager ? _openSearch : null,
+            onAvatar: _openAvatar,
+          ),
+          Expanded(
+            child: tab.builder(
+              onHome: widget.onBack,
+              onAvatar: _openAvatar,
+            ),
+          ),
+        ],
+      );
+    } else if (tab.id == HrTabId.attendance ||
+        tab.id == HrTabId.payroll ||
+        tab.id == HrTabId.kpi ||
+        tab.id == HrTabId.payslips ||
+        tab.id == HrTabId.myRequests) {
+      body = tab.builder(
+        onHome: widget.onBack,
+        onAvatar: _openAvatar,
+      );
+    } else {
+      body = _HrTabShell(
+        onHome: widget.onBack,
+        title: tab.label,
+        onAvatar: _openAvatar,
+        child: tab.builder(
+          onHome: widget.onBack,
+          onAvatar: _openAvatar,
+        ),
+      );
+    }
+
     return AppScaffoldBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: IndexedStack(
-          index: index,
-          children: [
-            for (final tab in tabs)
-              if (tab.id == HrTabId.overview)
-                Column(
-                  children: [
-                    HrModuleAppBar(
-                      onHome: widget.onBack,
-                      title: l10n.dashboard,
-                      searchActive: _searchActive,
-                      onSearch: role.isManager ? _openSearch : null,
-                      onAvatar: _openAvatar,
-                    ),
-                    Expanded(
-                      child: tab.builder(
-                        onHome: widget.onBack,
-                        onAvatar: _openAvatar,
-                      ),
-                    ),
-                  ],
-                )
-              else if (tab.id == HrTabId.attendance ||
-                  tab.id == HrTabId.payroll ||
-                  tab.id == HrTabId.kpi ||
-                  tab.id == HrTabId.payslips ||
-                  tab.id == HrTabId.myRequests)
-                tab.builder(
-                  onHome: widget.onBack,
-                  onAvatar: _openAvatar,
-                )
-              else
-                _HrTabShell(
-                  onHome: widget.onBack,
-                  title: tab.label,
-                  onAvatar: _openAvatar,
-                  child: tab.builder(
-                    onHome: widget.onBack,
-                    onAvatar: _openAvatar,
-                  ),
-                ),
-          ],
+        // Build only active tab — IndexedStack was booting every tab's
+        // BlocProviders/API loads at once (401 → logout storm).
+        body: KeyedSubtree(
+          key: ValueKey(tab.id),
+          child: body,
         ),
         bottomNavigationBar: HrBottomNav(
           index: index,
           tabs: tabs,
+          style: role.isManager
+              ? HrBottomNavStyle.expandIcons
+              : HrBottomNavStyle.labeledFab,
           onChanged: (i) => setState(() => _index = i),
         ),
       ),
