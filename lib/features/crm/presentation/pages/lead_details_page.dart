@@ -6,12 +6,9 @@ import 'package:giroz_erp/features/crm/domain/entities/lead.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead_customer_key.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead_notes.dart';
 import 'package:giroz_erp/features/crm/presentation/pages/add_lead_page.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/lead_details/lead_details_app_bar.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/lead_details/lead_details_body.dart';
 import 'package:giroz_erp/features/crm/presentation/widgets/lead_details/lead_details_comment_sheet.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/lead_details/lead_details_header.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/lead_details/lead_files_tab.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/lead_details/lead_notes_tab.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/lead_details/lead_overview_tab.dart';
-import 'package:giroz_erp/features/crm/presentation/widgets/lead_details/lead_timeline_tab.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -207,8 +204,6 @@ class _LeadDetailsPageState extends State<LeadDetailsPage>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final amount = NumberFormat('#,##0.00', 'en').format(lead.value);
 
     return AppScaffoldBackground(
@@ -224,128 +219,31 @@ class _LeadDetailsPageState extends State<LeadDetailsPage>
           ),
           child: const Icon(Icons.add_comment_rounded, color: Colors.white),
         ),
-        appBar: AppBar(
-          backgroundColor: isDark
-              ? scheme.surface.withValues(alpha: 0.92)
-              : Colors.white.withValues(alpha: 0.95),
-          surfaceTintColor: Colors.transparent,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          leadingWidth: 96,
-          leading: Row(
-            children: [
-              if (widget.onHome != null)
-                IconButton(
-                  tooltip: l10n.home,
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                    widget.onHome!();
-                  },
-                  icon: Icon(Icons.home_outlined, color: scheme.onSurface),
-                ),
-              IconButton(
-                onPressed: () => Navigator.of(context).pop(),
-                icon: Icon(Icons.arrow_back_rounded, color: scheme.onSurface),
-              ),
-            ],
-          ),
-          title: Text(
-            lead.company,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              color: AppColors.secondary,
-            ),
-          ),
-          actions: [
-            if (lead.stage.canEditOrDelete) ...[
-              IconButton(
-                tooltip: l10n.crmEditLead,
-                onPressed: _openEdit,
-                icon: Icon(Icons.edit_outlined, color: scheme.onSurfaceVariant),
-              ),
-              IconButton(
-                tooltip: l10n.crmDeleteLead,
-                onPressed: _deleteLead,
-                icon: Icon(Icons.delete_outline_rounded, color: scheme.error),
-              ),
-            ],
-          ],
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(1),
-            child: Divider(
-              height: 1,
-              color: scheme.outlineVariant.withValues(alpha: 0.7),
-            ),
-          ),
+        appBar: LeadDetailsAppBar(
+          title: lead.company,
+          canEditOrDelete: lead.stage.canEditOrDelete,
+          onHome: widget.onHome,
+          onEdit: _openEdit,
+          onDelete: _deleteLead,
         ),
-        body: Column(
-          children: [
-            LeadDetailsHeader(
-              lead: lead,
-              leadCode: _leadCode,
-              amount: amount,
-              ownerInitials: _ownerInitials,
-              onCall: _call,
-            ),
-            Material(
-              color: isDark ? scheme.surface : const Color(0xFFF8F9FF),
-              child: TabBar(
-                controller: _tabs,
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                labelColor: AppColors.secondary,
-                unselectedLabelColor: scheme.onSurfaceVariant,
-                indicatorColor: AppColors.secondary,
-                indicatorWeight: 2.5,
-                labelStyle: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14,
-                ),
-                unselectedLabelStyle: const TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-                tabs: [
-                  Tab(text: l10n.crmTabOverview),
-                  Tab(text: l10n.crmTabTimeline),
-                  Tab(text: l10n.crmTabNotes),
-                  Tab(text: l10n.crmTabFiles),
-                ],
-              ),
-            ),
-            Expanded(
-              child: TabBarView(
-                controller: _tabs,
-                children: [
-                  LeadOverviewTab(
-                    lead: lead,
-                    sameCustomerLeads: _sameCustomerLeads,
-                    onOpenLead: _openRelatedLead,
-                    showAllCustomerLeadDetails: lead.stage.isClosed,
-                  ),
-                  LeadTimelineTab(lead: lead),
-                  LeadNotesTab(
-                    notes: lead.feedbackNotes,
-                    onAddNote: _openCommentSheet,
-                    onDeleteNote: _deleteNote,
-                  ),
-                  LeadFilesTab(
-                    lead: lead,
-                    onSaveAttachments: (files) async {
-                      final saved = await widget.onUpdate(
-                        _lead.copyWith(attachments: files),
-                      );
-                      if (!mounted) return;
-                      setState(() => _lead = saved);
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ],
+        body: LeadDetailsBody(
+          lead: lead,
+          tabs: _tabs,
+          leadCode: _leadCode,
+          amount: amount,
+          ownerInitials: _ownerInitials,
+          sameCustomerLeads: _sameCustomerLeads,
+          onCall: _call,
+          onOpenLead: _openRelatedLead,
+          onAddNote: _openCommentSheet,
+          onDeleteNote: _deleteNote,
+          onSaveAttachments: (files) async {
+            final saved = await widget.onUpdate(
+              _lead.copyWith(attachments: files),
+            );
+            if (!mounted) return;
+            setState(() => _lead = saved);
+          },
         ),
       ),
     );
