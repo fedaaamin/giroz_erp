@@ -1,6 +1,5 @@
 ﻿import 'package:flutter/material.dart';
-import 'package:giroz_erp/core/widgets/widget_favorite_button.dart';
-import 'package:giroz_erp/core/theme/app_colors.dart';
+
 import 'package:giroz_erp/features/crm/domain/entities/crm_analytics.dart';
 import 'package:giroz_erp/features/crm/presentation/widgets/dashboard/campaign_performance.dart';
 import 'package:giroz_erp/features/crm/presentation/widgets/dashboard/kpi_card_grid.dart';
@@ -8,9 +7,9 @@ import 'package:giroz_erp/features/crm/presentation/widgets/dashboard/revenue_wi
 import 'package:giroz_erp/features/crm/presentation/widgets/dashboard/sales_stages_chart.dart';
 import 'package:giroz_erp/features/dashboard/domain/entities/dashboard_metrics.dart';
 import 'package:giroz_erp/features/dashboard/presentation/widgets/tasks/task_dashboard_cards.dart';
-import 'package:giroz_erp/features/dashboard/presentation/widgets/charts/line_chart_painter.dart';
+
 import 'package:giroz_erp/features/hr/presentation/pages/hr_dashboard_page.dart';
-import 'package:giroz_erp/features/dashboard/presentation/widgets/widget_menu_bottom_sheet.dart';
+
 import 'package:giroz_erp/features/sales/domain/entities/dashboard/sales_dashboard.dart';
 import 'package:giroz_erp/features/sales/presentation/cubits/sales_analytics_state.dart';
 
@@ -199,291 +198,291 @@ class _SingleKpi extends StatelessWidget {
   }
 }
 
-class _DetailShell extends StatelessWidget {
-  const _DetailShell({required this.child});
+// class _DetailShell extends StatelessWidget {
+//   const _DetailShell({required this.child});
+//
+//   final Widget child;
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     final scheme = Theme.of(context).colorScheme;
+//     final isDark = Theme.of(context).brightness == Brightness.dark;
+//     return Container(
+//       width: double.infinity,
+//       padding: const EdgeInsets.all(16),
+//       decoration: BoxDecoration(
+//         color: isDark ? scheme.surfaceContainerLow : Colors.white,
+//         borderRadius: BorderRadius.circular(20),
+//         border: Border.all(
+//           color: scheme.outlineVariant.withValues(alpha: 0.45),
+//         ),
+//         boxShadow: [
+//           BoxShadow(
+//             color: Colors.black.withValues(alpha: isDark ? 0.18 : 0.05),
+//             blurRadius: 14,
+//             offset: const Offset(0, 4),
+//           ),
+//         ],
+//       ),
+//       child: child,
+//     );
+//   }
+// }
 
-  final Widget child;
+// class _StatDetailCard extends StatelessWidget {
+//   const _StatDetailCard({
+//     required this.type,
+//     required this.title,
+//     required this.value,
+//     required this.subtitle,
+//     required this.detail,
+//     required this.icon,
+//     required this.accent,
+//     required this.chartValues,
+//   });
+//
+//   final DashboardWidgetType type;
+//   final String title;
+//   final String value;
+//   final String subtitle;
+//   final String detail;
+//   final IconData icon;
+//   final Color accent;
+//   final List<double> chartValues;
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     final scheme = Theme.of(context).colorScheme;
+//
+//     return _DetailShell(
+//       child: Column(
+//         crossAxisAlignment: CrossAxisAlignment.start,
+//         children: [
+//           Row(
+//             children: [
+//               Container(
+//                 width: 40,
+//                 height: 40,
+//                 decoration: BoxDecoration(
+//                   color: accent.withValues(alpha: 0.12),
+//                   borderRadius: BorderRadius.circular(12),
+//                 ),
+//                 child: Icon(icon, color: accent, size: 22),
+//               ),
+//               const SizedBox(width: 12),
+//               Expanded(
+//                 child: Text(
+//                   title,
+//                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
+//                         fontWeight: FontWeight.w800,
+//                       ),
+//                 ),
+//               ),
+//               WidgetFavoriteButton(type: type),
+//             ],
+//           ),
+//           const SizedBox(height: 14),
+//           Text(
+//             value,
+//             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+//                   fontWeight: FontWeight.w800,
+//                 ),
+//           ),
+//           const SizedBox(height: 4),
+//           Text(
+//             subtitle,
+//             style: TextStyle(
+//               color: accent,
+//               fontWeight: FontWeight.w700,
+//               fontSize: 13,
+//             ),
+//           ),
+//           const SizedBox(height: 8),
+//           Text(
+//             detail,
+//             style: TextStyle(
+//               color: scheme.onSurfaceVariant,
+//               fontSize: 12,
+//               fontWeight: FontWeight.w600,
+//             ),
+//           ),
+//           const SizedBox(height: 14),
+//           SizedBox(
+//             height: 90,
+//             width: double.infinity,
+//             child: CustomPaint(
+//               painter: LineChartPainter(
+//                 values: chartValues,
+//                 lineColor: accent,
+//                 fillColor: accent.withValues(alpha: 0.16),
+//               ),
+//             ),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }
 
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? scheme.surfaceContainerLow : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.45),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.18 : 0.05),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: child,
-    );
-  }
-}
+// class _TaskStatusDetail extends StatelessWidget {
+//   const _TaskStatusDetail();
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     final l10n = AppLocalizations.of(context);
+//     final scheme = Theme.of(context).colorScheme;
+//     final items = [
+//       (l10n.statusTodo, 18, const Color(0xFF5A6270)),
+//       (l10n.inProgress, 24, AppColors.secondary),
+//       (l10n.review, 9, const Color(0xFFE8A317)),
+//       (l10n.statusDone, 41, AppColors.accentGreen),
+//     ];
+//     final total = items.fold<int>(0, (a, b) => a + b.$2);
+//
+//     return _DetailShell(
+//       child: Column(
+//         crossAxisAlignment: CrossAxisAlignment.start,
+//         children: [
+//           Row(
+//             children: [
+//               Expanded(
+//                 child: Text(
+//                   dashboardWidgetLabel(context, DashboardWidgetType.taskStatus),
+//                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
+//                         fontWeight: FontWeight.w800,
+//                       ),
+//                 ),
+//               ),
+//               const WidgetFavoriteButton(type: DashboardWidgetType.taskStatus),
+//             ],
+//           ),
+//           const SizedBox(height: 6),
+//           Text(
+//             l10n.tasksCount(total),
+//             style: TextStyle(
+//               color: scheme.onSurfaceVariant,
+//               fontWeight: FontWeight.w600,
+//             ),
+//           ),
+//           const SizedBox(height: 14),
+//           ...items.map((item) {
+//             return Padding(
+//               padding: const EdgeInsets.only(bottom: 10),
+//               child: Column(
+//                 children: [
+//                   Row(
+//                     children: [
+//                       Expanded(
+//                         child: Text(
+//                           item.$1,
+//                           style: const TextStyle(fontWeight: FontWeight.w600),
+//                         ),
+//                       ),
+//                       Text(
+//                         '${item.$2}',
+//                         style: const TextStyle(fontWeight: FontWeight.w800),
+//                       ),
+//                     ],
+//                   ),
+//                   const SizedBox(height: 4),
+//                   ClipRRect(
+//                     borderRadius: BorderRadius.circular(6),
+//                     child: LinearProgressIndicator(
+//                       value: item.$2 / total,
+//                       minHeight: 8,
+//                       color: item.$3,
+//                       backgroundColor: item.$3.withValues(alpha: 0.12),
+//                     ),
+//                   ),
+//                 ],
+//               ),
+//             );
+//           }),
+//         ],
+//       ),
+//     );
+//   }
+// }
 
-class _StatDetailCard extends StatelessWidget {
-  const _StatDetailCard({
-    required this.type,
-    required this.title,
-    required this.value,
-    required this.subtitle,
-    required this.detail,
-    required this.icon,
-    required this.accent,
-    required this.chartValues,
-  });
-
-  final DashboardWidgetType type;
-  final String title;
-  final String value;
-  final String subtitle;
-  final String detail;
-  final IconData icon;
-  final Color accent;
-  final List<double> chartValues;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return _DetailShell(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, color: accent, size: 22),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
-              ),
-              WidgetFavoriteButton(type: type),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Text(
-            value,
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            subtitle,
-            style: TextStyle(
-              color: accent,
-              fontWeight: FontWeight.w700,
-              fontSize: 13,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            detail,
-            style: TextStyle(
-              color: scheme.onSurfaceVariant,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            height: 90,
-            width: double.infinity,
-            child: CustomPaint(
-              painter: LineChartPainter(
-                values: chartValues,
-                lineColor: accent,
-                fillColor: accent.withValues(alpha: 0.16),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TaskStatusDetail extends StatelessWidget {
-  const _TaskStatusDetail();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final items = [
-      (l10n.statusTodo, 18, const Color(0xFF5A6270)),
-      (l10n.inProgress, 24, AppColors.secondary),
-      (l10n.review, 9, const Color(0xFFE8A317)),
-      (l10n.statusDone, 41, AppColors.accentGreen),
-    ];
-    final total = items.fold<int>(0, (a, b) => a + b.$2);
-
-    return _DetailShell(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  dashboardWidgetLabel(context, DashboardWidgetType.taskStatus),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
-              ),
-              const WidgetFavoriteButton(type: DashboardWidgetType.taskStatus),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.tasksCount(total),
-            style: TextStyle(
-              color: scheme.onSurfaceVariant,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 14),
-          ...items.map((item) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          item.$1,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                      Text(
-                        '${item.$2}',
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: LinearProgressIndicator(
-                      value: item.$2 / total,
-                      minHeight: 8,
-                      color: item.$3,
-                      backgroundColor: item.$3.withValues(alpha: 0.12),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-}
-
-class _PriorityMatrixDetail extends StatelessWidget {
-  const _PriorityMatrixDetail();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final cells = [
-      (l10n.urgent, '8', const Color(0xFFBA1A1A)),
-      (l10n.high, '14', const Color(0xFFE8A317)),
-      (l10n.medium, '22', AppColors.secondary),
-      (l10n.low, '19', AppColors.accentGreen),
-    ];
-
-    return _DetailShell(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  dashboardWidgetLabel(
-                    context,
-                    DashboardWidgetType.priorityMatrix,
-                  ),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
-              ),
-              const WidgetFavoriteButton(
-                type: DashboardWidgetType.priorityMatrix,
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          GridView.count(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: 2,
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: 1.55,
-            children: cells.map((cell) {
-              return Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: cell.$3.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: cell.$3.withValues(alpha: 0.2)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      cell.$1,
-                      style: TextStyle(
-                        color: cell.$3,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      cell.$2,
-                      style: TextStyle(
-                        color: cell.$3,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 22,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
-          ),
-        ],
-      ),
-    );
-  }
-}
+// class _PriorityMatrixDetail extends StatelessWidget {
+//   const _PriorityMatrixDetail();
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     final l10n = AppLocalizations.of(context);
+//     final cells = [
+//       (l10n.urgent, '8', const Color(0xFFBA1A1A)),
+//       (l10n.high, '14', const Color(0xFFE8A317)),
+//       (l10n.medium, '22', AppColors.secondary),
+//       (l10n.low, '19', AppColors.accentGreen),
+//     ];
+//
+//     return _DetailShell(
+//       child: Column(
+//         crossAxisAlignment: CrossAxisAlignment.start,
+//         children: [
+//           Row(
+//             children: [
+//               Expanded(
+//                 child: Text(
+//                   dashboardWidgetLabel(
+//                     context,
+//                     DashboardWidgetType.priorityMatrix,
+//                   ),
+//                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
+//                         fontWeight: FontWeight.w800,
+//                       ),
+//                 ),
+//               ),
+//               const WidgetFavoriteButton(
+//                 type: DashboardWidgetType.priorityMatrix,
+//               ),
+//             ],
+//           ),
+//           const SizedBox(height: 14),
+//           GridView.count(
+//             shrinkWrap: true,
+//             physics: const NeverScrollableScrollPhysics(),
+//             crossAxisCount: 2,
+//             mainAxisSpacing: 10,
+//             crossAxisSpacing: 10,
+//             childAspectRatio: 1.55,
+//             children: cells.map((cell) {
+//               return Container(
+//                 padding: const EdgeInsets.all(12),
+//                 decoration: BoxDecoration(
+//                   color: cell.$3.withValues(alpha: 0.1),
+//                   borderRadius: BorderRadius.circular(14),
+//                   border: Border.all(color: cell.$3.withValues(alpha: 0.2)),
+//                 ),
+//                 child: Column(
+//                   crossAxisAlignment: CrossAxisAlignment.start,
+//                   mainAxisAlignment: MainAxisAlignment.center,
+//                   children: [
+//                     Text(
+//                       cell.$1,
+//                       style: TextStyle(
+//                         color: cell.$3,
+//                         fontWeight: FontWeight.w700,
+//                         fontSize: 12,
+//                       ),
+//                     ),
+//                     const SizedBox(height: 4),
+//                     Text(
+//                       cell.$2,
+//                       style: TextStyle(
+//                         color: cell.$3,
+//                         fontWeight: FontWeight.w800,
+//                         fontSize: 22,
+//                       ),
+//                     ),
+//                   ],
+//                 ),
+//               );
+//             }).toList(),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }

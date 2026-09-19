@@ -37,7 +37,7 @@ class ManagerEmployeeKpiCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.onSurface,
+      color: AppColors.secondaryBright,
       elevation: isDark ? 0 : 2,
       shadowColor: AppColors.secondary.withValues(alpha: 0.35),
       borderRadius: BorderRadius.circular(18),

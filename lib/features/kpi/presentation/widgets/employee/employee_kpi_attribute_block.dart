@@ -152,13 +152,27 @@ class _ReadonlyField extends StatelessWidget {
   Widget build(BuildContext context) {
     return InputDecorator(
       decoration: InputDecoration(
-        labelText: label,
-        labelStyle: TextStyle(
-          color: Colors.white.withValues(alpha: 0.85),
-          fontWeight: FontWeight.w600,
+        prefixText: label,
+        // labelText: label,
+        // labelStyle: TextStyle(
+        //   color: Colors.white.withValues(alpha: 0.85),
+        //   fontWeight: FontWeight.w600,
+        // ),
+        prefixStyle: TextStyle(
+            color: Colors.white.withValues(alpha: 0.85),
+            fontWeight: FontWeight.w600,
+          ),
+        suffix:  Text(
+          value.isEmpty ? '—' : value,
+          maxLines: maxLines,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+          ),
         ),
         filled: true,
-        fillColor: AppColors.onSurface,
+        fillColor: AppColors.secondary,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         border: OutlineInputBorder(
@@ -170,15 +184,18 @@ class _ReadonlyField extends StatelessWidget {
           borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.25)),
         ),
       ),
-      child: Text(
-        value.isEmpty ? '—' : value,
-        maxLines: maxLines,
-        style: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          color: Colors.white,
-        ),
-      ),
+      // child: Padding(
+      //   padding: const EdgeInsets.only(left: 80),
+      //   child: Text(
+      //     value.isEmpty ? '—' : value,
+      //     maxLines: maxLines,
+      //     style: const TextStyle(
+      //       fontSize: 14,
+      //       fontWeight: FontWeight.w600,
+      //       color: Colors.white,
+      //     ),
+      //   ),
+      // ),
     );
   }
 }
