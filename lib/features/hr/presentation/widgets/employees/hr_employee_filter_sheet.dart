@@ -1,30 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
-import 'package:giroz_erp/features/hr/presentation/cubits/employees_cubit.dart';
+import 'package:giroz_erp/features/hr/presentation/widgets/employees/hr_employee_filter_form.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
-
-class HrEmployeeFilterResult {
-  const HrEmployeeFilterResult({
-    required this.query,
-    this.department,
-    this.position,
-    this.contractType,
-    required this.showTerminated,
-    this.reset = false,
-  });
-
-  final String query;
-  final String? department;
-  final String? position;
-  final String? contractType;
-  final bool showTerminated;
-  final bool reset;
-}
-
+export 'hr_employee_filter_result.dart';
 
 class HrEmployeeFilterSheet extends StatefulWidget {
-  const HrEmployeeFilterSheet({super.key, 
+  const HrEmployeeFilterSheet({
+    super.key,
     required this.initialQuery,
     this.department,
     this.position,
@@ -41,7 +24,6 @@ class HrEmployeeFilterSheet extends StatefulWidget {
   @override
   State<HrEmployeeFilterSheet> createState() => _HrEmployeeFilterSheetState();
 }
-
 
 class _HrEmployeeFilterSheetState extends State<HrEmployeeFilterSheet> {
   late final TextEditingController _query;
@@ -64,29 +46,6 @@ class _HrEmployeeFilterSheetState extends State<HrEmployeeFilterSheet> {
   void dispose() {
     _query.dispose();
     super.dispose();
-  }
-
-  InputDecoration _deco(ColorScheme scheme, bool isDark, {Widget? prefix}) {
-    return InputDecoration(
-      filled: true,
-      fillColor: isDark
-          ? scheme.surfaceContainerHighest.withValues(alpha: 0.45)
-          : const Color(0xFFEFF4FF),
-      prefixIcon: prefix,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(
-          color: scheme.outlineVariant.withValues(alpha: 0.5),
-        ),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(
-          color: scheme.outlineVariant.withValues(alpha: 0.5),
-        ),
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-    );
   }
 
   @override
@@ -132,204 +91,18 @@ class _HrEmployeeFilterSheetState extends State<HrEmployeeFilterSheet> {
                 ],
               ),
               const SizedBox(height: 8),
-              Text(
-                l10n.search,
-                style: TextStyle(
-                  fontSize: 12,
-                  letterSpacing: 0.6,
-                  fontWeight: FontWeight.w600,
-                  color: scheme.onSurfaceVariant,
-                ),
+              HrEmployeeFilterForm(
+                queryController: _query,
+                department: _department,
+                position: _position,
+                contractType: _contractType,
+                showTerminated: _showTerminated,
+                onDepartmentChanged: (v) => setState(() => _department = v),
+                onPositionChanged: (v) => setState(() => _position = v),
+                onContractTypeChanged: (v) => setState(() => _contractType = v),
+                onShowTerminatedChanged: (v) =>
+                    setState(() => _showTerminated = v),
               ),
-              const SizedBox(height: 6),
-              TextField(
-                controller: _query,
-                decoration: _deco(
-                  scheme,
-                  isDark,
-                  prefix: Icon(
-                    Icons.search_rounded,
-                    color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
-                  ),
-                ).copyWith(hintText: l10n.searchEmployeeName),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.department,
-                          style: TextStyle(
-                            fontSize: 12,
-                            letterSpacing: 0.6,
-                            fontWeight: FontWeight.w600,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        DropdownButtonFormField<String>(
-                          isExpanded: true,
-                          initialValue: _department,
-                          decoration: _deco(scheme, isDark),
-                          hint: Text(
-                            l10n.chooseDepartment,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          items: [
-                            for (final d in EmployeesCubit.departments)
-                              DropdownMenuItem(
-                                value: d,
-                                child: Text(
-                                  d,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                          ],
-                          onChanged: (v) => setState(() => _department = v),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.position,
-                          style: TextStyle(
-                            fontSize: 12,
-                            letterSpacing: 0.6,
-                            fontWeight: FontWeight.w600,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        DropdownButtonFormField<String>(
-                          isExpanded: true,
-                          initialValue: _position,
-                          decoration: _deco(scheme, isDark),
-                          hint: Text(
-                            l10n.choosePosition,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          items: [
-                            for (final p in EmployeesCubit.positions)
-                              DropdownMenuItem(
-                                value: p,
-                                child: Text(
-                                  p,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                          ],
-                          onChanged: (v) => setState(() => _position = v),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Text(
-                l10n.contractType,
-                style: TextStyle(
-                  fontSize: 12,
-                  letterSpacing: 0.6,
-                  fontWeight: FontWeight.w600,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: EmployeesCubit.contractTypes.map((c) {
-                  final selected = _contractType == c;
-                  return FilterChip(
-                    label: Text(c),
-                    selected: selected,
-                    onSelected: (_) {
-                      setState(() => _contractType = selected ? null : c);
-                    },
-                    selectedColor: AppColors.secondary.withValues(alpha: 0.14),
-                    checkmarkColor: AppColors.secondary,
-                    side: BorderSide(
-                      color: selected
-                          ? AppColors.secondary
-                          : scheme.outlineVariant.withValues(alpha: 0.3),
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 8),
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _showTerminated,
-                onChanged: (v) =>
-                    setState(() => _showTerminated = v ?? false),
-                controlAffinity: ListTileControlAffinity.leading,
-                title: Text(
-                  l10n.showTerminatedEmployees,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: isDark ? scheme.onSurface : AppColors.onSurface,
-                  ),
-                ),
-                activeColor: AppColors.secondary,
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(
-                        context,
-                        const HrEmployeeFilterResult(
-                          query: '',
-                          showTerminated: false,
-                          reset: true,
-                        ),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: Text(l10n.reset),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: () => Navigator.pop(
-                        context,
-                        HrEmployeeFilterResult(
-                          query: _query.text,
-                          department: _department,
-                          position: _position,
-                          contractType: _contractType,
-                          showTerminated: _showTerminated,
-                        ),
-                      ),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.secondary,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: Text(l10n.crmApplyFilters),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: MediaQuery.paddingOf(context).bottom + 4),
             ],
           ),
         ),

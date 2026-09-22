@@ -1,61 +1,13 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/tasks/domain/entities/board_task.dart';
-import 'package:giroz_erp/features/tasks/domain/entities/task_assignees.dart';
-import 'package:giroz_erp/features/tasks/presentation/widgets/task_board_card.dart';
+import 'package:giroz_erp/features/tasks/domain/entities/tasks_search_filters.dart';
+import 'package:giroz_erp/features/tasks/presentation/widgets/search/tasks_search_actions.dart';
+import 'package:giroz_erp/features/tasks/presentation/widgets/search/tasks_search_fields.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
-class TasksSearchFilters {
-  const TasksSearchFilters({
-    this.query = '',
-    this.user,
-    this.status,
-    this.priority,
-    this.start,
-    this.end,
-  });
-
-  final String query;
-  final String? user;
-  final TaskBoardStatus? status;
-  final String? priority;
-  final DateTime? start;
-  final DateTime? end;
-
-  static const empty = TasksSearchFilters();
-
-  bool get isEmpty =>
-      query.trim().isEmpty &&
-      user == null &&
-      status == null &&
-      priority == null &&
-      start == null &&
-      end == null;
-
-  List<BoardTask> apply(List<BoardTask> tasks) {
-    if (isEmpty) return tasks;
-    final q = query.trim().toLowerCase();
-    return tasks.where((t) {
-      if (q.isNotEmpty) {
-        final hay =
-            '${t.title} ${t.description} ${t.categoryPath ?? ''}'.toLowerCase();
-        if (!hay.contains(q)) return false;
-      }
-      if (user != null && !t.assignees.contains(user)) return false;
-      if (status != null && t.status != status) return false;
-      if (priority != null) {
-        final p = t.priority ?? 'Medium';
-        if (p != priority) return false;
-      }
-      final day = t.calendarDay ?? t.dueAt;
-      if (start != null && day != null && day.isBefore(start!)) return false;
-      if (end != null && day != null && day.isAfter(end!)) return false;
-      if ((start != null || end != null) && day == null) return false;
-      return true;
-    }).toList(growable: false);
-  }
-}
+export 'package:giroz_erp/features/tasks/domain/entities/tasks_search_filters.dart';
 
 Future<TasksSearchFilters?> showTasksSearchSheet({
   required BuildContext context,
@@ -178,147 +130,6 @@ class _TasksSearchSheetState extends State<_TasksSearchSheet> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
     final surface = isDark ? scheme.surface : const Color(0xFFF9F9FF);
-    final wide = MediaQuery.sizeOf(context).width >= 720;
-
-    InputDecoration fieldDeco(String hint) => InputDecoration(
-          hintText: hint,
-          filled: true,
-          fillColor: isDark ? scheme.surfaceContainerLowest : Colors.white,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(
-              color: scheme.outlineVariant.withValues(alpha: 0.55),
-            ),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(
-              color: scheme.outlineVariant.withValues(alpha: 0.55),
-            ),
-          ),
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        );
-
-    Widget dropdown<T>({
-      required T? value,
-      required String hint,
-      required List<DropdownMenuItem<T>> items,
-      required ValueChanged<T?> onChanged,
-    }) {
-      return DropdownButtonFormField<T>(
-        initialValue: value,
-        isExpanded: true,
-        decoration: fieldDeco(hint),
-        icon: Icon(
-          Icons.keyboard_arrow_down_rounded,
-          color: scheme.onSurfaceVariant,
-        ),
-        hint: Text(
-          hint,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: scheme.onSurfaceVariant),
-        ),
-        items: items,
-        onChanged: onChanged,
-      );
-    }
-
-    Widget dateField({
-      required DateTime? value,
-      required VoidCallback onTap,
-    }) {
-      return InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: InputDecorator(
-          decoration: fieldDeco(l10n.dateTimeHint).copyWith(
-            suffixIcon: Icon(
-              Icons.calendar_month_outlined,
-              size: 20,
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-          child: Text(
-            _formatDateTime(value, l10n.dateTimeHint),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 13,
-              color: value == null
-                  ? scheme.onSurfaceVariant
-                  : scheme.onSurface,
-            ),
-          ),
-        ),
-      );
-    }
-
-    final searchField = TextField(
-      controller: _queryCtrl,
-      textInputAction: TextInputAction.search,
-      decoration: fieldDeco(l10n.searchDots).copyWith(
-        suffixIcon: IconButton(
-          onPressed: () => Navigator.pop(context, _build()),
-          icon: Icon(Icons.search_rounded, color: scheme.onSurfaceVariant),
-        ),
-      ),
-      onSubmitted: (_) => Navigator.pop(context, _build()),
-    );
-
-    final userField = dropdown<String?>(
-      value: _user,
-      hint: l10n.selectUser,
-      items: [
-        DropdownMenuItem(value: null, child: Text(l10n.selectUser)),
-        ...TaskAssignees.names.map(
-          (n) => DropdownMenuItem(
-            value: n,
-            child: Text(TaskAssignees.label(context, n), overflow: TextOverflow.ellipsis),
-          ),
-        ),
-      ],
-      onChanged: (v) => setState(() => _user = v),
-    );
-
-    final statusField = dropdown<TaskBoardStatus?>(
-      value: _status,
-      hint: l10n.selectStatus,
-      items: [
-        DropdownMenuItem(value: null, child: Text(l10n.selectStatus)),
-        ...TaskBoardStatus.values.map(
-          (s) => DropdownMenuItem(
-            value: s,
-            child: Text(TaskBoardCard.statusLabel(s, context)),
-          ),
-        ),
-      ],
-      onChanged: (v) => setState(() => _status = v),
-    );
-
-    final priorityField = dropdown<String?>(
-      value: _priority,
-      hint: l10n.selectPriority,
-      items: [
-        DropdownMenuItem(value: null, child: Text(l10n.selectPriority)),
-        ..._priorities.map(
-          (p) => DropdownMenuItem(
-            value: p,
-            child: Text(_priorityLabel(p, l10n)),
-          ),
-        ),
-      ],
-      onChanged: (v) => setState(() => _priority = v),
-    );
-
-    final startField = dateField(
-      value: _start,
-      onTap: () => _pickDateTime(isStart: true),
-    );
-    final endField = dateField(
-      value: _end,
-      onTap: () => _pickDateTime(isStart: false),
-    );
 
     return Padding(
       padding: EdgeInsets.only(bottom: bottom),
@@ -358,9 +169,8 @@ class _TasksSearchSheetState extends State<_TasksSearchSheet> {
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
-                            color: isDark
-                                ? scheme.onSurface
-                                : AppColors.onSurface,
+                            color:
+                                isDark ? scheme.onSurface : AppColors.onSurface,
                           ),
                         ),
                       ),
@@ -375,107 +185,32 @@ class _TasksSearchSheetState extends State<_TasksSearchSheet> {
                     child: SingleChildScrollView(
                       child: Column(
                         children: [
-                          if (wide) ...[
-                            Row(
-                              children: [
-                                Expanded(flex: 3, child: searchField),
-                                const SizedBox(width: 12),
-                                Expanded(flex: 2, child: userField),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                Expanded(child: statusField),
-                                const SizedBox(width: 12),
-                                Expanded(child: priorityField),
-                                const SizedBox(width: 12),
-                                Expanded(child: startField),
-                                const SizedBox(width: 12),
-                                Expanded(child: endField),
-                              ],
-                            ),
-                          ] else ...[
-                            searchField,
-                            const SizedBox(height: 12),
-                            userField,
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                Expanded(child: statusField),
-                                const SizedBox(width: 12),
-                                Expanded(child: priorityField),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                Expanded(child: startField),
-                                const SizedBox(width: 12),
-                                Expanded(child: endField),
-                              ],
-                            ),
-                          ],
+                          TasksSearchFields(
+                            queryCtrl: _queryCtrl,
+                            user: _user,
+                            status: _status,
+                            priority: _priority,
+                            startLabel:
+                                _formatDateTime(_start, l10n.dateTimeHint),
+                            endLabel: _formatDateTime(_end, l10n.dateTimeHint),
+                            startEmpty: _start == null,
+                            endEmpty: _end == null,
+                            priorities: _priorities,
+                            priorityLabel: (p) => _priorityLabel(p, l10n),
+                            onSubmit: () => Navigator.pop(context, _build()),
+                            onUser: (v) => setState(() => _user = v),
+                            onStatus: (v) => setState(() => _status = v),
+                            onPriority: (v) => setState(() => _priority = v),
+                            onStart: () => _pickDateTime(isStart: true),
+                            onEnd: () => _pickDateTime(isStart: false),
+                          ),
                           const SizedBox(height: 20),
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Wrap(
-                              spacing: 12,
-                              runSpacing: 12,
-                              children: [
-                                SizedBox(
-                                  height: 44,
-                                  child: FilledButton(
-                                    onPressed: () =>
-                                        Navigator.pop(context, _build()),
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: AppColors.onSurface,
-                                      foregroundColor: Colors.white,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 28,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                    ),
-                                    child: Text(
-                                      l10n.filter,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(
-                                  height: 44,
-                                  child: FilledButton(
-                                    onPressed: () {
-                                      _reset();
-                                      Navigator.pop(
-                                        context,
-                                        TasksSearchFilters.empty,
-                                      );
-                                    },
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: AppColors.accentGreen,
-                                      foregroundColor: Colors.white,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 28,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                    ),
-                                    child: Text(
-                                      l10n.reset,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                          TasksSearchActions(
+                            onFilter: () => Navigator.pop(context, _build()),
+                            onReset: () {
+                              _reset();
+                              Navigator.pop(context, TasksSearchFilters.empty);
+                            },
                           ),
                         ],
                       ),

@@ -1,0 +1,11 @@
+---
+alwaysApply: true
+description: Rules for building Flutter UI and Widgets
+globs: lib/presentation/**/*.dart, lib/ui/**/*.dart, **/*_page.dart, **/*_widget.dart, **/*_screen.dart
+---
+# Flutter UI & Widget Rules
+- Strict File Separation: NEVER extract complex widget trees into private methods or private classes (`_MyWidget`) inside the same file.
+- Single Responsibility Files: Every extracted sub-widget MUST be created in its own separate, standalone file inside a `widgets` or `components` directory.
+- Enforce `const` constructors on all immutable widgets.
+- Do NOT write business or state logic inside UI files.
+- Keep UI components clean, modular, and readable for junior developers.

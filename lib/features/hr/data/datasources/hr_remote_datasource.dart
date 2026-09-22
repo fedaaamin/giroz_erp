@@ -17,8 +17,9 @@ class HrRemoteDataSource {
   final ApiClient _client;
 
   Future<DashboardSummaryModel> getProfileDashboard() async {
-    final res =
-        await _client.get<Map<String, dynamic>>(ApiConfig.profileDashboard);
+    final res = await _client.get<Map<String, dynamic>>(
+      ApiConfig.profileDashboard,
+    );
     return _requireData(
       res.data,
       DashboardSummaryModel.fromJson,
@@ -27,19 +28,17 @@ class HrRemoteDataSource {
   }
 
   Future<AttendanceTodayModel?> getAttendanceToday() async {
-    final res =
-        await _client.get<Map<String, dynamic>>(ApiConfig.attendanceToday);
+    final res = await _client.get<Map<String, dynamic>>(
+      ApiConfig.attendanceToday,
+    );
     final body = res.data;
     if (body == null) return null;
-    final parsed = ApiResponse.fromJson(
-      body,
-      (raw) {
-        if (raw == null) return null;
-        return AttendanceTodayModel.fromJson(
-          Map<String, dynamic>.from(raw as Map),
-        );
-      },
-    );
+    final parsed = ApiResponse.fromJson(body, (raw) {
+      if (raw == null) return null;
+      return AttendanceTodayModel.fromJson(
+        Map<String, dynamic>.from(raw as Map),
+      );
+    });
     if (!parsed.success) {
       throw ApiException(message: parsed.message, errors: parsed.errors);
     }
@@ -92,10 +91,7 @@ class HrRemoteDataSource {
   }) async {
     final res = await _client.get<Map<String, dynamic>>(
       ApiConfig.attendanceValidateLocation,
-      queryParameters: {
-        'latitude': latitude,
-        'longitude': longitude,
-      },
+      queryParameters: {'latitude': latitude, 'longitude': longitude},
     );
     return _requireData(
       res.data,
@@ -116,8 +112,8 @@ class HrRemoteDataSource {
         'Latitude': latitude,
         'Longitude': longitude,
         'DeviceTimestamp': DateTime.now().toUtc().toIso8601String(),
-        if (deviceId != null) 'DeviceId': deviceId,
-        if (notes != null) 'Notes': notes,
+        'DeviceId': ?deviceId,
+        'Notes': ?notes,
       },
     );
     return _requireData(
@@ -139,8 +135,8 @@ class HrRemoteDataSource {
         'Latitude': latitude,
         'Longitude': longitude,
         'DeviceTimestamp': DateTime.now().toUtc().toIso8601String(),
-        if (deviceId != null) 'DeviceId': deviceId,
-        if (notes != null) 'Notes': notes,
+        'DeviceId': ?deviceId,
+        'Notes': ?notes,
       },
     );
     return _requireData(
@@ -174,8 +170,8 @@ class HrRemoteDataSource {
       queryParameters: {
         'PageNumber': pageNumber,
         'PageSize': pageSize,
-        if (requestType != null) 'RequestType': requestType,
-        if (status != null) 'Status': status,
+        'RequestType': ?requestType,
+        'Status': ?status,
         if (fromDate != null) 'FromDate': fromDate.toIso8601String(),
         if (toDate != null) 'ToDate': toDate.toIso8601String(),
       },
@@ -240,8 +236,8 @@ class HrRemoteDataSource {
     final res = await _client.get<Map<String, dynamic>>(
       ApiConfig.payslips,
       queryParameters: {
-        if (year != null) 'Year': year,
-        if (month != null) 'Month': month,
+        'Year': ?year,
+        'Month': ?month,
         'PageNumber': pageNumber,
         'PageSize': pageSize,
       },
@@ -269,9 +265,7 @@ class HrRemoteDataSource {
   }) async {
     final res = await _client.get<Map<String, dynamic>>(
       ApiConfig.payslipsYearlySummary,
-      queryParameters: {
-        if (year != null) 'year': year,
-      },
+      queryParameters: year == null ? null : {'year': year},
     );
     return _requireData(
       res.data,
@@ -368,8 +362,7 @@ class HrRemoteDataSource {
         statusCode: 400,
       );
     }
-    if (vacationStart != null &&
-        !form.fields.any((e) => e.key == 'DateFrom')) {
+    if (vacationStart != null && !form.fields.any((e) => e.key == 'DateFrom')) {
       form.fields.add(MapEntry('DateFrom', vacationStart!));
     }
     return form;
@@ -385,22 +378,17 @@ class HrRemoteDataSource {
     // Support both flat envelope and Task-like `{ Result: { Success, ... } }`.
     final envelope = () {
       final result = body['Result'] ?? body['result'];
-      if (result is Map &&
-          body['Success'] == null &&
-          body['success'] == null) {
+      if (result is Map && body['Success'] == null && body['success'] == null) {
         return Map<String, dynamic>.from(result);
       }
       return body;
     }();
 
-    final parsed = ApiResponse.fromJson(
-      envelope,
-      (raw) {
-        if (raw == null) return null;
-        if (raw is! Map) return null;
-        return parse(Map<String, dynamic>.from(raw));
-      },
-    );
+    final parsed = ApiResponse.fromJson(envelope, (raw) {
+      if (raw == null) return null;
+      if (raw is! Map) return null;
+      return parse(Map<String, dynamic>.from(raw));
+    });
     if (!parsed.success) {
       throw ApiException(message: parsed.message, errors: parsed.errors);
     }

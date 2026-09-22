@@ -1,29 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/hr/presentation/cubits/attendance_cubit.dart';
+import 'package:giroz_erp/features/hr/presentation/widgets/attendance/hr_attendance_filter_date_fields.dart';
+import 'package:giroz_erp/features/hr/presentation/widgets/attendance/hr_attendance_filter_field_deco.dart';
+import 'package:giroz_erp/features/hr/presentation/widgets/attendance/hr_attendance_filter_result.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
-
-class HrAttendanceFilterResult {
-  const HrAttendanceFilterResult({
-    required this.employeeQuery,
-    this.department,
-    this.fromDate,
-    this.toDate,
-    this.reset = false,
-  });
-
-  final String employeeQuery;
-  final String? department;
-  final DateTime? fromDate;
-  final DateTime? toDate;
-  final bool reset;
-}
-
+export 'package:giroz_erp/features/hr/presentation/widgets/attendance/hr_attendance_filter_result.dart';
 
 class HrAttendanceFilterSheet extends StatefulWidget {
-  const HrAttendanceFilterSheet({super.key, 
+  const HrAttendanceFilterSheet({
+    super.key,
     required this.employeeQuery,
     this.department,
     this.fromDate,
@@ -36,9 +24,9 @@ class HrAttendanceFilterSheet extends StatefulWidget {
   final DateTime? toDate;
 
   @override
-  State<HrAttendanceFilterSheet> createState() => _HrAttendanceFilterSheetState();
+  State<HrAttendanceFilterSheet> createState() =>
+      _HrAttendanceFilterSheetState();
 }
-
 
 class _HrAttendanceFilterSheetState extends State<HrAttendanceFilterSheet> {
   late final TextEditingController _employee;
@@ -59,28 +47,6 @@ class _HrAttendanceFilterSheetState extends State<HrAttendanceFilterSheet> {
   void dispose() {
     _employee.dispose();
     super.dispose();
-  }
-
-  InputDecoration _deco(ColorScheme scheme, bool isDark) {
-    return InputDecoration(
-      filled: true,
-      fillColor: isDark
-          ? scheme.surfaceContainerHighest.withValues(alpha: 0.45)
-          : const Color(0xFFE7EEFF),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(
-          color: scheme.outlineVariant.withValues(alpha: 0.55),
-        ),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(
-          color: scheme.outlineVariant.withValues(alpha: 0.55),
-        ),
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-    );
   }
 
   Future<void> _pickDate({required bool from}) async {
@@ -107,6 +73,7 @@ class _HrAttendanceFilterSheetState extends State<HrAttendanceFilterSheet> {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final dateFmt = DateFormat('yyyy-MM-dd');
+    final fieldDeco = hrAttendanceFilterFieldDeco(scheme, isDark);
 
     return Align(
       alignment: Alignment.bottomCenter,
@@ -161,62 +128,15 @@ class _HrAttendanceFilterSheetState extends State<HrAttendanceFilterSheet> {
                 ],
               ),
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.fromDate,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        InkWell(
-                          onTap: () => _pickDate(from: true),
-                          borderRadius: BorderRadius.circular(12),
-                          child: InputDecorator(
-                            decoration: _deco(scheme, isDark),
-                            child: Text(
-                              _from == null ? l10n.selectDate : dateFmt.format(_from!),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.toDate,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        InkWell(
-                          onTap: () => _pickDate(from: false),
-                          borderRadius: BorderRadius.circular(12),
-                          child: InputDecorator(
-                            decoration: _deco(scheme, isDark),
-                            child: Text(
-                              _to == null ? l10n.selectDate : dateFmt.format(_to!),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              HrAttendanceFilterDateFields(
+                fromDate: _from,
+                toDate: _to,
+                dateFmt: dateFmt,
+                scheme: scheme,
+                isDark: isDark,
+                l10n: l10n,
+                onPickFrom: () => _pickDate(from: true),
+                onPickTo: () => _pickDate(from: false),
               ),
               const SizedBox(height: 14),
               Text(
@@ -230,7 +150,7 @@ class _HrAttendanceFilterSheetState extends State<HrAttendanceFilterSheet> {
               const SizedBox(height: 6),
               TextField(
                 controller: _employee,
-                decoration: _deco(scheme, isDark).copyWith(
+                decoration: fieldDeco.copyWith(
                   hintText: l10n.searchEmployeeName,
                   prefixIcon: Icon(
                     Icons.person_search_rounded,
@@ -250,7 +170,7 @@ class _HrAttendanceFilterSheetState extends State<HrAttendanceFilterSheet> {
               const SizedBox(height: 6),
               DropdownButtonFormField<String>(
                 initialValue: _department,
-                decoration: _deco(scheme, isDark),
+                decoration: fieldDeco,
                 hint: Text(l10n.allDepartments),
                 items: [
                   DropdownMenuItem<String>(

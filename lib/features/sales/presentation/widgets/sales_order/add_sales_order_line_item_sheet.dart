@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/sales/domain/entities/sales_order.dart';
+import 'package:giroz_erp/features/sales/presentation/widgets/sales_order/line_item/add_sales_order_line_item_form.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
-import 'package:intl/intl.dart';
 
 Future<SalesOrderLineItem?> showAddSalesOrderLineItemSheet({
   required BuildContext context,
@@ -54,9 +53,7 @@ class _AddSalesOrderLineItemSheetState
     _nameCtrl = TextEditingController(text: initial?.name ?? '');
     _skuCtrl = TextEditingController(text: initial?.sku ?? '');
     _descCtrl = TextEditingController(text: initial?.description ?? '');
-    _qtyCtrl = TextEditingController(
-      text: (initial?.quantity ?? 1).toString(),
-    );
+    _qtyCtrl = TextEditingController(text: (initial?.quantity ?? 1).toString());
     _priceCtrl = TextEditingController(
       text: initial == null ? '' : initial.unitPrice.toStringAsFixed(2),
     );
@@ -132,7 +129,6 @@ class _AddSalesOrderLineItemSheetState
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final surface = isDark ? scheme.surface : const Color(0xFFF8F9FF);
-    final money = NumberFormat('#,##0.00');
     final isEdit = widget.initial != null;
 
     return Dialog(
@@ -153,8 +149,7 @@ class _AddSalesOrderLineItemSheetState
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        color:
-                            isDark ? scheme.onSurface : AppColors.onSurface,
+                        color: isDark ? scheme.onSurface : AppColors.onSurface,
                       ),
                     ),
                   ),
@@ -168,176 +163,21 @@ class _AddSalesOrderLineItemSheetState
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _Label(l10n.itemName),
-                    TextField(
-                      controller: _nameCtrl,
-                      textInputAction: TextInputAction.next,
-                      decoration: _decoration(
-                        scheme,
-                        isDark,
-                        hint: l10n.itemNameHint,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _Label(l10n.itemSku),
-                    TextField(
-                      controller: _skuCtrl,
-                      textInputAction: TextInputAction.next,
-                      decoration: _decoration(
-                        scheme,
-                        isDark,
-                        hint: l10n.itemSkuHint,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _Label(l10n.itemDescription),
-                    TextField(
-                      controller: _descCtrl,
-                      maxLines: 3,
-                      decoration: _decoration(
-                        scheme,
-                        isDark,
-                        hint: l10n.itemDescriptionHint,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _Label(l10n.quantity),
-                              TextField(
-                                controller: _qtyCtrl,
-                                keyboardType: TextInputType.number,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.digitsOnly,
-                                ],
-                                onChanged: (_) => setState(() {}),
-                                decoration: _decoration(scheme, isDark),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _Label(l10n.unit),
-                              DropdownButtonFormField<String>(
-                                initialValue: _unit,
-                                isExpanded: true,
-                                decoration: _decoration(scheme, isDark),
-                                items: _units
-                                    .map(
-                                      (e) => DropdownMenuItem(
-                                        value: e,
-                                        child: Text(e),
-                                      ),
-                                    )
-                                    .toList(),
-                                onChanged: (v) {
-                                  if (v != null) setState(() => _unit = v);
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _Label(l10n.unitPrice),
-                              TextField(
-                                controller: _priceCtrl,
-                                keyboardType: const TextInputType.numberWithOptions(
-                                  decimal: true,
-                                ),
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.allow(
-                                    RegExp(r'^\d*\.?\d{0,2}'),
-                                  ),
-                                ],
-                                onChanged: (_) => setState(() {}),
-                                decoration: _decoration(
-                                  scheme,
-                                  isDark,
-                                  hint: '0.00',
-                                  suffix: widget.currency,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _Label(l10n.discountPercent),
-                              TextField(
-                                controller: _discountCtrl,
-                                keyboardType: TextInputType.number,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.digitsOnly,
-                                ],
-                                onChanged: (_) => setState(() {}),
-                                decoration: _decoration(
-                                  scheme,
-                                  isDark,
-                                  hint: '0',
-                                  suffix: '%',
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? scheme.surfaceContainerHighest
-                                .withValues(alpha: 0.45)
-                            : const Color(0xFFF1F5FB),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        children: [
-                          _TotalRow(
-                            label: l10n.subtotal,
-                            value:
-                                '${money.format(_subtotal)} ${widget.currency}',
-                          ),
-                          const SizedBox(height: 6),
-                          _TotalRow(
-                            label: l10n.discount,
-                            value:
-                                '- ${money.format(_discountAmount)} ${widget.currency}',
-                          ),
-                          const Divider(height: 18),
-                          _TotalRow(
-                            label: l10n.lineTotal,
-                            value:
-                                '${money.format(_total)} ${widget.currency}',
-                            emphasize: true,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                child: AddSalesOrderLineItemForm(
+                  nameCtrl: _nameCtrl,
+                  skuCtrl: _skuCtrl,
+                  descCtrl: _descCtrl,
+                  qtyCtrl: _qtyCtrl,
+                  priceCtrl: _priceCtrl,
+                  discountCtrl: _discountCtrl,
+                  unit: _unit,
+                  units: _units,
+                  currency: widget.currency,
+                  subtotal: _subtotal,
+                  discountAmount: _discountAmount,
+                  total: _total,
+                  onUnit: (v) => setState(() => _unit = v),
+                  onChanged: () => setState(() {}),
                 ),
               ),
             ),
@@ -389,93 +229,6 @@ class _AddSalesOrderLineItemSheetState
           ],
         ),
       ),
-    );
-  }
-
-  InputDecoration _decoration(
-    ColorScheme scheme,
-    bool isDark, {
-    String? hint,
-    String? suffix,
-  }) {
-    return InputDecoration(
-      hintText: hint,
-      suffixText: suffix,
-      filled: true,
-      fillColor: isDark ? scheme.surface : Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: scheme.outlineVariant),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: scheme.outlineVariant),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.secondary, width: 1.6),
-      ),
-    );
-  }
-}
-
-class _Label extends StatelessWidget {
-  const _Label(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 6),
-      child: Text(
-        text.toUpperCase(),
-        style: TextStyle(
-          fontSize: 11,
-          letterSpacing: 0.6,
-          fontWeight: FontWeight.w700,
-          color: Theme.of(context).colorScheme.outline,
-        ),
-      ),
-    );
-  }
-}
-
-class _TotalRow extends StatelessWidget {
-  const _TotalRow({
-    required this.label,
-    required this.value,
-    this.emphasize = false,
-  });
-
-  final String label;
-  final String value;
-  final bool emphasize;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontWeight: emphasize ? FontWeight.w800 : FontWeight.w600,
-              color: emphasize ? scheme.onSurface : scheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-        Text(
-          value,
-          style: TextStyle(
-            fontWeight: emphasize ? FontWeight.w800 : FontWeight.w600,
-            fontSize: emphasize ? 16 : 13,
-            color: scheme.onSurface,
-          ),
-        ),
-      ],
     );
   }
 }

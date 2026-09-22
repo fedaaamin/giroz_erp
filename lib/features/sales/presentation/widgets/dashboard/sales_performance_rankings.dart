@@ -5,6 +5,9 @@ import 'package:giroz_erp/features/sales/domain/entities/dashboard/sales_dashboa
 import 'package:giroz_erp/features/sales/domain/entities/dashboard/sales_profile_details_args.dart';
 import 'package:giroz_erp/features/sales/presentation/cubits/sales_analytics_state.dart';
 import 'package:giroz_erp/features/sales/presentation/pages/sales_profile_details_page.dart';
+import 'package:giroz_erp/features/sales/presentation/widgets/dashboard/sales_ranking_list_tile.dart';
+import 'package:giroz_erp/features/sales/presentation/widgets/dashboard/sales_ranking_mode_toggle.dart';
+import 'package:giroz_erp/features/sales/presentation/widgets/dashboard/sales_ranking_podium.dart';
 import 'package:giroz_erp/features/settings/domain/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
@@ -110,7 +113,7 @@ class SalesPerformanceRankings extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          _ModeToggle(
+          SalesRankingModeToggle(
             mode: mode,
             onChanged: onModeChanged,
             customersLabel: l10n.customers,
@@ -118,14 +121,14 @@ class SalesPerformanceRankings extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           if (podium.length >= 3)
-            _Podium(
+            SalesRankingPodium(
               entries: podium,
               moneyFmt: _money,
               onTap: (entry) => _openDetails(context, entry),
             )
           else
             ...podium.map(
-              (e) => _RankListTile(
+              (e) => SalesRankingListTile(
                 entry: e,
                 moneyFmt: _money,
                 onTap: () => _openDetails(context, e),
@@ -133,7 +136,7 @@ class SalesPerformanceRankings extends StatelessWidget {
             ),
           const SizedBox(height: 8),
           for (final entry in list)
-            _RankListTile(
+            SalesRankingListTile(
               entry: entry,
               moneyFmt: _money,
               onTap: () => _openDetails(context, entry),
@@ -146,314 +149,6 @@ class SalesPerformanceRankings extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _ModeToggle extends StatelessWidget {
-  const _ModeToggle({
-    required this.mode,
-    required this.onChanged,
-    required this.customersLabel,
-    required this.teamsLabel,
-  });
-
-  final SalesRankingMode mode;
-  final ValueChanged<SalesRankingMode> onChanged;
-  final String customersLabel;
-  final String teamsLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: isDark
-            ? Colors.white.withValues(alpha: 0.06)
-            : const Color(0xFFF0F3FA),
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Row(
-        children: [
-          _ToggleChip(
-            label: customersLabel,
-            selected: mode == SalesRankingMode.customers,
-            onTap: () => onChanged(SalesRankingMode.customers),
-          ),
-          _ToggleChip(
-            label: teamsLabel,
-            selected: mode == SalesRankingMode.teams,
-            onTap: () => onChanged(SalesRankingMode.teams),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ToggleChip extends StatelessWidget {
-  const _ToggleChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: selected
-                ? AppColors.secondary.withValues(alpha: 0.12)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-              color: selected
-                  ? AppColors.secondary
-                  : Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Podium extends StatelessWidget {
-  const _Podium({
-    required this.entries,
-    required this.moneyFmt,
-    required this.onTap,
-  });
-
-  final List<SalesRankingEntry> entries;
-  final NumberFormat moneyFmt;
-  final ValueChanged<SalesRankingEntry> onTap;
-
-  SalesRankingEntry _byRank(int rank) =>
-      entries.firstWhere((e) => e.rank == rank);
-
-  @override
-  Widget build(BuildContext context) {
-    final first = _byRank(1);
-    final second = _byRank(2);
-    final third = _byRank(3);
-
-    return SizedBox(
-      height: 210,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: _PodiumColumn(
-              entry: second,
-              moneyFmt: moneyFmt,
-              barHeight: 72,
-              medalColor: const Color(0xFF9E9E9E),
-              onTap: () => onTap(second),
-            ),
-          ),
-          Expanded(
-            child: _PodiumColumn(
-              entry: first,
-              moneyFmt: moneyFmt,
-              barHeight: 100,
-              medalColor: const Color(0xFFFFC107),
-              highlight: true,
-              onTap: () => onTap(first),
-            ),
-          ),
-          Expanded(
-            child: _PodiumColumn(
-              entry: third,
-              moneyFmt: moneyFmt,
-              barHeight: 56,
-              medalColor: const Color(0xFFCD7F32),
-              onTap: () => onTap(third),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PodiumColumn extends StatelessWidget {
-  const _PodiumColumn({
-    required this.entry,
-    required this.moneyFmt,
-    required this.barHeight,
-    required this.medalColor,
-    required this.onTap,
-    this.highlight = false,
-  });
-
-  final SalesRankingEntry entry;
-  final NumberFormat moneyFmt;
-  final double barHeight;
-  final Color medalColor;
-  final VoidCallback onTap;
-  final bool highlight;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Column(
-      mainAxisAlignment: MainAxisAlignment.end,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        CircleAvatar(
-          radius: highlight ? 20 : 16,
-          backgroundColor: AppColors.secondary.withValues(alpha: 0.12),
-          child: Text(
-            entry.name.isNotEmpty ? entry.name[0].toUpperCase() : '?',
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
-              color: AppColors.secondary,
-              fontSize: highlight ? 15 : 12,
-            ),
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          entry.name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            height: 1.2,
-            color: scheme.onSurface,
-          ),
-        ),
-        Text(
-          moneyFmt.format(entry.amount),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
-            height: 1.2,
-            color: scheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 6),
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 400),
-          height: barHeight,
-          width: double.infinity,
-          margin: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            color: highlight
-                ? const Color(0xFF004AC6).withValues(alpha: 0.18)
-                : AppColors.secondary.withValues(alpha: 0.08),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
-            border: Border(
-              top: BorderSide(color: medalColor, width: 3),
-            ),
-          ),
-          alignment: Alignment.topCenter,
-          padding: const EdgeInsets.only(top: 6),
-          child: Text(
-            '#${entry.rank}',
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
-              color: medalColor,
-              fontSize: 13,
-            ),
-          ),
-        ),
-      ],
-      ),
-    );
-  }
-}
-
-class _RankListTile extends StatelessWidget {
-  const _RankListTile({
-    required this.entry,
-    required this.moneyFmt,
-    required this.onTap,
-  });
-
-  final SalesRankingEntry entry;
-  final NumberFormat moneyFmt;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-        children: [
-          SizedBox(
-            width: 28,
-            child: Text(
-              '#${entry.rank}',
-              style: TextStyle(
-                fontWeight: FontWeight.w800,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          CircleAvatar(
-            radius: 16,
-            backgroundColor: AppColors.secondary.withValues(alpha: 0.1),
-            child: Text(
-              entry.name.isNotEmpty ? entry.name[0].toUpperCase() : '?',
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                color: AppColors.secondary,
-                fontSize: 12,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              entry.name,
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: scheme.onSurface,
-              ),
-            ),
-          ),
-          Text(
-            moneyFmt.format(entry.amount),
-            style: const TextStyle(
-              fontWeight: FontWeight.w800,
-              color: AppColors.secondary,
-            ),
-          ),
-        ],
-        ),
       ),
     );
   }

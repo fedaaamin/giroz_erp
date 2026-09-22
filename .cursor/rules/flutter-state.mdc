@@ -1,0 +1,24 @@
+---
+alwaysApply: true
+description: Business logic, state management, and API rules
+globs: lib/domain/**/*.dart, lib/data/**/*.dart, lib/features/**/domain/**/*.dart, lib/features/**/data/**/*.dart, **/*_repository.dart, **/*_cubit.dart, **/*_bloc.dart, **/*_controller.dart, **/*_model.dart
+---
+# Business Logic & Data Rules
+
+## Error Handling & Functional Programming
+- Handle API exceptions explicitly using typed result patterns (e.g., `Either` from `fpdart` or explicit `Result` types) or try/catch with strongly-typed custom exceptions.
+- Never write empty `catch` blocks. Log errors cleanly and convert raw network exceptions into human-readable app failures.
+
+## Data & Model Mapping
+- Separate Data Layer models (DTOs) from Domain Layer entities if Clean Architecture is used.
+- Ensure all models/states are immutable (e.g., using `freezed`, `equatable`, or custom `copyWith` methods).
+- Add explicit parsing validation: handle `null` safely in JSON responses using default fallback values.
+
+## State Management Practices
+- Keep Cubit/Bloc/Controller methods focused on a single responsibility.
+- Do NOT make API/Data calls directly inside state management handlers without going through a Repository interface.
+- Always expose readable, distinct states (e.g., `Initial`, `Loading`, `Success`, `Failure`) to keep UI reaction straightforward for junior developers.
+
+## Maintainability & Documentation
+- Add concise DartDoc comments above complex transformations or business workflows explaining *why* a specific logic is applied.
+- Keep repository interfaces in the Domain layer and implementations strictly in the Data layer.

@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:giroz_erp/core/network/api_exception.dart';
 import 'package:giroz_erp/core/security/biometric_auth_service.dart';
 import 'package:giroz_erp/features/hr/data/datasources/hr_remote_datasource.dart';
 import 'package:giroz_erp/features/hr/data/models/attendance_models.dart';
+import 'package:giroz_erp/features/hr/presentation/cubits/employee_dashboard_location.dart';
 import 'package:giroz_erp/features/hr/presentation/cubits/employee_dashboard_state.dart';
 
 class EmployeeDashboardCubit extends Cubit<EmployeeDashboardState> {
@@ -18,6 +18,7 @@ class EmployeeDashboardCubit extends Cubit<EmployeeDashboardState> {
 
   final HrRemoteDataSource _remote;
   final BiometricAuthService _biometric;
+  final EmployeeDashboardLocation _location = const EmployeeDashboardLocation();
   bool _actionInFlight = false;
 
   Future<void> load() async {
@@ -33,7 +34,7 @@ class EmployeeDashboardCubit extends Cubit<EmployeeDashboardState> {
       final now = DateTime.now();
       final monthStart = DateTime(now.year, now.month, 1);
 
-      final positionFuture = _resolvePosition();
+      final positionFuture = _location.resolve();
       final summaryFuture = _remote.getProfileDashboard();
       final todayFuture = _remote.getAttendanceToday();
       final statsFuture = _remote.getAttendanceSummary(
@@ -116,7 +117,7 @@ class EmployeeDashboardCubit extends Cubit<EmployeeDashboardState> {
         ),
       );
 
-      final position = await _resolvePosition(required: true);
+      final position = await _location.resolve(required: true);
       if (position == null) {
         emit(
           state.copyWith(
@@ -208,7 +209,7 @@ class EmployeeDashboardCubit extends Cubit<EmployeeDashboardState> {
         ),
       );
 
-      final position = await _resolvePosition(required: true);
+      final position = await _location.resolve(required: true);
       if (position == null) {
         emit(
           state.copyWith(
@@ -332,74 +333,4 @@ class EmployeeDashboardCubit extends Cubit<EmployeeDashboardState> {
       );
     } catch (_) {}
   }
-
-  /// Prefer fresh last-known, then quick low-accuracy fix, then medium.
-  Future<Position?> _resolvePosition({bool required = false}) async {
-    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      if (required) {
-        try {
-          await Geolocator.openLocationSettings();
-        } catch (_) {}
-      }
-      return null;
-    }
-
-    var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-    }
-    if (permission == LocationPermission.denied) {
-      return null;
-    }
-    if (permission == LocationPermission.deniedForever) {
-      if (required) {
-        try {
-          await Geolocator.openAppSettings();
-        } catch (_) {}
-      }
-      return null;
-    }
-
-    try {
-      final last = await Geolocator.getLastKnownPosition();
-      if (last != null) {
-        final age = DateTime.now().difference(last.timestamp);
-        if (!age.isNegative && age <= const Duration(minutes: 5)) {
-          return last;
-        }
-      }
-    } catch (_) {}
-
-    try {
-      return await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.low,
-          timeLimit: Duration(seconds: 8),
-        ),
-      );
-    } catch (_) {}
-
-    try {
-      return await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
-          timeLimit: Duration(seconds: 12),
-        ),
-      );
-    } catch (_) {}
-
-    try {
-      return await Geolocator.getLastKnownPosition();
-    } catch (_) {
-      return null;
-    }
-  }
-}
-
-class GeofenceStatusResult {
-  const GeofenceStatusResult({required this.within, required this.label});
-
-  final bool? within;
-  final String label;
 }

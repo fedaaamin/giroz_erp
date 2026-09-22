@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/hr_requests/domain/entities/employee_request.dart';
 import 'package:giroz_erp/features/hr/presentation/widgets/hr_ui.dart';
+import 'package:giroz_erp/features/hr_requests/presentation/widgets/list/my_request_list_attachment_pill.dart';
+import 'package:giroz_erp/features/hr_requests/presentation/widgets/list/my_request_list_meta_col.dart';
+import 'package:giroz_erp/features/hr_requests/presentation/widgets/list/my_request_list_status_chip.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -78,7 +81,7 @@ class MyRequestListCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              _StatusChip(label: statusLabel),
+              MyRequestListStatusChip(label: statusLabel),
             ],
           ),
           const SizedBox(height: 12),
@@ -93,7 +96,7 @@ class MyRequestListCard extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: _MetaCol(
+                  child: MyRequestListMetaCol(
                     icon: Icons.calendar_today_rounded,
                     label: 'DATES',
                     value: dates,
@@ -105,7 +108,7 @@ class MyRequestListCard extends StatelessWidget {
                   color: scheme.outlineVariant.withValues(alpha: 0.55),
                 ),
                 Expanded(
-                  child: _MetaCol(
+                  child: MyRequestListMetaCol(
                     icon: Icons.schedule_rounded,
                     label: 'DURATION',
                     value: duration,
@@ -128,39 +131,7 @@ class MyRequestListCard extends StatelessWidget {
           ],
           if (fileName.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(99),
-                border: Border.all(
-                  color: scheme.outlineVariant.withValues(alpha: 0.7),
-                ),
-                color: isDark
-                    ? scheme.surface.withValues(alpha: 0.25)
-                    : Colors.white.withValues(alpha: 0.7),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.attach_file_rounded,
-                    size: 18,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      fileName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            MyRequestListAttachmentPill(fileName: fileName),
           ],
           const SizedBox(height: 12),
           Row(
@@ -258,101 +229,5 @@ class MyRequestListCard extends StatelessWidget {
     }
     if (t.contains('resign')) return Icons.logout_rounded;
     return Icons.description_outlined;
-  }
-}
-
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final lower = label.toLowerCase();
-    final pending = lower.contains('pend') || lower.contains('wait');
-    final approved = lower.contains('approv');
-    final rejected = lower.contains('reject') ||
-        lower.contains('denied') ||
-        lower.contains('cancel');
-
-    final Color bg;
-    final Color fg;
-    if (approved) {
-      bg = const Color(0xFFDCFCE7);
-      fg = const Color(0xFF166534);
-    } else if (rejected) {
-      bg = const Color(0xFFFFDAD6);
-      fg = const Color(0xFF93000A);
-    } else if (pending) {
-      bg = const Color(0xFFFFE8D1);
-      fg = const Color(0xFF9A3412);
-    } else {
-      bg = const Color(0xFFE8F0FE);
-      fg = AppColors.secondary;
-    }
-
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 140),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Text(
-        label,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-          color: fg,
-          height: 1.2,
-        ),
-      ),
-    );
-  }
-}
-
-class _MetaCol extends StatelessWidget {
-  const _MetaCol({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Column(
-      children: [
-        Icon(icon, size: 16, color: AppColors.secondary.withValues(alpha: 0.7)),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.6,
-            color: scheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w800,
-            color: scheme.onSurface,
-          ),
-        ),
-      ],
-    );
   }
 }

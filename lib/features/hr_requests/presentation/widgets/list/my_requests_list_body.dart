@@ -6,6 +6,8 @@ import 'package:giroz_erp/features/hr_requests/presentation/cubits/my_requests_c
 import 'package:giroz_erp/features/hr_requests/presentation/cubits/my_requests_state.dart';
 import 'package:giroz_erp/features/hr_requests/presentation/widgets/list/my_request_list_card.dart';
 import 'package:giroz_erp/features/hr_requests/presentation/widgets/list/my_requests_filters_card.dart';
+import 'package:giroz_erp/features/hr_requests/presentation/widgets/list/my_requests_list_empty_hint.dart';
+import 'package:giroz_erp/features/hr_requests/presentation/widgets/list/my_requests_list_error_panel.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class MyRequestsListBody extends StatelessWidget {
@@ -39,18 +41,9 @@ class MyRequestsListBody extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
         if (state.hasError && state.apiItems.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(state.errorMessage ?? l10n.errorGeneric),
-                const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: cubit.load,
-                  child: Text(l10n.retry),
-                ),
-              ],
-            ),
+          return MyRequestsListErrorPanel(
+            message: state.errorMessage ?? l10n.errorGeneric,
+            onRetry: cubit.load,
           );
         }
 
@@ -89,17 +82,7 @@ class MyRequestsListBody extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               if (visible.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 40),
-                  child: Center(
-                    child: Text(
-                      l10n.noResults,
-                      style: TextStyle(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                )
+                MyRequestsListEmptyHint(message: l10n.noResults)
               else
                 for (var i = 0; i < visible.length; i++) ...[
                   if (i > 0) const SizedBox(height: 12),

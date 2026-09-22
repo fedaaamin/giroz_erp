@@ -5,25 +5,10 @@ import 'package:giroz_erp/features/crm/domain/entities/lead_advanced_filters.dar
 import 'package:giroz_erp/features/crm/domain/entities/lead_source_channel.dart';
 import 'package:giroz_erp/features/crm/domain/entities/lead_source_filter.dart';
 import 'package:giroz_erp/features/crm/presentation/widgets/search/crm_advanced_search_form.dart';
+import 'package:giroz_erp/features/crm/presentation/widgets/search/crm_advanced_search_sheet_actions.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
-Future<LeadAdvancedFilters?> showCrmAdvancedSearchSheet({
-  required BuildContext context,
-  required LeadAdvancedFilters initial,
-  required List<Lead> leads,
-}) {
-  return showModalBottomSheet<LeadAdvancedFilters>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(alpha: 0.45),
-    builder: (context) => CrmAdvancedSearchSheet(
-      initial: initial,
-      leads: leads,
-    ),
-  );
-}
+export 'package:giroz_erp/features/crm/presentation/widgets/search/crm_advanced_search_sheet_show.dart';
 
 class CrmAdvancedSearchSheet extends StatefulWidget {
   const CrmAdvancedSearchSheet({
@@ -224,60 +209,14 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: SizedBox(
-                          height: 52,
-                          child: FilledButton(
-                            onPressed: () =>
-                                Navigator.pop(context, _buildFilters()),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: AppColors.secondary,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                            ),
-                            child: Text(
-                              l10n.filter.toUpperCase(),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.8,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: SizedBox(
-                          height: 52,
-                          child: FilledButton(
-                            onPressed: () => Navigator.pop(
-                              context,
-                              LeadAdvancedFilters.empty,
-                            ),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: isDark
-                                  ? scheme.surfaceContainerHigh
-                                  : const Color(0xFFE9E7EF),
-                              foregroundColor: scheme.onSurface,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                            ),
-                            child: Text(
-                              l10n.reset.toUpperCase(),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.8,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                  CrmAdvancedSearchSheetActions(
+                    isDark: isDark,
+                    scheme: scheme,
+                    onApply: () => Navigator.pop(context, _buildFilters()),
+                    onReset: () => Navigator.pop(
+                      context,
+                      LeadAdvancedFilters.empty,
+                    ),
                   ),
                   SizedBox(height: MediaQuery.paddingOf(context).bottom + 8),
                 ],

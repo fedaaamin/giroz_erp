@@ -4,6 +4,8 @@ import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/sales/domain/entities/dashboard/sales_dashboard.dart';
 import 'package:giroz_erp/features/sales/domain/entities/dashboard/sales_profile_details_args.dart';
 import 'package:giroz_erp/features/sales/presentation/pages/sales_profile_details_page.dart';
+import 'package:giroz_erp/features/sales/presentation/widgets/dashboard/sales_featured_customer_card.dart';
+import 'package:giroz_erp/features/sales/presentation/widgets/dashboard/sales_top_customers_grid.dart';
 import 'package:giroz_erp/features/settings/domain/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
@@ -85,7 +87,7 @@ class SalesTopCustomersSection extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         if (hero != null) ...[
-          _FeaturedCustomerCard(
+          SalesFeaturedCustomerCard(
             customer: hero,
             moneyFmt: _money,
             onTap: () => _openDetails(context, hero),
@@ -93,205 +95,12 @@ class SalesTopCustomersSection extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         if (grid.isNotEmpty)
-          Builder(
-            builder: (context) {
-              final gridItems = grid.take(2).toList(growable: false);
-              return Row(
-                children: [
-                  for (var i = 0; i < gridItems.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 12),
-                    Expanded(
-                      child: _GridCustomerCard(
-                        customer: gridItems[i],
-                        moneyFmt: _money,
-                        onTap: () => _openDetails(context, gridItems[i]),
-                      ),
-                    ),
-                  ],
-                ],
-              );
-            },
+          SalesTopCustomersGrid(
+            customers: grid,
+            moneyFmt: _money,
+            onCustomerTap: (c) => _openDetails(context, c),
           ),
       ],
-    );
-  }
-}
-
-class _FeaturedCustomerCard extends StatelessWidget {
-  const _FeaturedCustomerCard({
-    required this.customer,
-    required this.moneyFmt,
-    required this.onTap,
-  });
-
-  final SalesTopCustomer customer;
-  final NumberFormat moneyFmt;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                const Color(0xFF004AC6).withValues(alpha: isDark ? 0.35 : 0.12),
-                isDark ? scheme.surfaceContainerHigh : Colors.white,
-              ],
-            ),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isDark
-                  ? scheme.outlineVariant.withValues(alpha: 0.35)
-                  : AppColors.outlineVariant.withValues(alpha: 0.7),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF004AC6).withValues(alpha: 0.08),
-                blurRadius: 14,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppColors.secondary.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.apartment_rounded,
-                  color: AppColors.secondary,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      customer.name,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: isDark ? scheme.onSurface : AppColors.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      customer.tier,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Text(
-                moneyFmt.format(customer.amount),
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.secondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _GridCustomerCard extends StatelessWidget {
-  const _GridCustomerCard({
-    required this.customer,
-    required this.moneyFmt,
-    required this.onTap,
-  });
-
-  final SalesTopCustomer customer;
-  final NumberFormat moneyFmt;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: isDark ? scheme.surfaceContainerHigh : Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isDark
-                  ? scheme.outlineVariant.withValues(alpha: 0.35)
-                  : AppColors.outlineVariant.withValues(alpha: 0.7),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.03),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                customer.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: isDark ? scheme.onSurface : AppColors.onSurface,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                moneyFmt.format(customer.amount),
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.secondary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                customer.tier,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

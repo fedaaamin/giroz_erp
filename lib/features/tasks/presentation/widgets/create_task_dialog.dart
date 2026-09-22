@@ -2,6 +2,7 @@
 import 'package:giroz_erp/core/theme/app_colors.dart';
 import 'package:giroz_erp/features/tasks/domain/entities/board_task.dart';
 import 'package:giroz_erp/features/tasks/domain/entities/task_assignees.dart';
+import 'package:giroz_erp/features/tasks/presentation/widgets/create_task_form.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -9,7 +10,7 @@ import 'package:intl/intl.dart';
 class CreateTaskDialog {
   CreateTaskDialog._();
 
-  static const _assigneePool = TaskAssignees.names;
+  static const assigneePool = TaskAssignees.names;
 
   static Future<BoardTask?> show(BuildContext context) {
     return showDialog<BoardTask>(
@@ -67,26 +68,6 @@ class _CreateTaskDialogBodyState extends State<_CreateTaskDialogBody> {
         _ => TaskBoardStatus.inProgress,
       };
 
-  InputDecoration _deco(BuildContext context, {String? hint, String? label}) {
-    final scheme = Theme.of(context).colorScheme;
-    return InputDecoration(
-      labelText: label,
-      hintText: hint,
-      filled: true,
-      fillColor: scheme.surfaceContainerLowest,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(color: scheme.outlineVariant),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: AppColors.secondary, width: 1.5),
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-    );
-  }
-
   Future<void> _pickDate({required bool start}) async {
     final initial = start ? _startDate : _dueDate;
     final date = await showDatePicker(
@@ -101,7 +82,8 @@ class _CreateTaskDialogBodyState extends State<_CreateTaskDialogBody> {
       initialTime: TimeOfDay.fromDateTime(initial),
     );
     if (time == null || !mounted) return;
-    final next = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    final next =
+        DateTime(date.year, date.month, date.day, time.hour, time.minute);
     setState(() {
       if (start) {
         _startDate = next;
@@ -137,7 +119,8 @@ class _CreateTaskDialogBodyState extends State<_CreateTaskDialogBody> {
         dueAt: _dueDate,
         priority: _priority,
         assignees: _assignees.toList(growable: false),
-        categoryPath: _pathCtrl.text.trim().isEmpty ? null : _pathCtrl.text.trim(),
+        categoryPath:
+            _pathCtrl.text.trim().isEmpty ? null : _pathCtrl.text.trim(),
       ),
     );
   }
@@ -180,196 +163,31 @@ class _CreateTaskDialogBodyState extends State<_CreateTaskDialogBody> {
             Flexible(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _FieldLabel(l10n.titleLabel),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller: _titleCtrl,
-                        decoration: _deco(
-                          context,
-                          hint: l10n.titleExampleHint,
-                        ),
-                        validator: (v) =>
-                            (v == null || v.trim().isEmpty) ? l10n.required : null,
-                      ),
-                      const SizedBox(height: 16),
-                      _FieldLabel(l10n.categoryPath),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller: _pathCtrl,
-                        decoration: _deco(
-                          context,
-                          hint: l10n.categoryPathHint,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                _FieldLabel(l10n.taskStatus),
-                                const SizedBox(height: 6),
-                                DropdownButtonFormField<String>(
-                                  isExpanded: true,
-                                  initialValue: _status,
-                                  decoration: _deco(context),
-                                  items: [
-                                    DropdownMenuItem(
-                                      value: 'TODO',
-                                      child: Text(l10n.statusTodo),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'IN PROGRESS',
-                                      child: Text(l10n.inProgress),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'PENDING',
-                                      child: Text(l10n.pending),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'DONE',
-                                      child: Text(l10n.statusDone),
-                                    ),
-                                  ],
-                                  onChanged: (v) =>
-                                      setState(() => _status = v ?? _status),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                _FieldLabel(l10n.taskPriority),
-                                const SizedBox(height: 6),
-                                DropdownButtonFormField<String>(
-                                  isExpanded: true,
-                                  initialValue: _priority,
-                                  decoration: _deco(context),
-                                  items: [
-                                    DropdownMenuItem(
-                                      value: 'Low',
-                                      child: Text(l10n.low),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'Medium',
-                                      child: Text(l10n.medium),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'High',
-                                      child: Text(l10n.high),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'Urgent',
-                                      child: Text(l10n.urgent),
-                                    ),
-                                  ],
-                                  onChanged: (v) =>
-                                      setState(() => _priority = v ?? _priority),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                _FieldLabel(l10n.startDate),
-                                const SizedBox(height: 6),
-                                InkWell(
-                                  onTap: () => _pickDate(start: true),
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: InputDecorator(
-                                    decoration: _deco(context),
-                                    child: Text(
-                                      _dtFmt.format(_startDate),
-                                      style: const TextStyle(fontSize: 13),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                _FieldLabel(l10n.dueDate),
-                                const SizedBox(height: 6),
-                                InkWell(
-                                  onTap: () => _pickDate(start: false),
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: InputDecorator(
-                                    decoration: _deco(context),
-                                    child: Text(
-                                      _dtFmt.format(_dueDate),
-                                      style: const TextStyle(fontSize: 13),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      _FieldLabel(l10n.assignedTo),
-                      const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final user in CreateTaskDialog._assigneePool)
-                            FilterChip(
-                              label: Text(TaskAssignees.label(context, user)),
-                              selected: _assignees.contains(user),
-                              onSelected: (v) {
-                                setState(() {
-                                  if (v) {
-                                    _assignees.add(user);
-                                  } else if (_assignees.length > 1) {
-                                    _assignees.remove(user);
-                                  }
-                                });
-                              },
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      _FieldLabel(l10n.timeEstimate),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller: _estimateCtrl,
-                        decoration: _deco(context, hint: l10n.emptyHint),
-                      ),
-                      const SizedBox(height: 16),
-                      _FieldLabel(l10n.descriptionLabel),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller: _descCtrl,
-                        maxLines: 4,
-                        decoration: _deco(
-                          context,
-                          hint: l10n.addDescription,
-                        ),
-                      ),
-                    ],
-                  ),
+                child: CreateTaskForm(
+                  formKey: _formKey,
+                  titleCtrl: _titleCtrl,
+                  pathCtrl: _pathCtrl,
+                  descCtrl: _descCtrl,
+                  estimateCtrl: _estimateCtrl,
+                  status: _status,
+                  priority: _priority,
+                  startLabel: _dtFmt.format(_startDate),
+                  dueLabel: _dtFmt.format(_dueDate),
+                  assignees: _assignees,
+                  assigneePool: CreateTaskDialog.assigneePool,
+                  onStatus: (v) => setState(() => _status = v),
+                  onPriority: (v) => setState(() => _priority = v),
+                  onPickStart: () => _pickDate(start: true),
+                  onPickDue: () => _pickDate(start: false),
+                  onAssignee: (user, selected) {
+                    setState(() {
+                      if (selected) {
+                        _assignees.add(user);
+                      } else if (_assignees.length > 1) {
+                        _assignees.remove(user);
+                      }
+                    });
+                  },
                 ),
               ),
             ),
@@ -412,24 +230,6 @@ class _CreateTaskDialogBodyState extends State<_CreateTaskDialogBody> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _FieldLabel extends StatelessWidget {
-  const _FieldLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w700,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     );
   }

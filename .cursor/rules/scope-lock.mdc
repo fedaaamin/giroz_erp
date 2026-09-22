@@ -1,0 +1,8 @@
+---
+alwaysApply: true
+description: Strict scope protection rule
+globs: **/*
+---
+# Strict Scope Boundary
+- Modify ONLY the exact lines or functions explicitly requested by the user.
+- Do NOT refactor surrounding code or rename unrelated components.
