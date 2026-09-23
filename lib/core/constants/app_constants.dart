@@ -13,6 +13,7 @@ abstract final class AppConstants {
   static const String prefsSessionDisplayNameKey = 'auth_display_name';
   static const String prefsSessionRoleKey = 'auth_role';
   static const String prefsSessionEmailKey = 'auth_email';
+  static const String prefsSessionCompaniesKey = 'auth_companies';
 
   static const Duration mockLatency = Duration(milliseconds: 280);
 }

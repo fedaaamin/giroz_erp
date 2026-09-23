@@ -31,7 +31,15 @@ class AuthInterceptor extends Interceptor {
     }
     options.headers.putIfAbsent('Accept', () => 'application/json');
 
-    options.headers['CompanyId'] = ApiConfig.defaultCompanyId;
+    final path = options.uri.path.toLowerCase();
+    final currentCompany = options.headers['CompanyId']?.toString() ?? '';
+    if (!path.contains('/api/auth/login') && currentCompany.isEmpty) {
+      final savedCompany = _tokenStorage.companyId;
+      options.headers['CompanyId'] =
+          savedCompany != null && savedCompany.isNotEmpty
+          ? savedCompany
+          : ApiConfig.defaultCompanyId;
+    }
     options.headers['X-Culture'] = _cultureHeader(
       _prefs?.getString(AppConstants.prefsLocaleKey),
     );

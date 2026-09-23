@@ -1,0 +1,155 @@
+---
+description: New Flutter app core — AppRouter, getIt, Dio (no Retrofit), ApiResult, light/dark theme. Not for Giroz ERP.
+alwaysApply: false
+---
+
+# New project core
+
+Use this only when building the new Flutter app. Do not reshape Giroz ERP to this layout.
+
+Package name in samples is `new_corse_project`. Swap it for the real package.
+
+## Layout
+
+```
+lib/core/di/dependency_injection.dart
+lib/core/routing/routes.dart
+lib/core/routing/app_router.dart
+lib/core/helpers/app_regex.dart
+lib/core/helpers/device_helper.dart
+lib/core/helpers/extensions.dart
+lib/core/networking/api_constants.dart
+lib/core/networking/dio_factory.dart
+lib/core/networking/api_service.dart
+lib/core/networking/api_error_handler.dart
+lib/core/networking/api_result.dart
+lib/core/theming/app_colors.dart
+lib/core/theming/app_strings.dart
+lib/core/theming/font_weight_helper.dart
+lib/core/theming/app_theme.dart
+lib/features/<feature>/data/models/
+lib/features/<feature>/data/repos/
+lib/features/<feature>/logic/cubit/
+lib/features/<feature>/ui/screens/
+```
+
+Auth splits into `features/auth/login/` and `features/auth/signup/` with that same data / logic / ui split.
+
+## Routing
+
+`Routes` holds route name constants. `AppRouter.generateRoute` switches on `settings.name`. Provide the cubit on the route with `BlocProvider` + `getIt`. Unknown routes return null.
+
+```dart
+// ignore_for_file: constant_pattern_never_matches_value_type
+
+class AppRouter {
+  Route? generateRoute(RouteSettings settings) {
+    switch (settings.name) {
+      case Routes.loginScreen:
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (context) => getIt<LoginCubit>(),
+            child: const LoginScreen(),
+          ),
+        );
+    }
+    return null;
+  }
+}
+```
+
+Navigation only through the `BuildContext` extension: `pushNamed`, `pushReplacementNamed`, `pushNamedAndRemoveUntil`, `pop`.
+
+## DI
+
+`final getIt = GetIt.instance` in `dependency_injection.dart`. `setUpGetIt()` builds one Dio from `DioFActory.getDio()`.
+
+- `ApiService`, repos: `registerLazySingleton`
+- cubits: `registerFactory`
+- cubit takes its repo from `getIt()`
+
+```dart
+final getIt = GetIt.instance;
+
+Future<void> setUpGetIt() async {
+  Dio dio = DioFActory.getDio();
+  getIt.registerLazySingleton<ApiService>(() => ApiService(dio));
+  getIt.registerLazySingleton<LoginRepo>(() => LoginRepo(getIt()));
+  getIt.registerFactory<LoginCubit>(() => LoginCubit(getIt()));
+}
+```
+
+## Helpers
+
+Keep `AppRegex` (`isEmailValid`, `isPasswordValid`, `hasLowerCase`, `hasUpperCase`, `isPhoneNumberValid`, `hasNumber`, `hasSpecialCharacter`, `hasMinLength`) and `checkDeviceIsTablet` (width > 600).
+
+## Network
+
+No Retrofit. No `api_service.g.dart`. No `@RestApi`.
+
+`DioFActory._()` singleton. `getDio()` sets connect and receive timeout to 30s and adds `PrettyDioLogger` (request header, request body, response header).
+
+`ApiService` is a normal class. It takes `Dio` and calls `dio.post` / `dio.get`. Paths live in `ApiConstants`. Request and response models use `toJson` / `fromJson`.
+
+```dart
+class ApiService {
+  ApiService(this._dio);
+
+  final Dio _dio;
+
+  Future<LoginResponse> login(LoginRequestBody body) async {
+    final response = await _dio.post(
+      ApiConstants.login,
+      data: body.toJson(),
+    );
+    return LoginResponse.fromJson(response.data as Map<String, dynamic>);
+  }
+}
+```
+
+Repos return `ApiResuilt<T>` (`api_result.dart`, freezed): `ApiResuilt.success(data)` or `ApiResuilt.failure(ErrorHandler)`. `ErrorHandler.handle` maps `DioException` to a message. Keep the class name `ApiResuilt`.
+
+## Theme
+
+`AppColors`, `AppStrings`, and `FontWeightHelper` stay the shared tokens. Add light and dark `ThemeData` in `AppTheme` and pass both into `MaterialApp`.
+
+```dart
+class AppTheme {
+  static ThemeData light = ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.light,
+    primaryColor: AppColors.myBlue,
+    scaffoldBackgroundColor: AppColors.moreLightGrey,
+    colorScheme: const ColorScheme.light(
+      primary: AppColors.myBlue,
+      surface: AppColors.moreLightGrey,
+      onSurface: AppColors.darckBlue,
+    ),
+  );
+
+  static ThemeData dark = ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.dark,
+    primaryColor: AppColors.myBlue,
+    scaffoldBackgroundColor: AppColors.darckBlue,
+    colorScheme: const ColorScheme.dark(
+      primary: AppColors.myBlue,
+      surface: AppColors.darckBlue,
+      onSurface: AppColors.moreLightGrey,
+    ),
+  );
+}
+```
+
+```dart
+MaterialApp(
+  theme: AppTheme.light,
+  darkTheme: AppTheme.dark,
+  themeMode: ThemeMode.system,
+  onGenerateRoute: AppRouter().generateRoute,
+)
+```
+
+Text styles use `FontWeightHelper` and `AppColors`. User-facing copy comes from `AppStrings`, not hardcoded widgets.
+
+Keep these names: `DioFActory`, `ApiResuilt`, `getIt`.

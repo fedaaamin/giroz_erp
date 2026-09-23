@@ -32,9 +32,7 @@ class _LoginFormState extends State<LoginForm> {
     context.read<AuthCubit>().login(
           identifier: _identifierController.text,
           password: _passwordController.text,
-          companyId: _companyIdController.text.trim().isEmpty
-              ? 'GIROZ'
-              : _companyIdController.text,
+          companyId: _companyIdController.text.trim(),
           rememberMe: _rememberMe,
         );
   }

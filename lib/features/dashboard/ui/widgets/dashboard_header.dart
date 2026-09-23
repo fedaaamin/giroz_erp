@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/features/auth/domain/entities/company_option.dart';
+import 'package:giroz_erp/features/auth/logic/cubit/auth_cubit.dart';
+import 'package:giroz_erp/features/auth/logic/cubit/auth_state.dart';
+import 'package:giroz_erp/features/dashboard/ui/widgets/dashboard_companies_dialog.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 
@@ -15,6 +20,28 @@ class DashboardHeader extends StatelessWidget {
   final VoidCallback onSettings;
   final VoidCallback onNotifications;
   final VoidCallback onAvatar;
+
+  Future<void> _openCompanies(BuildContext context) async {
+    final cubit = context.read<AuthCubit>();
+    final auth = cubit.state;
+    final companies = auth is AuthSuccess
+        ? auth.companies
+        : const <CompanyOption>[];
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return DashboardCompaniesDialog(
+          companies: companies,
+          onSelected: (company) async {
+            await cubit.selectCompany(company);
+            if (dialogContext.mounted) {
+              Navigator.of(dialogContext).pop();
+            }
+          },
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +98,11 @@ class DashboardHeader extends StatelessWidget {
               ),
             ],
           ),
+        ),
+        IconButton(
+          tooltip: 'Companies',
+          onPressed: () => _openCompanies(context),
+          icon: const Icon(Icons.business_outlined),
         ),
         IconButton(
           tooltip: l10n.settings,

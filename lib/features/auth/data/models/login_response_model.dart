@@ -1,5 +1,6 @@
 import 'package:giroz_erp/core/networking/json_fields.dart';
 import 'package:giroz_erp/features/auth/data/models/user_role.dart';
+import 'package:giroz_erp/features/auth/domain/entities/company_option.dart';
 
 /// Maps API `LoginResponse.Data`.
 class LoginResponseModel {
@@ -12,6 +13,8 @@ class LoginResponseModel {
     required this.email,
     required this.roles,
     this.primaryCompanyId = '',
+    this.claims = const [],
+    this.companies = const [],
   });
 
   final String token;
@@ -22,6 +25,8 @@ class LoginResponseModel {
   final String email;
   final List<String> roles;
   final String primaryCompanyId;
+  final List<String> claims;
+  final List<CompanyOption> companies;
 
   UserRole get primaryRole => UserRole.fromApiRoles(roles);
 
@@ -35,6 +40,11 @@ class LoginResponseModel {
       email: jsonText(jsonAt(json, 'Email')),
       roles: _rolesOf(jsonAt(json, 'Roles')),
       primaryCompanyId: jsonText(jsonAt(json, 'PrimaryCompanyId')),
+      claims: _rolesOf(jsonAt(json, 'Claims')),
+      companies: [
+        for (final item in jsonMaps(jsonAt(json, 'Companies')))
+          CompanyOption.fromJson(item),
+      ],
     );
   }
 

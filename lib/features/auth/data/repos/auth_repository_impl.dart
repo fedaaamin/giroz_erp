@@ -7,6 +7,8 @@ import 'package:giroz_erp/features/auth/data/models/auth_params.dart';
 import 'package:giroz_erp/features/auth/data/models/user.dart';
 import 'package:giroz_erp/features/auth/data/models/auth_failure.dart';
 import 'package:giroz_erp/features/auth/data/repos/auth_repository.dart';
+import 'package:giroz_erp/features/auth/domain/entities/auth_session.dart';
+import 'package:giroz_erp/features/auth/domain/entities/company_option.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl({
@@ -22,7 +24,7 @@ class AuthRepositoryImpl implements AuthRepository {
   final TokenStorage _tokenStorage;
 
   @override
-  Future<User> login(AuthParams params) async {
+  Future<AuthSession> login(AuthParams params) async {
     final identifier = params.identifier.trim();
     final password = params.password.trim();
     if (identifier.isEmpty || password.isEmpty) {
@@ -35,8 +37,6 @@ class AuthRepositoryImpl implements AuthRepository {
     } on AuthFailureException catch (e) {
       if (!ApiConfig.useMockAuthFallback) rethrow;
 
-      // Demo manager/employee: API rejects → use local mock.
-      // Real wrong password: mock also fails → keep original error.
       final canFallback =
           e.code == AuthFailureCode.network ||
           e.code == AuthFailureCode.invalidCredentials ||
@@ -51,11 +51,11 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
-  Future<User> _persistRemoteLogin(
+  Future<AuthSession> _persistRemoteLogin(
     LoginResponseModel login,
     AuthParams params,
   ) async {
-    final companyId = ApiConfig.defaultCompanyId;
+    final companyId = _defaultCompanyId(login, params.companyId);
 
     await _tokenStorage.save(
       accessToken: login.token,
@@ -80,14 +80,33 @@ class AuthRepositoryImpl implements AuthRepository {
 
     if (params.rememberMe) {
       await _local.saveSession(user);
+      await _local.saveCompanies(login.companies);
     } else {
       await _local.clearSession();
     }
 
-    return user;
+    return AuthSession(
+      user: user,
+      companyId: companyId,
+      companies: login.companies,
+    );
   }
 
-  Future<User> _loginMock(AuthParams params) async {
+  String _defaultCompanyId(LoginResponseModel login, String formCompanyId) {
+    if (login.primaryCompanyId.trim().isNotEmpty) {
+      return login.primaryCompanyId.trim();
+    }
+    for (final CompanyOption company in login.companies) {
+      if (company.selected && company.value.trim().isNotEmpty) {
+        return company.value.trim();
+      }
+    }
+    final typed = formCompanyId.trim();
+    if (typed.isNotEmpty) return typed;
+    return ApiConfig.defaultCompanyId;
+  }
+
+  Future<AuthSession> _loginMock(AuthParams params) async {
     final user = await _local.login(params);
     await _tokenStorage.save(
       accessToken: 'mock-token-${user.id}',
@@ -95,30 +114,51 @@ class AuthRepositoryImpl implements AuthRepository {
       companyId: user.companyId,
       persist: params.rememberMe,
     );
-    return user;
+    if (params.rememberMe) {
+      await _local.saveCompanies(const []);
+    }
+    return AuthSession(
+      user: user,
+      companyId: user.companyId,
+      companies: const [],
+    );
   }
 
   @override
-  Future<User?> restoreSession() async {
+  Future<AuthSession?> restoreSession() async {
     await _tokenStorage.load();
     final user = await _local.restoreSession();
     if (user == null) {
       await _tokenStorage.clear();
       return null;
     }
-    if (!_tokenStorage.hasToken) {
+    if (!_tokenStorage.hasToken || _tokenStorage.isExpired) {
+      await _tokenStorage.clear();
       await _local.clearSession();
       return null;
     }
-    if ((_tokenStorage.companyId ?? '').isEmpty && user.companyId.isNotEmpty) {
-      await _tokenStorage.setCompanyId(user.companyId, persist: true);
-    }
-    return user;
+    final savedCompany = (_tokenStorage.companyId ?? user.companyId).trim();
+    return AuthSession(
+      user: user,
+      companyId: savedCompany.isEmpty ? user.companyId : savedCompany,
+      companies: _local.readCompanies(),
+    );
+  }
+
+  @override
+  Future<void> selectCompany(
+    String companyId,
+    List<CompanyOption> companies,
+  ) async {
+    final remember = _local.rememberMe;
+    await _tokenStorage.setCompanyId(companyId, persist: remember);
+    if (!remember) return;
+    await _local.updateSessionCompanyId(companyId);
+    await _local.saveCompanies(companies);
   }
 
   @override
   Future<void> logout() async {
-    // Token already cleared on 401 — skip useless remote call.
     if (_tokenStorage.hasToken) {
       await _remote.logout();
     }

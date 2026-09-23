@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:giroz_erp/core/constants/app_constants.dart';
 import 'package:giroz_erp/features/auth/data/models/user.dart';
+import 'package:giroz_erp/features/auth/domain/entities/company_option.dart';
 import 'package:giroz_erp/features/auth/data/models/auth_params.dart';
 import 'package:giroz_erp/features/auth/data/models/user_role.dart';
 import 'package:giroz_erp/features/auth/data/models/auth_failure.dart';
@@ -147,6 +150,37 @@ class AuthLocalDataSource {
     await _prefs.remove(AppConstants.prefsSessionDisplayNameKey);
     await _prefs.remove(AppConstants.prefsSessionRoleKey);
     await _prefs.remove(AppConstants.prefsSessionEmailKey);
+    await _prefs.remove(AppConstants.prefsSessionCompaniesKey);
+  }
+
+  bool get rememberMe =>
+      _prefs.getBool(AppConstants.prefsRememberMeKey) ?? false;
+
+  Future<void> updateSessionCompanyId(String companyId) async {
+    await _prefs.setString(AppConstants.prefsSessionCompanyIdKey, companyId);
+  }
+
+  Future<void> saveCompanies(List<CompanyOption> companies) async {
+    await _prefs.setString(
+      AppConstants.prefsSessionCompaniesKey,
+      jsonEncode(companies.map((company) => company.toJson()).toList()),
+    );
+  }
+
+  List<CompanyOption> readCompanies() {
+    final raw = _prefs.getString(AppConstants.prefsSessionCompaniesKey);
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const [];
+      return [
+        for (final item in decoded)
+          if (item is Map)
+            CompanyOption.fromJson(Map<String, dynamic>.from(item)),
+      ];
+    } on FormatException {
+      return const [];
+    }
   }
 
   Future<void> saveSession(User user) async {

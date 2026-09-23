@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:giroz_erp/features/auth/data/models/user.dart';
 import 'package:giroz_erp/features/auth/data/models/auth_failure.dart';
+import 'package:giroz_erp/features/auth/domain/entities/company_option.dart';
 
 sealed class AuthState extends Equatable {
   const AuthState();
@@ -23,12 +24,18 @@ final class AuthLoading extends AuthState {
 }
 
 final class AuthSuccess extends AuthState {
-  const AuthSuccess(this.user);
+  const AuthSuccess(
+    this.user, {
+    required this.companyId,
+    this.companies = const [],
+  });
 
   final User user;
+  final String companyId;
+  final List<CompanyOption> companies;
 
   @override
-  List<Object?> get props => [user];
+  List<Object?> get props => [user, companyId, companies];
 }
 
 final class AuthFailure extends AuthState {

@@ -25,6 +25,13 @@ class TokenStorage {
   String? get companyId => _companyId;
   bool get hasToken => (_accessToken ?? '').isNotEmpty;
 
+  /// Missing expiry stays valid so demo sessions without `ExpiresAt` still restore.
+  bool get isExpired {
+    final at = _expiresAt;
+    if (at == null) return false;
+    return DateTime.now().isAfter(at);
+  }
+
   Future<void> load() async {
     _accessToken = await _storage.read(key: _accessKey);
     _refreshToken = await _storage.read(key: _refreshKey);

@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:giroz_erp/core/constants/api_config.dart';
 import 'package:giroz_erp/core/networking/api_client.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
@@ -18,6 +19,7 @@ class AuthRemoteDataSource {
       throw const AuthFailureException(AuthFailureCode.emptyFields);
     }
 
+    final companyId = params.companyId.trim();
     try {
       final response = await _client.post<Map<String, dynamic>>(
         ApiConfig.login,
@@ -29,6 +31,11 @@ class AuthRemoteDataSource {
           if (params.deviceToken != null && params.deviceToken!.isNotEmpty)
             'DeviceToken': params.deviceToken,
         },
+        options: Options(
+          headers: {
+            if (companyId.isNotEmpty) 'CompanyId': companyId,
+          },
+        ),
       );
 
       return _loginFromBody(

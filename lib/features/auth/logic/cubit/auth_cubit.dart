@@ -1,7 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/features/auth/data/models/auth_params.dart';
 import 'package:giroz_erp/features/auth/data/models/auth_failure.dart';
+import 'package:giroz_erp/features/auth/data/models/user.dart';
 import 'package:giroz_erp/features/auth/data/repos/auth_repository.dart';
+import 'package:giroz_erp/features/auth/domain/entities/company_option.dart';
 import 'package:giroz_erp/features/auth/logic/cubit/auth_state.dart';
 import 'package:giroz_erp/features/profile/data/datasources/local_datasource.dart';
 
@@ -27,11 +29,17 @@ class AuthCubit extends Cubit<AuthState> {
     _restoring = true;
     _safeEmit(const AuthRestoring());
     try {
-      final user = await _repository.restoreSession();
+      final session = await _repository.restoreSession();
       if (isClosed) return;
-      if (user != null) {
-        _profileLocal.syncFromAuth(user);
-        _safeEmit(AuthSuccess(user));
+      if (session != null) {
+        _profileLocal.syncFromAuth(session.user);
+        _safeEmit(
+          AuthSuccess(
+            session.user,
+            companyId: session.companyId,
+            companies: session.companies,
+          ),
+        );
       } else {
         _safeEmit(const AuthInitial());
       }
@@ -50,7 +58,7 @@ class AuthCubit extends Cubit<AuthState> {
   }) async {
     _safeEmit(const AuthLoading());
     try {
-      final user = await _repository.login(
+      final session = await _repository.login(
         AuthParams(
           identifier: identifier,
           password: password,
@@ -58,13 +66,53 @@ class AuthCubit extends Cubit<AuthState> {
           rememberMe: rememberMe,
         ),
       );
-      _profileLocal.syncFromAuth(user);
-      _safeEmit(AuthSuccess(user));
+      _profileLocal.syncFromAuth(session.user);
+      _safeEmit(
+        AuthSuccess(
+          session.user,
+          companyId: session.companyId,
+          companies: session.companies,
+        ),
+      );
     } on AuthFailureException catch (error) {
       _safeEmit(AuthFailure(error.code));
     } catch (_) {
       _safeEmit(const AuthFailure(AuthFailureCode.unknown));
     }
+  }
+
+  Future<void> selectCompany(CompanyOption company) async {
+    final current = state;
+    if (current is! AuthSuccess) return;
+    final id = company.value.trim();
+    if (id.isEmpty) return;
+
+    final companies = [
+      for (final item in current.companies)
+        CompanyOption(
+          value: item.value,
+          text: item.text,
+          selected: item.value == id,
+        ),
+    ];
+    await _repository.selectCompany(id, companies);
+    if (isClosed) return;
+
+    final previous = current.user;
+    _safeEmit(
+      AuthSuccess(
+        User(
+          id: previous.id,
+          identifier: previous.identifier,
+          companyId: id,
+          displayName: previous.displayName,
+          role: previous.role,
+          email: previous.email,
+        ),
+        companyId: id,
+        companies: companies,
+      ),
+    );
   }
 
   Future<void> logout() async {
