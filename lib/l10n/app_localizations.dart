@@ -1421,7 +1421,7 @@ abstract class AppLocalizations {
   /// No description provided for @crmKpiRate.
   ///
   /// In en, this message translates to:
-  /// **'Rate'**
+  /// **'Close Rate'**
   String get crmKpiRate;
 
   /// No description provided for @crmTrendStable.
@@ -1442,30 +1442,6 @@ abstract class AppLocalizations {
   /// **'Success Rate'**
   String get crmSuccessRate;
 
-  /// No description provided for @crmStageClosedWin.
-  ///
-  /// In en, this message translates to:
-  /// **'Closed Win'**
-  String get crmStageClosedWin;
-
-  /// No description provided for @crmStageNegotiation.
-  ///
-  /// In en, this message translates to:
-  /// **'Negotiation'**
-  String get crmStageNegotiation;
-
-  /// No description provided for @crmStageLead.
-  ///
-  /// In en, this message translates to:
-  /// **'Lead'**
-  String get crmStageLead;
-
-  /// No description provided for @crmStageQualify.
-  ///
-  /// In en, this message translates to:
-  /// **'Qualify'**
-  String get crmStageQualify;
-
   /// No description provided for @crmCampaignPerformance.
   ///
   /// In en, this message translates to:
@@ -1477,24 +1453,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Channel reach breakdown'**
   String get crmCampaignBreakdown;
-
-  /// No description provided for @crmCampaignInstagram.
-  ///
-  /// In en, this message translates to:
-  /// **'Instagram Ads'**
-  String get crmCampaignInstagram;
-
-  /// No description provided for @crmCampaignFacebook.
-  ///
-  /// In en, this message translates to:
-  /// **'Facebook Reach'**
-  String get crmCampaignFacebook;
-
-  /// No description provided for @crmCampaignOutbound.
-  ///
-  /// In en, this message translates to:
-  /// **'Outbound Calls'**
-  String get crmCampaignOutbound;
 
   /// No description provided for @crmRevenueWinRatio.
   ///
@@ -1808,24 +1766,6 @@ abstract class AppLocalizations {
   /// **'Campaign Channel'**
   String get crmCampaignChannel;
 
-  /// No description provided for @crmChannelInsta.
-  ///
-  /// In en, this message translates to:
-  /// **'Insta'**
-  String get crmChannelInsta;
-
-  /// No description provided for @crmChannelCalls.
-  ///
-  /// In en, this message translates to:
-  /// **'Calls'**
-  String get crmChannelCalls;
-
-  /// No description provided for @crmChannelLinkedIn.
-  ///
-  /// In en, this message translates to:
-  /// **'LinkedIn'**
-  String get crmChannelLinkedIn;
-
   /// No description provided for @crmFromDate.
   ///
   /// In en, this message translates to:
@@ -2018,30 +1958,6 @@ abstract class AppLocalizations {
   /// **'Enter a valid email'**
   String get crmInvalidEmail;
 
-  /// No description provided for @crmStatusNew.
-  ///
-  /// In en, this message translates to:
-  /// **'New'**
-  String get crmStatusNew;
-
-  /// No description provided for @crmStatusContacted.
-  ///
-  /// In en, this message translates to:
-  /// **'Contacted'**
-  String get crmStatusContacted;
-
-  /// No description provided for @crmStatusQualified.
-  ///
-  /// In en, this message translates to:
-  /// **'Qualified'**
-  String get crmStatusQualified;
-
-  /// No description provided for @crmStatusProposal.
-  ///
-  /// In en, this message translates to:
-  /// **'Proposal'**
-  String get crmStatusProposal;
-
   /// No description provided for @crmLeadCreated.
   ///
   /// In en, this message translates to:
@@ -2120,12 +2036,6 @@ abstract class AppLocalizations {
   /// **'Business Address'**
   String get crmBusinessAddress;
 
-  /// No description provided for @crmDefaultAddress.
-  ///
-  /// In en, this message translates to:
-  /// **'128 Smart Village, Giza, Egypt'**
-  String get crmDefaultAddress;
-
   /// No description provided for @crmProductInterest.
   ///
   /// In en, this message translates to:
@@ -2138,35 +2048,17 @@ abstract class AppLocalizations {
   /// **'Primary Category'**
   String get crmPrimaryCategory;
 
-  /// No description provided for @crmEnterpriseErp.
-  ///
-  /// In en, this message translates to:
-  /// **'Enterprise ERP'**
-  String get crmEnterpriseErp;
-
   /// No description provided for @crmEstimatedUsers.
   ///
   /// In en, this message translates to:
   /// **'Estimated Users'**
   String get crmEstimatedUsers;
 
-  /// No description provided for @crmDefaultSeats.
-  ///
-  /// In en, this message translates to:
-  /// **'150 - 200 Seats'**
-  String get crmDefaultSeats;
-
   /// No description provided for @crmDecisionStage.
   ///
   /// In en, this message translates to:
   /// **'Decision Stage'**
   String get crmDecisionStage;
-
-  /// No description provided for @crmDecisionReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Ready'**
-  String get crmDecisionReady;
 
   /// No description provided for @crmPrivateNotes.
   ///
@@ -2347,48 +2239,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} leads total'**
   String crmLeadsTotalCount(int count);
-
-  /// No description provided for @crmTimelineFollowUp.
-  ///
-  /// In en, this message translates to:
-  /// **'Follow-up Call Made'**
-  String get crmTimelineFollowUp;
-
-  /// No description provided for @crmTimelineFollowUpBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Discussed the implementation roadmap and adjusted user seat counts in the proposal.'**
-  String get crmTimelineFollowUpBody;
-
-  /// No description provided for @crmTimelineTwoHoursAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'2h ago'**
-  String get crmTimelineTwoHoursAgo;
-
-  /// No description provided for @crmTimelineQuotationRevised.
-  ///
-  /// In en, this message translates to:
-  /// **'Quotation Revised'**
-  String get crmTimelineQuotationRevised;
-
-  /// No description provided for @crmTimelineQuotationRevisedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Version 2.0 generated with updated pricing for cloud storage tier.'**
-  String get crmTimelineQuotationRevisedBody;
-
-  /// No description provided for @crmTimelineYesterday.
-  ///
-  /// In en, this message translates to:
-  /// **'Yesterday'**
-  String get crmTimelineYesterday;
-
-  /// No description provided for @crmFileSampleDate.
-  ///
-  /// In en, this message translates to:
-  /// **'OCT 25'**
-  String get crmFileSampleDate;
 
   /// No description provided for @crmAddFile.
   ///

@@ -1,6 +1,7 @@
-import 'package:giroz_erp/features/auth/domain/entities/user_role.dart';
+import 'package:giroz_erp/core/networking/json_fields.dart';
+import 'package:giroz_erp/features/auth/data/models/user_role.dart';
 
-/// Maps API `LoginResponse.Data` payload.
+/// Maps API `LoginResponse.Data`.
 class LoginResponseModel {
   const LoginResponseModel({
     required this.token,
@@ -10,6 +11,7 @@ class LoginResponseModel {
     required this.name,
     required this.email,
     required this.roles,
+    this.primaryCompanyId = '',
   });
 
   final String token;
@@ -19,31 +21,28 @@ class LoginResponseModel {
   final String name;
   final String email;
   final List<String> roles;
+  final String primaryCompanyId;
 
   UserRole get primaryRole => UserRole.fromApiRoles(roles);
 
   factory LoginResponseModel.fromJson(Map<String, dynamic> json) {
-    final rolesRaw = json['Roles'] ?? json['roles'];
-    final roles = <String>[];
-    if (rolesRaw is List) {
-      for (final r in rolesRaw) {
-        if (r == null) continue;
-        roles.add(r.toString());
-      }
-    }
-
-    final expiresRaw = json['ExpiresAt'] ?? json['expiresAt'];
     return LoginResponseModel(
-      token: (json['Token'] ?? json['token'] ?? '').toString(),
-      refreshToken:
-          (json['RefreshToken'] ?? json['refreshToken'] ?? '').toString(),
-      expiresAt: expiresRaw == null
-          ? null
-          : DateTime.tryParse(expiresRaw.toString()),
-      employeeId: (json['EmployeeId'] ?? json['employeeId'] ?? '').toString(),
-      name: (json['Name'] ?? json['name'] ?? '').toString(),
-      email: (json['Email'] ?? json['email'] ?? '').toString(),
-      roles: roles,
+      token: jsonText(jsonAt(json, 'Token')),
+      refreshToken: jsonText(jsonAt(json, 'RefreshToken')),
+      expiresAt: jsonDate(jsonAt(json, 'ExpiresAt')),
+      employeeId: jsonText(jsonAt(json, 'EmployeeId')),
+      name: jsonText(jsonAt(json, 'Name')),
+      email: jsonText(jsonAt(json, 'Email')),
+      roles: _rolesOf(jsonAt(json, 'Roles')),
+      primaryCompanyId: jsonText(jsonAt(json, 'PrimaryCompanyId')),
     );
+  }
+
+  static List<String> _rolesOf(Object? raw) {
+    if (raw is! List) return const [];
+    return [
+      for (final item in raw)
+        if (item != null) item.toString(),
+    ];
   }
 }

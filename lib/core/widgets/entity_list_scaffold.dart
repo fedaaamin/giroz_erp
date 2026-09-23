@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/core/theme/app_colors.dart';
+import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 import 'app_scaffold_background.dart';

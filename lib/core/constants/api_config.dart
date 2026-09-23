@@ -1,6 +1,8 @@
 /// HR Mobile API configuration — update paths here when backend changes.
 abstract final class ApiConfig {
   static const String baseUrl = 'https://hrapi.girozerp.com/';
+  static const String defaultCompanyId =
+      'f37c79b7-f634-40b1-ad4e-8f199806830c';
 
   /// When true, fall back to local mock accounts if remote login fails
   /// (network **or** invalid credentials that match a demo account).
@@ -44,4 +46,22 @@ abstract final class ApiConfig {
   static const String kpiScores = '/api/kpi-scores';
   static String kpiScoreById(String id) => '/api/kpi-scores/$id';
   static String kpiScoreFeedback(String id) => '/api/kpi-scores/$id/feedback';
+
+  // CRM
+  static const String leadDashboardAll = '/api/lead-dashboard/all';
+  static const String leads = '/api/leads';
+  static const String leadsCards = '/api/leads/cards';
+  static const String leadsLookupForForm = '/api/leads/LookupForForm';
+  static const String leadsLookupForForm2 = '/api/leads/LookupForForm2';
+  static const String leadsDeleted = '/api/leads/deleted';
+  static const String leadsDeletedReasons =
+      '/api/leads/LookUpBindingForApiDeletedReasons';
+  static const String leadsHistory = '/api/leads/history';
+
+  static String leadById(String id) => '/api/leads/$id';
+  static String leadStatus(String id) => '/api/leads/status/$id';
+  static String leadComments(String historyLineId) =>
+      '/api/leads/comments/$historyLineId';
+  static String leadHistoryComment(String historyId) =>
+      '/api/leads/history/comments/$historyId';
 }

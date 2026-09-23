@@ -1,16 +1,16 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:giroz_erp/core/constants/app_assets.dart';
-import 'package:giroz_erp/features/settings/presentation/cubits/app_settings_cubit.dart';
-import 'package:giroz_erp/features/settings/presentation/cubits/app_settings_state.dart';
-import 'package:giroz_erp/core/theme/app_colors.dart';
-import 'package:giroz_erp/core/theme/app_theme.dart';
-import 'package:giroz_erp/features/auth/presentation/cubits/auth_cubit.dart';
-import 'package:giroz_erp/features/auth/presentation/cubits/auth_state.dart';
-import 'package:giroz_erp/features/auth/presentation/pages/login_page.dart';
-import 'package:giroz_erp/features/home/presentation/pages/home_shell_page.dart';
-import 'package:giroz_erp/features/settings/presentation/cubits/preferences_cubit.dart';
+import 'package:giroz_erp/features/settings/logic/cubit/app_settings_cubit.dart';
+import 'package:giroz_erp/features/settings/logic/cubit/app_settings_state.dart';
+import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/core/themes/app_theme.dart';
+import 'package:giroz_erp/features/auth/logic/cubit/auth_cubit.dart';
+import 'package:giroz_erp/features/auth/logic/cubit/auth_state.dart';
+import 'package:giroz_erp/features/auth/ui/screens/login_page.dart';
+import 'package:giroz_erp/features/home/ui/screens/home_shell_page.dart';
+import 'package:giroz_erp/features/settings/logic/cubit/preferences_cubit.dart';
 import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 

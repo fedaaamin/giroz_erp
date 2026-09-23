@@ -687,7 +687,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get crmKpiPipeline => 'خط الأنابيب';
 
   @override
-  String get crmKpiRate => 'المعدل';
+  String get crmKpiRate => 'معدل الإغلاق';
 
   @override
   String get crmTrendStable => 'مستقر';
@@ -699,31 +699,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get crmSuccessRate => 'معدل النجاح';
 
   @override
-  String get crmStageClosedWin => 'إغلاق رابح';
-
-  @override
-  String get crmStageNegotiation => 'تفاوض';
-
-  @override
-  String get crmStageLead => 'عميل محتمل';
-
-  @override
-  String get crmStageQualify => 'تأهيل';
-
-  @override
   String get crmCampaignPerformance => 'أداء الحملات';
 
   @override
   String get crmCampaignBreakdown => 'تفصيل وصول القنوات';
-
-  @override
-  String get crmCampaignInstagram => 'إعلانات إنستغرام';
-
-  @override
-  String get crmCampaignFacebook => 'وصول فيسبوك';
-
-  @override
-  String get crmCampaignOutbound => 'مكالمات صادرة';
 
   @override
   String get crmRevenueWinRatio => 'نسبة ربح الإيرادات';
@@ -897,15 +876,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get crmCampaignChannel => 'قناة الحملة';
 
   @override
-  String get crmChannelInsta => 'إنستغرام';
-
-  @override
-  String get crmChannelCalls => 'مكالمات';
-
-  @override
-  String get crmChannelLinkedIn => 'لينكدإن';
-
-  @override
   String get crmFromDate => 'من';
 
   @override
@@ -1003,18 +973,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get crmInvalidEmail => 'أدخل بريداً إلكترونياً صالحاً';
 
   @override
-  String get crmStatusNew => 'جديد';
-
-  @override
-  String get crmStatusContacted => 'تم التواصل';
-
-  @override
-  String get crmStatusQualified => 'مؤهل';
-
-  @override
-  String get crmStatusProposal => 'عرض';
-
-  @override
   String get crmLeadCreated => 'تم حفظ العميل المحتمل';
 
   @override
@@ -1054,28 +1012,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get crmBusinessAddress => 'عنوان العمل';
 
   @override
-  String get crmDefaultAddress => '128 القرية الذكية، الجيزة، مصر';
-
-  @override
   String get crmProductInterest => 'اهتمام المنتج';
 
   @override
   String get crmPrimaryCategory => 'الفئة الرئيسية';
 
   @override
-  String get crmEnterpriseErp => 'ERP للمؤسسات';
-
-  @override
   String get crmEstimatedUsers => 'المستخدمون التقديري';
 
   @override
-  String get crmDefaultSeats => '150 - 200 مقعد';
-
-  @override
   String get crmDecisionStage => 'مرحلة القرار';
-
-  @override
-  String get crmDecisionReady => 'جاهز';
 
   @override
   String get crmPrivateNotes => 'ملاحظات خاصة';
@@ -1179,29 +1125,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String crmLeadsTotalCount(int count) {
     return '$count ليد إجمالي';
   }
-
-  @override
-  String get crmTimelineFollowUp => 'تم إجراء مكالمة متابعة';
-
-  @override
-  String get crmTimelineFollowUpBody =>
-      'تمت مناقشة خارطة طريق التنفيذ وتعديل عدد المقاعد في العرض.';
-
-  @override
-  String get crmTimelineTwoHoursAgo => 'منذ ساعتين';
-
-  @override
-  String get crmTimelineQuotationRevised => 'تم تعديل عرض السعر';
-
-  @override
-  String get crmTimelineQuotationRevisedBody =>
-      'تم إنشاء الإصدار 2.0 بأسعار محدثة لطبقة التخزين السحابي.';
-
-  @override
-  String get crmTimelineYesterday => 'أمس';
-
-  @override
-  String get crmFileSampleDate => 'OCT 25';
 
   @override
   String get crmAddFile => 'إضافة ملف';

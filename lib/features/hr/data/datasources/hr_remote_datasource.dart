@@ -1,15 +1,16 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:giroz_erp/core/constants/api_config.dart';
-import 'package:giroz_erp/core/network/api_client.dart';
-import 'package:giroz_erp/core/network/api_exception.dart';
-import 'package:giroz_erp/core/network/api_response.dart';
+import 'package:giroz_erp/core/networking/api_client.dart';
+import 'package:giroz_erp/core/networking/api_envelope.dart';
+import 'package:giroz_erp/core/networking/api_exception.dart';
+import 'package:giroz_erp/core/networking/api_response.dart';
 import 'package:giroz_erp/features/hr/data/models/attendance_models.dart';
 import 'package:giroz_erp/features/hr/data/models/dashboard_summary_model.dart';
 import 'package:giroz_erp/features/hr/data/models/payslip_models.dart';
 import 'package:giroz_erp/features/hr/data/models/request_models.dart';
 import 'package:giroz_erp/features/hr/data/models/request_type_models.dart';
-import 'package:giroz_erp/features/kpi/domain/entities/kpi_score_models.dart';
+import 'package:giroz_erp/features/kpi/data/models/kpi_score_models.dart';
 
 class HrRemoteDataSource {
   HrRemoteDataSource(this._client);
@@ -375,15 +376,7 @@ class HrRemoteDataSource {
   }) {
     if (body == null) return empty;
 
-    // Support both flat envelope and Task-like `{ Result: { Success, ... } }`.
-    final envelope = () {
-      final result = body['Result'] ?? body['result'];
-      if (result is Map && body['Success'] == null && body['success'] == null) {
-        return Map<String, dynamic>.from(result);
-      }
-      return body;
-    }();
-
+    final envelope = ApiEnvelope.unwrapNestedResult(body);
     final parsed = ApiResponse.fromJson(envelope, (raw) {
       if (raw == null) return null;
       if (raw is! Map) return null;

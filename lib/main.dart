@@ -1,6 +1,6 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:giroz_erp/app.dart';
-import 'package:giroz_erp/features/auth/presentation/cubits/auth_cubit.dart';
+import 'package:giroz_erp/features/auth/logic/cubit/auth_cubit.dart';
 import 'package:giroz_erp/core/di/injection_container.dart';
 
 Future<void> main() async {

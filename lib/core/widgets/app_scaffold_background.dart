@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../themes/app_colors.dart';
 
 
 /// Soft gradient atmosphere for modern screens.

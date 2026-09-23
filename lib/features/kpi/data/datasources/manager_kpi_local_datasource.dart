@@ -1,4 +1,4 @@
-import 'package:giroz_erp/features/kpi/domain/entities/manager_kpi.dart';
+import 'package:giroz_erp/features/kpi/data/models/manager_kpi.dart';
 
 class ManagerKpiLocalDataSource {
   ManagerKpiLocalDataSource() {

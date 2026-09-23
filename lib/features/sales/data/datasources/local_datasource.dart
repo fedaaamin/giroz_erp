@@ -1,9 +1,9 @@
 import 'package:giroz_erp/core/constants/app_constants.dart';
-import 'package:giroz_erp/features/sales/domain/entities/delivery.dart';
-import 'package:giroz_erp/features/sales/domain/entities/quotation.dart';
-import 'package:giroz_erp/features/sales/domain/entities/dashboard/sales_dashboard.dart';
-import 'package:giroz_erp/features/sales/domain/entities/sales_order.dart';
-import 'package:giroz_erp/features/sales/domain/entities/sales_return.dart';
+import 'package:giroz_erp/features/sales/data/models/delivery.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation.dart';
+import 'package:giroz_erp/features/sales/data/models/dashboard/sales_dashboard.dart';
+import 'package:giroz_erp/features/sales/data/models/sales_order.dart';
+import 'package:giroz_erp/features/sales/data/models/sales_return.dart';
 
 class SalesLocalDataSource {
   SalesLocalDataSource() {

@@ -1,8 +1,8 @@
 import 'package:giroz_erp/core/constants/app_constants.dart';
-import 'package:giroz_erp/features/hr/domain/entities/attendance.dart';
-import 'package:giroz_erp/features/hr/domain/entities/employee.dart';
-import 'package:giroz_erp/features/hr/domain/entities/leave_request.dart';
-import 'package:giroz_erp/features/hr/domain/entities/payroll.dart';
+import 'package:giroz_erp/features/hr/data/models/attendance.dart';
+import 'package:giroz_erp/features/hr/data/models/employee.dart';
+import 'package:giroz_erp/features/hr/data/models/leave_request.dart';
+import 'package:giroz_erp/features/hr/data/models/payroll.dart';
 
 class HrLocalDataSource {
   HrLocalDataSource() {

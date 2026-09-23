@@ -688,7 +688,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get crmKpiPipeline => 'Pipeline';
 
   @override
-  String get crmKpiRate => 'Rate';
+  String get crmKpiRate => 'Close Rate';
 
   @override
   String get crmTrendStable => 'stable';
@@ -700,31 +700,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get crmSuccessRate => 'Success Rate';
 
   @override
-  String get crmStageClosedWin => 'Closed Win';
-
-  @override
-  String get crmStageNegotiation => 'Negotiation';
-
-  @override
-  String get crmStageLead => 'Lead';
-
-  @override
-  String get crmStageQualify => 'Qualify';
-
-  @override
   String get crmCampaignPerformance => 'Campaign Performance';
 
   @override
   String get crmCampaignBreakdown => 'Channel reach breakdown';
-
-  @override
-  String get crmCampaignInstagram => 'Instagram Ads';
-
-  @override
-  String get crmCampaignFacebook => 'Facebook Reach';
-
-  @override
-  String get crmCampaignOutbound => 'Outbound Calls';
 
   @override
   String get crmRevenueWinRatio => 'Revenue Win Ratio';
@@ -898,15 +877,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get crmCampaignChannel => 'Campaign Channel';
 
   @override
-  String get crmChannelInsta => 'Insta';
-
-  @override
-  String get crmChannelCalls => 'Calls';
-
-  @override
-  String get crmChannelLinkedIn => 'LinkedIn';
-
-  @override
   String get crmFromDate => 'From';
 
   @override
@@ -1004,18 +974,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get crmInvalidEmail => 'Enter a valid email';
 
   @override
-  String get crmStatusNew => 'New';
-
-  @override
-  String get crmStatusContacted => 'Contacted';
-
-  @override
-  String get crmStatusQualified => 'Qualified';
-
-  @override
-  String get crmStatusProposal => 'Proposal';
-
-  @override
   String get crmLeadCreated => 'Lead saved';
 
   @override
@@ -1055,28 +1013,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get crmBusinessAddress => 'Business Address';
 
   @override
-  String get crmDefaultAddress => '128 Smart Village, Giza, Egypt';
-
-  @override
   String get crmProductInterest => 'Product Interest';
 
   @override
   String get crmPrimaryCategory => 'Primary Category';
 
   @override
-  String get crmEnterpriseErp => 'Enterprise ERP';
-
-  @override
   String get crmEstimatedUsers => 'Estimated Users';
 
   @override
-  String get crmDefaultSeats => '150 - 200 Seats';
-
-  @override
   String get crmDecisionStage => 'Decision Stage';
-
-  @override
-  String get crmDecisionReady => 'Ready';
 
   @override
   String get crmPrivateNotes => 'Private Notes';
@@ -1179,29 +1125,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String crmLeadsTotalCount(int count) {
     return '$count leads total';
   }
-
-  @override
-  String get crmTimelineFollowUp => 'Follow-up Call Made';
-
-  @override
-  String get crmTimelineFollowUpBody =>
-      'Discussed the implementation roadmap and adjusted user seat counts in the proposal.';
-
-  @override
-  String get crmTimelineTwoHoursAgo => '2h ago';
-
-  @override
-  String get crmTimelineQuotationRevised => 'Quotation Revised';
-
-  @override
-  String get crmTimelineQuotationRevisedBody =>
-      'Version 2.0 generated with updated pricing for cloud storage tier.';
-
-  @override
-  String get crmTimelineYesterday => 'Yesterday';
-
-  @override
-  String get crmFileSampleDate => 'OCT 25';
 
   @override
   String get crmAddFile => 'Add file';

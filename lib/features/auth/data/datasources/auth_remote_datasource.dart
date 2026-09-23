@@ -1,10 +1,10 @@
 import 'package:giroz_erp/core/constants/api_config.dart';
-import 'package:giroz_erp/core/network/api_client.dart';
-import 'package:giroz_erp/core/network/api_exception.dart';
-import 'package:giroz_erp/core/network/api_response.dart';
+import 'package:giroz_erp/core/networking/api_client.dart';
+import 'package:giroz_erp/core/networking/api_exception.dart';
+import 'package:giroz_erp/core/networking/api_response.dart';
 import 'package:giroz_erp/features/auth/data/models/login_response_model.dart';
-import 'package:giroz_erp/features/auth/domain/entities/auth_params.dart';
-import 'package:giroz_erp/features/auth/domain/failures/auth_failure.dart';
+import 'package:giroz_erp/features/auth/data/models/auth_params.dart';
+import 'package:giroz_erp/features/auth/data/models/auth_failure.dart';
 
 class AuthRemoteDataSource {
   AuthRemoteDataSource(this._client);
@@ -31,30 +31,11 @@ class AuthRemoteDataSource {
         },
       );
 
-      final body = response.data;
-      if (body == null) {
-        throw const AuthFailureException(AuthFailureCode.unknown);
-      }
-
-      final parsed = ApiResponse.fromJson(
-        body,
-        (raw) => LoginResponseModel.fromJson(
-          Map<String, dynamic>.from(raw as Map),
-        ),
+      return _loginFromBody(
+        response.data,
+        useApiMessage: true,
+        requireToken: true,
       );
-
-      if (!parsed.success || parsed.data == null) {
-        throw AuthFailureException(
-          AuthFailureCode.invalidCredentials,
-          parsed.message.isEmpty ? null : parsed.message,
-        );
-      }
-
-      if (parsed.data!.token.isEmpty) {
-        throw const AuthFailureException(AuthFailureCode.unknown);
-      }
-
-      return parsed.data!;
     } on AuthFailureException {
       rethrow;
     } on ApiException catch (e) {
@@ -74,20 +55,7 @@ class AuthRemoteDataSource {
         ApiConfig.refresh,
         data: {'RefreshToken': refreshToken},
       );
-      final body = response.data;
-      if (body == null) {
-        throw const AuthFailureException(AuthFailureCode.unknown);
-      }
-      final parsed = ApiResponse.fromJson(
-        body,
-        (raw) => LoginResponseModel.fromJson(
-          Map<String, dynamic>.from(raw as Map),
-        ),
-      );
-      if (!parsed.success || parsed.data == null) {
-        throw const AuthFailureException(AuthFailureCode.invalidCredentials);
-      }
-      return parsed.data!;
+      return _loginFromBody(response.data);
     } on AuthFailureException {
       rethrow;
     } on ApiException catch (e) {
@@ -106,5 +74,31 @@ class AuthRemoteDataSource {
     } on ApiException {
       // Local logout still proceeds even if remote fails.
     }
+  }
+
+  LoginResponseModel _loginFromBody(
+    Map<String, dynamic>? body, {
+    bool useApiMessage = false,
+    bool requireToken = false,
+  }) {
+    if (body == null) {
+      throw const AuthFailureException(AuthFailureCode.unknown);
+    }
+    final parsed = ApiResponse.fromJson(
+      body,
+      (raw) => LoginResponseModel.fromJson(
+        Map<String, dynamic>.from(raw as Map),
+      ),
+    );
+    if (!parsed.success || parsed.data == null) {
+      throw AuthFailureException(
+        AuthFailureCode.invalidCredentials,
+        useApiMessage && parsed.message.isNotEmpty ? parsed.message : null,
+      );
+    }
+    if (requireToken && parsed.data!.token.isEmpty) {
+      throw const AuthFailureException(AuthFailureCode.unknown);
+    }
+    return parsed.data!;
   }
 }

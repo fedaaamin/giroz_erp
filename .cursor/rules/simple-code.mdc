@@ -1,0 +1,48 @@
+---
+description: Junior-readable code, short functions, clear names, Clean Architecture
+alwaysApply: true
+---
+
+# Simple Code + Clean Architecture
+
+Write code a junior teammate can review without a walkthrough.
+
+## Clean Architecture
+
+Keep layers separate. Do not skip or mix them.
+
+- **UI** — screens + widgets. No Dio, no JSON keys.
+- **Logic** — Cubit/Bloc only.
+- **Data** — models, repos, datasources.
+
+Flow: `Cubit → Repo → DataSource → Model`.
+
+Datasource returns a model/DTO. Repo maps it. UI reads mapped models only.
+
+## Short Functions, Clear Names
+
+- One function = one job. Prefer under ~30 lines.
+- Name the action: `fetchDashboard`, `mapStages`. Not `getData`, `handle`, `process`.
+- Prefer a simple `if` / `async-await` over clever wrappers.
+
+```dart
+// BAD
+final x = raw['v'] ?? raw['val'] ?? raw['value'];
+
+// GOOD
+final amount = json['AmountTargeted'];
+```
+
+## Junior-Readable Data Mapping
+
+- Use the **one JSON field name** the API actually sends. Do not guess 5 aliases.
+- Delete unused factories and dead merge helpers.
+- Do not put UI colors or widget logic inside datasources.
+
+```dart
+// BAD — many aliases, hard to review
+_num(json, const ['AmountTargeted', 'TotalAmount', 'Targeted']);
+
+// GOOD — same key as the API
+_numberAt(json, 'AmountTargeted');
+```

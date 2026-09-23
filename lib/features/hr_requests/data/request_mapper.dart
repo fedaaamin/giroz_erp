@@ -1,5 +1,5 @@
-import 'package:giroz_erp/features/hr_requests/domain/entities/employee_request.dart';
-import 'package:giroz_erp/features/hr_requests/domain/entities/hr_request.dart';
+import 'package:giroz_erp/features/hr_requests/data/models/employee_request.dart';
+import 'package:giroz_erp/features/hr_requests/data/models/hr_request.dart';
 import 'package:intl/intl.dart';
 
 abstract final class RequestMapper {

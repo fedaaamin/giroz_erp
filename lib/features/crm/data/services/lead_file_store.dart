@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:giroz_erp/features/crm/domain/entities/lead_attachment.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_attachment.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 

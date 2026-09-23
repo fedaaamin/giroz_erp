@@ -31,6 +31,7 @@ dependencies:
   local_auth_android: ^1.0.56
   local_auth_darwin: ^1.6.1
   pretty_dio_logger: ^1.4.0
+  fl_chart: ^1.2.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

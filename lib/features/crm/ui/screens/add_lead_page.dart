@@ -1,0 +1,209 @@
+import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
+import 'package:giroz_erp/features/crm/data/models/crm_campaign_lookup.dart';
+import 'package:giroz_erp/features/crm/data/models/crm_named_option.dart';
+import 'package:giroz_erp/features/crm/data/models/lead.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_source_filter.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/add_lead/add_lead_actions_bar.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/add_lead/add_lead_app_bar.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/add_lead/add_lead_form_body.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
+
+class AddLeadPage extends StatefulWidget {
+  const AddLeadPage({
+    super.key,
+    required this.onCreated,
+    this.initialLead,
+    this.onHome,
+    this.customers = const [],
+    this.salesPeople = const [],
+    this.campaigns = const [],
+  });
+
+  final Future<void> Function(Lead lead) onCreated;
+  final Lead? initialLead;
+  final VoidCallback? onHome;
+  final List<CrmNamedOption> customers;
+  final List<CrmNamedOption> salesPeople;
+  final List<CrmCampaignLookup> campaigns;
+
+  bool get isEditing => initialLead != null;
+
+  @override
+  State<AddLeadPage> createState() => _AddLeadPageState();
+}
+
+class _AddLeadPageState extends State<AddLeadPage> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _valueCtrl;
+  late final TextEditingController _notesCtrl;
+
+  late LeadStage _stage;
+  String? _customerId;
+  String? _ownerId;
+  late LeadSourceFilter _sourceFilter;
+  String? _campaignId;
+  String? _campaignChannelId;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialLead;
+    _nameCtrl = TextEditingController(text: initial?.name ?? '');
+    _valueCtrl = TextEditingController(
+      text: initial == null || initial.value <= 0
+          ? ''
+          : initial.value.toStringAsFixed(
+              initial.value == initial.value.roundToDouble() ? 0 : 2,
+            ),
+    );
+    _notesCtrl = TextEditingController(text: initial?.fromOther ?? '');
+    _stage = initial?.stage ?? LeadStage.lead;
+    _customerId = initial?.customerId.isEmpty == true ? null : initial?.customerId;
+    _ownerId =
+        initial?.assignedUserId.isEmpty == true ? null : initial?.assignedUserId;
+    _sourceFilter = _sourceFrom(initial?.fromSource ?? 0);
+    _campaignId = initial?.campaignId.isEmpty == true ? null : initial?.campaignId;
+    _campaignChannelId = initial?.campaignChannelId.isEmpty == true
+        ? null
+        : initial?.campaignChannelId;
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _valueCtrl.dispose();
+    _notesCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_saving) return;
+    FocusScope.of(context).unfocus();
+    final l10n = AppLocalizations.of(context);
+
+    final name = _nameCtrl.text.trim();
+    if (name.isEmpty || (_customerId ?? '').isEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.crmFieldRequired)));
+      return;
+    }
+
+    final value = double.tryParse(_valueCtrl.text.trim()) ?? 0;
+    final notes = _notesCtrl.text.trim();
+    final initial = widget.initialLead;
+    var company = initial?.company ?? '';
+    for (final item in widget.customers) {
+      if (item.id == _customerId) company = item.name;
+    }
+    var owner = initial?.owner ?? 'Admin';
+    for (final item in widget.salesPeople) {
+      if (item.id == _ownerId) owner = item.name;
+    }
+    var source = '';
+    for (final item in widget.campaigns) {
+      if (item.id == _campaignId) source = item.title;
+    }
+
+    final lead = Lead(
+      id: initial?.id ?? '',
+      name: name,
+      company: company,
+      source: source,
+      stage: _stage,
+      phone: initial?.phone ?? '',
+      owner: owner,
+      value: value,
+      createdAt: initial?.createdAt ?? DateTime.now(),
+      quotationNumber: initial?.quotationNumber,
+      rating: initial?.rating ?? 0,
+      quotationFrozen: initial?.quotationFrozen ?? false,
+      lossReason: initial?.lossReason,
+      closeDate: initial?.closeDate,
+      customerId: _customerId ?? '',
+      pipelineStatusId: initial?.pipelineStatusId ?? '',
+      campaignId: _campaignId ?? '',
+      campaignChannelId: _campaignChannelId ?? '',
+      assignedUserId: _ownerId ?? '',
+      fromSource: _sourceFilter.sourceId,
+      fromOther: notes,
+    );
+
+    setState(() => _saving = true);
+    try {
+      await widget.onCreated(lead);
+      if (!mounted) return;
+      Navigator.of(context, rootNavigator: true).pop();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text('${l10n.errorGeneric}: $e')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppScaffoldBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AddLeadAppBar(
+          isEditing: widget.isEditing,
+          onHome: widget.onHome,
+        ),
+        body: Column(
+          children: [
+            Expanded(
+              child: AddLeadFormBody(
+                formKey: _formKey,
+                nameCtrl: _nameCtrl,
+                customerId: _customerId,
+                customers: widget.customers,
+                valueCtrl: _valueCtrl,
+                notesCtrl: _notesCtrl,
+                ownerId: _ownerId,
+                sourceFilter: _sourceFilter,
+                campaignId: _campaignId,
+                campaignChannelId: _campaignChannelId,
+                campaigns: widget.campaigns,
+                salesOptions: widget.salesPeople,
+                onCustomerChanged: (v) => setState(() => _customerId = v),
+                onOwnerChanged: (v) => setState(() => _ownerId = v),
+                onSourceChanged: (v) => setState(() {
+                  _sourceFilter = v;
+                  _campaignId = null;
+                  _campaignChannelId = null;
+                }),
+                onCampaignChanged: (v) => setState(() {
+                  _campaignId = v;
+                  _campaignChannelId = null;
+                }),
+                onCampaignChannelChanged: (v) =>
+                    setState(() => _campaignChannelId = v),
+              ),
+            ),
+            AddLeadActionsBar(
+              saving: _saving,
+              isEditing: widget.isEditing,
+              onSave: _save,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  LeadSourceFilter _sourceFrom(int value) {
+    if (value <= 0) return LeadSourceFilter.campaign;
+    final index = value - 1;
+    if (index < 0 || index >= LeadSourceFilter.values.length) {
+      return LeadSourceFilter.other;
+    }
+    return LeadSourceFilter.values[index];
+  }
+}

@@ -1,7 +1,7 @@
 import 'package:giroz_erp/core/constants/app_constants.dart';
-import 'package:giroz_erp/features/task_manager/domain/entities/assignment.dart';
-import 'package:giroz_erp/features/task_manager/domain/entities/project.dart';
-import 'package:giroz_erp/features/task_manager/domain/entities/task_item.dart';
+import 'package:giroz_erp/features/task_manager/data/models/assignment.dart';
+import 'package:giroz_erp/features/task_manager/data/models/project.dart';
+import 'package:giroz_erp/features/task_manager/data/models/task_item.dart';
 
 class TaskManagerLocalDataSource {
   TaskManagerLocalDataSource() {

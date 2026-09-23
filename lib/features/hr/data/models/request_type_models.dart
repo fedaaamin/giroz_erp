@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:giroz_erp/core/network/api_exception.dart';
+import 'package:giroz_erp/core/networking/api_exception.dart';
 
 enum RequestFieldDataType { text, date, number, file, unknown }
 

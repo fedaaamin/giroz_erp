@@ -1,14 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:giroz_erp/core/l10n/mock_l10n.dart';
-import 'package:giroz_erp/features/crm/domain/entities/deleted_lead.dart';
-import 'package:giroz_erp/features/crm/domain/entities/lead.dart';
-import 'package:giroz_erp/features/hr/domain/entities/attendance.dart';
-import 'package:giroz_erp/features/hr/domain/entities/employee.dart';
-import 'package:giroz_erp/features/hr/domain/entities/leave_request.dart';
-import 'package:giroz_erp/features/hr/domain/entities/payroll.dart';
-import 'package:giroz_erp/features/hr_requests/domain/entities/hr_request.dart';
-import 'package:giroz_erp/features/profile/domain/entities/user_profile.dart';
-import 'package:giroz_erp/features/tasks/domain/entities/board_task.dart';
+import 'package:giroz_erp/features/hr/data/models/attendance.dart';
+import 'package:giroz_erp/features/hr/data/models/employee.dart';
+import 'package:giroz_erp/features/hr/data/models/leave_request.dart';
+import 'package:giroz_erp/features/hr/data/models/payroll.dart';
+import 'package:giroz_erp/features/hr_requests/data/models/hr_request.dart';
+import 'package:giroz_erp/features/profile/data/models/user_profile.dart';
+import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
 
 extension LocalizedEmployeeX on Employee {
   Employee localized(BuildContext context) => copyWith(
@@ -89,24 +87,5 @@ extension LocalizedUserProfileX on UserProfile {
         fullName: fullName.mock(context),
         address: address.mock(context),
         role: role.mock(context),
-      );
-}
-
-extension LocalizedLeadX on Lead {
-  Lead localized(BuildContext context) => copyWith(
-        name: name.mock(context),
-        company: company.mock(context),
-        source: source.mock(context),
-        owner: owner.mock(context),
-      );
-}
-
-extension LocalizedDeletedLeadX on DeletedLead {
-  DeletedLead localized(BuildContext context) => copyWith(
-        name: name.mock(context),
-        company: company.mock(context),
-        deletionReason: deletionReason.mock(context),
-        assignedTo: assignedTo.mock(context),
-        source: source.mock(context),
       );
 }

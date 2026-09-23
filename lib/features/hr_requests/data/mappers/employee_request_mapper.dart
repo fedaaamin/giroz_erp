@@ -1,8 +1,8 @@
 import 'package:giroz_erp/features/hr/data/models/request_models.dart';
 import 'package:giroz_erp/features/hr/data/models/request_type_models.dart'
     as dto;
-import 'package:giroz_erp/features/hr_requests/domain/entities/employee_request.dart';
-import 'package:giroz_erp/features/hr_requests/domain/entities/request_type_info.dart';
+import 'package:giroz_erp/features/hr_requests/data/models/employee_request.dart';
+import 'package:giroz_erp/features/hr_requests/data/models/request_type_info.dart';
 
 abstract final class EmployeeRequestMapper {
   static EmployeeRequest fromModel(RequestResponseModel m) {

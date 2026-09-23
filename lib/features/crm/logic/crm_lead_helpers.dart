@@ -1,0 +1,115 @@
+import 'package:giroz_erp/features/crm/data/models/crm_lead_lookups.dart';
+import 'package:giroz_erp/features/crm/data/models/crm_named_option.dart';
+import 'package:giroz_erp/features/crm/data/models/lead.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_customer_key.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
+import 'package:giroz_erp/features/crm/logic/cubit/crm_state.dart';
+
+/// LookupForForm stage id wins after cards load.
+List<Lead> mapLeadsToLookupStages(List<Lead> leads, CrmLeadLookups lookups) {
+  if (lookups.stages.isEmpty) return List<Lead>.from(leads);
+  final stageById = {
+    for (final stage in lookups.stages)
+      if (stage.id.isNotEmpty) stage.id: stage.stage,
+  };
+  return [
+    for (final lead in leads)
+      stageById[lead.pipelineStatusId] == null
+          ? lead
+          : lead.copyWith(stage: stageById[lead.pipelineStatusId]!),
+  ];
+}
+
+List<String> mergeDeletionReasons({
+  required List<CrmNamedOption> fromApi,
+  required List<String> custom,
+}) {
+  final seen = <String>{};
+  final merged = <String>[];
+  for (final reason in [
+    ...fromApi.map((e) => e.name),
+    ...custom,
+  ]) {
+    final key = reason.trim().toLowerCase();
+    if (key.isEmpty || seen.contains(key)) continue;
+    seen.add(key);
+    merged.add(reason.trim());
+  }
+  return merged;
+}
+
+int? findDeleteReasonId(List<CrmNamedOption> reasons, String reason) {
+  final key = reason.trim().toLowerCase();
+  for (final item in reasons) {
+    if (item.name.trim().toLowerCase() == key) {
+      return int.tryParse(item.id);
+    }
+  }
+  return null;
+}
+
+bool payloadAllowsMove(List<StageMoveGate> gates, StageMovePayload payload) {
+  if (gates.contains(StageMoveGate.blocked)) return false;
+  if (gates.contains(StageMoveGate.quotationDetails)) {
+    final qtn = payload.quotationNumber?.trim() ?? '';
+    if (qtn.isEmpty || (payload.estimatedValue ?? 0) <= 0) return false;
+  }
+  if (gates.contains(StageMoveGate.negotiateConfirm) &&
+      !payload.negotiateConfirmed) {
+    return false;
+  }
+  if (gates.contains(StageMoveGate.closedWonSalesOrderConfirm) &&
+      !payload.closedWonSalesOrderConfirmed) {
+    return false;
+  }
+  if (gates.contains(StageMoveGate.quotationFreeze) &&
+      !payload.freezeConfirmed) {
+    return false;
+  }
+  if (gates.contains(StageMoveGate.skipWarning) && !payload.skipConfirmed) {
+    return false;
+  }
+  if (gates.contains(StageMoveGate.closedWonDetails)) {
+    if ((payload.finalDealValue ?? 0) <= 0 || payload.closeDate == null) {
+      return false;
+    }
+  }
+  if (gates.contains(StageMoveGate.closedLostReason)) {
+    if (payload.lossReason == null) return false;
+  }
+  return true;
+}
+
+class LeadLifetimeCache {
+  List<Lead>? _leadsRef;
+  Map<String, double> _totals = const {};
+  Map<String, int> _counts = const {};
+
+  void refresh(List<Lead> leads) {
+    if (identical(_leadsRef, leads)) return;
+    final totals = <String, double>{};
+    final counts = <String, int>{};
+    for (final lead in leads) {
+      final key = LeadCustomerKey.key(lead);
+      totals[key] = (totals[key] ?? 0) + lead.value;
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    _leadsRef = leads;
+    _totals = totals;
+    _counts = counts;
+  }
+
+  double totalFor(String customerId, List<Lead> leads) {
+    final key = customerId.trim().toLowerCase();
+    if (key.isEmpty) return 0;
+    refresh(leads);
+    return _totals[key] ?? 0;
+  }
+
+  int countFor(String customerId, List<Lead> leads) {
+    final key = customerId.trim().toLowerCase();
+    if (key.isEmpty) return 0;
+    refresh(leads);
+    return _counts[key] ?? 0;
+  }
+}

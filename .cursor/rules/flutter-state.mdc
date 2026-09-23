@@ -1,7 +1,7 @@
 ---
 alwaysApply: true
 description: Business logic, state management, and API rules
-globs: lib/domain/**/*.dart, lib/data/**/*.dart, lib/features/**/domain/**/*.dart, lib/features/**/data/**/*.dart, **/*_repository.dart, **/*_cubit.dart, **/*_bloc.dart, **/*_controller.dart, **/*_model.dart
+globs: lib/features/**/data/**/*.dart, lib/features/**/logic/**/*.dart, **/*_repository.dart, **/*_cubit.dart, **/*_bloc.dart, **/*_controller.dart, **/*_model.dart
 ---
 # Business Logic & Data Rules
 
@@ -10,7 +10,7 @@ globs: lib/domain/**/*.dart, lib/data/**/*.dart, lib/features/**/domain/**/*.dar
 - Never write empty `catch` blocks. Log errors cleanly and convert raw network exceptions into human-readable app failures.
 
 ## Data & Model Mapping
-- Separate Data Layer models (DTOs) from Domain Layer entities if Clean Architecture is used.
+- Keep JSON parsing in Data Layer DTOs. Cubit/UI must not read raw JSON keys.
 - Ensure all models/states are immutable (e.g., using `freezed`, `equatable`, or custom `copyWith` methods).
 - Add explicit parsing validation: handle `null` safely in JSON responses using default fallback values.
 
@@ -21,4 +21,4 @@ globs: lib/domain/**/*.dart, lib/data/**/*.dart, lib/features/**/domain/**/*.dar
 
 ## Maintainability & Documentation
 - Add concise DartDoc comments above complex transformations or business workflows explaining *why* a specific logic is applied.
-- Keep repository interfaces in the Domain layer and implementations strictly in the Data layer.
+- Keep repository interfaces and implementations in `data/repos`. Cubit talks to Repo only.

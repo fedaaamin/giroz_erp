@@ -1,0 +1,170 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/core/routing/app_page_route.dart';
+import 'package:giroz_erp/features/settings/logic/cubit/app_settings_cubit.dart';
+import 'package:giroz_erp/features/settings/logic/cubit/app_settings_state.dart';
+import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/core/themes/app_ui.dart';
+import 'package:giroz_erp/features/profile/ui/screens/profile_page.dart';
+import 'package:giroz_erp/features/settings/ui/widgets/favorite_dashboard_settings_card.dart';
+import 'package:giroz_erp/features/settings/ui/widgets/quick_actions_settings_card.dart';
+import 'package:giroz_erp/features/settings/ui/widgets/settings_preference_tile.dart';
+import 'package:giroz_erp/features/settings/ui/widgets/settings_profile_header_card.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
+
+const _blue = AppColors.secondary;
+
+class SettingsBody extends StatelessWidget {
+  const SettingsBody({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+
+    return ListView(
+      padding: AppUi.pageInsets,
+      children: [
+        SettingsProfileHeaderCard(
+          onTap: () {
+            Navigator.of(context).push(
+              AppPageRoute<void>(builder: (_) => const ProfilePage()),
+            );
+          },
+        ),
+        const SizedBox(height: 16),
+        BlocBuilder<AppSettingsCubit, AppSettingsState>(
+          builder: (context, settings) {
+            final themeLabel = switch (settings.themeMode) {
+              ThemeMode.dark => l10n.darkMode,
+              ThemeMode.light => l10n.lightMode,
+              ThemeMode.system => l10n.systemMode,
+            };
+            final languageLabel =
+                settings.locale.languageCode == 'ar' ? l10n.arabic : l10n.english;
+
+            return Row(
+              children: [
+                Expanded(
+                  child: SettingsPreferenceTile(
+                    icon: settings.themeMode == ThemeMode.dark
+                        ? Icons.dark_mode_outlined
+                        : Icons.light_mode_outlined,
+                    title: l10n.appMode,
+                    subtitle: themeLabel,
+                    trailing: Icons.chevron_right,
+                    onTap: () => _showThemePicker(context, settings.themeMode),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: SettingsPreferenceTile(
+                    icon: Icons.language,
+                    title: l10n.language,
+                    subtitle: languageLabel,
+                    trailing: Icons.keyboard_arrow_down,
+                    onTap: () => _showLanguagePicker(
+                      context,
+                      settings.locale.languageCode,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 20),
+        Container(
+          padding: AppUi.cardPadding,
+          decoration: BoxDecoration(
+            color: scheme.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: scheme.outlineVariant),
+          ),
+          child: const FavoriteDashboardSettingsCard(),
+        ),
+        const SizedBox(height: 20),
+        Container(
+          padding: AppUi.cardPadding,
+          decoration: BoxDecoration(
+            color: scheme.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: scheme.outlineVariant),
+          ),
+          child: const QuickActionsSettingsCard(),
+        ),
+      ],
+    );
+  }
+}
+
+Future<void> _showThemePicker(BuildContext context, ThemeMode current) async {
+  final l10n = AppLocalizations.of(context);
+  final cubit = context.read<AppSettingsCubit>();
+  final selected = await showModalBottomSheet<ThemeMode>(
+    context: context,
+    builder: (context) {
+      return SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text(l10n.lightMode),
+              trailing: current == ThemeMode.light
+                  ? const Icon(Icons.check, color: _blue)
+                  : null,
+              onTap: () => Navigator.pop(context, ThemeMode.light),
+            ),
+            ListTile(
+              title: Text(l10n.darkMode),
+              trailing: current == ThemeMode.dark
+                  ? const Icon(Icons.check, color: _blue)
+                  : null,
+              onTap: () => Navigator.pop(context, ThemeMode.dark),
+            ),
+            ListTile(
+              title: Text(l10n.systemMode),
+              trailing: current == ThemeMode.system
+                  ? const Icon(Icons.check, color: _blue)
+                  : null,
+              onTap: () => Navigator.pop(context, ThemeMode.system),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+  if (selected != null) await cubit.setThemeMode(selected);
+}
+
+Future<void> _showLanguagePicker(BuildContext context, String current) async {
+  final l10n = AppLocalizations.of(context);
+  final cubit = context.read<AppSettingsCubit>();
+  final selected = await showModalBottomSheet<String>(
+    context: context,
+    builder: (context) {
+      return SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text(l10n.english),
+              trailing: current == 'en'
+                  ? const Icon(Icons.check, color: _blue)
+                  : null,
+              onTap: () => Navigator.pop(context, 'en'),
+            ),
+            ListTile(
+              title: Text(l10n.arabic),
+              trailing: current == 'ar'
+                  ? const Icon(Icons.check, color: _blue)
+                  : null,
+              onTap: () => Navigator.pop(context, 'ar'),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+  if (selected != null) await cubit.setLocale(Locale(selected));
+}

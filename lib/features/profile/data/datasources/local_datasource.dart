@@ -1,7 +1,7 @@
 import 'package:giroz_erp/core/constants/app_constants.dart';
-import 'package:giroz_erp/features/auth/domain/entities/user_entity.dart';
-import 'package:giroz_erp/features/auth/domain/entities/user_role.dart';
-import 'package:giroz_erp/features/profile/domain/entities/user_profile.dart';
+import 'package:giroz_erp/features/auth/data/models/user.dart';
+import 'package:giroz_erp/features/auth/data/models/user_role.dart';
+import 'package:giroz_erp/features/profile/data/models/user_profile.dart';
 
 class ProfileLocalDataSource {
   UserProfile _profile = const UserProfile(
@@ -15,7 +15,7 @@ class ProfileLocalDataSource {
     twoFactorEnabled: true,
   );
 
-  void syncFromAuth(UserEntity user) {
+  void syncFromAuth(User user) {
     _profile = UserProfile(
       id: user.id,
       displayName: user.displayName,

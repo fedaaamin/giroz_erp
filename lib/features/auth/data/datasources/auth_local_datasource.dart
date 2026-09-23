@@ -1,8 +1,8 @@
 import 'package:giroz_erp/core/constants/app_constants.dart';
-import 'package:giroz_erp/features/auth/data/models/user_model.dart';
-import 'package:giroz_erp/features/auth/domain/entities/auth_params.dart';
-import 'package:giroz_erp/features/auth/domain/entities/user_role.dart';
-import 'package:giroz_erp/features/auth/domain/failures/auth_failure.dart';
+import 'package:giroz_erp/features/auth/data/models/user.dart';
+import 'package:giroz_erp/features/auth/data/models/auth_params.dart';
+import 'package:giroz_erp/features/auth/data/models/user_role.dart';
+import 'package:giroz_erp/features/auth/data/models/auth_failure.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _MockAccount {
@@ -49,7 +49,7 @@ class AuthLocalDataSource {
     ),
   ];
 
-  Future<UserModel> login(AuthParams params) async {
+  Future<User> login(AuthParams params) async {
     await Future<void>.delayed(_mockDelay);
 
     final identifier = params.identifier.trim();
@@ -69,7 +69,7 @@ class AuthLocalDataSource {
       throw const AuthFailureException(AuthFailureCode.invalidCredentials);
     }
 
-    final user = UserModel(
+    final user = User(
       id: account.id,
       identifier: account.email,
       companyId: account.companyId,
@@ -107,7 +107,7 @@ class AuthLocalDataSource {
     return null;
   }
 
-  Future<UserModel?> restoreSession() async {
+  Future<User?> restoreSession() async {
     final remember = _prefs.getBool(AppConstants.prefsRememberMeKey) ?? false;
     if (!remember) return null;
 
@@ -129,7 +129,7 @@ class AuthLocalDataSource {
       return null;
     }
 
-    return UserModel(
+    return User(
       id: id,
       identifier: identifier,
       companyId: companyId,
@@ -149,7 +149,7 @@ class AuthLocalDataSource {
     await _prefs.remove(AppConstants.prefsSessionEmailKey);
   }
 
-  Future<void> saveSession(UserModel user) async {
+  Future<void> saveSession(User user) async {
     await _prefs.setBool(AppConstants.prefsRememberMeKey, true);
     await _prefs.setString(AppConstants.prefsSessionUserIdKey, user.id);
     await _prefs.setString(
