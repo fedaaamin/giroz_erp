@@ -54,8 +54,7 @@ class CrmLeadsBoardBody extends StatelessWidget {
             ? LeadCustomerKey.groupByCustomer(leads)
             : leads.map((lead) => [lead]).toList(growable: false);
         final stageLeadsCount = selectedStage == null ? 0 : leads.length;
-        final stageCardCount =
-            selectedStage == null ? 0 : leadGroups.length;
+        final stageCardCount = selectedStage == null ? 0 : leadGroups.length;
         final totalAmount = selectedStage == null
             ? 0.0
             : cubit.calculateTotalAmountForStage(selectedStage);
@@ -81,10 +80,7 @@ class CrmLeadsBoardBody extends StatelessWidget {
                   isLabelVisible: state.advancedFilters.isActive,
                   smallSize: 8,
                   backgroundColor: AppColors.secondaryBright,
-                  child: Icon(
-                    Icons.search_rounded,
-                    color: scheme.onSurface,
-                  ),
+                  child: Icon(Icons.search_rounded, color: scheme.onSurface),
                 ),
               ),
             ],
@@ -124,10 +120,8 @@ class CrmLeadsBoardBody extends StatelessWidget {
                         onDeleteLead: onDeleteLead,
                         onDragStarted: (lead) =>
                             context.read<CrmCubit>().startDrag(lead),
-                        onDragUpdate: (global) =>
-                            stageRailKey.currentState?.handleDragPointer(
-                          global,
-                        ),
+                        onDragUpdate: (global) => stageRailKey.currentState
+                            ?.handleDragPointer(global),
                         onDragEnded: () {
                           stageRailKey.currentState?.stopAutoScroll();
                           context.read<CrmCubit>().endDrag();

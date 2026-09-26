@@ -1,12 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
-import 'package:giroz_erp/features/hr/data/datasources/hr_remote_datasource.dart';
+import 'package:giroz_erp/features/hr/data/repos/hr_repository.dart';
 import 'package:giroz_erp/features/hr/data/models/attendance_models.dart';
 import 'package:giroz_erp/features/hr/data/models/attendance.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/my_attendance_state.dart';
 
 class MyAttendanceCubit extends Cubit<MyAttendanceState> {
-  MyAttendanceCubit({required HrRemoteDataSource remote})
+  MyAttendanceCubit({required HrRepository remote})
       : _remote = remote,
         super(
           MyAttendanceState(
@@ -15,7 +15,7 @@ class MyAttendanceCubit extends Cubit<MyAttendanceState> {
           ),
         );
 
-  final HrRemoteDataSource _remote;
+  final HrRepository _remote;
   String _employeeName = '';
   bool _localOnly = false;
   List<Attendance> _localAll = const [];

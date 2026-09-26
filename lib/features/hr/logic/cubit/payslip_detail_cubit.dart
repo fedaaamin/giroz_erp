@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
-import 'package:giroz_erp/features/hr/data/datasources/hr_remote_datasource.dart';
+import 'package:giroz_erp/features/hr/data/repos/hr_repository.dart';
 import 'package:giroz_erp/features/hr/data/models/payslip_models.dart';
 
 enum PayslipDetailStatus { initial, loading, ready, failure }
@@ -38,11 +38,11 @@ class PayslipDetailState extends Equatable {
 }
 
 class PayslipDetailCubit extends Cubit<PayslipDetailState> {
-  PayslipDetailCubit({required HrRemoteDataSource remote})
+  PayslipDetailCubit({required HrRepository remote})
       : _remote = remote,
         super(const PayslipDetailState());
 
-  final HrRemoteDataSource _remote;
+  final HrRepository _remote;
   int? _id;
 
   Future<void> load(int id) async {

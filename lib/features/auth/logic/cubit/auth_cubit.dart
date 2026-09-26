@@ -5,18 +5,18 @@ import 'package:giroz_erp/features/auth/data/models/user.dart';
 import 'package:giroz_erp/features/auth/data/repos/auth_repository.dart';
 import 'package:giroz_erp/features/auth/domain/entities/company_option.dart';
 import 'package:giroz_erp/features/auth/logic/cubit/auth_state.dart';
-import 'package:giroz_erp/features/profile/data/datasources/local_datasource.dart';
+import 'package:giroz_erp/features/profile/data/repos/profile_repository.dart';
 
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit({
     required AuthRepository repository,
-    required ProfileLocalDataSource profileLocal,
+    required ProfileRepository profileLocal,
   })  : _repository = repository,
         _profileLocal = profileLocal,
         super(const AuthInitial());
 
   final AuthRepository _repository;
-  final ProfileLocalDataSource _profileLocal;
+  final ProfileRepository _profileLocal;
   bool _restoring = false;
   bool _loggingOut = false;
 

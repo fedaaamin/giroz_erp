@@ -3,20 +3,20 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/core/security/biometric_auth_service.dart';
-import 'package:giroz_erp/features/hr/data/datasources/hr_remote_datasource.dart';
+import 'package:giroz_erp/features/hr/data/repos/hr_repository.dart';
 import 'package:giroz_erp/features/hr/data/models/attendance_models.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/employee_dashboard_location.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/employee_dashboard_state.dart';
 
 class EmployeeDashboardCubit extends Cubit<EmployeeDashboardState> {
   EmployeeDashboardCubit({
-    required HrRemoteDataSource remote,
+    required HrRepository remote,
     required BiometricAuthService biometric,
   })  : _remote = remote,
         _biometric = biometric,
         super(const EmployeeDashboardState());
 
-  final HrRemoteDataSource _remote;
+  final HrRepository _remote;
   final BiometricAuthService _biometric;
   final EmployeeDashboardLocation _location = const EmployeeDashboardLocation();
   bool _actionInFlight = false;

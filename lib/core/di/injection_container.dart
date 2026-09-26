@@ -3,41 +3,25 @@ import 'package:giroz_erp/core/networking/api_client.dart';
 import 'package:giroz_erp/core/security/biometric_auth_service.dart';
 import 'package:giroz_erp/core/storage/token_storage.dart';
 import 'package:giroz_erp/features/settings/logic/cubit/app_settings_cubit.dart';
-import 'package:giroz_erp/features/auth/data/datasources/auth_local_datasource.dart';
-import 'package:giroz_erp/features/auth/data/datasources/auth_remote_datasource.dart';
-import 'package:giroz_erp/features/auth/data/repos/auth_repository_impl.dart';
 import 'package:giroz_erp/features/auth/data/repos/auth_repository.dart';
 import 'package:giroz_erp/features/auth/logic/cubit/auth_cubit.dart';
-import 'package:giroz_erp/features/dashboard/data/datasources/local_datasource.dart';
-import 'package:giroz_erp/features/dashboard/data/repos/dashboard_repository_impl.dart';
 import 'package:giroz_erp/features/dashboard/data/repos/dashboard_repository.dart';
 import 'package:giroz_erp/features/dashboard/logic/cubit/dashboard_cubit.dart';
-import 'package:giroz_erp/features/profile/data/datasources/local_datasource.dart';
-import 'package:giroz_erp/features/profile/data/repos/profile_repository_impl.dart';
 import 'package:giroz_erp/features/profile/data/repos/profile_repository.dart';
 import 'package:giroz_erp/features/profile/logic/cubit/profile_cubit.dart';
 import 'package:giroz_erp/features/settings/logic/cubit/preferences_cubit.dart';
-import 'package:giroz_erp/features/crm/data/datasources/crm_remote_datasource.dart';
-import 'package:giroz_erp/features/crm/data/repos/crm_repository_impl.dart';
 import 'package:giroz_erp/features/crm/data/repos/crm_repository.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/customers_cubit.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/leads_cubit.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/opportunities_cubit.dart';
-import 'package:giroz_erp/features/hr/data/datasources/hr_remote_datasource.dart';
-import 'package:giroz_erp/features/hr/data/datasources/local_datasource.dart';
-import 'package:giroz_erp/features/hr/data/repos/hr_repository_impl.dart';
 import 'package:giroz_erp/features/hr/data/repos/hr_repository.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/attendance_cubit.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/employee_dashboard_cubit.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/employees_cubit.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/my_attendance_cubit.dart';
 import 'package:giroz_erp/features/hr_requests/logic/cubit/my_requests_cubit.dart';
-import 'package:giroz_erp/features/hr_requests/data/repos/hr_requests_repository_impl.dart';
 import 'package:giroz_erp/features/hr_requests/data/repos/hr_requests_repository.dart';
-import 'package:giroz_erp/features/kpi/data/datasources/manager_kpi_local_datasource.dart';
-import 'package:giroz_erp/features/kpi/data/repos/employee_kpi_repository_impl.dart';
-import 'package:giroz_erp/features/kpi/data/repos/manager_kpi_repository_impl.dart';
 import 'package:giroz_erp/features/kpi/data/repos/employee_kpi_repository.dart';
 import 'package:giroz_erp/features/kpi/data/repos/manager_kpi_repository.dart';
 import 'package:giroz_erp/features/kpi/logic/cubit/kpi_score_detail_cubit.dart';
@@ -49,16 +33,12 @@ import 'package:giroz_erp/features/hr/logic/cubit/payroll_detail_cubit.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/payroll_periods_cubit.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/payslip_detail_cubit.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/payslips_cubit.dart';
-import 'package:giroz_erp/features/sales/data/datasources/local_datasource.dart';
-import 'package:giroz_erp/features/sales/data/repos/sales_repository_impl.dart';
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/deliveries_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/orders_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/quotations_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/returns_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/sales_analytics_cubit.dart';
-import 'package:giroz_erp/features/task_manager/data/datasources/local_datasource.dart';
-import 'package:giroz_erp/features/task_manager/data/repos/task_manager_repository_impl.dart';
 import 'package:giroz_erp/features/task_manager/data/repos/task_manager_repository.dart';
 import 'package:giroz_erp/features/task_manager/logic/cubit/assignments_cubit.dart';
 import 'package:giroz_erp/features/task_manager/logic/cubit/projects_cubit.dart';
@@ -95,28 +75,20 @@ void _registerNetwork() {
 }
 
 void _registerDashboard() {
-  sl.registerLazySingleton(() => DashboardLocalDataSource());
-  sl.registerLazySingleton<DashboardRepository>(
-    () => DashboardRepositoryImpl(sl()),
-  );
+  sl.registerLazySingleton(() => DashboardRepository());
   sl.registerFactory(() => DashboardCubit(repository: sl()));
 }
 
 void _registerProfile() {
-  sl.registerLazySingleton(() => ProfileLocalDataSource());
-  sl.registerLazySingleton<ProfileRepository>(
-    () => ProfileRepositoryImpl(sl()),
-  );
+  sl.registerLazySingleton(() => ProfileRepository());
   sl.registerFactory(() => ProfileCubit(repository: sl()));
 }
 
 void _registerAuth() {
-  sl.registerLazySingleton(() => AuthLocalDataSource(sl()));
-  sl.registerLazySingleton(() => AuthRemoteDataSource(sl()));
-  sl.registerLazySingleton<AuthRepository>(
-    () => AuthRepositoryImpl(
-      remote: sl(),
-      local: sl(),
+  sl.registerLazySingleton(
+    () => AuthRepository(
+      client: sl(),
+      prefs: sl(),
       tokenStorage: sl(),
     ),
   );
@@ -129,10 +101,7 @@ void _registerAuth() {
 }
 
 void _registerSales() {
-  sl.registerLazySingleton(() => SalesLocalDataSource());
-  sl.registerLazySingleton<SalesRepository>(
-    () => SalesRepositoryImpl(sl()),
-  );
+  sl.registerLazySingleton(() => SalesRepository());
 
   sl.registerFactory(() => SalesAnalyticsCubit(repository: sl()));
   sl.registerFactory(() => QuotationsCubit(repository: sl()));
@@ -142,12 +111,8 @@ void _registerSales() {
 }
 
 void _registerHr() {
-  sl.registerLazySingleton(() => HrLocalDataSource());
-  sl.registerLazySingleton(() => HrRemoteDataSource(sl()));
-  sl.registerLazySingleton<HrRepository>(() => HrRepositoryImpl(sl()));
-  sl.registerLazySingleton<HrRequestsRepository>(
-    () => HrRequestsRepositoryImpl(sl()),
-  );
+  sl.registerLazySingleton(() => HrRepository(sl()));
+  sl.registerLazySingleton(() => HrRequestsRepository(sl()));
 
   sl.registerFactory(() => EmployeesCubit(repository: sl()));
   sl.registerFactory(() => AttendanceCubit(repository: sl()));
@@ -156,16 +121,11 @@ void _registerHr() {
   );
   sl.registerFactory(() => MyAttendanceCubit(remote: sl()));
   sl.registerFactory(() => MyRequestsCubit(repository: sl()));
-  sl.registerLazySingleton(() => ManagerKpiLocalDataSource());
-  sl.registerLazySingleton<ManagerKpiRepository>(
-    () => ManagerKpiRepositoryImpl(sl()),
-  );
+  sl.registerLazySingleton(() => ManagerKpiRepository());
   sl.registerFactory(() => ManagerKpiListCubit(repository: sl()));
   sl.registerFactory(() => ManagerKpiDetailCubit(repository: sl()));
 
-  sl.registerLazySingleton<EmployeeKpiRepository>(
-    () => EmployeeKpiRepositoryImpl(sl()),
-  );
+  sl.registerLazySingleton(() => EmployeeKpiRepository(sl()));
   sl.registerFactory(() => KpiScoresCubit(repository: sl()));
   sl.registerFactory(() => KpiScoreDetailCubit(repository: sl()));
   sl.registerFactory(() => PayslipsCubit(remote: sl()));
@@ -177,10 +137,7 @@ void _registerHr() {
 }
 
 void _registerTaskManager() {
-  sl.registerLazySingleton(() => TaskManagerLocalDataSource());
-  sl.registerLazySingleton<TaskManagerRepository>(
-    () => TaskManagerRepositoryImpl(sl()),
-  );
+  sl.registerLazySingleton(() => TaskManagerRepository());
 
   sl.registerFactory(() => TasksCubit(repository: sl()));
   sl.registerFactory(() => ProjectsCubit(repository: sl()));
@@ -188,12 +145,7 @@ void _registerTaskManager() {
 }
 
 void _registerCrm() {
-  sl.registerLazySingleton<CrmRemoteDataSource>(
-    () => CrmRemoteDataSource(sl<ApiClient>()),
-  );
-  sl.registerLazySingleton<CrmRepository>(
-    () => CrmRepositoryImpl(sl<CrmRemoteDataSource>()),
-  );
+  sl.registerLazySingleton(() => CrmRepository(sl()));
 
   sl.registerFactory<CrmCubit>(
     () => CrmCubit(repository: sl<CrmRepository>()),
