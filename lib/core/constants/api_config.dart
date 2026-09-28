@@ -49,6 +49,7 @@ abstract final class ApiConfig {
 
   // CRM
   static const String leadDashboardAll = '/api/lead-dashboard/all';
+  static const String leadDashboardStages = '/api/lead-dashboard/stages';
   static const String leads = '/api/leads';
   static const String leadsCards = '/api/leads/cards';
   static const String leadsLookupForForm = '/api/leads/LookupForForm';

@@ -18,7 +18,6 @@ class CrmState extends Equatable {
     this.leads = const [],
     this.leadsLoading = false,
     this.deletedLeads = const [],
-    this.customDeletionReasons = const [],
     this.stageFilter,
     this.advancedFilters = LeadAdvancedFilters.empty,
     this.lookups = CrmLeadLookups.empty,
@@ -35,7 +34,6 @@ class CrmState extends Equatable {
   final List<Lead> leads;
   final bool leadsLoading;
   final List<DeletedLead> deletedLeads;
-  final List<String> customDeletionReasons;
   final LeadStage? stageFilter;
   final LeadAdvancedFilters advancedFilters;
   final CrmLeadLookups lookups;
@@ -66,6 +64,18 @@ class CrmState extends Equatable {
   int countFor(LeadStage stage) =>
       leads.where((e) => e.stage == stage).length;
 
+  /// Columns `GET /api/lead-dashboard/stages` actually returned.
+  List<LeadStage> get boardStages {
+    final present = <LeadStage>{
+      for (final item in lookups.stages)
+        if (item.sortOrder == 0) item.stage,
+    };
+    return [
+      for (final stage in LeadStage.values)
+        if (present.contains(stage)) stage,
+    ];
+  }
+
   String railLabelFor(LeadStage stage) {
     for (final item in lookups.stages) {
       if (item.stage == stage && item.title.isNotEmpty) return item.title;
@@ -87,7 +97,6 @@ class CrmState extends Equatable {
     List<Lead>? leads,
     bool? leadsLoading,
     List<DeletedLead>? deletedLeads,
-    List<String>? customDeletionReasons,
     LeadStage? stageFilter,
     LeadAdvancedFilters? advancedFilters,
     CrmLeadLookups? lookups,
@@ -109,8 +118,6 @@ class CrmState extends Equatable {
       leads: leads ?? this.leads,
       leadsLoading: leadsLoading ?? this.leadsLoading,
       deletedLeads: deletedLeads ?? this.deletedLeads,
-      customDeletionReasons:
-          customDeletionReasons ?? this.customDeletionReasons,
       stageFilter:
           clearStageFilter ? null : (stageFilter ?? this.stageFilter),
       advancedFilters: clearAdvancedFilters
@@ -136,7 +143,6 @@ class CrmState extends Equatable {
         leads,
         leadsLoading,
         deletedLeads,
-        customDeletionReasons,
         stageFilter,
         advancedFilters,
         lookups,

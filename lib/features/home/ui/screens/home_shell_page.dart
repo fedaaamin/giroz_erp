@@ -5,7 +5,7 @@ import 'package:giroz_erp/features/dashboard/data/models/module_deep_link.dart';
 import 'package:giroz_erp/features/dashboard/ui/screens/dashboard_page.dart';
 import 'package:giroz_erp/features/hr/ui/screens/hr_hub_page.dart';
 import 'package:giroz_erp/features/sales/ui/screens/sales_analytics_page.dart';
-import 'package:giroz_erp/features/task_manager/ui/screens/task_manager_hub_page.dart';
+import 'package:giroz_erp/features/tasks/ui/screens/task_management_page.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class HomeShellPage extends StatefulWidget {
@@ -88,7 +88,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
     return switch (index) {
       1 => SalesAnalyticsPage(onBack: _goHome),
       2 => HrHubPage(onBack: _goHome),
-      3 => TaskManagerHubPage(onBack: _goHome),
+      3 => TaskManagementPage(onHome: _goHome),
       4 => CrmAnalyticsPage(onBack: _goHome),
       _ => DashboardPage(onOpenModule: _openModule),
     };

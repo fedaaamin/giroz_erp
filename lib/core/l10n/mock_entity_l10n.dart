@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:giroz_erp/core/l10n/mock_l10n.dart';
 import 'package:giroz_erp/features/hr/data/models/attendance.dart';
 import 'package:giroz_erp/features/hr/data/models/employee.dart';
-import 'package:giroz_erp/features/hr/data/models/leave_request.dart';
 import 'package:giroz_erp/features/hr/data/models/payroll.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/hr_request.dart';
 import 'package:giroz_erp/features/profile/data/models/user_profile.dart';
@@ -24,15 +23,6 @@ extension LocalizedAttendanceX on Attendance {
         employeeName: employeeName.mock(context),
         department: department.mock(context),
         status: status.mock(context),
-      );
-}
-
-extension LocalizedLeaveRequestX on LeaveRequest {
-  LeaveRequest localized(BuildContext context) => copyWith(
-        employeeName: employeeName.mock(context),
-        type: type.mock(context),
-        status: status.mock(context),
-        reason: reason.mock(context),
       );
 }
 

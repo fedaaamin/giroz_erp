@@ -49,10 +49,18 @@ class _CrmAnalyticsView extends StatelessWidget {
         return AppScaffoldBackground(
           child: Scaffold(
             backgroundColor: Colors.transparent,
-            body: IndexedStack(
-              index: index.clamp(0, 4),
-              children: [
-                Column(
+            body: switch (index) {
+              1 => CrmLeadsPage(
+                  key: const ValueKey('crm-leads'),
+                  onHome: onBack,
+                ),
+              2 => CrmDeletedLeadsPage(
+                  key: const ValueKey('crm-deleted-leads'),
+                  onHome: onBack,
+                  onBackToCrm: () =>
+                      context.read<CrmCubit>().setBottomNavIndex(1),
+                ),
+              _ => Column(
                   children: [
                     CrmAnalyticsTopBar(
                       onHome: onBack,
@@ -72,19 +80,7 @@ class _CrmAnalyticsView extends StatelessWidget {
                     Expanded(child: CrmAnalyticsBody(state: state)),
                   ],
                 ),
-                CrmLeadsPage(
-                  key: const ValueKey('crm-leads'),
-                  onHome: onBack,
-                ),
-                CrmDeletedLeadsPage(
-                  key: const ValueKey('crm-deleted-leads'),
-                  onHome: onBack,
-                  onBackToCrm: () =>
-                      context.read<CrmCubit>().setBottomNavIndex(1),
-                ),
-
-              ],
-            ),
+            },
             bottomNavigationBar: CrmBottomNav(
               index: index,
               onChanged: context.read<CrmCubit>().setBottomNavIndex,

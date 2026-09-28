@@ -20,24 +20,6 @@ List<Lead> mapLeadsToLookupStages(List<Lead> leads, CrmLeadLookups lookups) {
   ];
 }
 
-List<String> mergeDeletionReasons({
-  required List<CrmNamedOption> fromApi,
-  required List<String> custom,
-}) {
-  final seen = <String>{};
-  final merged = <String>[];
-  for (final reason in [
-    ...fromApi.map((e) => e.name),
-    ...custom,
-  ]) {
-    final key = reason.trim().toLowerCase();
-    if (key.isEmpty || seen.contains(key)) continue;
-    seen.add(key);
-    merged.add(reason.trim());
-  }
-  return merged;
-}
-
 int? findDeleteReasonId(List<CrmNamedOption> reasons, String reason) {
   final key = reason.trim().toLowerCase();
   for (final item in reasons) {

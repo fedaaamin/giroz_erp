@@ -3,56 +3,21 @@ import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
-import 'add_deletion_reason_sheet.dart';
-
-/// Returns selected deletion reason, or null if cancelled.
+/// Returns the lookup reason the user picked, or null if cancelled.
 Future<String?> showLeadDeletionReasonFlow({
   required BuildContext context,
   required CrmCubit cubit,
-}) async {
-  while (context.mounted) {
-    final reasons = cubit.deletionReasons;
-    final selected = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => _LeadDeletionReasonDialog(
-        reasons: reasons,
-        onAddNewReason: () async {
-          final custom = await showAddDeletionReasonSheet(dialogContext);
-          if (custom == null || custom.trim().isEmpty) return;
-          cubit.addCustomDeletionReason(custom);
-          if (dialogContext.mounted) {
-            Navigator.of(dialogContext).pop('__refresh__');
-          }
-        },
-      ),
-    );
-
-    if (!context.mounted) return null;
-    if (selected == null) return null;
-    if (selected == '__refresh__') continue;
-    return selected;
-  }
-  return null;
-}
-
-Future<String?> showAddDeletionReasonSheet(BuildContext context) {
-  return showModalBottomSheet<String>(
+}) {
+  return showDialog<String>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: Colors.transparent,
-    builder: (_) => const AddDeletionReasonSheet(),
+    builder: (_) => _LeadDeletionReasonDialog(reasons: cubit.deletionReasons),
   );
 }
 
 class _LeadDeletionReasonDialog extends StatefulWidget {
-  const _LeadDeletionReasonDialog({
-    required this.reasons,
-    required this.onAddNewReason,
-  });
+  const _LeadDeletionReasonDialog({required this.reasons});
 
   final List<String> reasons;
-  final Future<void> Function() onAddNewReason;
 
   @override
   State<_LeadDeletionReasonDialog> createState() =>
@@ -112,12 +77,6 @@ class _LeadDeletionReasonDialogState extends State<_LeadDeletionReasonDialog> {
                   );
                 },
               ),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: () async => widget.onAddNewReason(),
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: Text(l10n.crmAddNewDeletionReason),
             ),
           ],
         ),

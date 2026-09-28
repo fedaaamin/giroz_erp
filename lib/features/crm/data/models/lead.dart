@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:giroz_erp/core/networking/json_fields.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_attachment.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_stage_history.dart';
@@ -70,6 +71,68 @@ class Lead extends Equatable {
 
   /// Backward-compatible status string for list filters.
   String get status => stage.badgeLabel;
+
+  /// `GET /api/leads/cards` item. Stage column comes from lookup `StatusId`.
+  factory Lead.fromJson(Map<String, dynamic> json) {
+    final title = jsonText(jsonAt(json, 'LeadTitle'));
+    final customerName = jsonText(jsonAt(json, 'LeadCustomerName'));
+    final campaignName = jsonText(jsonAt(json, 'CampaignName'));
+    final fromSourceName = jsonText(jsonAt(json, 'FromSourceName'));
+    final fromText = jsonText(jsonAt(json, 'FromText'));
+    final owner = jsonText(jsonAt(json, 'AssignedUserName'));
+    final quotationNumber = jsonText(jsonAt(json, 'QuotationNumber'));
+    final source = campaignName.isNotEmpty
+        ? campaignName
+        : (fromSourceName.isNotEmpty ? fromSourceName : fromText);
+    return Lead(
+      id: jsonText(jsonAt(json, 'LeadId')),
+      name: title.isEmpty ? customerName : title,
+      company: customerName,
+      source: source,
+      stage: LeadStage.lead,
+      createdAt: jsonDate(jsonAt(json, 'CreatedAtUtc')) ?? DateTime.now(),
+      owner: owner.isEmpty ? 'Admin' : owner,
+      quotationNumber: quotationNumber.isEmpty ? null : quotationNumber,
+      value: jsonNumber(jsonAt(json, 'TargetAmount')),
+      rating: jsonInt(jsonAt(json, 'Rating')),
+      quotationFrozen: jsonFlag(jsonAt(json, 'QuotationIsConfirmed')),
+      pipelineStatusId: jsonText(jsonAt(json, 'StatusId')),
+      fromOther: fromText,
+    );
+  }
+
+  Map<String, dynamic> toCreateJson() {
+    return {
+      'Title': name,
+      'Rating': rating,
+      'CustomerId': customerId,
+      'AmountTargeted': value,
+      'CampaignId': _emptyToNull(campaignId),
+      'CampaignChannelId': _emptyToNull(campaignChannelId),
+      'ChannelId': _emptyToNull(channelId),
+      'FromOther': _emptyToNull(fromOther),
+      'FromSource': fromSource,
+      'AssignedUserId': _emptyToNull(assignedUserId),
+    };
+  }
+
+  Map<String, dynamic> toUpdateJson() {
+    return {
+      'Id': id,
+      'Title': name,
+      'Rating': rating,
+      'CustomerId': customerId,
+      'AmountTargeted': value,
+      'AmountClosed': stage.isClosed ? value : 0,
+      'PipelineEntityStatusId': _emptyToNull(pipelineStatusId),
+      'CampaignId': _emptyToNull(campaignId),
+      'CampaignChannelId': _emptyToNull(campaignChannelId),
+      'ChannelId': _emptyToNull(channelId),
+      'FromOther': _emptyToNull(fromOther),
+      'FromSource': fromSource,
+      'AssignedUserId': _emptyToNull(assignedUserId),
+    };
+  }
 
   String get initial {
     final source = company.trim().isNotEmpty ? company.trim() : name.trim();
@@ -168,3 +231,5 @@ class Lead extends Equatable {
         attachments,
       ];
 }
+
+Object? _emptyToNull(String value) => value.trim().isEmpty ? null : value;

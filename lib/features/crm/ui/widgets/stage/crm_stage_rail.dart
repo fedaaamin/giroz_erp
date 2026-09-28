@@ -108,7 +108,7 @@ class CrmStageRailState extends State<CrmStageRail> {
             controller: _scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
-              for (final stage in LeadStage.values)
+              for (final stage in state.boardStages)
                 CrmStageDropTarget(
                   stage: stage,
                   label: state.railLabelFor(stage),

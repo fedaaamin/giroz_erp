@@ -9,7 +9,6 @@ import 'package:giroz_erp/features/hr/data/models/dashboard_summary_model.dart';
 import 'package:giroz_erp/features/hr/data/models/payslip_models.dart';
 import 'package:giroz_erp/features/hr/data/models/attendance.dart';
 import 'package:giroz_erp/features/hr/data/models/employee.dart';
-import 'package:giroz_erp/features/hr/data/models/leave_request.dart';
 import 'package:giroz_erp/features/hr/data/models/payroll.dart';
 
 class HrRepository {
@@ -21,12 +20,10 @@ class HrRepository {
 
   final List<Employee> _employees = [];
   final List<Attendance> _attendance = [];
-  final List<LeaveRequest> _leaveRequests = [];
   final List<PayrollRecord> _payroll = [];
   final List<PayrollPeriod> _payrollPeriods = [];
 
   void _seed() {
-    final now = DateTime.now();
     _employees.addAll([
       Employee(
         id: 'NX-8902',
@@ -272,35 +269,6 @@ class HrRepository {
       ),
     ]);
 
-    _leaveRequests.addAll([
-      LeaveRequest(
-        id: 'l1',
-        employeeName: 'Sarah Jenkins',
-        type: 'Annual',
-        fromDate: now.subtract(const Duration(days: 2)),
-        toDate: now.add(const Duration(days: 3)),
-        status: 'Approved',
-        reason: 'Family travel',
-      ),
-      LeaveRequest(
-        id: 'l2',
-        employeeName: 'David Kim',
-        type: 'Sick',
-        fromDate: now.add(const Duration(days: 1)),
-        toDate: now.add(const Duration(days: 2)),
-        status: 'Pending',
-        reason: 'Medical appointment',
-      ),
-      LeaveRequest(
-        id: 'l3',
-        employeeName: 'Michael Chen',
-        type: 'Unpaid',
-        fromDate: now.add(const Duration(days: 10)),
-        toDate: now.add(const Duration(days: 12)),
-        status: 'Rejected',
-      ),
-    ]);
-
     _payroll.addAll([
       const PayrollRecord(
         id: 'p1',
@@ -520,25 +488,6 @@ class HrRepository {
     if (index == -1) throw StateError('Attendance not found');
     _attendance[index] = attendance;
     return attendance;
-  }
-
-  Future<List<LeaveRequest>> getLeaveRequests() async {
-    await _delay();
-    return List.unmodifiable(_leaveRequests);
-  }
-
-  Future<LeaveRequest> addLeaveRequest(LeaveRequest request) async {
-    await _delay();
-    _leaveRequests.insert(0, request);
-    return request;
-  }
-
-  Future<LeaveRequest> updateLeaveRequest(LeaveRequest request) async {
-    await _delay();
-    final index = _leaveRequests.indexWhere((e) => e.id == request.id);
-    if (index == -1) throw StateError('Leave request not found');
-    _leaveRequests[index] = request;
-    return request;
   }
 
   Future<List<PayrollRecord>> getPayroll() async {

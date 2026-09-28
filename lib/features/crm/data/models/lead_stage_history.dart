@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:giroz_erp/core/networking/json_fields.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_attachment.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
 
@@ -27,6 +28,27 @@ class LeadStageHistoryEntry extends Equatable {
   final List<LeadAttachment> files;
 
   String get historyLineId => id;
+
+  factory LeadStageHistoryEntry.fromJson(Map<String, dynamic> json) {
+    final previous = jsonText(jsonAt(json, 'PreviousDisplayStatus'));
+    final current = jsonText(jsonAt(json, 'CurrentDisplayStatus'));
+    final comment = jsonText(jsonAt(json, 'Comment'));
+    final userName = jsonText(
+      jsonAt(json, 'UserName') ?? jsonAt(json, 'CreatedByUser'),
+    );
+    return LeadStageHistoryEntry(
+      id: jsonText(jsonAt(json, 'Id')),
+      from: LeadStage.fromPersisted(previous) ?? LeadStage.lead,
+      to: LeadStage.fromPersisted(current) ?? LeadStage.lead,
+      movedBy: userName.isEmpty ? 'Admin' : userName,
+      movedAt:
+          jsonDate(jsonAt(json, 'CreatedAtUtc') ?? jsonAt(json, 'CreatedAt')) ??
+          DateTime.now(),
+      fromLabel: previous,
+      toLabel: current,
+      notes: comment.isEmpty ? const [] : [comment],
+    );
+  }
 
   String get fromDisplay => fromLabel.isEmpty ? from.badgeLabel : fromLabel;
 

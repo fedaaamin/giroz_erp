@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:giroz_erp/core/networking/json_fields.dart';
 
 /// Soft-deleted CRM lead shown on the Deleted Leads tab.
 class DeletedLead extends Equatable {
@@ -31,6 +32,41 @@ class DeletedLead extends Equatable {
 
   String get displayTitle =>
       company.trim().isNotEmpty ? company : name;
+
+  factory DeletedLead.fromJson(Map<String, dynamic> json) {
+    final customer = jsonMap(jsonAt(json, 'Customer'));
+    final campaign = jsonMap(jsonAt(json, 'Campaign'));
+    final assigned = jsonMap(jsonAt(json, 'AssignedUser'));
+    final reason = jsonMap(jsonAt(json, 'DeleteLeadReason'));
+    final customerName = jsonText(
+      customer == null ? null : jsonAt(customer, 'Name'),
+    );
+    final companyName = jsonText(jsonAt(json, 'CompanyName'));
+    final deleteDescription = jsonText(jsonAt(json, 'DeleteLeadDescription'));
+    final deleteReason = jsonText(
+      reason == null ? null : jsonAt(reason, 'Description'),
+    );
+    return DeletedLead(
+      id: jsonText(jsonAt(json, 'Id')),
+      name: jsonText(jsonAt(json, 'Title')),
+      company: customerName.isEmpty ? companyName : customerName,
+      code: jsonText(jsonAt(json, 'Number')),
+      deletionReason: deleteReason.isEmpty ? deleteDescription : deleteReason,
+      deletedAt:
+          jsonDate(
+            jsonAt(json, 'UpdatedAtUtc') ?? jsonAt(json, 'UpdatedAt'),
+          ) ??
+          DateTime.now(),
+      assignedTo: jsonText(
+        assigned == null
+            ? null
+            : (jsonAt(assigned, 'UserName') ?? jsonAt(assigned, 'Name')),
+      ),
+      value: jsonNumber(jsonAt(json, 'AmountTargeted')),
+      phone: jsonText(jsonAt(json, 'CompanyPhoneNumber')),
+      source: jsonText(campaign == null ? null : jsonAt(campaign, 'Title')),
+    );
+  }
 
   DeletedLead copyWith({
     String? id,

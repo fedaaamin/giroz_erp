@@ -27,7 +27,6 @@ import 'package:giroz_erp/features/kpi/data/repos/manager_kpi_repository.dart';
 import 'package:giroz_erp/features/kpi/logic/cubit/kpi_score_detail_cubit.dart';
 import 'package:giroz_erp/features/kpi/logic/cubit/kpi_scores_cubit.dart';
 import 'package:giroz_erp/features/kpi/logic/cubit/manager_kpi_cubit.dart';
-import 'package:giroz_erp/features/hr/logic/cubit/leave_requests_cubit.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/payroll_cubit.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/payroll_detail_cubit.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/payroll_periods_cubit.dart';
@@ -39,10 +38,6 @@ import 'package:giroz_erp/features/sales/logic/cubit/orders_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/quotations_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/returns_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/sales_analytics_cubit.dart';
-import 'package:giroz_erp/features/task_manager/data/repos/task_manager_repository.dart';
-import 'package:giroz_erp/features/task_manager/logic/cubit/assignments_cubit.dart';
-import 'package:giroz_erp/features/task_manager/logic/cubit/projects_cubit.dart';
-import 'package:giroz_erp/features/task_manager/logic/cubit/tasks_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final sl = GetIt.instance;
@@ -59,7 +54,6 @@ Future<void> initDependencies() async {
   _registerDashboard();
   _registerSales();
   _registerHr();
-  _registerTaskManager();
   _registerCrm();
 
   // Wire 401 → logout after AuthCubit exists.
@@ -130,18 +124,9 @@ void _registerHr() {
   sl.registerFactory(() => KpiScoreDetailCubit(repository: sl()));
   sl.registerFactory(() => PayslipsCubit(remote: sl()));
   sl.registerFactory(() => PayslipDetailCubit(remote: sl()));
-  sl.registerFactory(() => LeaveRequestsCubit(repository: sl()));
   sl.registerFactory(() => PayrollPeriodsCubit(repository: sl()));
   sl.registerFactory(() => PayrollDetailCubit(repository: sl()));
   sl.registerFactory(() => PayrollCubit(repository: sl()));
-}
-
-void _registerTaskManager() {
-  sl.registerLazySingleton(() => TaskManagerRepository());
-
-  sl.registerFactory(() => TasksCubit(repository: sl()));
-  sl.registerFactory(() => ProjectsCubit(repository: sl()));
-  sl.registerFactory(() => AssignmentsCubit(repository: sl()));
 }
 
 void _registerCrm() {

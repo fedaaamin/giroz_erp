@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:giroz_erp/core/networking/json_fields.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_named_option.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_pipeline_stage.dart';
 
@@ -11,6 +12,23 @@ class CrmLeadLookups extends Equatable {
   });
 
   static const empty = CrmLeadLookups();
+
+  factory CrmLeadLookups.fromJson(Map<String, dynamic> json) {
+    return CrmLeadLookups(
+      stages: [
+        for (final item in jsonMaps(jsonAt(json, 'Stages')))
+          CrmPipelineStage.fromJson(item),
+      ],
+      customers: [
+        for (final item in jsonMaps(jsonAt(json, 'Customers')))
+          CrmNamedOption.fromJson(item),
+      ],
+      salesUsers: [
+        for (final item in jsonMaps(jsonAt(json, 'Users')))
+          CrmNamedOption.fromJson(item),
+      ],
+    );
+  }
 
   final List<CrmPipelineStage> stages;
   final List<CrmNamedOption> customers;
