@@ -10,6 +10,7 @@ class SalesDropdownField<T> extends StatelessWidget {
     required this.items,
     required this.onChanged,
     this.hint,
+    this.enabled = true,
   });
 
   final String label;
@@ -17,6 +18,7 @@ class SalesDropdownField<T> extends StatelessWidget {
   final String? hint;
   final List<DropdownMenuItem<T>> items;
   final ValueChanged<T?> onChanged;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +32,7 @@ class SalesDropdownField<T> extends StatelessWidget {
           decoration: salesFieldDecoration(context, hint: hint),
           hint: hint == null ? null : Text(hint!),
           items: items,
-          onChanged: onChanged,
+          onChanged: enabled ? onChanged : null,
         ),
       ],
     );
