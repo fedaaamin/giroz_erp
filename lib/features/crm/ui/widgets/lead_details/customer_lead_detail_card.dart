@@ -72,7 +72,7 @@ class CustomerLeadDetailCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          lead.stage.badgeLabel,
+                          lead.displayStageLabel,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,

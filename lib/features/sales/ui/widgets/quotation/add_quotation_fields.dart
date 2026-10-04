@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/logic/cubit/quotations_cubit.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation_lookup_option.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_date_button.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_dropdown_field.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_form_label.dart';
@@ -12,42 +12,52 @@ class AddQuotationFields extends StatelessWidget {
     super.key,
     required this.startDate,
     required this.expiryDate,
-    required this.currency,
-    required this.status,
-    required this.customer,
-    required this.lead,
-    required this.associatedBy,
-    required this.paymentTerm,
-    required this.customerOptions,
-    required this.userOptions,
+    required this.currencyId,
+    required this.customerId,
+    required this.leadId,
+    required this.salesId,
+    required this.paymentTermId,
+    required this.paymentMethodId,
+    required this.currencies,
+    required this.customers,
+    required this.leads,
+    required this.salesUsers,
+    required this.paymentTerms,
+    required this.paymentMethods,
+    required this.lockLead,
     required this.onPickStart,
     required this.onPickExpiry,
     required this.onCurrency,
-    required this.onStatus,
     required this.onCustomer,
     required this.onLead,
-    required this.onAssociatedBy,
+    required this.onSalesUser,
     required this.onPaymentTerm,
+    required this.onPaymentMethod,
   });
 
   final DateTime startDate;
   final DateTime expiryDate;
-  final String currency;
-  final String status;
-  final String? customer;
-  final String? lead;
-  final String? associatedBy;
-  final String? paymentTerm;
-  final List<String> customerOptions;
-  final List<String> userOptions;
+  final String? currencyId;
+  final String? customerId;
+  final String? leadId;
+  final String? salesId;
+  final String? paymentTermId;
+  final String? paymentMethodId;
+  final List<QuotationLookupOption> currencies;
+  final List<QuotationLookupOption> customers;
+  final List<QuotationLookupOption> leads;
+  final List<QuotationLookupOption> salesUsers;
+  final List<QuotationLookupOption> paymentTerms;
+  final List<QuotationLookupOption> paymentMethods;
+  final bool lockLead;
   final VoidCallback onPickStart;
   final VoidCallback onPickExpiry;
   final ValueChanged<String> onCurrency;
-  final ValueChanged<String> onStatus;
   final ValueChanged<String?> onCustomer;
   final ValueChanged<String?> onLead;
-  final ValueChanged<String?> onAssociatedBy;
+  final ValueChanged<String?> onSalesUser;
   final ValueChanged<String?> onPaymentTerm;
+  final ValueChanged<String?> onPaymentMethod;
 
   @override
   Widget build(BuildContext context) {
@@ -55,10 +65,6 @@ class AddQuotationFields extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final dateFmt = DateFormat.yMMMd();
-    final leadOptions = <String>{
-      if (lead != null && lead!.trim().isNotEmpty) lead!.trim(),
-      ...customerOptions,
-    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -88,31 +94,44 @@ class AddQuotationFields extends StatelessWidget {
             Expanded(
               child: SalesDropdownField<String>(
                 label: l10n.quotationCurrency,
-                value: currency,
-                items: QuotationsCubit.currencies
-                    .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                    .toList(),
-                onChanged: (v) {
-                  if (v != null) onCurrency(v);
+                value: currencyId,
+                items: _menuItems(currencies),
+                onChanged: (value) {
+                  if (value != null) onCurrency(value);
                 },
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: SalesDropdownField<String>(
-                label: l10n.quotationStatus,
-                value: status,
-                items: QuotationsCubit.statuses
-                    .map(
-                      (s) => DropdownMenuItem(
-                        value: s,
-                        child: Text(s.toUpperCase()),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SalesFormLabel(l10n.quotationStatus),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 16,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? scheme.surfaceContainerLow
+                          : const Color(0xFFF4F3FA),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: scheme.outlineVariant.withValues(alpha: 0.35),
                       ),
-                    )
-                    .toList(),
-                onChanged: (v) {
-                  if (v != null) onStatus(v);
-                },
+                    ),
+                    child: Text(
+                      'DRAFT',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: isDark
+                            ? scheme.onSurface
+                            : AppColors.onSurface,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -120,71 +139,57 @@ class AddQuotationFields extends StatelessWidget {
         const SizedBox(height: 14),
         SalesDropdownField<String>(
           label: l10n.customerName,
-          value: customer,
+          value: customerId,
           hint: l10n.selectCustomer,
-          items: customerOptions
-              .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-              .toList(),
+          items: _menuItems(customers),
           onChanged: onCustomer,
         ),
         const SizedBox(height: 14),
         SalesDropdownField<String>(
           label: l10n.lead,
-          value: lead,
+          value: leadId,
           hint: l10n.selectLead,
-          items: leadOptions
-              .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-              .toList(),
+          items: _menuItems(leads),
+          enabled: !lockLead,
           onChanged: onLead,
         ),
         const SizedBox(height: 14),
         SalesDropdownField<String>(
           label: l10n.associatedBy,
-          value: associatedBy,
+          value: salesId,
           hint: l10n.selectUser,
-          items: userOptions
-              .map((u) => DropdownMenuItem(value: u, child: Text(u)))
-              .toList(),
-          onChanged: onAssociatedBy,
+          items: _menuItems(salesUsers),
+          onChanged: onSalesUser,
         ),
         const SizedBox(height: 14),
         SalesDropdownField<String>(
           label: l10n.paymentTerms,
-          value: paymentTerm,
+          value: paymentTermId,
           hint: l10n.paymentTerms,
-          items: QuotationsCubit.paymentTerms
-              .map((t) => DropdownMenuItem(value: t, child: Text(t)))
-              .toList(),
+          items: _menuItems(paymentTerms),
           onChanged: onPaymentTerm,
         ),
         const SizedBox(height: 14),
-        SalesFormLabel(l10n.paymentMethod),
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: isDark ? scheme.surfaceContainerLow : const Color(0xFFF4F3FA),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: scheme.outlineVariant.withValues(alpha: 0.35),
-            ),
-          ),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.info_outline_rounded,
-                color: AppColors.secondary,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  l10n.userLacksPaymentMethod,
-                  style: TextStyle(color: scheme.onSurfaceVariant),
-                ),
-              ),
-            ],
-          ),
+        SalesDropdownField<String>(
+          label: l10n.paymentMethod,
+          value: paymentMethodId,
+          hint: l10n.paymentMethod,
+          items: _menuItems(paymentMethods),
+          onChanged: onPaymentMethod,
         ),
       ],
     );
+  }
+
+  List<DropdownMenuItem<String>> _menuItems(
+    List<QuotationLookupOption> options,
+  ) {
+    return [
+      for (final option in options)
+        DropdownMenuItem(
+          value: option.id,
+          child: Text(option.name, overflow: TextOverflow.ellipsis),
+        ),
+    ];
   }
 }

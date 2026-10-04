@@ -22,12 +22,12 @@ class CrmAnalytics extends Equatable {
 
   @override
   List<Object?> get props => [
-        kpis,
-        successRatePercent,
-        salesStages,
-        campaigns,
-        revenueWinRatio,
-      ];
+    kpis,
+    successRatePercent,
+    salesStages,
+    campaigns,
+    revenueWinRatio,
+  ];
 }
 
 class CrmKpiMetric extends Equatable {
@@ -72,8 +72,14 @@ class CrmSalesStage extends Equatable {
       valueLabel.isNotEmpty ? valueLabel : amount.toStringAsFixed(0);
 
   @override
-  List<Object?> get props =>
-      [id, percent, amount, valueLabel, colorValue, label];
+  List<Object?> get props => [
+    id,
+    percent,
+    amount,
+    valueLabel,
+    colorValue,
+    label,
+  ];
 }
 
 class CrmCampaign extends Equatable {
@@ -102,8 +108,15 @@ class CrmCampaign extends Equatable {
       campaignName.isNotEmpty ? campaignName : displayLabel;
 
   @override
-  List<Object?> get props =>
-      [id, percent, startColor, endColor, labelColor, label, campaignName];
+  List<Object?> get props => [
+    id,
+    percent,
+    startColor,
+    endColor,
+    labelColor,
+    label,
+    campaignName,
+  ];
 }
 
 class CrmRevenueWinRatio extends Equatable {
@@ -126,8 +139,8 @@ extension CrmAnalyticsJson on CrmAnalytics {
   static CrmAnalytics fromJson(Map<String, dynamic> json) {
     final payload = _dashboardPayload(json);
     final channels = _maps(_field(payload, 'CampaignChannels'));
-    final amountTargeted = _numberAt(payload, 'AmountTargeted');
-    final closedAmount = _numberAt(payload, 'ClosedAmount');
+    final amountTargeted = _numberAt(payload, 'TotalTargetedAmount');
+    final closedAmount = _numberAt(payload, 'TotalClosedAmount');
     final totalOpenAmount = _numberAt(payload, 'TotalOpenAmount');
     final amountCloseRate = _asPercent(_numberAt(payload, 'AmountCloseRate'));
     final allStages = _maps(
@@ -137,9 +150,7 @@ extension CrmAnalyticsJson on CrmAnalytics {
       _field(payload, 'ClosedWin_Lose'),
     ).map(_ClosedRow.fromJson).toList();
     final campaignChannels =
-        (channels.isNotEmpty
-                ? channels
-                : _maps(_field(payload, 'Campaigns')))
+        (channels.isNotEmpty ? channels : _maps(_field(payload, 'Campaigns')))
             .map(_ChannelRow.fromJson)
             .toList();
 
@@ -280,12 +291,7 @@ const _stageColors = <int>[
   0xFFC4A4D4,
 ];
 
-const _campaignColors = <int>[
-  0xFFD81B60,
-  0xFF0058BE,
-  0xFF009668,
-  0xFFF57C00,
-];
+const _campaignColors = <int>[0xFFD81B60, 0xFF0058BE, 0xFF009668, 0xFFF57C00];
 
 List<CrmSalesStage> _mapStages(List<_StageRow> rows) {
   final maxValue = rows.fold<double>(0, (m, r) => r.value > m ? r.value : m);

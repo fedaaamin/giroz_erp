@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/core/helpers/date_formatter.dart';
+
 import 'package:giroz_erp/features/crm/data/models/deleted_lead.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 class DeletedLeadCard extends StatelessWidget {
-  const DeletedLeadCard({
-    super.key,
-    required this.lead,
-  });
+  const DeletedLeadCard({super.key, required this.lead});
 
   final DeletedLead lead;
 
@@ -19,11 +16,7 @@ class DeletedLeadCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final locale = Localizations.localeOf(context).toString();
     final money = NumberFormat('#,##0.00');
-    final deletedLabel =
-        '${AppDateFormatter.short(lead.deletedAt, locale: locale)} · '
-        '${DateFormat.jm(locale).format(lead.deletedAt)}';
 
     return Material(
       color: isDark ? scheme.surfaceContainerLow : Colors.white,
@@ -66,7 +59,7 @@ class DeletedLeadCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              lead.displayTitle,
+                              lead.name,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -83,7 +76,7 @@ class DeletedLeadCard extends StatelessWidget {
                                 lead.name != lead.company) ...[
                               const SizedBox(height: 2),
                               Text(
-                                lead.name,
+                                lead.displayTitle,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -144,9 +137,10 @@ class DeletedLeadCard extends StatelessWidget {
                         label: lead.assignedTo,
                       ),
                       _MetaChip(
-                        icon: Icons.schedule_rounded,
-                        label: deletedLabel,
+                        icon: Icons.campaign_outlined,
+                        label: lead.source,
                       ),
+                      _MetaChip(icon: Icons.circle, label: lead.status),
                     ],
                   ),
                 ],

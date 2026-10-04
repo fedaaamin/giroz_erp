@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_move_comment.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_stage_history.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/lead_details/lead_move_group_header.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/lead_details/lead_note_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class LeadNotesTab extends StatelessWidget {
@@ -8,10 +10,14 @@ class LeadNotesTab extends StatelessWidget {
     super.key,
     required this.history,
     required this.onAddNote,
+    this.onEditComment,
+    this.onDeleteComment,
   });
 
   final List<LeadStageHistoryEntry> history;
   final VoidCallback onAddNote;
+  final ValueChanged<LeadMoveComment>? onEditComment;
+  final ValueChanged<LeadMoveComment>? onDeleteComment;
 
   @override
   Widget build(BuildContext context) {
@@ -19,11 +25,10 @@ class LeadNotesTab extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final groups = [
       for (final entry in history)
-        if (entry.notes.isNotEmpty) entry,
+        if (_hasNotes(entry)) entry,
     ];
 
     return ListView(
-      primary: false,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
       children: [
         Row(
@@ -66,26 +71,29 @@ class LeadNotesTab extends StatelessWidget {
         else
           for (final entry in groups) ...[
             LeadMoveGroupHeader(entry: entry),
-            for (final note in entry.notes)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).brightness == Brightness.dark
-                        ? scheme.surfaceContainerLow
-                        : Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: scheme.outlineVariant.withValues(alpha: 0.7),
-                    ),
-                  ),
-                  child: Text(note, style: const TextStyle(height: 1.4)),
+            for (final comment in entry.comments)
+              if (comment.text.isNotEmpty)
+                LeadNoteCard(
+                  text: comment.text,
+                  userName: comment.userName,
+                  createdAtLabel: comment.createdAtLabel,
+                  onEdit: _commentAction(comment, onEditComment),
+                  onDelete: _commentAction(comment, onDeleteComment),
                 ),
-              ),
           ],
       ],
     );
   }
+}
+
+VoidCallback? _commentAction(
+  LeadMoveComment comment,
+  ValueChanged<LeadMoveComment>? action,
+) {
+  if (action == null || comment.id.trim().isEmpty) return null;
+  return () => action(comment);
+}
+
+bool _hasNotes(LeadStageHistoryEntry entry) {
+  return entry.comments.any((comment) => comment.text.isNotEmpty);
 }

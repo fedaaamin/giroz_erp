@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/payslips_cubit.dart';
@@ -53,7 +54,7 @@ class HrPayslipsView extends StatelessWidget {
                 );
               }
 
-              return RefreshIndicator(
+              return AppPullRefresh(
                 onRefresh: () => context.read<PayslipsCubit>().load(),
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),

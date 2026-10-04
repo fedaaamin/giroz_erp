@@ -1,0 +1,29 @@
+{
+  "mcpServers": {
+    "dart": {
+      "type": "stdio",
+      "command": "dart",
+      "args": [
+        "mcp-server",
+        "--force-roots-fallback",
+        "--enable",
+        "all",
+        "--enable",
+        "flutter_app_lifecycle",
+        "--enable",
+        "run_tests",
+        "--enable",
+        "flutter_driver",
+        "--enable",
+        "flutter_driver_user_journey_test"
+      ],
+      "env": {}
+    },
+    "google-developer-knowledge": {
+      "url": "https://developerknowledge.googleapis.com/mcp",
+      "headers": {
+        "X-Goog-Api-Key": "${env:DEVELOPER_KNOWLEDGE_API_KEY}"
+      }
+    }
+  }
+}

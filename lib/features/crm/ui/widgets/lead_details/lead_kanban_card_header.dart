@@ -17,6 +17,13 @@ class LeadKanbanCardHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
+    final title = lead.name.trim().isNotEmpty
+        ? lead.name.trim()
+        : lead.displayCustomerName;
+    final customerName = lead.customerName.trim().isNotEmpty
+        ? lead.customerName.trim()
+        : lead.company.trim();
+    final showCustomer = customerName.isNotEmpty && customerName != title;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -26,13 +33,26 @@ class LeadKanbanCardHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                lead.company,
+                title,
                 style: TextStyle(
-                  fontSize: 17,
+                  fontSize: 18,
                   fontWeight: FontWeight.w800,
                   color: scheme.onSurface,
                 ),
               ),
+              if (showCustomer) ...[
+                const SizedBox(height: 2),
+                Text(
+                  customerName,
+
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
               if (mergedLeadCount > 1) ...[
                 const SizedBox(height: 2),
                 Text(
@@ -56,16 +76,13 @@ class LeadKanbanCardHeader extends StatelessWidget {
               ],
               const SizedBox(height: 6),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 3,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: AppColors.secondary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(99),
                 ),
                 child: Text(
-                  lead.stage.badgeLabel,
+                  lead.displayStageLabel,
                   style: const TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
@@ -81,7 +98,7 @@ class LeadKanbanCardHeader extends StatelessWidget {
           radius: 16,
           backgroundColor: AppColors.secondaryBright,
           child: Text(
-            lead.initial,
+            lead.ownerInitial,
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w800,

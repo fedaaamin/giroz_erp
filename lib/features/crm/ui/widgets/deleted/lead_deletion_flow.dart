@@ -40,6 +40,14 @@ class _LeadDeletionReasonDialogState extends State<_LeadDeletionReasonDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Text(
+              l10n.crmDeletionReasonHint,
+              style: TextStyle(
+                color: scheme.onSurfaceVariant,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 12),
             Flexible(
               child: ListView.separated(
                 shrinkWrap: true,
@@ -51,8 +59,9 @@ class _LeadDeletionReasonDialogState extends State<_LeadDeletionReasonDialog> {
                   return Material(
                     color: selected
                         ? AppColors.secondaryBright.withValues(alpha: 0.12)
-                        : scheme.surfaceContainerHighest
-                            .withValues(alpha: 0.35),
+                        : scheme.surfaceContainerHighest.withValues(
+                            alpha: 0.35,
+                          ),
                     borderRadius: BorderRadius.circular(10),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(10),
@@ -65,8 +74,9 @@ class _LeadDeletionReasonDialogState extends State<_LeadDeletionReasonDialog> {
                         child: Text(
                           reason,
                           style: TextStyle(
-                            fontWeight:
-                                selected ? FontWeight.w700 : FontWeight.w500,
+                            fontWeight: selected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
                             color: selected
                                 ? AppColors.secondaryBright
                                 : scheme.onSurface,

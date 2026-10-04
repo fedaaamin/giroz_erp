@@ -15,6 +15,7 @@ class LeadKanbanCardBody extends StatelessWidget {
     this.onEdit,
     this.onDelete,
     this.customerLifetimeTotal = 0,
+    this.lifetimeLoading = false,
     this.customerLeadCount = 0,
     this.mergedLeadCount = 1,
   });
@@ -24,6 +25,7 @@ class LeadKanbanCardBody extends StatelessWidget {
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
   final double customerLifetimeTotal;
+  final bool lifetimeLoading;
   final int customerLeadCount;
   final int mergedLeadCount;
 
@@ -32,10 +34,8 @@ class LeadKanbanCardBody extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final valueLabel = NumberFormat('#,###', 'en').format(lead.value.round());
-    final showActions =
-        lead.stage.canEditOrDelete && (onEdit != null || onDelete != null);
+    final showActions = onEdit != null || onDelete != null;
     final showCustomerLifetime = lead.stage.isTerminal;
-    final isWin = lead.stage == LeadStage.closedWon;
 
     return Material(
       color: isDark ? scheme.surfaceContainerLow : Colors.white,
@@ -107,7 +107,8 @@ class LeadKanbanCardBody extends StatelessWidget {
                       LeadKanbanCardLifetimeBanner(
                         customerLifetimeTotal: customerLifetimeTotal,
                         customerLeadCount: customerLeadCount,
-                        isWin: isWin,
+                        isWin: lead.stage == LeadStage.closedWon,
+                        loading: lifetimeLoading,
                       ),
                     ],
                     const SizedBox(height: 8),
@@ -127,10 +128,7 @@ class LeadKanbanCardBody extends StatelessWidget {
                     ),
                     if (showActions) ...[
                       const SizedBox(height: 10),
-                      LeadKanbanCardActions(
-                        onEdit: onEdit,
-                        onDelete: onDelete,
-                      ),
+                      LeadKanbanCardActions(onEdit: onEdit, onDelete: onDelete),
                     ],
                   ],
                 ),

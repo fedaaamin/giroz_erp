@@ -15,6 +15,9 @@ class CrmAdvancedSearchSourceFields extends StatelessWidget {
     required this.campaigns,
     required this.onCampaignIdChanged,
     required this.onCampaignChannelChanged,
+    required this.outsideChannelId,
+    required this.outsideChannels,
+    required this.onOutsideChannelChanged,
   });
 
   final LeadSourceFilter? source;
@@ -23,6 +26,9 @@ class CrmAdvancedSearchSourceFields extends StatelessWidget {
   final List<CrmCampaignLookup> campaigns;
   final ValueChanged<String?> onCampaignIdChanged;
   final ValueChanged<String?> onCampaignChannelChanged;
+  final String? outsideChannelId;
+  final List<CrmNamedOption> outsideChannels;
+  final ValueChanged<String?> onOutsideChannelChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +37,45 @@ class CrmAdvancedSearchSourceFields extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     InputDecoration fieldDeco(String hint) =>
         crmAdvancedSearchFieldDeco(hint: hint, scheme: scheme, isDark: isDark);
+
+    if (source == LeadSourceFilter.outside) {
+      final selectedId = outsideChannels.any((item) => item.id == outsideChannelId)
+          ? outsideChannelId
+          : null;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 12),
+          CrmAdvancedSearchFieldLabel(l10n.crmSelectChannel),
+          CrmAdvancedSearchSourceDropdown<String?>(
+            value: selectedId,
+            scheme: scheme,
+            isDark: isDark,
+            decoration: fieldDeco(l10n.pleaseSelect),
+            hint: l10n.pleaseSelect,
+            items: [
+              DropdownMenuItem(
+                value: null,
+                child: Text(
+                  l10n.pleaseSelect,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              ...outsideChannels.map(
+                (item) => DropdownMenuItem(
+                  value: item.id,
+                  child: Text(
+                    item.name,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ],
+            onChanged: onOutsideChannelChanged,
+          ),
+        ],
+      );
+    }
 
     final selected = campaigns.where((e) => e.id == campaignId);
     final channels = selected.isEmpty

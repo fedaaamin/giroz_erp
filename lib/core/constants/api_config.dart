@@ -49,7 +49,7 @@ abstract final class ApiConfig {
 
   // CRM
   static const String leadDashboardAll = '/api/lead-dashboard/all';
-  static const String leadDashboardStages = '/api/lead-dashboard/stages';
+  // static const String leadDashboardStages = '/api/lead-dashboard/stages';
   static const String leads = '/api/leads';
   static const String leadsCards = '/api/leads/cards';
   static const String leadsLookupForForm = '/api/leads/LookupForForm';
@@ -65,4 +65,8 @@ abstract final class ApiConfig {
       '/api/leads/comments/$historyLineId';
   static String leadHistoryComment(String historyId) =>
       '/api/leads/history/comments/$historyId';
+
+  // Quotations
+  static const String quotationsLookupsForm = '/api/quotations/lookups/form';
+  static const String quotationsCreate = '/api/quotations/create';
 }

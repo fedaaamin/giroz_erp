@@ -8,7 +8,7 @@ Future<SalesOrder> createSalesOrderFromClosedWonLead(Lead lead) async {
   final id = 'so_$timestamp';
   final suffix = (timestamp % 10000).toString().padLeft(4, '0');
   final amount = lead.value > 0 ? lead.value : 1.0;
-  final customer = lead.company.trim().isNotEmpty ? lead.company : lead.name;
+  final customer = lead.displayCustomerName;
 
   final order = SalesOrder(
     id: id,

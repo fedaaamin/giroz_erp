@@ -3,7 +3,9 @@ import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class LeadDetailsCommentSheet extends StatefulWidget {
-  const LeadDetailsCommentSheet({super.key});
+  const LeadDetailsCommentSheet({super.key, this.initialText = ''});
+
+  final String initialText;
 
   @override
   State<LeadDetailsCommentSheet> createState() =>
@@ -16,7 +18,7 @@ class _LeadDetailsCommentSheetState extends State<LeadDetailsCommentSheet> {
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController();
+    _controller = TextEditingController(text: widget.initialText);
   }
 
   @override
@@ -29,6 +31,7 @@ class _LeadDetailsCommentSheetState extends State<LeadDetailsCommentSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
+    final editing = widget.initialText.trim().isNotEmpty;
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
 
     return Padding(
@@ -56,7 +59,7 @@ class _LeadDetailsCommentSheetState extends State<LeadDetailsCommentSheet> {
               ),
               const SizedBox(height: 14),
               Text(
-                l10n.crmAddComment,
+                editing ? l10n.edit : l10n.crmAddComment,
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -91,7 +94,7 @@ class _LeadDetailsCommentSheetState extends State<LeadDetailsCommentSheet> {
                     ),
                   ),
                   icon: const Icon(Icons.send_rounded, size: 18),
-                  label: Text(l10n.crmPostComment),
+                  label: Text(editing ? l10n.save : l10n.crmPostComment),
                 ),
               ),
             ],

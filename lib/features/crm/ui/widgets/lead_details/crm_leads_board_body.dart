@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
+import 'package:giroz_erp/features/crm/data/models/crm_pipeline_stage.dart';
 import 'package:giroz_erp/features/crm/data/models/lead.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_customer_key.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_state.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/add_lead/crm_add_lead_fab.dart';
@@ -37,7 +38,7 @@ class CrmLeadsBoardBody extends StatelessWidget {
   final ValueChanged<Lead> onOpenLead;
   final ValueChanged<Lead> onEditLead;
   final ValueChanged<Lead> onDeleteLead;
-  final Future<void> Function(Lead lead, LeadStage target) onAcceptDrop;
+  final Future<void> Function(Lead lead, CrmPipelineStage target) onAcceptDrop;
 
   @override
   Widget build(BuildContext context) {
@@ -48,8 +49,8 @@ class CrmLeadsBoardBody extends StatelessWidget {
       builder: (context, state) {
         final cubit = context.read<CrmCubit>();
         final leads = state.visibleLeads;
-        final selectedStage = state.stageFilter;
-        final mergeByCustomer = selectedStage?.isTerminal ?? false;
+        final selectedStage = state.selectedBoardStage;
+        final mergeByCustomer = selectedStage?.stage.isTerminal ?? false;
         final leadGroups = mergeByCustomer
             ? LeadCustomerKey.groupByCustomer(leads)
             : leads.map((lead) => [lead]).toList(growable: false);
@@ -57,21 +58,19 @@ class CrmLeadsBoardBody extends StatelessWidget {
         final stageCardCount = selectedStage == null ? 0 : leadGroups.length;
         final totalAmount = selectedStage == null
             ? 0.0
-            : cubit.calculateTotalAmountForStage(selectedStage);
+            : cubit.calculateTotalAmountForStage(selectedStage.id);
         final amountFmt = NumberFormat.currency(
           locale: 'en_US',
           symbol: '',
           decimalDigits: 0,
         );
         final formattedAmount = '${amountFmt.format(totalAmount).trim()} EGP';
-
         return Scaffold(
           backgroundColor: Colors.transparent,
           floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
           floatingActionButton: CrmAddLeadFab(onPressed: onAddLead),
           appBar: CrmModuleAppBar(
             onHome: onHome,
-            showAvatar: false,
             actions: [
               IconButton(
                 tooltip: l10n.crmAdvancedSearch,
@@ -85,60 +84,79 @@ class CrmLeadsBoardBody extends StatelessWidget {
               ),
             ],
           ),
-          body: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: Column(
-                  children: [
-                    CrmLeadsStageToolbar(
-                      stageFilter: state.stageFilter,
-                      onClearStage: () =>
-                          context.read<CrmCubit>().clearStageFilter(),
-                    ),
-                    if (selectedStage != null)
-                      CrmLeadsStageSummaryCard(
-                        stage: selectedStage,
-                        mergeByCustomer: mergeByCustomer,
-                        stageCardCount: stageCardCount,
-                        stageLeadsCount: stageLeadsCount,
-                        formattedAmount: formattedAmount,
-                      ),
-                    Expanded(
-                      child: CrmLeadsListPane(
-                        loading: state.leadsLoading,
-                        errorMessage: state.errorMessage,
-                        leadsEmpty: state.leads.isEmpty,
-                        leadGroups: leadGroups,
-                        scrollController: leadsScrollController,
-                        onRetry: () => context.read<CrmCubit>().loadLeads(),
-                        customerKeyForLead: cubit.customerKeyForLead,
-                        lifetimeTotalFor:
-                            cubit.calculateLifetimeTotalForCustomer,
-                        onOpenLead: onOpenLead,
-                        onEditLead: onEditLead,
-                        onDeleteLead: onDeleteLead,
-                        onDragStarted: (lead) =>
-                            context.read<CrmCubit>().startDrag(lead),
-                        onDragUpdate: (global) => stageRailKey.currentState
-                            ?.handleDragPointer(global),
-                        onDragEnded: () {
-                          stageRailKey.currentState?.stopAutoScroll();
-                          context.read<CrmCubit>().endDrag();
-                        },
-                      ),
-                    ),
-                  ],
-                ),
+          body: AppPullRefresh(
+            onRefresh: () => context.read<CrmCubit>().loadLeads(),
+            refreshing: state.leadsLoading,
+            child: Padding(
+              padding: const EdgeInsets.only(
+                top: 8,
               ),
-              CrmStageRail(
-                key: stageRailKey,
-                state: state,
-                onSelect: (stage) =>
-                    context.read<CrmCubit>().setStageFilter(stage),
-                onAccept: onAcceptDrop,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: Column(
+                      children: [
+                        CrmLeadsStageToolbar(
+                          stageTitle: selectedStage?.title,
+                          onClearStage: () =>
+                              context.read<CrmCubit>().clearStageFilter(),
+                        ),
+                        if (selectedStage != null)
+                          CrmLeadsStageSummaryCard(
+                            title: selectedStage.title,
+                            mergeByCustomer: mergeByCustomer,
+                            stageCardCount: stageCardCount,
+                            stageLeadsCount: stageLeadsCount,
+                            formattedAmount: formattedAmount,
+                          ),
+                        Expanded(
+                          child: CrmLeadsListPane(
+                            loading: state.leadsLoading,
+                            errorMessage: state.errorMessage,
+                            leadsEmpty: state.leads.isEmpty,
+                            leadGroups: leadGroups,
+                            scrollController: leadsScrollController,
+                            onRetry: () => context.read<CrmCubit>().loadLeads(),
+                            customerKeyForLead: cubit.customerKeyForLead,
+                            lifetimeTotalFor: (lead) =>
+                                LeadCustomerKey.totalForCustomer(
+                              state.leads,
+                              LeadCustomerKey.closedAmountId(lead),
+                            ),
+                            closedLeadCountFor: (lead) =>
+                                LeadCustomerKey.closedLeadCount(
+                              state.leads,
+                              LeadCustomerKey.closedAmountId(lead),
+                            ),
+                            countClosedCustomerLeads: selectedStage == null,
+                            onOpenLead: onOpenLead,
+                            onEditLead: onEditLead,
+                            onDeleteLead: onDeleteLead,
+                            canEditOrDelete: cubit.canEditOrDelete,
+                            onDragStarted: (lead) =>
+                                context.read<CrmCubit>().startDrag(lead),
+                            onDragUpdate: (global) => stageRailKey.currentState
+                                ?.handleDragPointer(global),
+                            onDragEnded: () {
+                              stageRailKey.currentState?.stopAutoScroll();
+                              context.read<CrmCubit>().endDrag();
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  CrmStageRail(
+                    key: stageRailKey,
+                    state: state,
+                    onSelect: (column) =>
+                        context.read<CrmCubit>().setStageFilter(column.id),
+                    onAccept: onAcceptDrop,
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         );
       },

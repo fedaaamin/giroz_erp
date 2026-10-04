@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
@@ -28,15 +29,28 @@ class DashboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => sl<DashboardCubit>()..load(),
-      child: _DashboardView(onOpenModule: onOpenModule),
+      child: DashboardView(onOpenModule: onOpenModule),
     );
   }
 }
 
-class _DashboardView extends StatelessWidget {
-  const _DashboardView({required this.onOpenModule});
+class DashboardView extends StatefulWidget {
+  const DashboardView({super.key, required this.onOpenModule});
 
   final void Function(int moduleIndex, {int tab}) onOpenModule;
+
+  @override
+  State<DashboardView> createState() => _DashboardViewState();
+}
+
+class _DashboardViewState extends State<DashboardView> {
+  int _favoritesReloadToken = 0;
+
+  Future<void> _refreshDashboard() async {
+    await context.read<DashboardCubit>().load();
+    if (!mounted) return;
+    setState(() => _favoritesReloadToken++);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +61,14 @@ class _DashboardView extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
-          child: BlocBuilder<DashboardCubit, DashboardState>(
+          child: BlocListener<AuthCubit, AuthState>(
+            listenWhen: (prev, next) {
+              final prevId = prev is AuthSuccess ? prev.companyId : '';
+              final nextId = next is AuthSuccess ? next.companyId : '';
+              return prevId != nextId && nextId.isNotEmpty;
+            },
+            listener: (context, state) => _refreshDashboard(),
+            child: BlocBuilder<DashboardCubit, DashboardState>(
             builder: (context, state) {
               if (state.isLoading && state.metrics == null) {
                 return const Center(child: CircularProgressIndicator());
@@ -70,6 +91,7 @@ class _DashboardView extends StatelessWidget {
 
               final metrics = state.metrics!;
               final auth = context.watch<AuthCubit>().state;
+              final companyId = auth is AuthSuccess ? auth.companyId : '';
               final userName = auth is AuthSuccess
                   ? auth.user.displayName.trim()
                   : '';
@@ -78,8 +100,8 @@ class _DashboardView extends StatelessWidget {
                   : (metrics.userName.trim().isNotEmpty
                       ? metrics.userName.trim()
                       : l10n.employee);
-              return RefreshIndicator(
-                onRefresh: () => context.read<DashboardCubit>().load(),
+              return AppPullRefresh(
+                onRefresh: _refreshDashboard,
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                   children: [
@@ -120,7 +142,7 @@ class _DashboardView extends StatelessWidget {
                       builder: (context, prefs) {
                         return DashboardQuickActionsRow(
                           enabled: prefs.enabledQuickActions,
-                          onOpenModule: onOpenModule,
+                          onOpenModule: widget.onOpenModule,
                         );
                       },
                     ),
@@ -133,14 +155,19 @@ class _DashboardView extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     DashboardModulesGrid(
-                      onOpenModule: (i) => onOpenModule(i),
+                      onOpenModule: (i) => widget.onOpenModule(i),
                     ),
                     const SizedBox(height: 24),
-                    FavoriteDashboardSection(metrics: metrics),
+                    FavoriteDashboardSection(
+                      metrics: metrics,
+                      companyId: companyId,
+                      reloadToken: _favoritesReloadToken,
+                    ),
                   ],
                 ),
               );
             },
+          ),
           ),
         ),
       ),

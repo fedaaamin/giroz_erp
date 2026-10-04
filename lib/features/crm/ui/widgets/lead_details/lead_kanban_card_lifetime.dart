@@ -9,11 +9,13 @@ class LeadKanbanCardLifetimeBanner extends StatelessWidget {
     required this.customerLifetimeTotal,
     required this.customerLeadCount,
     required this.isWin,
+    this.loading = false,
   });
 
   final double customerLifetimeTotal;
   final int customerLeadCount;
   final bool isWin;
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
@@ -51,14 +53,24 @@ class LeadKanbanCardLifetimeBanner extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            '$lifetimeLabel EGP',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-              color: isWin ? Colors.green.shade800 : AppColors.danger,
+          if (loading)
+            SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: isWin ? Colors.green.shade700 : AppColors.danger,
+              ),
+            )
+          else
+            Text(
+              '$lifetimeLabel EGP',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: isWin ? Colors.green.shade800 : AppColors.danger,
+              ),
             ),
-          ),
           const SizedBox(height: 4),
           Container(
             padding: const EdgeInsets.symmetric(

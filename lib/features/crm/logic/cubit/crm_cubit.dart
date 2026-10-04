@@ -1,36 +1,37 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_lead_lookups.dart';
+import 'package:giroz_erp/features/crm/data/models/crm_pipeline_stage.dart';
 import 'package:giroz_erp/features/crm/data/models/deleted_lead.dart';
 import 'package:giroz_erp/features/crm/data/models/lead.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_advanced_filters.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_customer_key.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_history_details.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_move_comment.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_stage_history.dart';
 import 'package:giroz_erp/features/crm/data/repos/crm_repository.dart';
 import 'package:giroz_erp/features/crm/logic/crm_lead_helpers.dart';
+import 'package:giroz_erp/features/crm/logic/lead_history_mapping.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_state.dart';
 
 class CrmCubit extends Cubit<CrmState> {
   CrmCubit({required CrmRepository repository})
-      : _repository = repository,
-        super(const CrmState());
+    : _repository = repository,
+      super(const CrmState());
 
   final CrmRepository _repository;
 
   /// Drops a stale cards response if a newer `loadLeads` already started.
   int _leadsRequestId = 0;
+  bool _form2LookupsLoaded = false;
   final _lifetime = LeadLifetimeCache();
 
   Future<void> load() async {
     emit(state.copyWith(status: CrmStatus.loading, clearError: true));
     try {
       final analytics = await _repository.getAnalytics();
-      emit(
-        state.copyWith(
-          status: CrmStatus.success,
-          analytics: analytics,
-        ),
-      );
+      emit(state.copyWith(status: CrmStatus.success, analytics: analytics));
     } catch (e) {
       emit(
         state.copyWith(
@@ -54,7 +55,7 @@ class CrmCubit extends Cubit<CrmState> {
     }
   }
 
-  /// Customers and users for search. Board columns stay the dashboard stages.
+  /// Customers and users for search. Board columns stay `StageLookUp`.
   Future<void> _ensureStageLookups() async {
     if (state.lookups.customers.isNotEmpty ||
         state.lookups.salesUsers.isNotEmpty) {
@@ -69,6 +70,7 @@ class CrmCubit extends Cubit<CrmState> {
       customers: lookups.customers,
       salesUsers: lookups.salesUsers,
       deleteReasons: state.lookups.deleteReasons,
+      leadSourceLookUp: lookups.leadSourceLookUp,
     );
     emit(
       state.copyWith(
@@ -78,16 +80,23 @@ class CrmCubit extends Cubit<CrmState> {
     );
   }
 
-  /// `GET /api/lead-dashboard/stages`. Card `StatusId` matches `StageId`.
+  /// `GET /api/leads/LookupForForm` `StageLookUp`. `Value` matches card `StatusId`.
   Future<void> _ensureBoardStages() async {
     if (state.lookups.stages.isNotEmpty) return;
-    final stages = await _repository.getDashboardStages();
+    final lookups = await _repository.getLeadLookups();
     if (isClosed) return;
     final merged = CrmLeadLookups(
-      stages: stages,
-      customers: state.lookups.customers,
-      salesUsers: state.lookups.salesUsers,
+      stages: lookups.stages,
+      customers: state.lookups.customers.isNotEmpty
+          ? state.lookups.customers
+          : lookups.customers,
+      salesUsers: state.lookups.salesUsers.isNotEmpty
+          ? state.lookups.salesUsers
+          : lookups.salesUsers,
       deleteReasons: state.lookups.deleteReasons,
+      leadSourceLookUp: state.lookups.leadSourceLookUp.isNotEmpty
+          ? state.lookups.leadSourceLookUp
+          : lookups.leadSourceLookUp,
     );
     emit(
       state.copyWith(
@@ -123,16 +132,22 @@ class CrmCubit extends Cubit<CrmState> {
   }
 
   Future<void> loadCampaignLookups() async {
-    if (state.campaigns.isNotEmpty) return;
+    if (_form2LookupsLoaded) return;
     try {
-      final campaigns = await _repository.getCampaignLookups();
+      final lookup = await _repository.getCampaignLookups();
       if (isClosed) return;
-      emit(state.copyWith(campaigns: campaigns));
+      _form2LookupsLoaded = true;
+      emit(
+        state.copyWith(
+          campaigns: lookup.campaigns,
+          outsideChannels: lookup.outsideChannels,
+        ),
+      );
     } catch (e) {
       if (isClosed) return;
       emit(
         state.copyWith(
-          errorMessage: _errorText(e, 'Failed to load CRM campaigns'),
+          errorMessage: _errorText(e, 'Failed to load campaign lookups'),
         ),
       );
     }
@@ -157,14 +172,12 @@ class CrmCubit extends Cubit<CrmState> {
     try {
       await _ensureBoardStages();
       if (isClosed || requestId != _leadsRequestId) return;
-      final leads = await _repository.getLeads(state.advancedFilters);
+      // Always load full list. Advanced search filters locally in visibleLeads.
+      final leads = await _repository.getLeads(LeadAdvancedFilters.empty);
       if (isClosed || requestId != _leadsRequestId) return;
-      emit(
-        state.copyWith(
-          leads: leadsWithLookupStages(leads, state.lookups),
-          leadsLoading: false,
-        ),
-      );
+      final mapped = leadsWithLookupStages(leads, state.lookups);
+      if (isClosed || requestId != _leadsRequestId) return;
+      emit(state.copyWith(leads: mapped, leadsLoading: false));
     } catch (_) {
       if (isClosed || requestId != _leadsRequestId) return;
       emit(
@@ -186,32 +199,123 @@ class CrmCubit extends Cubit<CrmState> {
     );
   }
 
-  Future<Lead> loadLeadDetails(Lead lead) async {
-    final history = await _repository.getLeadHistory(lead);
-    final moves = <LeadStageHistoryEntry>[];
-    for (final move in history) {
-      moves.add(await _repository.getMoveComments(move));
+  Future<void> updateLeadComment({
+    required String commentId,
+    required String commentText,
+  }) {
+    return _repository.updateLeadComment(
+      commentId: commentId,
+      commentText: commentText,
+    );
+  }
+
+  Future<void> deleteLeadComment(String commentId) {
+    return _repository.deleteLeadComment(commentId);
+  }
+
+  Future<LoadedLeadDetails> loadLeadDetails(Lead lead) async {
+    final details = await _repository.getLeadHistory(lead);
+    final item = historyItemFor(details, lead.id);
+    final draftMoves = item?.moves ?? const <LeadStageHistoryEntry>[];
+    final moves = await _movesWithApiComments(draftMoves);
+    final merged = _mergedLead(lead, details, item, moves);
+    final customerLeads = historyCustomerLeads(
+      details: details,
+      board: state.leads,
+      opened: merged,
+      lookups: state.lookups,
+    );
+    final updated = _openedLead(customerLeads, merged);
+    _storeOpenedLead(updated);
+    return LoadedLeadDetails(lead: updated, customerLeads: customerLeads);
+  }
+
+  Future<List<LeadStageHistoryEntry>> _movesWithApiComments(
+    List<LeadStageHistoryEntry> moves,
+  ) async {
+    final next = <LeadStageHistoryEntry>[];
+    for (final move in moves) {
+      next.add(await _moveWithApiComments(move));
     }
-    final updated = lead.copyWith(stageHistory: moves);
-    final leads = state.leads
-        .map((e) => e.id == updated.id ? updated : e)
-        .toList(growable: false);
-    if (!isClosed) {
-      emit(state.copyWith(leads: leads));
+    return next;
+  }
+
+  /// `move.id` is `CustomerLeadHistories.Id`, not the `HistoryList` lead id.
+  Future<LeadStageHistoryEntry> _moveWithApiComments(
+    LeadStageHistoryEntry move,
+  ) async {
+    final comments = await _commentsForHistoryLine(move.id);
+    if (comments.isEmpty) return move;
+    return movesWithComments([move], comments).first;
+  }
+
+  Future<List<LeadMoveComment>> _commentsForHistoryLine(
+    String historyLineId,
+  ) async {
+    if (historyLineId.trim().isEmpty) return const [];
+    try {
+      return await _repository.getLeadComments(historyLineId);
+    } on ApiException {
+      return const [];
     }
-    return updated;
+  }
+
+  Lead _mergedLead(
+    Lead lead,
+    LeadHistoryDetails details,
+    LeadHistoryItem? item,
+    List<LeadStageHistoryEntry> moves,
+  ) {
+    if (item == null) return lead.copyWith(stageHistory: moves);
+    return mergeHistoryItem(
+      card: lead,
+      item: item,
+      details: details,
+      moves: moves,
+    );
+  }
+
+  Lead _openedLead(List<Lead> customerLeads, Lead merged) {
+    for (final lead in customerLeads) {
+      if (lead.id == merged.id) return lead;
+    }
+    return merged;
+  }
+
+  void _storeOpenedLead(Lead updated) {
+    final leads = [
+      for (final lead in state.leads)
+        if (lead.id == updated.id) updated else lead,
+    ];
+    if (isClosed) return;
+    emit(state.copyWith(leads: leads));
   }
 
   void setBottomNavIndex(int index) {
     if (index == state.bottomNavIndex) return;
-    emit(state.copyWith(bottomNavIndex: index));
-    if (index == 1) {
-      openLeadsBoard();
-    }
-    if (index == 2) {
-      loadDeletedLeads();
-    }
+    emit(
+      state.copyWith(
+        bottomNavIndex: index,
+        leadsLoading: _loadingLeadsTab(index),
+        deletedLeadsLoading: _loadingDeletedTab(index),
+      ),
+    );
+    if (index == 1) openLeadsBoard();
+    if (index == 2) openDeletedLeads();
   }
+
+  bool? _loadingLeadsTab(int index) {
+    if (index != 1 || state.leads.isNotEmpty) return null;
+    return true;
+  }
+
+  bool? _loadingDeletedTab(int index) {
+    if (index != 2 || state.deletedLeads.isNotEmpty) return null;
+    return true;
+  }
+
+  bool canEditOrDelete(Lead lead) =>
+      canEditOrDeleteLead(lead, state.lookups.stages);
 
   Lead? findLead(String leadId) {
     for (final item in state.leads) {
@@ -220,30 +324,29 @@ class CrmCubit extends Cubit<CrmState> {
     return null;
   }
 
-  void setStageFilter(LeadStage? stage) {
-    if (stage == null) {
+  void setStageFilter(String? statusId) {
+    if (statusId == null || statusId.isEmpty) {
       emit(state.copyWith(clearStageFilter: true));
       return;
     }
-    emit(state.copyWith(stageFilter: stage));
+    emit(state.copyWith(stageFilter: statusId));
   }
 
   void clearStageFilter() => emit(state.copyWith(clearStageFilter: true));
 
+  /// Local only — no API call. UI reads `state.visibleLeads`.
   void applyAdvancedFilters(LeadAdvancedFilters filters) {
     emit(state.copyWith(advancedFilters: filters));
-    reloadLeads();
   }
 
   void clearAdvancedFilters() {
     emit(state.copyWith(clearAdvancedFilters: true));
-    reloadLeads();
   }
 
-  double calculateTotalAmountForStage(LeadStage stage) {
+  double calculateTotalAmountForStage(String statusId) {
     var total = 0.0;
-    for (final lead in state.visibleLeads) {
-      if (lead.stage == stage) total += lead.value;
+    for (final lead in state.advancedFilteredLeads) {
+      if (lead.pipelineStatusId == statusId) total += lead.value;
     }
     return total;
   }
@@ -278,19 +381,16 @@ class CrmCubit extends Cubit<CrmState> {
     if (isClosed || requestId != _leadsRequestId) return created;
 
     final leads = List<Lead>.from(
-      await _repository.getLeads(state.advancedFilters),
+      await _repository.getLeads(LeadAdvancedFilters.empty),
     );
     if (isClosed || requestId != _leadsRequestId) return created;
 
     emit(
       state.copyWith(
-        leads: leadsWithLookupStages(
-          [
-            created,
-            ...leads.where((e) => e.id != created.id),
-          ],
-          state.lookups,
-        ),
+        leads: leadsWithLookupStages([
+          created,
+          ...leads.where((e) => e.id != created.id),
+        ], state.lookups),
         leadsLoading: false,
         clearStageFilter: true,
         clearAdvancedFilters: true,
@@ -304,8 +404,8 @@ class CrmCubit extends Cubit<CrmState> {
     final exists = state.leads.any((e) => e.id == updated.id);
     final leads = exists
         ? state.leads
-            .map((e) => e.id == updated.id ? updated : e)
-            .toList(growable: false)
+              .map((e) => e.id == updated.id ? updated : e)
+              .toList(growable: false)
         : [updated, ...state.leads];
     if (!isClosed) {
       emit(state.copyWith(leads: leads, leadsLoading: false, clearError: true));
@@ -322,10 +422,7 @@ class CrmCubit extends Cubit<CrmState> {
     if (lead == null) return null;
 
     final updated = await _repository.updateLead(
-      lead.copyWith(
-        quotationNumber: quotationNumber.trim(),
-        value: value,
-      ),
+      lead.copyWith(quotationNumber: quotationNumber.trim(), value: value),
     );
     final leads = state.leads
         .map((e) => e.id == updated.id ? updated : e)
@@ -341,10 +438,7 @@ class CrmCubit extends Cubit<CrmState> {
     return updated;
   }
 
-  List<Lead> leadsWithLookupStages(
-    List<Lead> leads,
-    CrmLeadLookups lookups,
-  ) {
+  List<Lead> leadsWithLookupStages(List<Lead> leads, CrmLeadLookups lookups) {
     return mapLeadsToLookupStages(leads, lookups);
   }
 
@@ -359,15 +453,26 @@ class CrmCubit extends Cubit<CrmState> {
     return findDeleteReasonId(state.lookups.deleteReasons, reason);
   }
 
+  /// Deleted tab. Skips network when list already in memory.
+  Future<void> openDeletedLeads() {
+    if (state.deletedLeads.isNotEmpty && !state.deletedLeadsLoading) {
+      return Future.value();
+    }
+    return loadDeletedLeads();
+  }
+
   Future<void> loadDeletedLeads({String criteria = ''}) async {
+    if (isClosed) return;
+    emit(state.copyWith(deletedLeadsLoading: true, clearError: true));
     try {
       final rows = await _repository.getDeletedLeads(criteria: criteria);
       if (isClosed) return;
-      emit(state.copyWith(deletedLeads: rows));
+      emit(state.copyWith(deletedLeads: rows, deletedLeadsLoading: false));
     } catch (e) {
       if (isClosed) return;
       emit(
         state.copyWith(
+          deletedLeadsLoading: false,
           errorMessage: _errorText(e, 'Failed to load deleted leads'),
         ),
       );
@@ -379,7 +484,7 @@ class CrmCubit extends Cubit<CrmState> {
     required String deletionReason,
   }) async {
     final lead = findLead(leadId);
-    if (lead == null || !lead.stage.canEditOrDelete) return false;
+    if (lead == null || !canEditOrDelete(lead)) return false;
 
     final reason = deletionReason.trim();
     if (reason.isEmpty) return false;
@@ -410,7 +515,8 @@ class CrmCubit extends Cubit<CrmState> {
     final restored = Lead(
       id: deleted.id,
       name: deleted.name,
-      company: deleted.company,
+      company: '',
+      customerName: deleted.company,
       source: deleted.source,
       stage: LeadStage.lead,
       phone: deleted.phone,
@@ -454,25 +560,62 @@ class CrmCubit extends Cubit<CrmState> {
 
   void endDrag() => emit(state.copyWith(clearDrag: true));
 
-  List<StageMoveGate> gatesForMove(Lead lead, LeadStage target) {
-    return StageTransitionPolicy.gatesFor(from: lead.stage, to: target);
+  List<StageMoveGate> gatesForMove(Lead lead, CrmPipelineStage column) {
+    final from = _columnById(lead.pipelineStatusId);
+    return StageTransitionPolicy.gatesFor(
+      from: from?.stage ?? lead.stage,
+      to: column.stage,
+      toIsQuotation: column.isQuotation,
+      toConfirmQuotation: column.confirmQuotation,
+      toIsSalesOrder: column.isSalesOrder,
+      fromSortOrder: from?.sortOrder,
+      toSortOrder: column.sortOrder,
+      skipsStages: from == null
+          ? null
+          : _boardSkipsStages(from: from, to: column),
+      toIsClosedLose: column.closedLose,
+    );
   }
 
-  bool canDropOn(LeadStage target) => state.canDropOn(target);
+  bool canDropOn(CrmPipelineStage target) => state.canDropOn(target);
+
+  bool _boardSkipsStages({
+    required CrmPipelineStage from,
+    required CrmPipelineStage to,
+  }) {
+    for (final stage in state.boardStages) {
+      if (stage.sortOrder > from.sortOrder && stage.sortOrder < to.sortOrder) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   Future<bool> moveLeadToStage({
     required String leadId,
     required LeadStage target,
     StageMovePayload payload = const StageMovePayload(),
+    String? statusId,
     String? movedBy,
   }) async {
     final lead = findLead(leadId);
     if (lead == null) return false;
 
     final fromStage = lead.stage;
+    final column = _columnById(statusId);
+    final fromColumn = _columnById(lead.pipelineStatusId);
     final gates = StageTransitionPolicy.gatesFor(
-      from: fromStage,
+      from: fromColumn?.stage ?? fromStage,
       to: target,
+      toIsQuotation: column?.isQuotation ?? false,
+      toConfirmQuotation: column?.confirmQuotation ?? false,
+      toIsSalesOrder: column?.isSalesOrder ?? false,
+      fromSortOrder: fromColumn?.sortOrder,
+      toSortOrder: column?.sortOrder,
+      skipsStages: fromColumn == null || column == null
+          ? null
+          : _boardSkipsStages(from: fromColumn, to: column),
+      toIsClosedLose: column?.closedLose ?? false,
     );
     if (!payloadAllowsMove(gates, payload)) return false;
 
@@ -490,15 +633,15 @@ class CrmCubit extends Cubit<CrmState> {
     }
     if (isClosed) return false;
 
-    final statusId = pipelineStatusIdFor(target);
-    if (statusId == null || statusId.isEmpty) return false;
+    final pipelineStatus = statusId ?? pipelineStatusIdFor(target);
+    if (pipelineStatus == null || pipelineStatus.isEmpty) return false;
 
     await _repository.moveLeadStatus(
       leadId: leadId,
-      pipelineStatus: statusId,
+      pipelineStatus: pipelineStatus,
       customerRating: lead.rating,
-      confirmQuotation: payload.freezeConfirmed ||
-          gates.contains(StageMoveGate.quotationDetails),
+      confirmQuotation:
+          (column?.confirmQuotation ?? false) && payload.freezeConfirmed,
     );
     await reloadLeads();
     if (!isClosed) {
@@ -507,21 +650,28 @@ class CrmCubit extends Cubit<CrmState> {
           clearDrag: true,
           lastMoveMessage: target.isClosed
               ? 'Customer leads merged and closed'
-              : 'Lead moved to ${target.badgeLabel}',
+              : 'Lead moved to ${column?.title ?? target.badgeLabel}',
         ),
       );
     }
     return true;
   }
 
-  String? pipelineStatusIdFor(LeadStage stage) {
-    String? fallback;
+  CrmPipelineStage? _columnById(String? statusId) {
+    if (statusId == null || statusId.isEmpty) return null;
     for (final item in state.lookups.stages) {
-      if (item.stage != stage || item.id.isEmpty) continue;
-      if (item.sortOrder == 0) return item.id;
-      fallback ??= item.id;
+      if (item.id == statusId) return item;
     }
-    return fallback;
+    return null;
+  }
+
+  String? pipelineStatusIdFor(LeadStage stage) {
+    for (final item in state.lookups.stages) {
+      if (item.sortOrder < 0) continue;
+      if (item.stage != stage || item.id.isEmpty) continue;
+      return item.id;
+    }
+    return null;
   }
 
   String _errorText(Object error, String fallback) {

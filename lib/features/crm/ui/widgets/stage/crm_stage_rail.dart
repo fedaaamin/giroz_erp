@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/features/crm/data/models/crm_pipeline_stage.dart';
 import 'package:giroz_erp/features/crm/data/models/lead.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_state.dart';
@@ -15,8 +16,8 @@ class CrmStageRail extends StatefulWidget {
   });
 
   final CrmState state;
-  final ValueChanged<LeadStage> onSelect;
-  final Future<void> Function(Lead lead, LeadStage target) onAccept;
+  final ValueChanged<CrmPipelineStage> onSelect;
+  final Future<void> Function(Lead lead, CrmPipelineStage target) onAccept;
 
   @override
   State<CrmStageRail> createState() => CrmStageRailState();
@@ -108,17 +109,28 @@ class CrmStageRailState extends State<CrmStageRail> {
             controller: _scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
-              for (final stage in state.boardStages)
+              for (final column in state.boardStages)
                 CrmStageDropTarget(
-                  stage: stage,
-                  label: state.railLabelFor(stage),
-                  count: state.countFor(stage),
-                  selected: state.stageFilter == stage,
+                  stage: column.stage,
+                  label: column.title,
+                  count: state.countForStatus(column.id),
+                  selected: state.stageFilter == column.id,
                   dragging: state.isDragging,
-                  canAccept:
-                      state.isDragging ? state.canDropOn(stage) : true,
-                  onSelect: () => widget.onSelect(stage),
-                  onAccept: widget.onAccept,
+                  canAccept: state.isDragging
+                      ? state.canDropOn(column)
+                      : true,
+                  willAccept: (lead) {
+                    final from = state.columnForStatus(lead.pipelineStatusId);
+                    if (from == null) return false;
+                    return StageTransitionPolicy.canDropForward(
+                      fromStage: from.stage,
+                      fromSortOrder: from.sortOrder,
+                      toSortOrder: column.sortOrder,
+                      sameColumn: from.id == column.id,
+                    );
+                  },
+                  onSelect: () => widget.onSelect(column),
+                  onAccept: (lead, _) => widget.onAccept(lead, column),
                 ),
             ],
           );

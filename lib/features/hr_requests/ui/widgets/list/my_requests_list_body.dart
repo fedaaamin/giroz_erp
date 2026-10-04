@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/employee_request.dart';
@@ -47,7 +48,7 @@ class MyRequestsListBody extends StatelessWidget {
           );
         }
 
-        return RefreshIndicator(
+        return AppPullRefresh(
           onRefresh: cubit.load,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),

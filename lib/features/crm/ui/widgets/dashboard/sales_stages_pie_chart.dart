@@ -24,17 +24,12 @@ class SalesStagesPieChart extends StatelessWidget {
               sectionsSpace: 0,
               centerSpaceRadius: 0,
               startDegreeOffset: -90,
-              sections: [
-                for (final stage in stages) _section(stage, total),
-              ],
+              sections: [for (final stage in stages) _section(stage, total)],
             ),
           ),
         ),
         const SizedBox(height: 16),
-        SalesStagePieLegend(
-          stages: stages,
-          labelColor: scheme.onSurface,
-        ),
+        SalesStagePieLegend(stages: stages, labelColor: scheme.onSurface),
       ],
     );
   }
@@ -42,8 +37,9 @@ class SalesStagesPieChart extends StatelessWidget {
   PieChartSectionData _section(CrmSalesStage stage, double total) {
     final color = Color(stage.colorValue);
     final share = total <= 0 ? 0.0 : (stage.amount / total) * 100;
-    final titleColor =
-        color.computeLuminance() < 0.45 ? Colors.white : const Color(0xFF2C2C2C);
+    final titleColor = color.computeLuminance() < 0.45
+        ? Colors.white
+        : const Color(0xFF2C2C2C);
 
     return PieChartSectionData(
       value: stage.amount <= 0 ? 0.01 : stage.amount,

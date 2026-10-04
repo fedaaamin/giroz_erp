@@ -11,6 +11,7 @@ class CrmPipelineStage extends Equatable {
     this.closedLose = false,
     this.isQuotation = false,
     this.confirmQuotation = false,
+    this.isSalesOrder = false,
   });
 
   final String id;
@@ -20,6 +21,31 @@ class CrmPipelineStage extends Equatable {
   final bool closedLose;
   final bool isQuotation;
   final bool confirmQuotation;
+  final bool isSalesOrder;
+
+  /// `LookupForForm` → `StageLookUp`. `Value` is the card `StatusId`.
+  factory CrmPipelineStage.fromJson(Map<String, dynamic> json) {
+    final title = jsonText(jsonAt(json, 'Text'));
+    final closedLose = jsonFlag(jsonAt(json, 'ClosedLose'));
+    final isSalesOrder = jsonFlag(jsonAt(json, 'IsSalesOrder'));
+    final disabled = jsonFlag(jsonAt(json, 'Disabled'));
+    final stage = lookUpLeadStage(
+      title: title,
+      closedLose: closedLose,
+      isSalesOrder: isSalesOrder,
+    );
+    final order = jsonInt(jsonAt(json, 'IntField'));
+    return CrmPipelineStage(
+      id: jsonText(jsonAt(json, 'Value')),
+      title: title,
+      stage: stage ?? LeadStage.lead,
+      sortOrder: disabled ? -1 : order,
+      closedLose: closedLose,
+      isQuotation: jsonFlag(jsonAt(json, 'IsQuotation')),
+      confirmQuotation: jsonFlag(jsonAt(json, 'ConfirmQuotation')),
+      isSalesOrder: isSalesOrder,
+    );
+  }
 
   /// `GET /api/lead-dashboard/stages` row. `StageId` matches a card `StatusId`.
   factory CrmPipelineStage.fromDashboard(Map<String, dynamic> json) {
@@ -41,25 +67,6 @@ class CrmPipelineStage extends Equatable {
     );
   }
 
-  factory CrmPipelineStage.fromJson(Map<String, dynamic> json) {
-    final title = jsonText(jsonAt(json, 'Title'));
-    final sortOrder = jsonInt(jsonAt(json, 'SortOrder'));
-    final closedLose = jsonFlag(jsonAt(json, 'ClosedLose'));
-    final mapped = LeadStage.fromPersisted(title);
-    final byOrder = sortOrder >= 0 && sortOrder < LeadStage.values.length
-        ? LeadStage.values[sortOrder]
-        : LeadStage.lead;
-    return CrmPipelineStage(
-      id: jsonText(jsonAt(json, 'Id')),
-      title: title,
-      stage: closedLose ? LeadStage.closedLost : (mapped ?? byOrder),
-      sortOrder: sortOrder,
-      closedLose: closedLose,
-      isQuotation: jsonFlag(jsonAt(json, 'IsQuotation')),
-      confirmQuotation: jsonFlag(jsonAt(json, 'ConfirmQuotation')),
-    );
-  }
-
   @override
   List<Object?> get props => [
         id,
@@ -69,7 +76,19 @@ class CrmPipelineStage extends Equatable {
         closedLose,
         isQuotation,
         confirmQuotation,
+        isSalesOrder,
       ];
+}
+
+/// Known `StageLookUp` names map to a pipeline column. Other names still show.
+LeadStage? lookUpLeadStage({
+  required String title,
+  required bool closedLose,
+  required bool isSalesOrder,
+}) {
+  if (closedLose) return LeadStage.closedLost;
+  if (isSalesOrder) return LeadStage.closedWon;
+  return LeadStage.fromPersisted(title);
 }
 
 /// Board column for one dashboard stage. Unknown names stay off the move id.

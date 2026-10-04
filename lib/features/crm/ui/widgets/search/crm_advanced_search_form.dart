@@ -16,6 +16,8 @@ class CrmAdvancedSearchForm extends StatelessWidget {
     required this.campaignName,
     required this.campaignChannelId,
     required this.campaigns,
+    required this.outsideChannelId,
+    required this.outsideChannels,
     required this.fromDate,
     required this.toDate,
     required this.salesPersons,
@@ -25,6 +27,7 @@ class CrmAdvancedSearchForm extends StatelessWidget {
     required this.onSourceChanged,
     required this.onCampaignNameChanged,
     required this.onCampaignChannelChanged,
+    required this.onOutsideChannelChanged,
     required this.onPickFrom,
     required this.onPickTo,
   });
@@ -36,6 +39,8 @@ class CrmAdvancedSearchForm extends StatelessWidget {
   final String? campaignName;
   final String? campaignChannelId;
   final List<CrmCampaignLookup> campaigns;
+  final String? outsideChannelId;
+  final List<CrmNamedOption> outsideChannels;
   final DateTime? fromDate;
   final DateTime? toDate;
   final List<CrmNamedOption> salesPersons;
@@ -45,6 +50,7 @@ class CrmAdvancedSearchForm extends StatelessWidget {
   final ValueChanged<LeadSourceFilter?> onSourceChanged;
   final ValueChanged<String?> onCampaignNameChanged;
   final ValueChanged<String?> onCampaignChannelChanged;
+  final ValueChanged<String?> onOutsideChannelChanged;
   final VoidCallback onPickFrom;
   final VoidCallback onPickTo;
 
@@ -72,6 +78,9 @@ class CrmAdvancedSearchForm extends StatelessWidget {
           campaigns: campaigns,
           onCampaignIdChanged: onCampaignNameChanged,
           onCampaignChannelChanged: onCampaignChannelChanged,
+          outsideChannelId: outsideChannelId,
+          outsideChannels: outsideChannels,
+          onOutsideChannelChanged: onOutsideChannelChanged,
         ),
         const SizedBox(height: 12),
         CrmAdvancedSearchDateFields(

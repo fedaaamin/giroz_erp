@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/payslip_detail_cubit.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/payslips/hr_payslip_details_loaded_content.dart';
@@ -49,7 +50,7 @@ class HrPayslipDetailsStateBody extends StatelessWidget {
       return Center(child: Text(l10n.noPayslipsFound));
     }
 
-    return RefreshIndicator(
+    return AppPullRefresh(
       onRefresh: () => context.read<PayslipDetailCubit>().reload(),
       child: HrPayslipDetailsLoadedContent(
         detail: d,

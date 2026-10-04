@@ -7,51 +7,51 @@ import 'app_colors.dart';
 
 abstract final class AppTheme {
   static ThemeData light() {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.secondary,
-    ).copyWith(
-      primary: AppColors.secondary,
-      onPrimary: Colors.white,
-      secondary: AppColors.secondaryBright,
-      onSecondary: Colors.white,
-      tertiary: AppColors.accentGreen,
-      surface: AppColors.background,
-      surfaceContainerLowest: const Color(0xFFF7FAFF),
-      surfaceContainerLow: const Color(0xFFEFF4FF),
-      surfaceContainer: const Color(0xFFF0F5FC),
-      surfaceContainerHigh: const Color(0xFFE8F0FA),
-      surfaceContainerHighest: const Color(0xFFDCE8F6),
-      onSurface: AppColors.onSurface,
-      onSurfaceVariant: AppColors.onSurfaceVariant,
-      outline: const Color(0xFFB8C0CC),
-      outlineVariant: AppColors.outlineVariant,
-      error: AppColors.danger,
-    );
+    final scheme = ColorScheme.fromSeed(seedColor: AppColors.secondary)
+        .copyWith(
+          primary: AppColors.secondary,
+          onPrimary: Colors.white,
+          secondary: AppColors.secondaryBright,
+          onSecondary: Colors.white,
+          tertiary: AppColors.accentGreen,
+          surface: AppColors.background,
+          surfaceContainerLowest: const Color(0xFFF7FAFF),
+          surfaceContainerLow: const Color(0xFFEFF4FF),
+          surfaceContainer: const Color(0xFFF0F5FC),
+          surfaceContainerHigh: const Color(0xFFE8F0FA),
+          surfaceContainerHighest: const Color(0xFFDCE8F6),
+          onSurface: AppColors.onSurface,
+          onSurfaceVariant: AppColors.onSurfaceVariant,
+          outline: const Color(0xFFB8C0CC),
+          outlineVariant: AppColors.outlineVariant,
+          error: AppColors.danger,
+        );
     return _base(scheme, Brightness.light, AppColors.background);
   }
 
   static ThemeData dark() {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.secondary,
-      brightness: Brightness.dark,
-    ).copyWith(
-      primary: AppColors.secondaryBright,
-      onPrimary: Colors.white,
-      secondary: AppColors.secondaryBright,
-      onSecondary: Colors.white,
-      tertiary: AppColors.accentGreen,
-      surface: const Color(0xFF141B24),
-      surfaceContainerLowest: const Color(0xFF0F141B),
-      surfaceContainerLow: const Color(0xFF18212C),
-      surfaceContainer: const Color(0xFF1C2633),
-      surfaceContainerHigh: const Color(0xFF243041),
-      surfaceContainerHighest: const Color(0xFF2C3A4D),
-      onSurface: const Color(0xFFE8EEF7),
-      onSurfaceVariant: const Color(0xFFA8B3C2),
-      outline: const Color(0xFF4A5666),
-      outlineVariant: const Color(0xFF334054),
-      error: const Color(0xFFFFB4AB),
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.secondary,
+          brightness: Brightness.dark,
+        ).copyWith(
+          primary: AppColors.secondaryBright,
+          onPrimary: Colors.white,
+          secondary: AppColors.secondaryBright,
+          onSecondary: Colors.white,
+          tertiary: AppColors.accentGreen,
+          surface: const Color(0xFF141B24),
+          surfaceContainerLowest: const Color(0xFF0F141B),
+          surfaceContainerLow: const Color(0xFF18212C),
+          surfaceContainer: const Color(0xFF1C2633),
+          surfaceContainerHigh: const Color(0xFF243041),
+          surfaceContainerHighest: const Color(0xFF2C3A4D),
+          onSurface: const Color(0xFFE8EEF7),
+          onSurfaceVariant: const Color(0xFFA8B3C2),
+          outline: const Color(0xFF4A5666),
+          outlineVariant: const Color(0xFF334054),
+          error: const Color(0xFFFFB4AB),
+        );
     return _base(scheme, Brightness.dark, scheme.surface);
   }
 
@@ -61,61 +61,60 @@ abstract final class AppTheme {
     Color scaffoldBackground,
   ) {
     final baseText = ThemeData(brightness: brightness).textTheme;
-    final textTheme = GoogleFonts.plusJakartaSansTextTheme(baseText).copyWith(
-      displayLarge: GoogleFonts.plusJakartaSans(
-        textStyle: baseText.displayLarge,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -1.2,
-      ),
-      headlineLarge: GoogleFonts.plusJakartaSans(
-        textStyle: baseText.headlineLarge,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.8,
-      ),
-      headlineMedium: GoogleFonts.plusJakartaSans(
-        textStyle: baseText.headlineMedium,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.6,
-      ),
-      headlineSmall: GoogleFonts.plusJakartaSans(
-        textStyle: baseText.headlineSmall,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.4,
-      ),
-      titleLarge: GoogleFonts.plusJakartaSans(
-        textStyle: baseText.titleLarge,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.3,
-      ),
-      titleMedium: GoogleFonts.plusJakartaSans(
-        textStyle: baseText.titleMedium,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.2,
-      ),
-      titleSmall: GoogleFonts.plusJakartaSans(
-        textStyle: baseText.titleSmall,
-        fontWeight: FontWeight.w700,
-      ),
-      labelLarge: GoogleFonts.plusJakartaSans(
-        textStyle: baseText.labelLarge,
-        fontWeight: FontWeight.w700,
-      ),
-      labelMedium: GoogleFonts.plusJakartaSans(
-        textStyle: baseText.labelMedium,
-        fontWeight: FontWeight.w600,
-      ),
-      bodyLarge: GoogleFonts.plusJakartaSans(
-        textStyle: baseText.bodyLarge,
-        fontWeight: FontWeight.w500,
-      ),
-      bodyMedium: GoogleFonts.plusJakartaSans(
-        textStyle: baseText.bodyMedium,
-        fontWeight: FontWeight.w500,
-      ),
-    ).apply(
-      bodyColor: scheme.onSurface,
-      displayColor: scheme.onSurface,
-    );
+    final textTheme = GoogleFonts.plusJakartaSansTextTheme(baseText)
+        .copyWith(
+          displayLarge: GoogleFonts.plusJakartaSans(
+            textStyle: baseText.displayLarge,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -1.2,
+          ),
+          headlineLarge: GoogleFonts.plusJakartaSans(
+            textStyle: baseText.headlineLarge,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.8,
+          ),
+          headlineMedium: GoogleFonts.plusJakartaSans(
+            textStyle: baseText.headlineMedium,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.6,
+          ),
+          headlineSmall: GoogleFonts.plusJakartaSans(
+            textStyle: baseText.headlineSmall,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.4,
+          ),
+          titleLarge: GoogleFonts.plusJakartaSans(
+            textStyle: baseText.titleLarge,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.3,
+          ),
+          titleMedium: GoogleFonts.plusJakartaSans(
+            textStyle: baseText.titleMedium,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.2,
+          ),
+          titleSmall: GoogleFonts.plusJakartaSans(
+            textStyle: baseText.titleSmall,
+            fontWeight: FontWeight.w700,
+          ),
+          labelLarge: GoogleFonts.plusJakartaSans(
+            textStyle: baseText.labelLarge,
+            fontWeight: FontWeight.w700,
+          ),
+          labelMedium: GoogleFonts.plusJakartaSans(
+            textStyle: baseText.labelMedium,
+            fontWeight: FontWeight.w600,
+          ),
+          bodyLarge: GoogleFonts.plusJakartaSans(
+            textStyle: baseText.bodyLarge,
+            fontWeight: FontWeight.w500,
+          ),
+          bodyMedium: GoogleFonts.plusJakartaSans(
+            textStyle: baseText.bodyMedium,
+            fontWeight: FontWeight.w500,
+          ),
+        )
+        .apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface);
 
     final radius = BorderRadius.circular(18);
     final isDark = brightness == Brightness.dark;
@@ -162,8 +161,10 @@ abstract final class AppTheme {
         fillColor: isDark
             ? scheme.surfaceContainerHigh.withValues(alpha: 0.55)
             : Colors.white.withValues(alpha: 0.9),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: scheme.outlineVariant),
@@ -218,20 +219,22 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.secondary,
-          side: BorderSide(
-            color: AppColors.secondary.withValues(alpha: 0.4),
-          ),
+          side: BorderSide(color: AppColors.secondary.withValues(alpha: 0.4)),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+          textStyle: textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.secondary,
-          textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+          textStyle: textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
@@ -245,7 +248,9 @@ abstract final class AppTheme {
         backgroundColor: isDark
             ? scheme.surfaceContainerHigh
             : scheme.surfaceContainerLow,
-        labelStyle: textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+        labelStyle: textTheme.labelMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
         secondaryLabelStyle: textTheme.labelMedium?.copyWith(
           fontWeight: FontWeight.w700,
           color: scheme.onPrimary,
@@ -253,7 +258,9 @@ abstract final class AppTheme {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.55)),
+          side: BorderSide(
+            color: scheme.outlineVariant.withValues(alpha: 0.55),
+          ),
         ),
         side: BorderSide.none,
         showCheckmark: false,
@@ -264,10 +271,11 @@ abstract final class AppTheme {
         labelColor: AppColors.secondary,
         unselectedLabelColor: scheme.onSurfaceVariant,
         labelStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
-        unselectedLabelStyle:
-            textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+        unselectedLabelStyle: textTheme.labelLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
         indicator: UnderlineTabIndicator(
-          borderSide: BorderSide(color: AppColors.secondary, width: 3),
+          borderSide: const BorderSide(color: AppColors.secondary, width: 3),
           borderRadius: BorderRadius.circular(99),
           insets: const EdgeInsets.symmetric(horizontal: 8),
         ),
@@ -297,23 +305,27 @@ abstract final class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         elevation: 0,
-        backgroundColor:
-            isDark ? scheme.surfaceContainerHighest : AppColors.onSurface,
+        backgroundColor: isDark
+            ? scheme.surfaceContainerHighest
+            : AppColors.onSurface,
         contentTextStyle: textTheme.bodyMedium?.copyWith(color: Colors.white),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         insetPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor:
-            isDark ? scheme.surfaceContainer : scheme.surfaceContainerLowest,
+        backgroundColor: isDark
+            ? scheme.surfaceContainer
+            : scheme.surfaceContainerLowest,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        titleTextStyle:
-            textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+        titleTextStyle: textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w800,
+        ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor:
-            isDark ? scheme.surface : scheme.surfaceContainerLowest,
+        backgroundColor: isDark
+            ? scheme.surface
+            : scheme.surfaceContainerLowest,
         surfaceTintColor: Colors.transparent,
         showDragHandle: false,
         shape: const RoundedRectangleBorder(

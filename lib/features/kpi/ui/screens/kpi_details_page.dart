@@ -78,7 +78,7 @@ class KpiDetailsPage extends StatelessWidget {
                       ),
                       child: Text(
                         AppLocalizations.of(context).viewAll,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),

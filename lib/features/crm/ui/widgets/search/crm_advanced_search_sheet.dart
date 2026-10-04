@@ -30,6 +30,7 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
   LeadSourceFilter? _source;
   String? _campaignName;
   String? _campaignChannelId;
+  String? _outsideChannelId;
   DateTime? _fromDate;
   DateTime? _toDate;
 
@@ -42,9 +43,11 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
     _source = widget.initial.source;
     _campaignName = widget.initial.campaignName;
     _campaignChannelId = widget.initial.campaignChannelId;
+    _outsideChannelId = widget.initial.outsideChannelId;
     _fromDate = widget.initial.fromDate;
     _toDate = widget.initial.toDate;
-    if (_source == LeadSourceFilter.campaign) {
+    if (_source == LeadSourceFilter.campaign ||
+        _source == LeadSourceFilter.outside) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         context.read<CrmCubit>().loadCampaignLookups();
@@ -98,6 +101,8 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
       campaignName: _source == LeadSourceFilter.campaign ? _campaignName : null,
       campaignChannelId:
           _source == LeadSourceFilter.campaign ? _campaignChannelId : null,
+      outsideChannelId:
+          _source == LeadSourceFilter.outside ? _outsideChannelId : null,
       fromDate: _fromDate,
       toDate: _toDate,
     );
@@ -108,8 +113,10 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
       _source = value;
       _campaignName = null;
       _campaignChannelId = null;
+      _outsideChannelId = null;
     });
-    if (value == LeadSourceFilter.campaign) {
+    if (value == LeadSourceFilter.campaign ||
+        value == LeadSourceFilter.outside) {
       _loadCampaignsIfNeeded();
     }
   }
@@ -181,6 +188,8 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
                             campaignName: _campaignName,
                             campaignChannelId: _campaignChannelId,
                             campaigns: state.campaigns,
+                            outsideChannelId: _outsideChannelId,
+                            outsideChannels: state.outsideChannels,
                             fromDate: _fromDate,
                             toDate: _toDate,
                             salesPersons: state.lookups.salesUsers,
@@ -196,6 +205,8 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
                             }),
                             onCampaignChannelChanged: (v) =>
                                 setState(() => _campaignChannelId = v),
+                            onOutsideChannelChanged: (v) =>
+                                setState(() => _outsideChannelId = v),
                             onPickFrom: _pickFrom,
                             onPickTo: _pickTo,
                           );

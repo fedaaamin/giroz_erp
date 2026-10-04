@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
+import 'package:giroz_erp/features/crm/data/models/crm_pipeline_stage.dart';
 import 'package:giroz_erp/features/crm/data/models/lead.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
@@ -43,21 +44,27 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
           onLoadDetails: cubit.loadLeadDetails,
           onAddComment: (historyLineId, comment) =>
               cubit.addMoveCommentToHistory(
-            historyLineId: historyLineId,
-            comment: comment,
+                historyLineId: historyLineId,
+                comment: comment,
+              ),
+          onEditComment: (commentId, commentText) => cubit.updateLeadComment(
+            commentId: commentId,
+            commentText: commentText,
           ),
+          onDeleteComment: cubit.deleteLeadComment,
           allLeads: cubit.state.leads,
           customers: cubit.state.lookups.customers,
           salesPeople: cubit.state.lookups.salesUsers,
           campaigns: cubit.state.campaigns,
+          stages: cubit.state.lookups.stages,
         ),
       ),
     );
   }
 
   Future<void> openEditLead(Lead lead) async {
-    if (!lead.stage.canEditOrDelete) return;
     final cubit = context.read<CrmCubit>();
+    if (!cubit.canEditOrDelete(lead)) return;
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
 
@@ -81,8 +88,8 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
   }
 
   Future<bool> deleteLead(Lead lead) async {
-    if (!lead.stage.canEditOrDelete || !mounted) return false;
     final cubit = context.read<CrmCubit>();
+    if (!cubit.canEditOrDelete(lead) || !mounted) return false;
     await cubit.loadDeleteReasons();
     if (!mounted) return false;
     final l10n = AppLocalizations.of(context);
@@ -127,10 +134,11 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
     }
   }
 
-  Future<void> handleStageDrop(Lead lead, LeadStage target) async {
+  Future<void> handleStageDrop(Lead lead, CrmPipelineStage column) async {
     final cubit = context.read<CrmCubit>();
     final l10n = AppLocalizations.of(context);
-    final gates = cubit.gatesForMove(lead, target);
+    final target = column.stage;
+    final gates = cubit.gatesForMove(lead, column);
     final payload = await runStageMoveGates(
       context: context,
       lead: lead,
@@ -145,11 +153,12 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
       leadId: lead.id,
       target: target,
       payload: payload,
+      statusId: column.id,
     );
     if (!mounted) return;
     if (!ok) return;
 
-    if (payload.openQuotationForm && target == LeadStage.quotation) {
+    if (payload.openQuotationForm && column.isQuotation) {
       final moved = _findLead(cubit, lead.id);
       if (moved != null) {
         await runCrmQuotationCreationFlow(
@@ -161,7 +170,7 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
       return;
     }
 
-    if (target == LeadStage.closedWon) {
+    if (column.isSalesOrder) {
       final moved = _findLead(cubit, lead.id);
       if (moved == null) return;
       try {

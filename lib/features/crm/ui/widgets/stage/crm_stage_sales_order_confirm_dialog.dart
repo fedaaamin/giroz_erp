@@ -7,7 +7,7 @@ Future<bool?> showCrmCreateSalesOrderConfirmDialog(
   Lead lead,
 ) {
   final l10n = AppLocalizations.of(context);
-  final customerName = lead.company.trim().isNotEmpty ? lead.company : lead.name;
+  final customerName = lead.displayCustomerName;
   return showDialog<bool>(
     context: context,
     builder: (context) {

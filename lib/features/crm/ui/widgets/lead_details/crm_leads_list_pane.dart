@@ -14,9 +14,12 @@ class CrmLeadsListPane extends StatelessWidget {
     required this.onRetry,
     required this.customerKeyForLead,
     required this.lifetimeTotalFor,
+    required this.closedLeadCountFor,
+    required this.countClosedCustomerLeads,
     required this.onOpenLead,
     required this.onEditLead,
     required this.onDeleteLead,
+    required this.canEditOrDelete,
     required this.onDragStarted,
     required this.onDragUpdate,
     required this.onDragEnded,
@@ -29,10 +32,13 @@ class CrmLeadsListPane extends StatelessWidget {
   final ScrollController scrollController;
   final VoidCallback onRetry;
   final String Function(Lead lead) customerKeyForLead;
-  final double Function(String customerKey) lifetimeTotalFor;
+  final double? Function(Lead lead) lifetimeTotalFor;
+  final int Function(Lead lead) closedLeadCountFor;
+  final bool countClosedCustomerLeads;
   final void Function(Lead lead) onOpenLead;
   final void Function(Lead lead)? onEditLead;
   final void Function(Lead lead)? onDeleteLead;
+  final bool Function(Lead lead) canEditOrDelete;
   final void Function(Lead lead) onDragStarted;
   final void Function(Offset global) onDragUpdate;
   final VoidCallback onDragEnded;
@@ -43,7 +49,10 @@ class CrmLeadsListPane extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
 
     if (loading && leadsEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return ListView(
+        controller: scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+      );
     }
     if (errorMessage != null && leadsEmpty) {
       return Center(
@@ -52,10 +61,7 @@ class CrmLeadsListPane extends StatelessWidget {
           children: [
             Text(errorMessage!),
             const SizedBox(height: 12),
-            FilledButton(
-              onPressed: onRetry,
-              child: Text(l10n.retry),
-            ),
+            FilledButton(onPressed: onRetry, child: Text(l10n.retry)),
           ],
         ),
       );
@@ -74,6 +80,7 @@ class CrmLeadsListPane extends StatelessWidget {
 
     return ListView.separated(
       controller: scrollController,
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 4, 8, 88),
       itemCount: leadGroups.length,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
@@ -86,36 +93,37 @@ class CrmLeadsListPane extends StatelessWidget {
           (sum, item) => sum + item.value,
         );
         final displayLead = mergedCount > 1
-            ? representative.copyWith(
-                value: summedValue,
-                quotationNumber: null,
-              )
+            ? representative.copyWith(value: summedValue, quotationNumber: null)
             : representative;
         final customerKey = customerKeyForLead(representative);
-        final lifetimeTotal = representative.stage.isTerminal
-            ? lifetimeTotalFor(customerKey)
+        final loadedTotal = representative.stage.isTerminal
+            ? lifetimeTotalFor(representative)
             : 0.0;
-        final customerLeadCount =
-            representative.stage.isTerminal ? mergedCount : 0;
+        final lifetimeLoading =
+            representative.stage.isTerminal && loadedTotal == null;
+        final customerLeadCount = _leadCountForCard(
+          representative,
+          mergedCount,
+          countClosedCustomerLeads,
+          closedLeadCountFor,
+        );
         return KeyedSubtree(
           key: ValueKey(
-            mergedCount > 1
-                ? 'customer-$customerKey'
-                : representative.id,
+            mergedCount > 1 ? 'customer-$customerKey' : representative.id,
           ),
           child: LeadKanbanCard(
             lead: displayLead,
             mergedLeadCount: mergedCount,
-            customerLifetimeTotal: lifetimeTotal,
+            customerLifetimeTotal: loadedTotal ?? 0,
+            lifetimeLoading: lifetimeLoading,
             customerLeadCount: customerLeadCount,
             onTap: () => onOpenLead(representative),
-            onEdit: representative.stage.canEditOrDelete && onEditLead != null
+            onEdit: canEditOrDelete(representative) && onEditLead != null
                 ? () => onEditLead!(representative)
                 : null,
-            onDelete:
-                representative.stage.canEditOrDelete && onDeleteLead != null
-                    ? () => onDeleteLead!(representative)
-                    : null,
+            onDelete: canEditOrDelete(representative) && onDeleteLead != null
+                ? () => onDeleteLead!(representative)
+                : null,
             onDragStarted: () => onDragStarted(representative),
             onDragUpdate: onDragUpdate,
             onDragEnded: onDragEnded,
@@ -124,4 +132,15 @@ class CrmLeadsListPane extends StatelessWidget {
       },
     );
   }
+}
+
+int _leadCountForCard(
+  Lead lead,
+  int mergedCount,
+  bool countClosedCustomerLeads,
+  int Function(Lead lead) closedLeadCountFor,
+) {
+  if (!lead.stage.isTerminal) return 0;
+  if (!countClosedCustomerLeads) return mergedCount;
+  return closedLeadCountFor(lead);
 }

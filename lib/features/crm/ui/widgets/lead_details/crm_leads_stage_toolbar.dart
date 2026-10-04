@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class CrmLeadsStageToolbar extends StatelessWidget {
   const CrmLeadsStageToolbar({
     super.key,
-    required this.stageFilter,
+    required this.stageTitle,
     required this.onClearStage,
   });
 
-  final LeadStage? stageFilter;
+  final String? stageTitle;
   final VoidCallback onClearStage;
 
   @override
@@ -25,11 +24,11 @@ class CrmLeadsStageToolbar extends StatelessWidget {
           FilledButton.icon(
             onPressed: onClearStage,
             style: FilledButton.styleFrom(
-              backgroundColor: stageFilter == null
+              backgroundColor: stageTitle == null
                   ? AppColors.secondaryBright
                   : scheme.surfaceContainerHigh,
               foregroundColor:
-                  stageFilter == null ? Colors.white : scheme.onSurface,
+                  stageTitle == null ? Colors.white : scheme.onSurface,
             ),
             icon: const Icon(Icons.apps_rounded, size: 18),
             label: Text(l10n.crmAllLeads),
@@ -37,9 +36,9 @@ class CrmLeadsStageToolbar extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              stageFilter == null
+              stageTitle == null
                   ? l10n.crmShowingAllStages
-                  : l10n.crmShowingStage(stageFilter!.badgeLabel),
+                  : l10n.crmShowingStage(stageTitle!),
               style: TextStyle(
                 color: scheme.onSurfaceVariant,
                 fontWeight: FontWeight.w600,

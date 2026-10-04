@@ -44,21 +44,21 @@ class TaskDashboardFavoriteCard extends StatelessWidget {
       dueAt: DateTime(2026, 6, 8),
       priority: 'High',
     ),
-    BoardTask(
+    const BoardTask(
       id: 'pt3',
       title: 'Task 3',
       description: 'User research interviews.',
       status: TaskBoardStatus.todo,
       dueDate: '09-06-2026',
     ),
-    BoardTask(
+    const BoardTask(
       id: 'pt5',
       title: 'Task 5',
       description: 'Information architecture.',
       status: TaskBoardStatus.pending,
       dueDate: '09-06-2026',
     ),
-    BoardTask(
+    const BoardTask(
       id: 'pt7',
       title: 'Task 7',
       description: 'Finishing UI components.',
@@ -66,7 +66,7 @@ class TaskDashboardFavoriteCard extends StatelessWidget {
       dueDate: '10-06-2026',
       priority: 'Urgent',
     ),
-    BoardTask(
+    const BoardTask(
       id: 'pt11',
       title: 'Task 11',
       description: 'Release notes.',
@@ -81,17 +81,19 @@ class TaskDashboardFavoriteCard extends StatelessWidget {
 
     return switch (type) {
       DashboardWidgetType.projectOverview => TaskDashboardPulseCard(
-          snapshot: snapshot,
-          workspaceName: 'GIROZ Workspace',
-        ),
-      DashboardWidgetType.totalTasks =>
-        TaskDashboardStatsGridCard(snapshot: snapshot),
-      DashboardWidgetType.taskStatus =>
-        TaskDashboardBreakdownCard(snapshot: snapshot),
+        snapshot: snapshot,
+        workspaceName: 'GIROZ Workspace',
+      ),
+      DashboardWidgetType.totalTasks => TaskDashboardStatsGridCard(
+        snapshot: snapshot,
+      ),
+      DashboardWidgetType.taskStatus => TaskDashboardBreakdownCard(
+        snapshot: snapshot,
+      ),
       DashboardWidgetType.priorityMatrix => TaskDashboardPriorityCard(
-          snapshot: snapshot,
-          onOpenTask: onOpenTask,
-        ),
+        snapshot: snapshot,
+        onOpenTask: onOpenTask,
+      ),
       _ => const SizedBox.shrink(),
     };
   }

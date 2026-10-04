@@ -15,9 +15,17 @@ import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class FavoriteDashboardSection extends StatefulWidget {
-  const FavoriteDashboardSection({super.key, required this.metrics});
+  const FavoriteDashboardSection({
+    super.key,
+    required this.metrics,
+    required this.companyId,
+    this.reloadToken = 0,
+  });
 
   final DashboardMetrics metrics;
+  final String companyId;
+  /// Bump on pull-to-refresh so CRM favorites reload for the selected company.
+  final int reloadToken;
 
   @override
   State<FavoriteDashboardSection> createState() =>
@@ -37,6 +45,16 @@ class _FavoriteDashboardSectionState extends State<FavoriteDashboardSection> {
     });
   }
 
+  @override
+  void didUpdateWidget(covariant FavoriteDashboardSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final companyChanged = oldWidget.companyId != widget.companyId;
+    final refreshRequested = oldWidget.reloadToken != widget.reloadToken;
+    if (companyChanged || refreshRequested) {
+      _syncCrm(forceReload: true);
+    }
+  }
+
   Future<void> _syncCrm({bool forceReload = false}) async {
     if (!mounted) return;
     final selected = context.read<PreferencesCubit>().state.favoriteWidgets;
@@ -50,7 +68,7 @@ class _FavoriteDashboardSectionState extends State<FavoriteDashboardSection> {
       }
       return;
     }
-    if ((_crmAnalytics != null && !forceReload) || _loadingCrm) return;
+    if (!forceReload && (_crmAnalytics != null || _loadingCrm)) return;
     setState(() => _loadingCrm = true);
     try {
       final analytics = await sl<CrmRepository>().getAnalytics();
@@ -81,7 +99,10 @@ class _FavoriteDashboardSectionState extends State<FavoriteDashboardSection> {
   void _openFullDashboard() {
     Navigator.of(context).push(
       AppPageRoute<void>(
-        builder: (_) => FavoriteDashboardPage(metrics: widget.metrics),
+        builder: (_) => FavoriteDashboardPage(
+          metrics: widget.metrics,
+          companyId: widget.companyId,
+        ),
       ),
     );
   }

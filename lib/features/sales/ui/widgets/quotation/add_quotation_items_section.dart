@@ -84,22 +84,33 @@ class AddQuotationItemsSection extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Text(
-                l10n.totalAmount.toUpperCase(),
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  color: scheme.onSurfaceVariant,
+              Flexible(
+                child: Text(
+                  l10n.totalAmount.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
               ),
-              const Spacer(),
-              Text(
-                '${NumberFormat('#,##0.00').format(total)} $currency',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: isDark ? scheme.onSurface : AppColors.onSurface,
+              const SizedBox(width: 8),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Text(
+                    '${NumberFormat('#,##0.00').format(total)} $currency',
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: isDark ? scheme.onSurface : AppColors.onSurface,
+                    ),
+                  ),
                 ),
               ),
             ],

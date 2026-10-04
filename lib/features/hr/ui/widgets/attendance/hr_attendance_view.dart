@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
@@ -72,16 +73,13 @@ class HrAttendanceView extends StatelessWidget {
               children: [
                 Text(state.errorMessage ?? l10n.errorGeneric),
                 const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: cubit.load,
-                  child: Text(l10n.retry),
-                ),
+                FilledButton(onPressed: cubit.load, child: Text(l10n.retry)),
               ],
             ),
           );
         }
 
-        return RefreshIndicator(
+        return AppPullRefresh(
           onRefresh: () => _refresh(context),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -93,7 +91,10 @@ class HrAttendanceView extends StatelessWidget {
                   child: IconButton(
                     tooltip: l10n.filterOptions,
                     onPressed: () => openFilters(context),
-                    icon: Icon(Icons.tune_rounded, color: AppColors.secondary),
+                    icon: const Icon(
+                      Icons.tune_rounded,
+                      color: AppColors.secondary,
+                    ),
                   ),
                 ),
               ],
@@ -140,34 +141,36 @@ class HrAttendanceView extends StatelessWidget {
                   ),
                 )
               else
-                ...cubit.employeeCards(state.visibleItems).map(
-                  (record) => Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: AttendanceCard(
-                      record: record,
-                      onTap: () {
-                        final month = DateTime(
-                          record.date.year,
-                          record.date.month,
-                        );
-                        final history = cubit.monthHistoryFor(
-                          record.employeeName,
-                          month,
-                        );
-                        Navigator.of(context).push(
-                          AppPageRoute<void>(
-                            builder: (_) => EmployeeAttendanceMonthPage(
-                              employeeName: record.employeeName,
-                              department: record.department,
-                              month: month,
-                              records: history,
-                            ),
-                          ),
-                        );
-                      },
+                ...cubit
+                    .employeeCards(state.visibleItems)
+                    .map(
+                      (record) => Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: AttendanceCard(
+                          record: record,
+                          onTap: () {
+                            final month = DateTime(
+                              record.date.year,
+                              record.date.month,
+                            );
+                            final history = cubit.monthHistoryFor(
+                              record.employeeName,
+                              month,
+                            );
+                            Navigator.of(context).push(
+                              AppPageRoute<void>(
+                                builder: (_) => EmployeeAttendanceMonthPage(
+                                  employeeName: record.employeeName,
+                                  department: record.department,
+                                  month: month,
+                                  records: history,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
                     ),
-                  ),
-                ),
             ],
           ),
         );

@@ -280,10 +280,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get passwordHint => '••••••••';
 
   @override
-  String get companyId => 'معرّف الشركة';
+  String get companyId => 'أسم الشركة';
 
   @override
-  String get companyIdHint => 'أدخل معرّف الشركة';
+  String get companyIdHint => 'أدخل أسم الشركة';
 
   @override
   String get forgotPassword => 'نسيت كلمة المرور؟';
@@ -985,6 +985,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get crmAmount => 'المبلغ';
 
   @override
+  String get crmAmountClosed => 'المبلغ المغلق';
+
+  @override
+  String get crmAmountLost => 'مبلغ الخسارة';
+
+  @override
+  String get crmVendor => 'المورد';
+
+  @override
+  String get crmVendorPhone => 'هاتف المورد';
+
+  @override
+  String get crmSalesOrders => 'أوامر البيع';
+
+  @override
   String get crmAssignedAdmin => 'المسؤول المعين';
 
   @override
@@ -1073,6 +1088,24 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String crmStageMovedBody(String actor, String from, String to) {
     return '$actor نقل هذا العميل من $from إلى $to';
+  }
+
+  @override
+  String crmStageMovedToBody(String actor, String to) {
+    return '$actor حرّك هذا العميل إلى $to';
+  }
+
+  @override
+  String crmStageMovedFromBody(String actor, String from) {
+    return '$actor نقل هذا العميل من $from';
+  }
+
+  @override
+  String get crmStageCreatedTitle => 'إنشاء';
+
+  @override
+  String crmStageCreatedBody(String actor) {
+    return '$actor أنشأ هذا العميل المحتمل';
   }
 
   @override
@@ -1195,6 +1228,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get crmReasonForDeletion => 'سبب الحذف';
+
+  @override
+  String get crmDeletionReasonHint => 'اختر سببًا من القائمة أدناه';
 
   @override
   String get crmAddNewDeletionReason => '+ إضافة سبب جديد';

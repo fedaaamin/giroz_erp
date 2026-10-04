@@ -30,7 +30,7 @@ class HrEmployeeCvExporter {
           children: [
             pw.Text(
               employee.name,
-              style: pw.TextStyle(
+              style: const pw.TextStyle(
                 fontSize: 24,
                 fontWeight: pw.FontWeight.bold,
               ),

@@ -96,9 +96,9 @@ class _AddLeadPageState extends State<AddLeadPage> {
     final value = double.tryParse(_valueCtrl.text.trim()) ?? 0;
     final notes = _notesCtrl.text.trim();
     final initial = widget.initialLead;
-    var company = initial?.company ?? '';
+    var customerName = initial?.customerName ?? '';
     for (final item in widget.customers) {
-      if (item.id == _customerId) company = item.name;
+      if (item.id == _customerId) customerName = item.name;
     }
     var owner = initial?.owner ?? 'Admin';
     for (final item in widget.salesPeople) {
@@ -112,7 +112,8 @@ class _AddLeadPageState extends State<AddLeadPage> {
     final lead = Lead(
       id: initial?.id ?? '',
       name: name,
-      company: company,
+      company: initial?.company ?? '',
+      customerName: customerName,
       source: source,
       stage: _stage,
       phone: initial?.phone ?? '',

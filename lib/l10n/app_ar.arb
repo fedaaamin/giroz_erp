@@ -110,8 +110,8 @@
   "emailOrUsernameHint": "Nexus@enterprise.com",
   "password": "كلمة المرور",
   "passwordHint": "••••••••",
-  "companyId": "معرّف الشركة",
-  "companyIdHint": "أدخل معرّف الشركة",
+  "companyId": "أسم الشركة",
+  "companyIdHint": "أدخل أسم الشركة",
   "forgotPassword": "نسيت كلمة المرور؟",
   "forgotPasswordComingSoon": "استعادة كلمة المرور قريباً",
   "signIn": "تسجيل الدخول",
@@ -382,6 +382,11 @@
   "crmClientLabel": "العميل",
   "crmLeadIdLabel": "معرف العميل",
   "crmAmount": "المبلغ",
+  "crmAmountClosed": "المبلغ المغلق",
+  "crmAmountLost": "مبلغ الخسارة",
+  "crmVendor": "المورد",
+  "crmVendorPhone": "هاتف المورد",
+  "crmSalesOrders": "أوامر البيع",
   "crmAssignedAdmin": "المسؤول المعين",
   "crmQuotationNo": "رقم عرض السعر",
   "crmTabOverview": "نظرة عامة",
@@ -427,6 +432,37 @@
         "type": "String"
       },
       "to": {
+        "type": "String"
+      }
+    }
+  },
+  "crmStageMovedToBody": "{actor} حرّك هذا العميل إلى {to}",
+  "@crmStageMovedToBody": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "crmStageMovedFromBody": "{actor} نقل هذا العميل من {from}",
+  "@crmStageMovedFromBody": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "crmStageCreatedTitle": "إنشاء",
+  "crmStageCreatedBody": "{actor} أنشأ هذا العميل المحتمل",
+  "@crmStageCreatedBody": {
+    "placeholders": {
+      "actor": {
         "type": "String"
       }
     }
@@ -508,6 +544,7 @@
   "crmLeadRestored": "تمت استعادة العميل إلى CRM",
   "crmLeadPermanentlyDeleted": "تم حذف العميل نهائياً",
   "crmReasonForDeletion": "سبب الحذف",
+  "crmDeletionReasonHint": "اختر سببًا من القائمة أدناه",
   "crmAddNewDeletionReason": "+ إضافة سبب جديد",
   "crmCustomDeletionReasonHint": "أدخل سبباً مخصصاً",
   "crmSaveReason": "حفظ السبب",

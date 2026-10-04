@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/auth/logic/cubit/auth_cubit.dart';
@@ -73,17 +74,13 @@ class _HrEmployeeHrDashboardViewState extends State<HrEmployeeHrDashboardView> {
             ? state.summary.workingHoursCurrentMonth
             : state.summary.todayWorkingHours;
 
-        return RefreshIndicator(
+        return AppPullRefresh(
           onRefresh: () => context.read<EmployeeDashboardCubit>().load(),
+          refreshing: loading,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
-              if (loading)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 16),
-                  child: LinearProgressIndicator(minHeight: 2),
-                ),
               HrEmployeeDashHeroCard(
                 initial: initial,
                 greeting: l10n.hiUser(userName),

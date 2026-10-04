@@ -1,14 +1,23 @@
+import 'package:giroz_erp/core/constants/api_config.dart';
 import 'package:giroz_erp/core/constants/app_constants.dart';
+import 'package:giroz_erp/core/networking/api_client.dart';
+import 'package:giroz_erp/core/networking/api_envelope.dart';
+import 'package:giroz_erp/core/networking/api_exception.dart';
+import 'package:giroz_erp/core/networking/json_fields.dart';
 import 'package:giroz_erp/features/sales/data/models/delivery.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation_create_request.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation_form_lookups.dart';
 import 'package:giroz_erp/features/sales/data/models/dashboard/sales_dashboard.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_return.dart';
 
 class SalesRepository {
-  SalesRepository() {
+  SalesRepository(this._client) {
     _seed();
   }
+
+  final ApiClient _client;
 
   final List<Quotation> _quotations = [];
   final List<SalesOrder> _orders = [];
@@ -370,10 +379,84 @@ class SalesRepository {
     return List.unmodifiable(_quotations);
   }
 
+  Future<QuotationFormLookups> getQuotationFormLookups() async {
+    final raw = await _readLookups(
+      ApiConfig.quotationsLookupsForm,
+      emptyMessage: 'Empty quotation lookups response',
+    );
+    if (raw is! Map) {
+      throw const ApiException(message: 'Empty quotation lookups response');
+    }
+    return QuotationFormLookups.fromJson(Map<String, dynamic>.from(raw));
+  }
+
+  Future<Quotation> createQuotation(QuotationCreateRequest request) async {
+    final res = await _client.post<Map<String, dynamic>>(
+      ApiConfig.quotationsCreate,
+      data: request.toJson(),
+    );
+    final body = res.data;
+    if (body == null) {
+      throw const ApiException(message: 'Empty quotation create response');
+    }
+    final envelope = ApiEnvelope.unwrapResultWhenDataMissing(body);
+    if (!ApiEnvelope.isSuccess(envelope)) {
+      throw ApiException(
+        message: ApiEnvelope.messageOf(envelope, 'Failed to create quotation'),
+      );
+    }
+    final payload = ApiEnvelope.payload(envelope);
+    final created = _quotationFromCreate(payload, request);
+    _quotations.insert(0, created);
+    return created;
+  }
+
   Future<Quotation> addQuotation(Quotation quotation) async {
     await _delay();
     _quotations.insert(0, quotation);
     return quotation;
+  }
+
+  Future<Object?> _readLookups(String path, {required String emptyMessage}) async {
+    final res = await _client.get<Map<String, dynamic>>(path);
+    final body = res.data;
+    if (body == null) throw ApiException(message: emptyMessage);
+    final envelope = ApiEnvelope.unwrapResultWhenDataMissing(body);
+    if (!ApiEnvelope.isSuccess(envelope)) {
+      throw ApiException(
+        message: ApiEnvelope.messageOf(envelope, emptyMessage),
+      );
+    }
+    return ApiEnvelope.payload(envelope);
+  }
+
+  Quotation _quotationFromCreate(
+    Object? payload,
+    QuotationCreateRequest request,
+  ) {
+    final map = payload is Map
+        ? Map<String, dynamic>.from(payload)
+        : <String, dynamic>{};
+    final number = jsonText(jsonAt(map, 'Number'));
+    final id = jsonText(jsonAt(map, 'Id'));
+    final amount = jsonNumber(jsonAt(map, 'AfterTaxAmount'));
+    return Quotation(
+      id: id.isEmpty ? 'q_${DateTime.now().millisecondsSinceEpoch}' : id,
+      number: number.isEmpty
+          ? 'QTN-${DateTime.now().millisecondsSinceEpoch % 10000}'
+          : number,
+      customerName: request.vendorOrCustomerName,
+      amount: amount > 0 ? amount : request.afterDiscountAmount,
+      status: 'Draft',
+      createdAt: request.dateStart,
+      expiryDate: request.dateExpired,
+      currency: request.currencyId,
+      notes: request.description.isEmpty ? null : request.description,
+      associatedBy: request.salesId,
+      leadName: request.leadId,
+      paymentTerm: request.paymentTermId,
+      lineItems: request.lineItems,
+    );
   }
 
   Future<Quotation> updateQuotation(Quotation quotation) async {

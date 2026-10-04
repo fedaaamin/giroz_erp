@@ -11,6 +11,7 @@ class CrmStageDropTarget extends StatelessWidget {
     required this.selected,
     required this.dragging,
     required this.canAccept,
+    required this.willAccept,
     required this.onSelect,
     required this.onAccept,
     this.label,
@@ -22,6 +23,7 @@ class CrmStageDropTarget extends StatelessWidget {
   final bool selected;
   final bool dragging;
   final bool canAccept;
+  final bool Function(Lead lead) willAccept;
   final VoidCallback onSelect;
   final Future<void> Function(Lead lead, LeadStage target) onAccept;
 
@@ -31,10 +33,7 @@ class CrmStageDropTarget extends StatelessWidget {
     final isLose = stage == LeadStage.closedLost;
 
     return DragTarget<Lead>(
-      onWillAcceptWithDetails: (details) {
-        final from = details.data.stage;
-        return StageTransitionPolicy.canDrop(from: from, to: stage);
-      },
+      onWillAcceptWithDetails: (details) => willAccept(details.data),
       onAcceptWithDetails: (details) => onAccept(details.data, stage),
       builder: (context, candidate, rejected) {
         final hovering = candidate.isNotEmpty;

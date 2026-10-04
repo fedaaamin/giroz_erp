@@ -11,6 +11,9 @@ class LeadAttachment extends Equatable {
     required this.sizeBytes,
     required this.addedAt,
     this.kind = LeadAttachmentKind.other,
+    this.fileType = '',
+    this.createdByUser = '',
+    this.createdAtLabel = '',
   });
 
   final String id;
@@ -19,16 +22,23 @@ class LeadAttachment extends Equatable {
   final int sizeBytes;
   final DateTime addedAt;
   final LeadAttachmentKind kind;
+  final String fileType;
+  final String createdByUser;
+  final String createdAtLabel;
 
   factory LeadAttachment.fromJson(Map<String, dynamic> json) {
     final fileName = jsonText(jsonAt(json, 'FileName'));
+    final fileType = jsonText(jsonAt(json, 'FileType'));
     return LeadAttachment(
       id: jsonText(jsonAt(json, 'Id')),
       name: fileName,
       path: jsonText(jsonAt(json, 'FilePath')),
       sizeBytes: jsonInt(jsonAt(json, 'FileSize')),
       addedAt: jsonDate(jsonAt(json, 'CreatedAtUtc')) ?? DateTime.now(),
-      kind: _kind(fileName),
+      kind: _kind(fileName, fileType),
+      fileType: fileType,
+      createdByUser: jsonText(jsonAt(json, 'CreatedByUser')),
+      createdAtLabel: jsonText(jsonAt(json, 'CreatedAtString')),
     );
   }
 
@@ -39,6 +49,9 @@ class LeadAttachment extends Equatable {
     int? sizeBytes,
     DateTime? addedAt,
     LeadAttachmentKind? kind,
+    String? fileType,
+    String? createdByUser,
+    String? createdAtLabel,
   }) {
     return LeadAttachment(
       id: id ?? this.id,
@@ -47,14 +60,30 @@ class LeadAttachment extends Equatable {
       sizeBytes: sizeBytes ?? this.sizeBytes,
       addedAt: addedAt ?? this.addedAt,
       kind: kind ?? this.kind,
+      fileType: fileType ?? this.fileType,
+      createdByUser: createdByUser ?? this.createdByUser,
+      createdAtLabel: createdAtLabel ?? this.createdAtLabel,
     );
   }
 
   @override
-  List<Object?> get props => [id, name, path, sizeBytes, addedAt, kind];
+  List<Object?> get props => [
+        id,
+        name,
+        path,
+        sizeBytes,
+        addedAt,
+        kind,
+        fileType,
+        createdByUser,
+        createdAtLabel,
+      ];
 }
 
-LeadAttachmentKind _kind(String name) {
+LeadAttachmentKind _kind(String name, String fileType) {
+  if (fileType.toLowerCase().startsWith('image/')) {
+    return LeadAttachmentKind.image;
+  }
   final lower = name.toLowerCase();
   if (lower.endsWith('.png') ||
       lower.endsWith('.jpg') ||

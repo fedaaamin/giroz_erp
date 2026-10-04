@@ -58,9 +58,7 @@ class _KpiGoalProgressCardState extends State<KpiGoalProgressCard>
             ? scheme.surfaceContainerHigh.withValues(alpha: 0.85)
             : scheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.secondary.withValues(alpha: 0.1),
-        ),
+        border: Border.all(color: AppColors.secondary.withValues(alpha: 0.1)),
         boxShadow: [
           BoxShadow(
             color: AppColors.secondary.withValues(alpha: 0.06),
@@ -80,8 +78,9 @@ class _KpiGoalProgressCardState extends State<KpiGoalProgressCard>
                 child: CustomPaint(
                   painter: KpiGradientRingPainter(
                     progress: widget.progress * _anim.value,
-                    trackColor: scheme.surfaceContainerHighest
-                        .withValues(alpha: 0.55),
+                    trackColor: scheme.surfaceContainerHighest.withValues(
+                      alpha: 0.55,
+                    ),
                   ),
                   child: Center(
                     child: Column(
@@ -199,10 +198,7 @@ class KpiScoreCell extends StatelessWidget {
 }
 
 class KpiGradientRingPainter extends CustomPainter {
-  KpiGradientRingPainter({
-    required this.progress,
-    required this.trackColor,
-  });
+  KpiGradientRingPainter({required this.progress, required this.trackColor});
 
   final double progress;
   final Color trackColor;
@@ -224,10 +220,10 @@ class KpiGradientRingPainter extends CustomPainter {
 
     if (progress <= 0) return;
 
-    final gradient = SweepGradient(
+    final gradient = const SweepGradient(
       startAngle: -math.pi / 2,
       endAngle: 3 * math.pi / 2,
-      colors: const [AppColors.secondary, AppColors.accentGreen],
+      colors: [AppColors.secondary, AppColors.accentGreen],
     );
 
     final arc = Paint()

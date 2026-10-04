@@ -1,4 +1,4 @@
-import 'package:equatable/equatable.dart';
+ import 'package:equatable/equatable.dart';
 
 /// One company from login `Companies` (`SelectListItem`).
 class CompanyOption extends Equatable {

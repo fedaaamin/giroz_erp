@@ -36,16 +36,16 @@ class SalesOrderPdfService {
                 children: [
                   pw.Text(
                     'GIROZ ERP',
-                    style: pw.TextStyle(
+                    style: const pw.TextStyle(
                       fontSize: 18,
                       fontWeight: pw.FontWeight.bold,
-                      color: PdfColor.fromInt(0xFF0058BE),
+                      color:PdfColor.fromInt(0xFF0058BE),
                     ),
                   ),
                   pw.SizedBox(height: 4),
                   pw.Text(
                     'Sales Order',
-                    style: pw.TextStyle(
+                    style: const pw.TextStyle(
                       fontSize: 12,
                       color: PdfColors.grey700,
                     ),
@@ -57,7 +57,7 @@ class SalesOrderPdfService {
                 children: [
                   pw.Text(
                     '#${order.number}',
-                    style: pw.TextStyle(
+                    style: const pw.TextStyle(
                       fontSize: 16,
                       fontWeight: pw.FontWeight.bold,
                     ),
@@ -83,7 +83,7 @@ class SalesOrderPdfService {
                     _label('Customer'),
                     pw.Text(
                       order.customerName,
-                      style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                      style: const pw.TextStyle(fontWeight: pw.FontWeight.bold),
                     ),
                     if (order.primaryContact != null)
                       pw.Text('Contact: ${order.primaryContact}'),
@@ -128,7 +128,10 @@ class SalesOrderPdfService {
           pw.SizedBox(height: 24),
           pw.Text(
             'Line Items',
-            style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
+            style: const pw.TextStyle(
+              fontSize: 14,
+              fontWeight: pw.FontWeight.bold,
+            ),
           ),
           pw.SizedBox(height: 8),
           if (order.lineItems.isEmpty)
@@ -146,7 +149,7 @@ class SalesOrderPdfService {
                     money.format(order.lineItems[i].total),
                   ],
               ],
-              headerStyle: pw.TextStyle(
+              headerStyle: const pw.TextStyle(
                 fontWeight: pw.FontWeight.bold,
                 color: PdfColors.white,
               ),
@@ -227,8 +230,10 @@ class SalesOrderPdfService {
         if (!await out.exists() || await out.length() == 0) {
           await out.writeAsBytes(bytes, flush: true);
         }
-        final desktopOpen =
-            await OpenFilex.open(savedPath, type: 'application/pdf');
+        final desktopOpen = await OpenFilex.open(
+          savedPath,
+          type: 'application/pdf',
+        );
         if (desktopOpen.type != ResultType.done) {
           // Still return saved path even if no PDF viewer.
           return savedPath;
@@ -256,7 +261,7 @@ class SalesOrderPdfService {
   pw.Widget _label(String text) {
     return pw.Text(
       text.toUpperCase(),
-      style: pw.TextStyle(
+      style: const pw.TextStyle(
         fontSize: 9,
         fontWeight: pw.FontWeight.bold,
         color: PdfColors.grey600,

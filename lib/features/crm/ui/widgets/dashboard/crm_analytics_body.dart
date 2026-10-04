@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_state.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/dashboard/campaign_performance.dart';
@@ -17,11 +18,7 @@ class CrmAnalyticsBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    if (state.isLoading && state.analytics == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    if (state.analytics == null) {
+    if (state.analytics == null && !state.isLoading) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -37,22 +34,26 @@ class CrmAnalyticsBody extends StatelessWidget {
       );
     }
 
-    final analytics = state.analytics!;
-    return RefreshIndicator(
+    final analytics = state.analytics;
+    return AppPullRefresh(
       onRefresh: () => context.read<CrmCubit>().load(),
+      refreshing: state.isLoading,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         children: [
-          KpiCardGrid(kpis: analytics.kpis),
-          const SizedBox(height: 20),
-          SalesStagesChart(
-            successRatePercent: analytics.successRatePercent,
-            stages: analytics.salesStages,
-          ),
-          const SizedBox(height: 20),
-          CampaignPerformance(campaigns: analytics.campaigns),
-          const SizedBox(height: 20),
-          RevenueWinRatioCard(ratio: analytics.revenueWinRatio),
+          if (analytics != null) ...[
+            KpiCardGrid(kpis: analytics.kpis),
+            const SizedBox(height: 20),
+            SalesStagesChart(
+              successRatePercent: analytics.successRatePercent,
+              stages: analytics.salesStages,
+            ),
+            const SizedBox(height: 20),
+            CampaignPerformance(campaigns: analytics.campaigns),
+            const SizedBox(height: 20),
+            RevenueWinRatioCard(ratio: analytics.revenueWinRatio),
+          ],
         ],
       ),
     );

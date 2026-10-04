@@ -1,4 +1,5 @@
 import 'package:giroz_erp/features/crm/data/models/crm_lead_lookups.dart';
+import 'package:giroz_erp/features/crm/data/models/crm_pipeline_stage.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_named_option.dart';
 import 'package:giroz_erp/features/crm/data/models/lead.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_customer_key.dart';
@@ -10,14 +11,36 @@ List<Lead> mapLeadsToLookupStages(List<Lead> leads, CrmLeadLookups lookups) {
   if (lookups.stages.isEmpty) return List<Lead>.from(leads);
   final stageById = {
     for (final stage in lookups.stages)
-      if (stage.id.isNotEmpty) stage.id: stage.stage,
+      if (stage.sortOrder >= 0 && stage.id.isNotEmpty) stage.id: stage,
   };
   return [
     for (final lead in leads)
       stageById[lead.pipelineStatusId] == null
           ? lead
-          : lead.copyWith(stage: stageById[lead.pipelineStatusId]!),
+          : lead.copyWith(
+              stage: stageById[lead.pipelineStatusId]!.stage,
+              stageLabel: stageById[lead.pipelineStatusId]!.title,
+            ),
   ];
+}
+
+/// Edit and delete stay open only before the `IsQuotation` stage.
+/// The quotation stage and every later `IntField` are locked.
+bool canEditOrDeleteLead(Lead lead, List<CrmPipelineStage> stages) {
+  var quotationOrder = -1;
+  for (final stage in stages) {
+    if (!stage.isQuotation || stage.sortOrder < 0) continue;
+    if (quotationOrder < 0 || stage.sortOrder < quotationOrder) {
+      quotationOrder = stage.sortOrder;
+    }
+  }
+  if (quotationOrder < 0) return true;
+
+  for (final stage in stages) {
+    if (stage.id != lead.pipelineStatusId) continue;
+    return stage.sortOrder >= 0 && stage.sortOrder < quotationOrder;
+  }
+  return false;
 }
 
 int? findDeleteReasonId(List<CrmNamedOption> reasons, String reason) {

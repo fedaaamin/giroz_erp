@@ -9,6 +9,7 @@ class CrmLeadLookups extends Equatable {
     this.customers = const [],
     this.salesUsers = const [],
     this.deleteReasons = const [],
+    this.leadSourceLookUp=const [],
   });
 
   static const empty = CrmLeadLookups();
@@ -16,17 +17,21 @@ class CrmLeadLookups extends Equatable {
   factory CrmLeadLookups.fromJson(Map<String, dynamic> json) {
     return CrmLeadLookups(
       stages: [
-        for (final item in jsonMaps(jsonAt(json, 'Stages')))
+        for (final item in jsonMaps(jsonAt(json, 'StageLookUp')))
           CrmPipelineStage.fromJson(item),
       ],
       customers: [
-        for (final item in jsonMaps(jsonAt(json, 'Customers')))
+        for (final item in jsonMaps(jsonAt(json, 'CustomerLookup')))
           CrmNamedOption.fromJson(item),
       ],
       salesUsers: [
-        for (final item in jsonMaps(jsonAt(json, 'Users')))
+        for (final item in jsonMaps(jsonAt(json, 'SalesUserLookUp')))
           CrmNamedOption.fromJson(item),
       ],
+      leadSourceLookUp: [
+        for(final item in jsonMaps(jsonAt(json,'LeadSourceLookUp')))
+          CrmNamedOption.fromJson(item),
+      ]
     );
   }
 
@@ -34,7 +39,8 @@ class CrmLeadLookups extends Equatable {
   final List<CrmNamedOption> customers;
   final List<CrmNamedOption> salesUsers;
   final List<CrmNamedOption> deleteReasons;
+  final List<CrmNamedOption> leadSourceLookUp;
 
   @override
-  List<Object?> get props => [stages, customers, salesUsers, deleteReasons];
+  List<Object?> get props => [stages, customers, salesUsers, deleteReasons,leadSourceLookUp];
 }

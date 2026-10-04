@@ -2,6 +2,8 @@ import 'package:equatable/equatable.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_analytics.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_campaign_lookup.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_lead_lookups.dart';
+import 'package:giroz_erp/features/crm/data/models/crm_pipeline_stage.dart';
+import 'package:giroz_erp/features/crm/data/models/crm_named_option.dart';
 import 'package:giroz_erp/features/crm/data/models/deleted_lead.dart';
 import 'package:giroz_erp/features/crm/data/models/lead.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_advanced_filters.dart';
@@ -18,10 +20,12 @@ class CrmState extends Equatable {
     this.leads = const [],
     this.leadsLoading = false,
     this.deletedLeads = const [],
+    this.deletedLeadsLoading = false,
     this.stageFilter,
     this.advancedFilters = LeadAdvancedFilters.empty,
     this.lookups = CrmLeadLookups.empty,
     this.campaigns = const [],
+    this.outsideChannels = const [],
     this.draggingLeadId,
     this.dragFromStage,
     this.lastMoveMessage,
@@ -34,10 +38,12 @@ class CrmState extends Equatable {
   final List<Lead> leads;
   final bool leadsLoading;
   final List<DeletedLead> deletedLeads;
-  final LeadStage? stageFilter;
+  final bool deletedLeadsLoading;
+  final String? stageFilter;
   final LeadAdvancedFilters advancedFilters;
   final CrmLeadLookups lookups;
   final List<CrmCampaignLookup> campaigns;
+  final List<CrmNamedOption> outsideChannels;
   final String? draggingLeadId;
   final LeadStage? dragFromStage;
   final String? lastMoveMessage;
@@ -53,40 +59,90 @@ class CrmState extends Equatable {
     return null;
   }
 
+  /// Leads after advanced search only (no stage filter).
+  List<Lead> get advancedFilteredLeads {
+    if (!advancedFilters.isActive) return leads;
+    final filters = _advancedFiltersWithNames();
+    return leads.where(filters.matches).toList(growable: false);
+  }
+
   List<Lead> get visibleLeads {
-    Iterable<Lead> result = leads;
-    if (stageFilter != null) {
-      result = result.where((e) => e.stage == stageFilter);
+    Iterable<Lead> result = advancedFilteredLeads;
+    final statusId = stageFilter;
+    if (statusId != null && statusId.isNotEmpty) {
+      result = result.where((e) => e.pipelineStatusId == statusId);
     }
     return result.toList(growable: false);
   }
 
-  int countFor(LeadStage stage) =>
-      leads.where((e) => e.stage == stage).length;
-
-  /// Columns `GET /api/lead-dashboard/stages` actually returned.
-  List<LeadStage> get boardStages {
-    final present = <LeadStage>{
-      for (final item in lookups.stages)
-        if (item.sortOrder == 0) item.stage,
-    };
-    return [
-      for (final stage in LeadStage.values)
-        if (present.contains(stage)) stage,
-    ];
+  /// Dropdowns store ids. Cards often only have names — map id → name first.
+  LeadAdvancedFilters _advancedFiltersWithNames() {
+    final f = advancedFilters;
+    return f.copyWith(
+      salesPerson:
+          _optionName(lookups.salesUsers, f.salesPerson) ?? f.salesPerson,
+      customer: _optionName(lookups.customers, f.customer) ?? f.customer,
+      campaignName: _campaignTitle(f.campaignName) ?? f.campaignName,
+    );
   }
 
-  String railLabelFor(LeadStage stage) {
-    for (final item in lookups.stages) {
-      if (item.stage == stage && item.title.isNotEmpty) return item.title;
+  String? _optionName(List<CrmNamedOption> options, String? id) {
+    if (id == null || id.isEmpty) return null;
+    for (final item in options) {
+      if (item.id == id) return item.name;
     }
-    return stage.railLabel;
+    return null;
   }
 
-  bool canDropOn(LeadStage target) {
-    final from = dragFromStage;
+  String? _campaignTitle(String? id) {
+    if (id == null || id.isEmpty) return null;
+    for (final item in campaigns) {
+      if (item.id == id) return item.title;
+    }
+    return null;
+  }
+
+  int countForStatus(String statusId) =>
+      advancedFilteredLeads.where((e) => e.pipelineStatusId == statusId).length;
+
+  /// Every `StageLookUp` row, in `IntField` order. Disabled rows stay off.
+  List<CrmPipelineStage> get boardStages {
+    final ordered = [
+      for (final item in lookups.stages)
+        if (item.sortOrder >= 0 && item.id.isNotEmpty) item,
+    ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    return ordered;
+  }
+
+  CrmPipelineStage? get selectedBoardStage {
+    final statusId = stageFilter;
+    if (statusId == null || statusId.isEmpty) return null;
+    for (final item in lookups.stages) {
+      if (item.id == statusId) return item;
+    }
+    return null;
+  }
+
+  CrmPipelineStage? columnForStatus(String statusId) {
+    if (statusId.isEmpty) return null;
+    for (final item in lookups.stages) {
+      if (item.id == statusId) return item;
+    }
+    return null;
+  }
+
+  /// Forward-only by StageLookUp `IntField`, not enum name mapping.
+  bool canDropOn(CrmPipelineStage target) {
+    final lead = draggingLead;
+    if (lead == null) return false;
+    final from = columnForStatus(lead.pipelineStatusId);
     if (from == null) return false;
-    return StageTransitionPolicy.canDrop(from: from, to: target);
+    return StageTransitionPolicy.canDropForward(
+      fromStage: from.stage,
+      fromSortOrder: from.sortOrder,
+      toSortOrder: target.sortOrder,
+      sameColumn: from.id == target.id,
+    );
   }
 
   CrmState copyWith({
@@ -97,10 +153,12 @@ class CrmState extends Equatable {
     List<Lead>? leads,
     bool? leadsLoading,
     List<DeletedLead>? deletedLeads,
-    LeadStage? stageFilter,
+    bool? deletedLeadsLoading,
+    String? stageFilter,
     LeadAdvancedFilters? advancedFilters,
     CrmLeadLookups? lookups,
     List<CrmCampaignLookup>? campaigns,
+    List<CrmNamedOption>? outsideChannels,
     String? draggingLeadId,
     LeadStage? dragFromStage,
     String? lastMoveMessage,
@@ -118,15 +176,17 @@ class CrmState extends Equatable {
       leads: leads ?? this.leads,
       leadsLoading: leadsLoading ?? this.leadsLoading,
       deletedLeads: deletedLeads ?? this.deletedLeads,
-      stageFilter:
-          clearStageFilter ? null : (stageFilter ?? this.stageFilter),
+      deletedLeadsLoading: deletedLeadsLoading ?? this.deletedLeadsLoading,
+      stageFilter: clearStageFilter ? null : (stageFilter ?? this.stageFilter),
       advancedFilters: clearAdvancedFilters
           ? LeadAdvancedFilters.empty
           : (advancedFilters ?? this.advancedFilters),
       lookups: lookups ?? this.lookups,
       campaigns: campaigns ?? this.campaigns,
-      draggingLeadId:
-          clearDrag ? null : (draggingLeadId ?? this.draggingLeadId),
+      outsideChannels: outsideChannels ?? this.outsideChannels,
+      draggingLeadId: clearDrag
+          ? null
+          : (draggingLeadId ?? this.draggingLeadId),
       dragFromStage: clearDrag ? null : (dragFromStage ?? this.dragFromStage),
       lastMoveMessage: clearMoveMessage
           ? null
@@ -136,21 +196,23 @@ class CrmState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        analytics,
-        errorMessage,
-        bottomNavIndex,
-        leads,
-        leadsLoading,
-        deletedLeads,
-        stageFilter,
-        advancedFilters,
-        lookups,
-        campaigns,
-        draggingLeadId,
-        dragFromStage,
-        lastMoveMessage,
-      ];
+    status,
+    analytics,
+    errorMessage,
+    bottomNavIndex,
+    leads,
+    leadsLoading,
+    deletedLeads,
+    deletedLeadsLoading,
+    stageFilter,
+    advancedFilters,
+    lookups,
+    campaigns,
+    outsideChannels,
+    draggingLeadId,
+    dragFromStage,
+    lastMoveMessage,
+  ];
 }
 
 class StageMovePayload {

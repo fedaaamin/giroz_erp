@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
@@ -102,7 +103,7 @@ class _ListView extends StatelessWidget {
                       l10n: l10n,
                     ),
                   Expanded(
-                    child: RefreshIndicator(
+                    child: AppPullRefresh(
                       onRefresh: () =>
                           context.read<ManagerKpiListCubit>().load(),
                       child: visible.isEmpty

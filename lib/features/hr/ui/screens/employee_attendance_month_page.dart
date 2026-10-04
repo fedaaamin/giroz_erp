@@ -7,7 +7,6 @@ import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/attendance/hr_attendance_month_widgets.dart';
 
-
 class EmployeeAttendanceMonthPage extends StatelessWidget {
   const EmployeeAttendanceMonthPage({
     super.key,
@@ -77,7 +76,7 @@ class EmployeeAttendanceMonthPage extends StatelessWidget {
                 children: [
                   Text(
                     employeeName.mock(context),
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
                       color: AppColors.secondary,

@@ -22,33 +22,37 @@ enum LeadStage {
 
   /// Short rail label (matches mock).
   String get railLabel => switch (this) {
-        LeadStage.lead => 'LEAD',
-        LeadStage.firstAct => 'FIRST ACTION',
-        LeadStage.secondAct => 'SECOND ACTION',
-        LeadStage.quotation => 'QUOTATION',
-        LeadStage.negotiate => 'NEGOTIATE',
-        LeadStage.closedWon => 'WIN',
-        LeadStage.closedLost => 'LOSE',
-      };
+    LeadStage.lead => 'LEAD',
+    LeadStage.firstAct => 'FIRST ACTION',
+    LeadStage.secondAct => 'SECOND ACTION',
+    LeadStage.quotation => 'QUOTATION',
+    LeadStage.negotiate => 'NEGOTIATE',
+    LeadStage.closedWon => 'WIN',
+    LeadStage.closedLost => 'LOSE',
+  };
 
   String get badgeLabel => switch (this) {
-        LeadStage.lead => 'LEAD',
-        LeadStage.firstAct => 'FIRST ACTION',
-        LeadStage.secondAct => 'SECOND ACTION',
-        LeadStage.quotation => 'QUOTATION',
-        LeadStage.negotiate => 'NEGOTIATE',
-        LeadStage.closedWon => 'WIN',
-        LeadStage.closedLost => 'LOSE',
-      };
+    LeadStage.lead => 'LEAD',
+    LeadStage.firstAct => 'FIRST ACTION',
+    LeadStage.secondAct => 'SECOND ACTION',
+    LeadStage.quotation => 'QUOTATION',
+    LeadStage.negotiate => 'NEGOTIATE',
+    LeadStage.closedWon => 'WIN',
+    LeadStage.closedLost => 'LOSE',
+  };
 
   static LeadStage? fromPersisted(String raw) {
     final key = raw.trim().toLowerCase().replaceAll(' ', '');
     return switch (key) {
       'lead' || 'new' => LeadStage.lead,
-      'firstact' || 'firstaction' || 'contact' || 'contacted' =>
-        LeadStage.firstAct,
-      'secondact' || 'secondaction' || 'proposal' || 'qualified' =>
-        LeadStage.secondAct,
+      'firstact' ||
+      'firstaction' ||
+      'contact' ||
+      'contacted' => LeadStage.firstAct,
+      'secondact' ||
+      'secondaction' ||
+      'proposal' ||
+      'qualified' => LeadStage.secondAct,
       'quotation' || 'quoted' => LeadStage.quotation,
       'negotiate' || 'negotiation' => LeadStage.negotiate,
       'closedwon' || 'win' || 'won' => LeadStage.closedWon,
@@ -80,13 +84,13 @@ enum LeadLossReason {
   other;
 
   String get label => switch (this) {
-        LeadLossReason.highPrice => 'High Price',
-        LeadLossReason.competitor => 'Competitor',
-        LeadLossReason.noResponse => 'No Response',
-        LeadLossReason.budget => 'Budget Constraints',
-        LeadLossReason.timing => 'Bad Timing',
-        LeadLossReason.other => 'Other',
-      };
+    LeadLossReason.highPrice => 'High Price',
+    LeadLossReason.competitor => 'Competitor',
+    LeadLossReason.noResponse => 'No Response',
+    LeadLossReason.budget => 'Budget Constraints',
+    LeadLossReason.timing => 'Bad Timing',
+    LeadLossReason.other => 'Other',
+  };
 }
 
 /// Gates the UI must satisfy before a stage move is committed.
@@ -103,42 +107,66 @@ enum StageMoveGate {
 }
 
 abstract final class StageTransitionPolicy {
-  static bool canDrop({
-    required LeadStage from,
-    required LeadStage to,
-  }) =>
+  /// Forward-only by pipeline `IntField` / [fromSortOrder] → [toSortOrder].
+  ///
+  /// Custom stage names (e.g. teeest) share no enum order — board sort wins.
+  static bool canDropForward({
+    required LeadStage fromStage,
+    required int fromSortOrder,
+    required int toSortOrder,
+    required bool sameColumn,
+  }) {
+    if (fromStage.isTerminal) return false;
+    if (sameColumn) return false;
+    return toSortOrder > fromSortOrder;
+  }
+
+  /// Legacy enum-only check. Prefer [canDropForward] with lookup sort order.
+  static bool canDrop({required LeadStage from, required LeadStage to}) =>
       from.canMoveTo(to);
 
   /// Ordered gates to present (blocked => single gate).
+  ///
+  /// Quotation create/confirm come from the `StageLookUp` row, not the stage name.
   static List<StageMoveGate> gatesFor({
     required LeadStage from,
     required LeadStage to,
+    required bool toIsQuotation,
+    required bool toConfirmQuotation,
+    required bool toIsSalesOrder,
+    int? fromSortOrder,
+    int? toSortOrder,
+    bool? skipsStages,
+    bool toIsClosedLose = false,
   }) {
-    if (!from.canMoveTo(to)) return const [StageMoveGate.blocked];
+    final hasPipelineOrder = fromSortOrder != null && toSortOrder != null;
+    final canMove = hasPipelineOrder
+        ? canDropForward(
+            fromStage: from,
+            fromSortOrder: fromSortOrder,
+            toSortOrder: toSortOrder,
+            sameColumn: false,
+          )
+        : from.canMoveTo(to);
+    if (!canMove) return const [StageMoveGate.blocked];
 
     final gates = <StageMoveGate>[];
 
-    if (to == LeadStage.quotation && from.order < LeadStage.quotation.order) {
+    if (toIsQuotation) {
       gates.add(StageMoveGate.quotationDetails);
     }
-    if (from == LeadStage.quotation && to == LeadStage.negotiate) {
-      gates.add(StageMoveGate.negotiateConfirm);
-    } else if (from.leavesQuotation(to)) {
+    if (toConfirmQuotation) {
       gates.add(StageMoveGate.quotationFreeze);
     }
-    if (to == LeadStage.closedWon) {
+    if (toIsSalesOrder) {
       gates.add(StageMoveGate.closedWonSalesOrderConfirm);
-    }
-    if (from.wouldSkip(to) && !to.isClosed) {
-      gates.add(StageMoveGate.skipWarning);
-    }
-    if (from.wouldSkip(to) && to.isClosed) {
-      gates.add(StageMoveGate.skipWarning);
-    }
-    if (to == LeadStage.closedWon) {
       gates.add(StageMoveGate.closedWonDetails);
     }
-    if (to == LeadStage.closedLost) {
+    final skips = skipsStages ?? from.wouldSkip(to);
+    if (skips) {
+      gates.add(StageMoveGate.skipWarning);
+    }
+    if (toIsClosedLose || to == LeadStage.closedLost) {
       gates.add(StageMoveGate.closedLostReason);
     }
     if (gates.isEmpty) return const [StageMoveGate.direct];

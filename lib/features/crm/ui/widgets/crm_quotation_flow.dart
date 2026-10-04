@@ -15,16 +15,13 @@ Future<void> runCrmQuotationCreationFlow({
   final l10n = AppLocalizations.of(context);
   final prefill = QuotationLeadPrefill(
     leadId: lead.id,
-    customerName: lead.company.trim().isNotEmpty ? lead.company : lead.name,
+    customerName: lead.displayCustomerName,
     leadName: lead.name,
     estimatedAmount: lead.value > 0 ? lead.value : null,
     associatedBy: lead.owner.trim().isNotEmpty ? lead.owner : null,
   );
 
-  final quotation = await showAddQuotationSheet(
-    context,
-    leadPrefill: prefill,
-  );
+  final quotation = await showAddQuotationSheet(context, leadPrefill: prefill);
   if (!context.mounted || quotation == null) return;
 
   final quotationsCubit = sl<QuotationsCubit>();

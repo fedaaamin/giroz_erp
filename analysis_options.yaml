@@ -32,6 +32,11 @@ linter:
   rules:
     # Named constructor params preferred for GetIt / Cubit wiring readability.
     prefer_initializing_formals: false
+    avoid_unnecessary_containers: true
+    prefer_const_constructors: true
+    prefer_final_locals: true
+    curly_braces_in_flow_control_structures: true
+    always_declare_return_types: true
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options

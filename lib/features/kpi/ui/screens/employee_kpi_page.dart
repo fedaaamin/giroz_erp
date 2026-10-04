@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
@@ -75,7 +76,7 @@ class _EmployeeKpiView extends StatelessWidget {
                 return Center(child: Text(l10n.noKpisFound));
               }
 
-              return RefreshIndicator(
+              return AppPullRefresh(
                 onRefresh: () => context.read<KpiScoresCubit>().load(),
                 child: ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),

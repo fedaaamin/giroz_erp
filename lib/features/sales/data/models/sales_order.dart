@@ -9,6 +9,8 @@ class SalesOrderLineItem extends Equatable {
     this.description,
     this.unit = 'pcs',
     this.discountPercent = 0,
+    this.itemId = '',
+    this.unitMeasureId = '',
   });
 
   final String name;
@@ -18,6 +20,8 @@ class SalesOrderLineItem extends Equatable {
   final String unit;
   final double unitPrice;
   final double discountPercent;
+  final String itemId;
+  final String unitMeasureId;
 
   double get lineSubtotal => quantity * unitPrice;
   double get discountAmount => lineSubtotal * (discountPercent / 100);
@@ -31,6 +35,8 @@ class SalesOrderLineItem extends Equatable {
     String? unit,
     double? unitPrice,
     double? discountPercent,
+    String? itemId,
+    String? unitMeasureId,
     bool clearSku = false,
     bool clearDescription = false,
   }) {
@@ -42,6 +48,8 @@ class SalesOrderLineItem extends Equatable {
       unit: unit ?? this.unit,
       unitPrice: unitPrice ?? this.unitPrice,
       discountPercent: discountPercent ?? this.discountPercent,
+      itemId: itemId ?? this.itemId,
+      unitMeasureId: unitMeasureId ?? this.unitMeasureId,
     );
   }
 
@@ -54,6 +62,8 @@ class SalesOrderLineItem extends Equatable {
         unit,
         unitPrice,
         discountPercent,
+        itemId,
+        unitMeasureId,
       ];
 }
 

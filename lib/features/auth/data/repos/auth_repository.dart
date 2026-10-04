@@ -22,8 +22,8 @@ class AuthRepository {
     required SharedPreferences prefs,
     required TokenStorage tokenStorage,
   }) : _client = client,
-       _prefs = prefs,
-       _tokenStorage = tokenStorage;
+        _prefs = prefs,
+        _tokenStorage = tokenStorage;
 
   final ApiClient _client;
   final SharedPreferences _prefs;
@@ -64,8 +64,8 @@ class AuthRepository {
 
       final canFallback =
           e.code == AuthFailureCode.network ||
-          e.code == AuthFailureCode.invalidCredentials ||
-          e.code == AuthFailureCode.unknown;
+              e.code == AuthFailureCode.invalidCredentials ||
+              e.code == AuthFailureCode.unknown;
       if (!canFallback) rethrow;
 
       try {
@@ -78,6 +78,13 @@ class AuthRepository {
 
   Future<AuthSession?> restoreSession() async {
     await _tokenStorage.load();
+
+
+    final savedBaseUrl = _tokenStorage.baseUrl;
+    if (savedBaseUrl != null && savedBaseUrl.isNotEmpty) {
+      _client.updateBaseUrl(savedBaseUrl);
+    }
+
     final user = await _restoreLocalSession();
     if (user == null) {
       await _tokenStorage.clear();
@@ -97,9 +104,9 @@ class AuthRepository {
   }
 
   Future<void> selectCompany(
-    String companyId,
-    List<CompanyOption> companies,
-  ) async {
+      String companyId,
+      List<CompanyOption> companies,
+      ) async {
     final remember = _rememberMe;
     await _tokenStorage.setCompanyId(companyId, persist: remember);
     if (!remember) return;
@@ -130,18 +137,25 @@ class AuthRepository {
   }
 
   Future<AuthSession> _persistRemoteLogin(
-    LoginResponseModel login,
-    AuthParams params,
-  ) async {
+      LoginResponseModel login,
+      AuthParams params,
+      ) async {
     final companyId = _defaultCompanyId(login, params.companyId);
+
+    final baseUrl = login.baseUrl.trim();
 
     await _tokenStorage.save(
       accessToken: login.token,
       refreshToken: login.refreshToken,
       expiresAt: login.expiresAt,
       companyId: companyId,
+      baseUrl: baseUrl.isEmpty ? null : baseUrl,
       persist: params.rememberMe,
     );
+
+    if (baseUrl.isNotEmpty) {
+      _client.updateBaseUrl(baseUrl);
+    }
 
     final user = User(
       id: login.employeeId.isEmpty
@@ -216,6 +230,7 @@ class AuthRepository {
         data: <String, dynamic>{
           'Username': username,
           'Password': password,
+          'CompanyName':companyId,
           if (params.deviceId != null && params.deviceId!.isNotEmpty)
             'DeviceId': params.deviceId,
           if (params.deviceToken != null && params.deviceToken!.isNotEmpty)
@@ -260,16 +275,16 @@ class AuthRepository {
   }
 
   LoginResponseModel _loginFromBody(
-    Map<String, dynamic>? body, {
-    bool useApiMessage = false,
-    bool requireToken = false,
-  }) {
+      Map<String, dynamic>? body, {
+        bool useApiMessage = false,
+        bool requireToken = false,
+      }) {
     if (body == null) {
       throw const AuthFailureException(AuthFailureCode.unknown);
     }
     final parsed = ApiResponse.fromJson(
       body,
-      (raw) => LoginResponseModel.fromJson(
+          (raw) => LoginResponseModel.fromJson(
         Map<String, dynamic>.from(raw as Map),
       ),
     );
@@ -351,7 +366,7 @@ class AuthRepository {
     final identifier = _prefs.getString(AppConstants.prefsSessionIdentifierKey);
     final companyId = _prefs.getString(AppConstants.prefsSessionCompanyIdKey);
     final displayName =
-        _prefs.getString(AppConstants.prefsSessionDisplayNameKey);
+    _prefs.getString(AppConstants.prefsSessionDisplayNameKey);
     final role = UserRole.fromPersisted(
       _prefs.getString(AppConstants.prefsSessionRoleKey),
     );

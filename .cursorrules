@@ -1,0 +1,7 @@
+# Giroz ERP code rules
+
+- Use clear, non-abbreviated variable and function names.
+- Prefer guard clauses (early returns) over deeply nested if-else statements.
+- Keep functions under 25 lines and focused on a single responsibility.
+- Break large build() methods into small dedicated StatelessWidgets. Put each widget in its own file under a widgets directory. Do not add private _MyWidget classes in the same file.
+- Modify only the code that was requested. Do not touch unrelated files.

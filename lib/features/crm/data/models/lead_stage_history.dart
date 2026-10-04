@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:giroz_erp/core/networking/json_fields.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_attachment.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_move_comment.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
 
 /// One recorded move of a lead between pipeline stages.
@@ -15,6 +16,7 @@ class LeadStageHistoryEntry extends Equatable {
     this.toLabel = '',
     this.notes = const [],
     this.files = const [],
+    this.comments = const [],
   });
 
   final String id;
@@ -26,24 +28,21 @@ class LeadStageHistoryEntry extends Equatable {
   final String toLabel;
   final List<String> notes;
   final List<LeadAttachment> files;
+  final List<LeadMoveComment> comments;
 
   String get historyLineId => id;
 
   factory LeadStageHistoryEntry.fromJson(Map<String, dynamic> json) {
-    final previous = jsonText(jsonAt(json, 'PreviousDisplayStatus'));
-    final current = jsonText(jsonAt(json, 'CurrentDisplayStatus'));
+    final previous = jsonText(jsonAt(json, 'PreviousStatusTitle'));
+    final current = jsonText(jsonAt(json, 'CurrentStatusTitle'));
     final comment = jsonText(jsonAt(json, 'Comment'));
-    final userName = jsonText(
-      jsonAt(json, 'UserName') ?? jsonAt(json, 'CreatedByUser'),
-    );
+    final movedBy = _movedBy(json);
     return LeadStageHistoryEntry(
       id: jsonText(jsonAt(json, 'Id')),
       from: LeadStage.fromPersisted(previous) ?? LeadStage.lead,
       to: LeadStage.fromPersisted(current) ?? LeadStage.lead,
-      movedBy: userName.isEmpty ? 'Admin' : userName,
-      movedAt:
-          jsonDate(jsonAt(json, 'CreatedAtUtc') ?? jsonAt(json, 'CreatedAt')) ??
-          DateTime.now(),
+      movedBy: movedBy,
+      movedAt: jsonDate(jsonAt(json, 'EditDate')) ?? DateTime.now(),
       fromLabel: previous,
       toLabel: current,
       notes: comment.isEmpty ? const [] : [comment],
@@ -64,6 +63,7 @@ class LeadStageHistoryEntry extends Equatable {
     String? toLabel,
     List<String>? notes,
     List<LeadAttachment>? files,
+    List<LeadMoveComment>? comments,
   }) {
     return LeadStageHistoryEntry(
       id: id ?? this.id,
@@ -75,6 +75,7 @@ class LeadStageHistoryEntry extends Equatable {
       toLabel: toLabel ?? this.toLabel,
       notes: notes ?? this.notes,
       files: files ?? this.files,
+      comments: comments ?? this.comments,
     );
   }
 
@@ -89,5 +90,14 @@ class LeadStageHistoryEntry extends Equatable {
         toLabel,
         notes,
         files,
+        comments,
       ];
+}
+
+String _movedBy(Map<String, dynamic> json) {
+  final assigned = jsonText(jsonAt(json, 'AssignedUserName'));
+  if (assigned.isNotEmpty) return assigned;
+  final createdBy = jsonText(jsonAt(json, 'CreatedByName'));
+  if (createdBy.isNotEmpty) return createdBy;
+  return 'Admin';
 }

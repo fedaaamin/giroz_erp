@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/crm/data/models/lead.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/lead_details/lead_details_info_widgets.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/lead_details/lead_overview_vendor_rows.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -9,17 +10,19 @@ class LeadOverviewCustomerDetails extends StatelessWidget {
     super.key,
     required this.lead,
     required this.sameCustomerLeads,
+    required this.customerClosedAmount,
   });
 
   final Lead lead;
   final List<Lead> sameCustomerLeads;
+  final double customerClosedAmount;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final phone = lead.phone.trim().isEmpty ? '+20 —' : lead.phone;
+    final showClosedTotal = lead.stage.isClosed;
     final amountFmt = NumberFormat('#,##0.00', 'en');
-    final totalValue = sameCustomerLeads.fold<double>(0, (s, e) => s + e.value);
 
     return LeadInfoCard(
       title: l10n.crmCustomerDetails,
@@ -35,6 +38,7 @@ class LeadOverviewCustomerDetails extends StatelessWidget {
           label: l10n.crmPrimaryMobile,
           value: phone,
         ),
+        LeadOverviewVendorRows(lead: lead),
         const SizedBox(height: 14),
         LeadInfoRow(
           icon: Icons.location_on_outlined,
@@ -46,10 +50,11 @@ class LeadOverviewCustomerDetails extends StatelessWidget {
           label: l10n.crmCustomerLeadsCount,
           value: '${sameCustomerLeads.length}',
         ),
-        LeadKeyValueRow(
-          label: l10n.crmCustomerPipelineValue,
-          value: '${amountFmt.format(totalValue)} EGP',
-        ),
+        if (showClosedTotal)
+          LeadKeyValueRow(
+            label: 'Total Customer Amount',
+            value: '${amountFmt.format(customerClosedAmount)} EGP',
+          ),
       ],
     );
   }

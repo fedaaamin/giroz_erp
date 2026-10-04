@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/sales_analytics_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/sales_analytics_state.dart';
@@ -43,7 +44,7 @@ class SalesDashboardBody extends StatelessWidget {
     final dash = state.dashboard!;
     final cubit = context.read<SalesAnalyticsCubit>();
 
-    return RefreshIndicator(
+    return AppPullRefresh(
       onRefresh: cubit.load,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),

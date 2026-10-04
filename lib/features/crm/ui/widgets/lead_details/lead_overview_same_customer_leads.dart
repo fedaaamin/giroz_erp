@@ -121,7 +121,7 @@ class LeadOverviewSameCustomerLeads extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${item.stage.badgeLabel} • ${amountFmt.format(item.value)} EGP',
+                              '${item.displayStageLabel} • ${amountFmt.format(item.value)} EGP',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(

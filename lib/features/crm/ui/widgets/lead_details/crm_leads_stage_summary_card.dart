@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class CrmLeadsStageSummaryCard extends StatelessWidget {
   const CrmLeadsStageSummaryCard({
     super.key,
-    required this.stage,
+    required this.title,
     required this.mergeByCustomer,
     required this.stageCardCount,
     required this.stageLeadsCount,
     required this.formattedAmount,
   });
 
-  final LeadStage stage;
+  final String title;
   final bool mergeByCustomer;
   final int stageCardCount;
   final int stageLeadsCount;
@@ -40,7 +39,7 @@ class CrmLeadsStageSummaryCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${stage.badgeLabel.toUpperCase()} Stage Summary',
+              '${title.toUpperCase()} Stage Summary',
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w800,

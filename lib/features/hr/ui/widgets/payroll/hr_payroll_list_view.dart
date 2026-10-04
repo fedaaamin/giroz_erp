@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/payroll_periods_cubit.dart';
@@ -91,7 +92,7 @@ class HrPayrollListView extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    child: RefreshIndicator(
+                    child: AppPullRefresh(
                       onRefresh: () =>
                           context.read<PayrollPeriodsCubit>().load(),
                       child: visible.isEmpty

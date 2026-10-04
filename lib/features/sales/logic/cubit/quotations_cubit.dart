@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation_create_request.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation_form_lookups.dart';
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
 
 class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
@@ -119,6 +121,27 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
         visibleItems: _applyFilters(state.items, '', null, null),
       ),
     );
+  }
+
+  Future<QuotationFormLookups> loadFormLookups() {
+    return _repository.getQuotationFormLookups();
+  }
+
+  Future<Quotation> create(QuotationCreateRequest request) async {
+    final created = await _repository.createQuotation(request);
+    final items = [created, ...state.items];
+    emit(
+      state.copyWith(
+        items: items,
+        visibleItems: _applyFilters(
+          items,
+          state.query,
+          state.statusFilter,
+          associatedByFilter,
+        ),
+      ),
+    );
+    return created;
   }
 
   Future<void> add(Quotation quotation) async {

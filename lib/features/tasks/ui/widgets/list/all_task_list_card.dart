@@ -23,7 +23,8 @@ class AllTaskListCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final scheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
-    final urgent = this.task.priority == 'Urgent' || this.task.priority == 'High';
+    final urgent =
+        this.task.priority == 'Urgent' || this.task.priority == 'High';
     final task = this.task.localized(context);
 
     return Material(
@@ -150,8 +151,7 @@ class AllTaskListCard extends StatelessWidget {
                         child: ListTile(
                           dense: true,
                           contentPadding: EdgeInsets.zero,
-                          leading:
-                              const Icon(Icons.person_add_alt_1_outlined),
+                          leading: const Icon(Icons.person_add_alt_1_outlined),
                           title: Text(l10n.assignUsers),
                         ),
                       ),
@@ -160,13 +160,13 @@ class AllTaskListCard extends StatelessWidget {
                         child: ListTile(
                           dense: true,
                           contentPadding: EdgeInsets.zero,
-                          leading: Icon(
+                          leading: const Icon(
                             Icons.delete_outline,
                             color: AppColors.danger,
                           ),
                           title: Text(
                             l10n.deleteTask,
-                            style: TextStyle(color: AppColors.danger),
+                            style: const TextStyle(color: AppColors.danger),
                           ),
                         ),
                       ),
@@ -184,9 +184,11 @@ class AllTaskListCard extends StatelessWidget {
                       child: Stack(
                         clipBehavior: Clip.none,
                         children: [
-                          for (var i = 0;
-                              i < task.assignees.take(2).length;
-                              i++)
+                          for (
+                            var i = 0;
+                            i < task.assignees.take(2).length;
+                            i++
+                          )
                             Positioned(
                               left: i * 16.0,
                               child: MiniAvatar(task.assignees[i]),

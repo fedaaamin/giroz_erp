@@ -108,8 +108,8 @@
   "emailOrUsernameHint": "Nexus@enterprise.com",
   "password": "Password",
   "passwordHint": "••••••••",
-  "companyId": "Company ID",
-  "companyIdHint": "Enter Company ID",
+  "companyId": "Company Name",
+  "companyIdHint": "Enter Company Name",
   "forgotPassword": "Forgot Password?",
   "forgotPasswordComingSoon": "Password recovery coming soon",
   "signIn": "Sign In",
@@ -380,6 +380,11 @@
   "crmClientLabel": "Client",
   "crmLeadIdLabel": "Lead ID",
   "crmAmount": "Amount",
+  "crmAmountClosed": "Amount Closed",
+  "crmAmountLost": "Amount Lost",
+  "crmVendor": "Vendor",
+  "crmVendorPhone": "Vendor Phone",
+  "crmSalesOrders": "Sales Orders",
   "crmAssignedAdmin": "Assigned Admin",
   "crmQuotationNo": "Quotation No.",
   "crmTabOverview": "Overview",
@@ -425,6 +430,37 @@
         "type": "String"
       },
       "to": {
+        "type": "String"
+      }
+    }
+  },
+  "crmStageMovedToBody": "{actor} moved this lead to {to}",
+  "@crmStageMovedToBody": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "crmStageMovedFromBody": "{actor} moved this lead from {from}",
+  "@crmStageMovedFromBody": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "crmStageCreatedTitle": "Created",
+  "crmStageCreatedBody": "{actor} created this lead",
+  "@crmStageCreatedBody": {
+    "placeholders": {
+      "actor": {
         "type": "String"
       }
     }
@@ -506,6 +542,7 @@
   "crmLeadRestored": "Lead restored to CRM",
   "crmLeadPermanentlyDeleted": "Lead permanently deleted",
   "crmReasonForDeletion": "Reason for Deletion",
+  "crmDeletionReasonHint": "Choose a reason from the list below",
   "crmAddNewDeletionReason": "+ Add New Reason",
   "crmCustomDeletionReasonHint": "Enter custom reason",
   "crmSaveReason": "Save Reason",

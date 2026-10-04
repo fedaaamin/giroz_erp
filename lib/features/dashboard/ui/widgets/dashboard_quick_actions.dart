@@ -36,7 +36,7 @@ class DashboardQuickActionsRow extends StatelessWidget {
       final lookups = await crm.getLeadLookups();
       salesPeople = lookups.salesUsers;
       customers = lookups.customers;
-      campaigns = await crm.getCampaignLookups();
+      campaigns = (await crm.getCampaignLookups()).campaigns;
     } catch (_) {}
 
     if (!context.mounted) return;

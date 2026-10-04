@@ -9,12 +9,13 @@ class DeletedLead extends Equatable {
     required this.company,
     required this.code,
     required this.deletionReason,
-    required this.deletedAt,
+
     required this.assignedTo,
     required this.value,
     this.currency = 'EGP',
     this.phone = '',
     this.source = 'Website',
+    required this.status,
   });
 
   final String id;
@@ -22,49 +23,45 @@ class DeletedLead extends Equatable {
   final String company;
   final String code;
   final String deletionReason;
-  final DateTime deletedAt;
   final String assignedTo;
   final double value;
   final String currency;
-
+  final String status;
   final String phone;
   final String source;
 
-  String get displayTitle =>
-      company.trim().isNotEmpty ? company : name;
+  String get displayTitle => company.trim().isNotEmpty ? company : name;
 
   factory DeletedLead.fromJson(Map<String, dynamic> json) {
-    final customer = jsonMap(jsonAt(json, 'Customer'));
-    final campaign = jsonMap(jsonAt(json, 'Campaign'));
-    final assigned = jsonMap(jsonAt(json, 'AssignedUser'));
     final reason = jsonMap(jsonAt(json, 'DeleteLeadReason'));
-    final customerName = jsonText(
-      customer == null ? null : jsonAt(customer, 'Name'),
-    );
-    final companyName = jsonText(jsonAt(json, 'CompanyName'));
-    final deleteDescription = jsonText(jsonAt(json, 'DeleteLeadDescription'));
+    final deleteDescription = jsonText(jsonAt(json, 'DisplayReasonName'));
     final deleteReason = jsonText(
-      reason == null ? null : jsonAt(reason, 'Description'),
+      reason == null ? null : jsonAt(reason, 'DeleteLeadDescription'),
     );
+
+    final campaign = jsonText(jsonAt(json, 'DisplayCampaignName')).trim();
+    final campaignChannel = jsonText(
+      jsonAt(json, 'DisplayCampaignChannelName'),
+    ).trim();
+    final outChannel = jsonText(jsonAt(json, 'DisplayOutChannelName')).trim();
+
+    final source = campaign.isNotEmpty
+        ? campaign
+        : campaignChannel.isNotEmpty
+        ? campaignChannel
+        : outChannel;
+
     return DeletedLead(
       id: jsonText(jsonAt(json, 'Id')),
       name: jsonText(jsonAt(json, 'Title')),
-      company: customerName.isEmpty ? companyName : customerName,
+      company: jsonText(jsonAt(json, 'CustomerName')),
       code: jsonText(jsonAt(json, 'Number')),
       deletionReason: deleteReason.isEmpty ? deleteDescription : deleteReason,
-      deletedAt:
-          jsonDate(
-            jsonAt(json, 'UpdatedAtUtc') ?? jsonAt(json, 'UpdatedAt'),
-          ) ??
-          DateTime.now(),
-      assignedTo: jsonText(
-        assigned == null
-            ? null
-            : (jsonAt(assigned, 'UserName') ?? jsonAt(assigned, 'Name')),
-      ),
+      assignedTo: jsonText(jsonAt(json, 'DisplayAssignedUserName')),
       value: jsonNumber(jsonAt(json, 'AmountTargeted')),
       phone: jsonText(jsonAt(json, 'CompanyPhoneNumber')),
-      source: jsonText(campaign == null ? null : jsonAt(campaign, 'Title')),
+      source: source,
+      status: jsonText(jsonAt(json, 'DisplayStatus')),
     );
   }
 
@@ -80,6 +77,7 @@ class DeletedLead extends Equatable {
     String? currency,
     String? phone,
     String? source,
+    String? status,
   }) {
     return DeletedLead(
       id: id ?? this.id,
@@ -87,27 +85,27 @@ class DeletedLead extends Equatable {
       company: company ?? this.company,
       code: code ?? this.code,
       deletionReason: deletionReason ?? this.deletionReason,
-      deletedAt: deletedAt ?? this.deletedAt,
+
       assignedTo: assignedTo ?? this.assignedTo,
       value: value ?? this.value,
       currency: currency ?? this.currency,
       phone: phone ?? this.phone,
       source: source ?? this.source,
+      status: status ?? this.status,
     );
   }
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        company,
-        code,
-        deletionReason,
-        deletedAt,
-        assignedTo,
-        value,
-        currency,
-        phone,
-        source,
-      ];
+    id,
+    name,
+    company,
+    code,
+    deletionReason,
+    assignedTo,
+    value,
+    currency,
+    phone,
+    source,
+  ];
 }

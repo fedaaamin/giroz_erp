@@ -629,13 +629,13 @@ abstract class AppLocalizations {
   /// No description provided for @companyId.
   ///
   /// In en, this message translates to:
-  /// **'Company ID'**
+  /// **'Company Name'**
   String get companyId;
 
   /// No description provided for @companyIdHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter Company ID'**
+  /// **'Enter Company Name'**
   String get companyIdHint;
 
   /// No description provided for @forgotPassword.
@@ -1982,6 +1982,36 @@ abstract class AppLocalizations {
   /// **'Amount'**
   String get crmAmount;
 
+  /// No description provided for @crmAmountClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount Closed'**
+  String get crmAmountClosed;
+
+  /// No description provided for @crmAmountLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount Lost'**
+  String get crmAmountLost;
+
+  /// No description provided for @crmVendor.
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor'**
+  String get crmVendor;
+
+  /// No description provided for @crmVendorPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor Phone'**
+  String get crmVendorPhone;
+
+  /// No description provided for @crmSalesOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Orders'**
+  String get crmSalesOrders;
+
   /// No description provided for @crmAssignedAdmin.
   ///
   /// In en, this message translates to:
@@ -2155,6 +2185,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{actor} moved this lead from {from} to {to}'**
   String crmStageMovedBody(String actor, String from, String to);
+
+  /// No description provided for @crmStageMovedToBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} moved this lead to {to}'**
+  String crmStageMovedToBody(String actor, String to);
+
+  /// No description provided for @crmStageMovedFromBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} moved this lead from {from}'**
+  String crmStageMovedFromBody(String actor, String from);
+
+  /// No description provided for @crmStageCreatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get crmStageCreatedTitle;
+
+  /// No description provided for @crmStageCreatedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} created this lead'**
+  String crmStageCreatedBody(String actor);
 
   /// No description provided for @crmNoStageHistory.
   ///
@@ -2365,6 +2419,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reason for Deletion'**
   String get crmReasonForDeletion;
+
+  /// No description provided for @crmDeletionReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a reason from the list below'**
+  String get crmDeletionReasonHint;
 
   /// No description provided for @crmAddNewDeletionReason.
   ///

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
+import 'package:giroz_erp/features/auth/logic/cubit/auth_cubit.dart';
+import 'package:giroz_erp/features/auth/logic/cubit/auth_state.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_analytics.dart';
 import 'package:giroz_erp/features/crm/data/repos/crm_repository.dart';
 import 'package:giroz_erp/features/dashboard/data/models/dashboard_metrics.dart';
@@ -12,9 +15,14 @@ import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class FavoriteDashboardPage extends StatefulWidget {
-  const FavoriteDashboardPage({super.key, required this.metrics});
+  const FavoriteDashboardPage({
+    super.key,
+    required this.metrics,
+    required this.companyId,
+  });
 
   final DashboardMetrics metrics;
+  final String companyId;
 
   @override
   State<FavoriteDashboardPage> createState() => _FavoriteDashboardPageState();
@@ -23,14 +31,25 @@ class FavoriteDashboardPage extends StatefulWidget {
 class _FavoriteDashboardPageState extends State<FavoriteDashboardPage> {
   CrmAnalytics? _crmAnalytics;
   bool _loadingCrm = false;
+  late String _companyId;
 
   @override
   void initState() {
     super.initState();
+    _companyId = widget.companyId;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _syncCrm();
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant FavoriteDashboardPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.companyId != widget.companyId) {
+      _companyId = widget.companyId;
+      _syncCrm(forceReload: true);
+    }
   }
 
   Future<void> _syncCrm({bool forceReload = false}) async {
@@ -46,7 +65,7 @@ class _FavoriteDashboardPageState extends State<FavoriteDashboardPage> {
       }
       return;
     }
-    if ((_crmAnalytics != null && !forceReload) || _loadingCrm) return;
+    if (!forceReload && (_crmAnalytics != null || _loadingCrm)) return;
     setState(() => _loadingCrm = true);
     try {
       final analytics = await sl<CrmRepository>().getAnalytics();
@@ -87,61 +106,77 @@ class _FavoriteDashboardPageState extends State<FavoriteDashboardPage> {
             TextButton(onPressed: _openMenu, child: Text(l10n.customize)),
           ],
         ),
-        body: BlocListener<PreferencesCubit, PreferencesState>(
-          listenWhen: (prev, next) =>
-              prev.favoriteWidgets != next.favoriteWidgets,
-          listener: (context, state) => _syncCrm(),
-          child: BlocBuilder<PreferencesCubit, PreferencesState>(
-            buildWhen: (prev, next) =>
+        body: BlocListener<AuthCubit, AuthState>(
+          listenWhen: (prev, next) {
+            final prevId = prev is AuthSuccess ? prev.companyId : '';
+            final nextId = next is AuthSuccess ? next.companyId : '';
+            return prevId != nextId;
+          },
+          listener: (context, state) {
+            final nextId = state is AuthSuccess ? state.companyId : '';
+            if (nextId == _companyId) return;
+            _companyId = nextId;
+            _syncCrm(forceReload: true);
+          },
+          child: BlocListener<PreferencesCubit, PreferencesState>(
+            listenWhen: (prev, next) =>
                 prev.favoriteWidgets != next.favoriteWidgets,
-            builder: (context, prefs) {
-              final selected = prefs.favoriteWidgets;
-              if (selected.isEmpty) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          l10n.favoriteWidgetsEmpty,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
+            listener: (context, state) => _syncCrm(),
+            child: BlocBuilder<PreferencesCubit, PreferencesState>(
+              buildWhen: (prev, next) =>
+                  prev.favoriteWidgets != next.favoriteWidgets,
+              builder: (context, prefs) {
+                final selected = prefs.favoriteWidgets;
+                if (selected.isEmpty) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            l10n.favoriteWidgetsEmpty,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                        FilledButton(
-                          onPressed: _openMenu,
-                          child: Text(l10n.customize),
-                        ),
-                      ],
+                          const SizedBox(height: 16),
+                          FilledButton(
+                            onPressed: _openMenu,
+                            child: Text(l10n.customize),
+                          ),
+                        ],
+                      ),
                     ),
+                  );
+                }
+
+                if (_loadingCrm &&
+                    selected.any((e) => e.needsCrmAnalytics) &&
+                    _crmAnalytics == null) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                return AppPullRefresh(
+                  onRefresh: () => _syncCrm(forceReload: true),
+                  child: ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    itemCount: selected.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 14),
+                    itemBuilder: (context, index) {
+                      return DetailedFavoriteWidget(
+                        type: selected[index],
+                        metrics: widget.metrics,
+                        crmAnalytics: _crmAnalytics,
+                      );
+                    },
                   ),
                 );
-              }
-
-              if (_loadingCrm &&
-                  selected.any((e) => e.needsCrmAnalytics) &&
-                  _crmAnalytics == null) {
-                return const Center(child: CircularProgressIndicator());
-              }
-
-              return ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                itemCount: selected.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 14),
-                itemBuilder: (context, index) {
-                  return DetailedFavoriteWidget(
-                    type: selected[index],
-                    metrics: widget.metrics,
-                    crmAnalytics: _crmAnalytics,
-                  );
-                },
-              );
-            },
+              },
+            ),
           ),
         ),
       ),

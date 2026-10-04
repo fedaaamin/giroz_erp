@@ -11,16 +11,24 @@ class LeadTimelineMoveCard extends StatelessWidget {
     required this.entry,
     required this.filled,
     required this.showLine,
+    this.isCreated = false,
   });
 
   final LeadStageHistoryEntry entry;
   final bool filled;
   final bool showLine;
+  final bool isCreated;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
+    final title = isCreated
+        ? l10n.crmStageCreatedTitle
+        : l10n.crmStageMovedTitle;
+    final body = isCreated
+        ? l10n.crmStageCreatedBody(entry.movedBy)
+        : _movedBody(l10n, entry);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,7 +46,7 @@ class LeadTimelineMoveCard extends StatelessWidget {
                 border: Border.all(color: scheme.surface, width: 2),
               ),
               child: Icon(
-                Icons.swap_horiz_rounded,
+                isCreated ? Icons.add_rounded : Icons.swap_horiz_rounded,
                 size: 14,
                 color: filled ? Colors.white : scheme.onSurfaceVariant,
               ),
@@ -73,7 +81,7 @@ class LeadTimelineMoveCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        l10n.crmStageMovedTitle,
+                        title,
                         style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
                     ),
@@ -89,11 +97,7 @@ class LeadTimelineMoveCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  l10n.crmStageMovedBody(
-                    entry.movedBy,
-                    entry.fromDisplay,
-                    entry.toDisplay,
-                  ),
+                  body,
                   style: TextStyle(
                     color: scheme.onSurfaceVariant,
                     height: 1.35,
@@ -107,4 +111,16 @@ class LeadTimelineMoveCard extends StatelessWidget {
       ],
     );
   }
+}
+
+String _movedBody(AppLocalizations l10n, LeadStageHistoryEntry entry) {
+  final fromStage = entry.fromLabel.trim();
+  final toStage = entry.toLabel.trim();
+  final actor = entry.movedBy;
+  if (fromStage.isNotEmpty && toStage.isNotEmpty) {
+    return l10n.crmStageMovedBody(actor, fromStage, toStage);
+  }
+  if (toStage.isNotEmpty) return l10n.crmStageMovedToBody(actor, toStage);
+  if (fromStage.isNotEmpty) return l10n.crmStageMovedFromBody(actor, fromStage);
+  return l10n.crmStageMovedTitle;
 }

@@ -11,13 +11,13 @@ import 'package:giroz_erp/features/crm/data/models/crm_analytics.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_campaign_lookup.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_lead_lookups.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_named_option.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_pipeline_stage.dart';
+
 import 'package:giroz_erp/features/crm/data/models/customer.dart';
 import 'package:giroz_erp/features/crm/data/models/deleted_lead.dart';
 import 'package:giroz_erp/features/crm/data/models/lead.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_advanced_filters.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_attachment.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_stage_history.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_history_details.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_move_comment.dart';
 import 'package:giroz_erp/features/crm/data/models/opportunity.dart';
 
 class CrmRepository {
@@ -36,16 +36,16 @@ class CrmRepository {
     return CrmAnalytics.fromJson(Map<String, dynamic>.from(raw));
   }
 
-  /// Stage columns. Each `StageId` is the card `StatusId`.
-  Future<List<CrmPipelineStage>> getDashboardStages() async {
-    final raw = await _read(
-      ApiConfig.leadDashboardStages,
-      emptyMessage: 'Empty CRM stages response',
-    );
-    return [
-      for (final item in jsonMaps(raw)) CrmPipelineStage.fromDashboard(item),
-    ];
-  }
+  // /// Stage columns. Each `StageId` is the card `StatusId`.
+  // Future<List<CrmPipelineStage>> getDashboardStages() async {
+  //   final raw = await _read(
+  //     ApiConfig.leadsLookupForForm,
+  //     emptyMessage: 'Empty CRM stages response',
+  //   );
+  //   return [
+  //     for (final item in jsonMaps(raw)) CrmPipelineStage.fromDashboard(item),
+  //   ];
+  // }
 
   /// Cards arrive as JSON arrays separated by newlines. Join them into one list.
   Future<List<Lead>> getLeads([
@@ -136,7 +136,10 @@ class CrmRepository {
     return CrmLeadLookups.fromJson(Map<String, dynamic>.from(raw));
   }
 
-  Future<List<CrmCampaignLookup>> getCampaignLookups() async {
+  Future<
+    ({List<CrmCampaignLookup> campaigns, List<CrmNamedOption> outsideChannels})
+  >
+  getCampaignLookups() async {
     final raw = await _read(
       ApiConfig.leadsLookupForForm2,
       emptyMessage: 'Empty CRM campaign lookup response',
@@ -145,10 +148,13 @@ class CrmRepository {
       throw const ApiException(message: 'Empty CRM campaign lookup response');
     }
     final json = Map<String, dynamic>.from(raw);
-    return [
-      for (final item in jsonMaps(jsonAt(json, 'Campaigns')))
-        CrmCampaignLookup.fromJson(item),
-    ];
+    return (
+      campaigns: CrmCampaignLookup.listFromData(json),
+      outsideChannels: [
+        for (final row in jsonMaps(jsonAt(json, 'ChannelsLookup')))
+          CrmNamedOption.fromJson(row),
+      ],
+    );
   }
 
   Future<List<CrmNamedOption>> getDeleteReasons() async {
@@ -174,7 +180,7 @@ class CrmRepository {
     return [for (final item in jsonMaps(raw)) DeletedLead.fromJson(item)];
   }
 
-  Future<List<LeadStageHistoryEntry>> getLeadHistory(Lead lead) async {
+  Future<LeadHistoryDetails> getLeadHistory(Lead lead) async {
     final id = lead.stage.isClosed && lead.customerId.isNotEmpty
         ? lead.customerId
         : lead.id;
@@ -186,29 +192,20 @@ class CrmRepository {
       },
       emptyMessage: 'Empty CRM history response',
     );
-    return [
-      for (final item in jsonMaps(raw)) LeadStageHistoryEntry.fromJson(item),
-    ];
+    final data = jsonMap(raw);
+    if (data == null) {
+      throw const ApiException(message: 'Empty CRM history response');
+    }
+    return LeadHistoryDetails.fromJson(data);
   }
 
-  Future<LeadStageHistoryEntry> getMoveComments(
-    LeadStageHistoryEntry move,
-  ) async {
+  Future<List<LeadMoveComment>> getLeadComments(String targetId) async {
+    if (targetId.trim().isEmpty) return const [];
     final raw = await _read(
-      ApiConfig.leadComments(move.historyLineId),
+      ApiConfig.leadComments(targetId),
       emptyMessage: 'Empty CRM comments response',
     );
-    final notes = <String>[...move.notes];
-    final files = <LeadAttachment>[];
-    for (final item in jsonMaps(raw)) {
-      final text = jsonText(jsonAt(item, 'CommentText'));
-      if (text.isNotEmpty) notes.add(text);
-      files.addAll([
-        for (final file in jsonMaps(jsonAt(item, 'Attachments')))
-          LeadAttachment.fromJson(file),
-      ]);
-    }
-    return move.copyWith(notes: notes, files: files);
+    return [for (final item in jsonMaps(raw)) LeadMoveComment.fromJson(item)];
   }
 
   Future<void> addMoveComment({
@@ -218,6 +215,24 @@ class CrmRepository {
     final res = await _client.post<Map<String, dynamic>>(
       ApiConfig.leadHistoryComment(historyLineId),
       data: {'Comment': comment},
+    );
+    _throwIfFailed(res.data);
+  }
+
+  Future<void> updateLeadComment({
+    required String commentId,
+    required String commentText,
+  }) async {
+    final res = await _client.put<Map<String, dynamic>>(
+      ApiConfig.leadComments(commentId),
+      data: {'Comment': commentText},
+    );
+    _throwIfFailed(res.data);
+  }
+
+  Future<void> deleteLeadComment(String commentId) async {
+    final res = await _client.delete<Map<String, dynamic>>(
+      ApiConfig.leadComments(commentId),
     );
     _throwIfFailed(res.data);
   }

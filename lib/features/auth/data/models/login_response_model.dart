@@ -15,6 +15,7 @@ class LoginResponseModel {
     this.primaryCompanyId = '',
     this.claims = const [],
     this.companies = const [],
+    required this.baseUrl,
   });
 
   final String token;
@@ -27,6 +28,7 @@ class LoginResponseModel {
   final String primaryCompanyId;
   final List<String> claims;
   final List<CompanyOption> companies;
+  final String baseUrl;
 
   UserRole get primaryRole => UserRole.fromApiRoles(roles);
 
@@ -45,6 +47,7 @@ class LoginResponseModel {
         for (final item in jsonMaps(jsonAt(json, 'Companies')))
           CompanyOption.fromJson(item),
       ],
+      baseUrl: jsonText(jsonAt(json, 'BaseUrl')),
     );
   }
 

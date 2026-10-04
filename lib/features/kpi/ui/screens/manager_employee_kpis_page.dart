@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/kpi/data/models/manager_kpi.dart';
@@ -104,7 +105,7 @@ class _ManagerEmployeeKpisPageState extends State<ManagerEmployeeKpisPage> {
                 )
               : scores.isEmpty
                   ? Center(child: Text(l10n.noKpisFound))
-                  : RefreshIndicator(
+                  : AppPullRefresh(
                       onRefresh: _load,
                       child: ListView.separated(
                         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),

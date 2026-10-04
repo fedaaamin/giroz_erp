@@ -3,7 +3,10 @@ import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_campaign_lookup.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_named_option.dart';
+import 'package:giroz_erp/features/crm/data/models/crm_pipeline_stage.dart';
 import 'package:giroz_erp/features/crm/data/models/lead.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_customer_key.dart';
+import 'package:giroz_erp/features/crm/logic/lead_history_mapping.dart';
 import 'package:giroz_erp/features/crm/ui/mixins/lead_details_page_actions.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/lead_details/lead_details_app_bar.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/lead_details/lead_details_body.dart';
@@ -17,24 +20,32 @@ class LeadDetailsPage extends StatefulWidget {
     required this.onUpdate,
     this.onLoadDetails,
     this.onAddComment,
+    this.onEditComment,
+    this.onDeleteComment,
     this.onDelete,
     this.onHome,
     this.salesPeople = const [],
     this.customers = const [],
     this.campaigns = const [],
+    this.stages = const [],
     this.allLeads = const [],
   });
 
   final Lead lead;
   final Future<Lead> Function(Lead lead) onUpdate;
-  final Future<Lead> Function(Lead lead)? onLoadDetails;
+  final Future<LoadedLeadDetails> Function(Lead lead)? onLoadDetails;
   final Future<void> Function(String historyLineId, String comment)?
-      onAddComment;
+  onAddComment;
+  final Future<void> Function(String commentId, String commentText)?
+  onEditComment;
+  final Future<void> Function(String commentId)? onDeleteComment;
   final Future<bool> Function(Lead lead)? onDelete;
   final VoidCallback? onHome;
   final List<CrmNamedOption> salesPeople;
   final List<CrmNamedOption> customers;
   final List<CrmCampaignLookup> campaigns;
+  final List<CrmPipelineStage> stages;
+
   /// Full CRM lead list — used to show siblings under the same customer.
   final List<Lead> allLeads;
 
@@ -46,6 +57,8 @@ class _LeadDetailsPageState extends State<LeadDetailsPage>
     with SingleTickerProviderStateMixin, LeadDetailsPageActions {
   late final TabController _tabs;
   late Lead _lead;
+  late List<Lead> _customerLeads;
+  late bool _detailsLoading;
 
   @override
   TabController get tabs => _tabs;
@@ -57,9 +70,17 @@ class _LeadDetailsPageState extends State<LeadDetailsPage>
   set lead(Lead value) => _lead = value;
 
   @override
+  List<Lead> get customerLeadPool => _customerLeads;
+
+  @override
+  set customerLeadPool(List<Lead> value) => _customerLeads = value;
+
+  @override
   void initState() {
     super.initState();
     _lead = widget.lead;
+    _customerLeads = const [];
+    _detailsLoading = widget.onLoadDetails != null;
     _tabs = TabController(length: 4, vsync: this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadDetails());
   }
@@ -68,10 +89,17 @@ class _LeadDetailsPageState extends State<LeadDetailsPage>
     final loader = widget.onLoadDetails;
     if (loader == null) return;
     try {
-      final next = await loader(_lead);
+      final loaded = await loader(_lead);
       if (!mounted) return;
-      setState(() => _lead = next);
-    } catch (_) {}
+      setState(() {
+        _lead = loaded.lead;
+        _customerLeads = loaded.customerLeads;
+        _detailsLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _detailsLoading = false);
+    }
   }
 
   @override
@@ -99,8 +127,8 @@ class _LeadDetailsPageState extends State<LeadDetailsPage>
           child: const Icon(Icons.add_comment_rounded, color: Colors.white),
         ),
         appBar: LeadDetailsAppBar(
-          title: lead.company,
-          canEditOrDelete: lead.stage.canEditOrDelete,
+          title: lead.displayCustomerName,
+          canEditOrDelete: canEditOrDelete,
           onHome: widget.onHome,
           onEdit: openEdit,
           onDelete: deleteLead,
@@ -112,9 +140,16 @@ class _LeadDetailsPageState extends State<LeadDetailsPage>
           amount: amount,
           ownerInitials: ownerInitials,
           sameCustomerLeads: sameCustomerLeads,
+          customerClosedAmount: LeadCustomerKey.totalForCustomer(
+            widget.allLeads,
+            LeadCustomerKey.closedAmountId(lead),
+          ),
+          detailsLoading: _detailsLoading,
           onCall: callLead,
           onOpenLead: openRelatedLead,
           onAddNote: openCommentSheet,
+          onEditComment: editComment,
+          onDeleteComment: deleteComment,
         ),
       ),
     );

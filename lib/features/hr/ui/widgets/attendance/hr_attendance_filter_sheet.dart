@@ -108,7 +108,7 @@ class _HrAttendanceFilterSheetState extends State<HrAttendanceFilterSheet> {
                   Expanded(
                     child: Text(
                       l10n.filterLogs,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
                         color: AppColors.secondary,

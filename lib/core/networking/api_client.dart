@@ -7,7 +7,7 @@ import 'package:giroz_erp/core/storage/token_storage.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Shared Dio client for `https://hrapi.girozerp.com/`.
+
 class ApiClient {
   ApiClient({
     required TokenStorage tokenStorage,
@@ -23,7 +23,7 @@ class ApiClient {
         _dio = dio ??
             Dio(
               BaseOptions(
-                baseUrl: ApiConfig.baseUrl,
+                baseUrl: tokenStorage.baseUrl ?? ApiConfig.baseUrl,
                 connectTimeout: ApiConfig.connectTimeout,
                 receiveTimeout: ApiConfig.receiveTimeout,
                 headers: const {
@@ -58,13 +58,22 @@ class ApiClient {
     _authInterceptor.onUnauthorized = handler;
   }
 
+  /// Call right after a successful login (or on app start, once
+  /// `TokenStorage.load()` has restored a saved session) so every
+  /// subsequent request hits the right database.
+  void updateBaseUrl(String baseUrl) {
+    final trimmed = baseUrl.trim();
+    if (trimmed.isEmpty) return;
+    _dio.options.baseUrl = trimmed.endsWith('/') ? trimmed : '$trimmed/';
+  }
+
   Future<Response<T>> get<T>(
-    String path, {
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-  }) {
+      String path, {
+        Map<String, dynamic>? queryParameters,
+        Options? options,
+      }) {
     return _guard(
-      () => _dio.get<T>(
+          () => _dio.get<T>(
         path,
         queryParameters: queryParameters,
         options: options,
@@ -73,25 +82,25 @@ class ApiClient {
   }
 
   Future<Response<T>> post<T>(
-    String path, {
-    Object? data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-  }) {
+      String path, {
+        Object? data,
+        Map<String, dynamic>? queryParameters,
+        Options? options,
+      }) {
     final opts = options ?? Options();
     if (data is FormData) {
       // Force boundary — BaseOptions/JSON Content-Type breaks ASP.NET form bind.
       final form = data;
       final headers = Map<String, dynamic>.from(opts.headers ?? {});
       headers[Headers.contentTypeHeader] =
-          'multipart/form-data; boundary=${form.boundary}';
+      'multipart/form-data; boundary=${form.boundary}';
       opts.headers = headers;
       opts.contentType = 'multipart/form-data; boundary=${form.boundary}';
     } else {
       opts.contentType ??= Headers.jsonContentType;
     }
     return _guard(
-      () => _dio.post<T>(
+          () => _dio.post<T>(
         path,
         data: data,
         queryParameters: queryParameters,
@@ -101,24 +110,24 @@ class ApiClient {
   }
 
   Future<Response<T>> put<T>(
-    String path, {
-    Object? data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-  }) {
+      String path, {
+        Object? data,
+        Map<String, dynamic>? queryParameters,
+        Options? options,
+      }) {
     final opts = options ?? Options();
     if (data is FormData) {
       final form = data;
       final headers = Map<String, dynamic>.from(opts.headers ?? {});
       headers[Headers.contentTypeHeader] =
-          'multipart/form-data; boundary=${form.boundary}';
+      'multipart/form-data; boundary=${form.boundary}';
       opts.headers = headers;
       opts.contentType = 'multipart/form-data; boundary=${form.boundary}';
     } else {
       opts.contentType ??= Headers.jsonContentType;
     }
     return _guard(
-      () => _dio.put<T>(
+          () => _dio.put<T>(
         path,
         data: data,
         queryParameters: queryParameters,
@@ -128,15 +137,15 @@ class ApiClient {
   }
 
   Future<Response<T>> patch<T>(
-    String path, {
-    Object? data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-  }) {
+      String path, {
+        Object? data,
+        Map<String, dynamic>? queryParameters,
+        Options? options,
+      }) {
     final opts = options ?? Options();
     opts.contentType ??= Headers.jsonContentType;
     return _guard(
-      () => _dio.patch<T>(
+          () => _dio.patch<T>(
         path,
         data: data,
         queryParameters: queryParameters,
@@ -146,13 +155,13 @@ class ApiClient {
   }
 
   Future<Response<T>> delete<T>(
-    String path, {
-    Object? data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-  }) {
+      String path, {
+        Object? data,
+        Map<String, dynamic>? queryParameters,
+        Options? options,
+      }) {
     return _guard(
-      () => _dio.delete<T>(
+          () => _dio.delete<T>(
         path,
         data: data,
         queryParameters: queryParameters,
@@ -175,11 +184,11 @@ class ApiClient {
 
     if (data is Map) {
       final message = (data['Message'] ??
-              data['message'] ??
-              data['title'] ??
-              data['Title'] ??
-              e.message ??
-              '')
+          data['message'] ??
+          data['title'] ??
+          data['Title'] ??
+          e.message ??
+          '')
           .toString();
       final rawErrors = data['Errors'] ?? data['errors'];
       final errors = <String>[];
@@ -187,9 +196,9 @@ class ApiClient {
         for (final item in rawErrors) {
           if (item is Map) {
             final msg = (item['Message'] ??
-                    item['message'] ??
-                    item['ErrorMessage'] ??
-                    item['errorMessage'])
+                item['message'] ??
+                item['ErrorMessage'] ??
+                item['errorMessage'])
                 ?.toString();
             if (msg != null && msg.trim().isNotEmpty) {
               errors.add(msg.trim());

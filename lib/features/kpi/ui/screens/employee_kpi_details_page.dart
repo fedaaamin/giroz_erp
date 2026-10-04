@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
@@ -85,7 +86,7 @@ class _KpiDetailsView extends StatelessWidget {
 
           final range = _range(d.cycleStartDate, d.cycleEndDate);
 
-          return RefreshIndicator(
+          return AppPullRefresh(
             onRefresh: () => context.read<KpiScoreDetailCubit>().load(d.id),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),

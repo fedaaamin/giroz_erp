@@ -13,6 +13,7 @@ class LeadKanbanCard extends StatelessWidget {
     this.onEdit,
     this.onDelete,
     this.customerLifetimeTotal = 0,
+    this.lifetimeLoading = false,
     this.customerLeadCount = 0,
     this.mergedLeadCount = 1,
   });
@@ -25,6 +26,7 @@ class LeadKanbanCard extends StatelessWidget {
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
   final double customerLifetimeTotal;
+  final bool lifetimeLoading;
   final int customerLeadCount;
   final int mergedLeadCount;
 
@@ -40,6 +42,7 @@ class LeadKanbanCard extends StatelessWidget {
         onEdit: onEdit,
         onDelete: onDelete,
         customerLifetimeTotal: customerLifetimeTotal,
+        lifetimeLoading: lifetimeLoading,
         customerLeadCount: customerLeadCount,
         mergedLeadCount: mergedLeadCount,
       );
@@ -59,29 +62,19 @@ class LeadKanbanCard extends StatelessWidget {
           opacity: 0.35,
           child: SizedBox(
             width: MediaQuery.sizeOf(context).width * 0.75,
-            child: LeadKanbanCardBody(
-              lead: lead,
-              customerLifetimeTotal: customerLifetimeTotal,
-              customerLeadCount: customerLeadCount,
-            ),
+            child: LeadKanbanCardBody(lead: lead),
           ),
         ),
       ),
       childWhenDragging: Opacity(
         opacity: 0.35,
-        child: LeadKanbanCardBody(
-          lead: lead,
-          customerLifetimeTotal: customerLifetimeTotal,
-          customerLeadCount: customerLeadCount,
-        ),
+        child: LeadKanbanCardBody(lead: lead),
       ),
       child: LeadKanbanCardBody(
         lead: lead,
         onTap: onTap,
         onEdit: onEdit,
         onDelete: onDelete,
-        customerLifetimeTotal: customerLifetimeTotal,
-        customerLeadCount: customerLeadCount,
       ),
     );
   }

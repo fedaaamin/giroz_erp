@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
@@ -101,7 +102,7 @@ class ReturnsPage extends StatelessWidget {
     }
 
     if (state.visibleItems.isEmpty) {
-      return RefreshIndicator(
+      return AppPullRefresh(
         onRefresh: cubit.load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -115,7 +116,7 @@ class ReturnsPage extends StatelessWidget {
       );
     }
 
-    return RefreshIndicator(
+    return AppPullRefresh(
       onRefresh: cubit.load,
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),

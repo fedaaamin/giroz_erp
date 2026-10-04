@@ -281,10 +281,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordHint => '••••••••';
 
   @override
-  String get companyId => 'Company ID';
+  String get companyId => 'Company Name';
 
   @override
-  String get companyIdHint => 'Enter Company ID';
+  String get companyIdHint => 'Enter Company Name';
 
   @override
   String get forgotPassword => 'Forgot Password?';
@@ -986,6 +986,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get crmAmount => 'Amount';
 
   @override
+  String get crmAmountClosed => 'Amount Closed';
+
+  @override
+  String get crmAmountLost => 'Amount Lost';
+
+  @override
+  String get crmVendor => 'Vendor';
+
+  @override
+  String get crmVendorPhone => 'Vendor Phone';
+
+  @override
+  String get crmSalesOrders => 'Sales Orders';
+
+  @override
   String get crmAssignedAdmin => 'Assigned Admin';
 
   @override
@@ -1074,6 +1089,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String crmStageMovedBody(String actor, String from, String to) {
     return '$actor moved this lead from $from to $to';
+  }
+
+  @override
+  String crmStageMovedToBody(String actor, String to) {
+    return '$actor moved this lead to $to';
+  }
+
+  @override
+  String crmStageMovedFromBody(String actor, String from) {
+    return '$actor moved this lead from $from';
+  }
+
+  @override
+  String get crmStageCreatedTitle => 'Created';
+
+  @override
+  String crmStageCreatedBody(String actor) {
+    return '$actor created this lead';
   }
 
   @override
@@ -1195,6 +1228,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get crmReasonForDeletion => 'Reason for Deletion';
+
+  @override
+  String get crmDeletionReasonHint => 'Choose a reason from the list below';
 
   @override
   String get crmAddNewDeletionReason => '+ Add New Reason';

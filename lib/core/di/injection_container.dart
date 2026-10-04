@@ -63,9 +63,7 @@ Future<void> initDependencies() async {
 void _registerNetwork() {
   sl.registerLazySingleton(() => TokenStorage());
   sl.registerLazySingleton(() => BiometricAuthService());
-  sl.registerLazySingleton(
-    () => ApiClient(tokenStorage: sl(), prefs: sl()),
-  );
+  sl.registerLazySingleton(() => ApiClient(tokenStorage: sl(), prefs: sl()));
 }
 
 void _registerDashboard() {
@@ -80,22 +78,15 @@ void _registerProfile() {
 
 void _registerAuth() {
   sl.registerLazySingleton(
-    () => AuthRepository(
-      client: sl(),
-      prefs: sl(),
-      tokenStorage: sl(),
-    ),
+    () => AuthRepository(client: sl(), prefs: sl(), tokenStorage: sl()),
   );
   sl.registerLazySingleton(
-    () => AuthCubit(
-      repository: sl(),
-      profileLocal: sl(),
-    ),
+    () => AuthCubit(repository: sl(), profileLocal: sl()),
   );
 }
 
 void _registerSales() {
-  sl.registerLazySingleton(() => SalesRepository());
+  sl.registerLazySingleton(() => SalesRepository(sl()));
 
   sl.registerFactory(() => SalesAnalyticsCubit(repository: sl()));
   sl.registerFactory(() => QuotationsCubit(repository: sl()));
@@ -132,9 +123,7 @@ void _registerHr() {
 void _registerCrm() {
   sl.registerLazySingleton(() => CrmRepository(sl()));
 
-  sl.registerFactory<CrmCubit>(
-    () => CrmCubit(repository: sl<CrmRepository>()),
-  );
+  sl.registerFactory<CrmCubit>(() => CrmCubit(repository: sl<CrmRepository>()));
   sl.registerFactory<LeadsCubit>(
     () => LeadsCubit(repository: sl<CrmRepository>()),
   );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
@@ -100,7 +101,7 @@ class HrEmployeesView extends StatelessWidget {
 
         return Stack(
           children: [
-            RefreshIndicator(
+            AppPullRefresh(
               onRefresh: cubit.load,
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),

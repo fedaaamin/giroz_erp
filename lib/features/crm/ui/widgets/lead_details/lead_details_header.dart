@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/crm/data/models/lead.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/lead_details/lead_header_amount.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/lead_details/lead_summary_cell.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
@@ -48,7 +49,7 @@ class LeadDetailsHeader extends StatelessWidget {
                         borderRadius: BorderRadius.circular(99),
                       ),
                       child: Text(
-                        lead.stage.badgeLabel,
+                        lead.displayStageLabel,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 11,
@@ -58,19 +59,32 @@ class LeadDetailsHeader extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
+                    if (lead.name.trim().isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        '${l10n.titleLabel}: ${lead.name}',
+                        style: TextStyle(
+                          color: scheme.onSurface,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 22,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 4),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(
-                        '${l10n.crmClientLabel}: ${lead.company}',
+                        '${l10n.crmClientLabel}: ${lead.displayCustomerName}',
                         style: TextStyle(
-                          fontSize: 22,
+                          fontSize: 18,
                           fontWeight: FontWeight.w800,
                           height: 1.2,
-                          color: scheme.onSurface,
+                          color: scheme.onSurfaceVariant,
                         ),
                       ),
                     ),
+
                     const SizedBox(height: 4),
                     Text(
                       '${l10n.crmLeadIdLabel}: $leadCode',
@@ -121,29 +135,7 @@ class LeadDetailsHeader extends StatelessWidget {
                     Expanded(
                       child: LeadSummaryCell(
                         label: l10n.crmAmount,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text.rich(
-                            TextSpan(
-                              text: amount,
-                              style: const TextStyle(
-                                color: AppColors.secondary,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 16,
-                              ),
-                              children: const [
-                                TextSpan(
-                                  text: ' EGP',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                        child: LeadHeaderAmount(lead: lead, targeted: amount),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -203,9 +195,7 @@ class LeadDetailsHeader extends StatelessWidget {
                         label: l10n.crmSource,
                         child: Text(
                           lead.source,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
                     ),

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/features/crm/data/models/deleted_lead.dart';
-import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/deleted/crm_deleted_leads_body.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/desgin/crm_module_app_bar.dart';
 
@@ -29,10 +27,6 @@ class _CrmDeletedLeadsPageState extends State<CrmDeletedLeadsPage>
     super.initState();
     _searchFocus.addListener(() {
       if (mounted) setState(() {});
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      context.read<CrmCubit>().loadDeletedLeads();
     });
   }
 

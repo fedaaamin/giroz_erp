@@ -59,6 +59,8 @@ class LeadAdvancedFilters extends Equatable {
       (campaignName?.isNotEmpty ?? false) ||
       campaignChannel != null ||
       outsideChannel != null ||
+      (campaignChannelId?.isNotEmpty ?? false) ||
+      (outsideChannelId?.isNotEmpty ?? false) ||
       fromDate != null ||
       toDate != null;
 
@@ -75,22 +77,42 @@ class LeadAdvancedFilters extends Equatable {
       if (!haystack.contains(q)) return false;
     }
 
-    if (salesPerson != null &&
-        salesPerson!.isNotEmpty &&
-        lead.owner.toLowerCase() != salesPerson!.toLowerCase()) {
+    if (salesPerson != null && salesPerson!.isNotEmpty) {
+      final byId = lead.assignedUserId.isNotEmpty &&
+          lead.assignedUserId == salesPerson;
+      final byName =
+          lead.owner.toLowerCase() == salesPerson!.toLowerCase();
+      if (!byId && !byName) return false;
+    }
+    if (customer != null && customer!.isNotEmpty) {
+      final byId =
+          lead.customerId.isNotEmpty && lead.customerId == customer;
+      final byName =
+          lead.company.toLowerCase() == customer!.toLowerCase();
+      if (!byId && !byName) return false;
+    }
+    if (source != null) {
+      if (lead.fromSource > 0) {
+        if (lead.fromSource != source!.sourceId) return false;
+      } else if (!source!.matches(lead.source)) {
+        return false;
+      }
+    }
+    if (campaignName != null && campaignName!.isNotEmpty) {
+      final byId =
+          lead.campaignId.isNotEmpty && lead.campaignId == campaignName;
+      final byName =
+          lead.source.toLowerCase().contains(campaignName!.toLowerCase());
+      if (!byId && !byName) return false;
+    }
+    if (campaignChannelId != null &&
+        campaignChannelId!.isNotEmpty &&
+        lead.campaignChannelId != campaignChannelId) {
       return false;
     }
-    if (customer != null &&
-        customer!.isNotEmpty &&
-        lead.company.toLowerCase() != customer!.toLowerCase()) {
-      return false;
-    }
-    if (source != null && !source!.matches(lead.source)) {
-      return false;
-    }
-    if (campaignName != null &&
-        campaignName!.isNotEmpty &&
-        !lead.source.toLowerCase().contains(campaignName!.toLowerCase())) {
+    if (outsideChannelId != null &&
+        outsideChannelId!.isNotEmpty &&
+        lead.channelId != outsideChannelId) {
       return false;
     }
     if (campaignChannel != null && !campaignChannel!.matches(lead.source)) {
