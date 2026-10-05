@@ -69,4 +69,4 @@ abstract final class ApiConfig {
   // Quotations
   static const String quotationsLookupsForm = '/api/quotations/lookups/form';
   static const String quotationsCreate = '/api/quotations/create';
-}
+  static const String quotations = '/api/quotations';
