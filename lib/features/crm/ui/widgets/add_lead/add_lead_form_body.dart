@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_campaign_lookup.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_named_option.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_source_filter.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/add_lead/add_lead_form_fields.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/add_lead/add_lead_rating_field.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class AddLeadFormBody extends StatelessWidget {
@@ -15,18 +15,24 @@ class AddLeadFormBody extends StatelessWidget {
     required this.customerId,
     required this.customers,
     required this.valueCtrl,
-    required this.notesCtrl,
+    required this.fromOtherCtrl,
     required this.ownerId,
     required this.sourceFilter,
     required this.campaignId,
     required this.campaignChannelId,
+    required this.outsideChannelId,
     required this.campaigns,
+    required this.outsideChannels,
     required this.salesOptions,
+    required this.rating,
     required this.onCustomerChanged,
     required this.onOwnerChanged,
     required this.onSourceChanged,
     required this.onCampaignChanged,
     required this.onCampaignChannelChanged,
+    required this.onOutsideChannelChanged,
+    required this.onRatingChanged,
+    this.showErrors = false,
     this.canChangeOwner = true,
   });
 
@@ -35,32 +41,43 @@ class AddLeadFormBody extends StatelessWidget {
   final String? customerId;
   final List<CrmNamedOption> customers;
   final TextEditingController valueCtrl;
-  final TextEditingController notesCtrl;
+  final TextEditingController fromOtherCtrl;
   final String? ownerId;
   final LeadSourceFilter sourceFilter;
   final String? campaignId;
   final String? campaignChannelId;
+  final String? outsideChannelId;
   final List<CrmCampaignLookup> campaigns;
+  final List<CrmNamedOption> outsideChannels;
   final List<CrmNamedOption> salesOptions;
+  final int rating;
   final ValueChanged<String?> onCustomerChanged;
   final ValueChanged<String?> onOwnerChanged;
   final ValueChanged<LeadSourceFilter> onSourceChanged;
   final ValueChanged<String?> onCampaignChanged;
   final ValueChanged<String?> onCampaignChannelChanged;
+  final ValueChanged<String?> onOutsideChannelChanged;
+  final ValueChanged<int> onRatingChanged;
+  final bool showErrors;
   final bool canChangeOwner;
+
+  String? _requiredError(bool empty, String message) =>
+      showErrors && empty ? message : null;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
+    final requiredText = l10n.crmFieldRequired;
     String sourceLabel(LeadSourceFilter filter) => switch (filter) {
           LeadSourceFilter.campaign => l10n.crmSourceCampaign,
           LeadSourceFilter.outside => l10n.crmSourceOutside,
           LeadSourceFilter.other => l10n.crmSourceOther,
         };
     final selectedCampaign = campaigns.where((e) => e.id == campaignId);
-    final channels =
-        selectedCampaign.isEmpty ? const <CrmNamedOption>[] : selectedCampaign.first.channels;
+    final channels = selectedCampaign.isEmpty
+        ? const <CrmNamedOption>[]
+        : selectedCampaign.first.channels;
 
     return Form(
       key: formKey,
@@ -88,7 +105,7 @@ class AddLeadFormBody extends StatelessWidget {
                   hint: l10n.crmLeadNameHint,
                   textInputAction: TextInputAction.next,
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? l10n.crmFieldRequired
+                      ? requiredText
                       : null,
                 ),
               ),
@@ -99,6 +116,10 @@ class AddLeadFormBody extends StatelessWidget {
                   value: customerId,
                   hint: l10n.selectCustomer,
                   icon: Icons.business_outlined,
+                  errorText: _requiredError(
+                    (customerId ?? '').isEmpty,
+                    requiredText,
+                  ),
                   items: [for (final item in customers) item.id],
                   labelOf: (id) {
                     for (final item in customers) {
@@ -128,6 +149,13 @@ class AddLeadFormBody extends StatelessWidget {
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                   ],
                   textInputAction: TextInputAction.next,
+                  errorText: _requiredError(
+                    valueCtrl.text.trim().isEmpty,
+                    requiredText,
+                  ),
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? requiredText
+                      : null,
                 ),
               ),
               const SizedBox(height: 12),
@@ -138,6 +166,10 @@ class AddLeadFormBody extends StatelessWidget {
                   hint: l10n.crmSelectSalesPerson,
                   icon: Icons.person_outline_rounded,
                   enabled: canChangeOwner,
+                  errorText: _requiredError(
+                    canChangeOwner && (ownerId ?? '').isEmpty,
+                    requiredText,
+                  ),
                   items: [for (final item in salesOptions) item.id],
                   labelOf: (id) {
                     for (final item in salesOptions) {
@@ -169,6 +201,10 @@ class AddLeadFormBody extends StatelessWidget {
                     value: campaignId,
                     hint: l10n.pleaseSelect,
                     icon: Icons.campaign_outlined,
+                    errorText: _requiredError(
+                      (campaignId ?? '').isEmpty,
+                      requiredText,
+                    ),
                     items: [for (final item in campaigns) item.id],
                     labelOf: (id) {
                       for (final item in campaigns) {
@@ -186,6 +222,10 @@ class AddLeadFormBody extends StatelessWidget {
                     value: campaignChannelId,
                     hint: l10n.pleaseSelect,
                     icon: Icons.hub_outlined,
+                    errorText: _requiredError(
+                      (campaignChannelId ?? '').isEmpty,
+                      requiredText,
+                    ),
                     items: [for (final item in channels) item.id],
                     labelOf: (id) {
                       for (final item in channels) {
@@ -197,35 +237,54 @@ class AddLeadFormBody extends StatelessWidget {
                   ),
                 ),
               ],
-            ],
-          ),
-          const SizedBox(height: 16),
-          AddLeadSectionCard(
-            title: l10n.crmAdditionalNotes,
-            children: [
-              TextFormField(
-                controller: notesCtrl,
-                maxLines: 4,
-                decoration: InputDecoration(
-                  hintText: l10n.crmNotesHint,
-                  filled: true,
-                  fillColor: scheme.surface,
-                  contentPadding: const EdgeInsets.all(12),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide(color: scheme.outlineVariant),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide(color: scheme.outlineVariant),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                      color: AppColors.secondary,
-                      width: 1.4,
+              if (sourceFilter == LeadSourceFilter.outside) ...[
+                const SizedBox(height: 12),
+                AddLeadLabeledField(
+                  label: l10n.crmSelectChannel,
+                  child: AddLeadDropdownField<String>(
+                    value: outsideChannelId,
+                    hint: l10n.pleaseSelect,
+                    icon: Icons.hub_outlined,
+                    errorText: _requiredError(
+                      (outsideChannelId ?? '').isEmpty,
+                      requiredText,
                     ),
+                    items: [for (final item in outsideChannels) item.id],
+                    labelOf: (id) {
+                      for (final item in outsideChannels) {
+                        if (item.id == id) return item.name;
+                      }
+                      return id;
+                    },
+                    onChanged: onOutsideChannelChanged,
                   ),
+                ),
+              ],
+              if (sourceFilter == LeadSourceFilter.other) ...[
+                const SizedBox(height: 12),
+                AddLeadLabeledField(
+                  label: l10n.crmSourceOther,
+                  child: AddLeadIconTextField(
+                    controller: fromOtherCtrl,
+                    icon: Icons.edit_note_rounded,
+                    hint: l10n.crmNotesHint,
+                    textInputAction: TextInputAction.done,
+                    errorText: _requiredError(
+                      fromOtherCtrl.text.trim().isEmpty,
+                      requiredText,
+                    ),
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? requiredText
+                        : null,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 12),
+              AddLeadLabeledField(
+                label: l10n.crmFeedbackRating,
+                child: AddLeadRatingField(
+                  rating: rating,
+                  onChanged: onRatingChanged,
                 ),
               ),
             ],

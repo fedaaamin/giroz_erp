@@ -34,6 +34,8 @@ class LeadKanbanCardHeader extends StatelessWidget {
             children: [
               Text(
                 title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -83,6 +85,8 @@ class LeadKanbanCardHeader extends StatelessWidget {
                 ),
                 child: Text(
                   lead.displayStageLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w800,

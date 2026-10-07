@@ -8,7 +8,7 @@ class QuotationFormLookups extends Equatable {
   const QuotationFormLookups({
     required this.customers,
     required this.paymentTerms,
-    required this.paymentMethods,
+    required this.salesPersons,
     required this.currencies,
     required this.taxes,
     required this.baseCurrencyId,
@@ -17,7 +17,7 @@ class QuotationFormLookups extends Equatable {
 
   final List<QuotationLookupOption> customers;
   final List<QuotationLookupOption> paymentTerms;
-  final List<QuotationLookupOption> paymentMethods;
+  final List<QuotationLookupOption> salesPersons;
   final List<QuotationLookupOption> currencies;
   final List<QuotationLookupOption> taxes;
   final String baseCurrencyId;
@@ -27,7 +27,7 @@ class QuotationFormLookups extends Equatable {
     return QuotationFormLookups(
       customers: _optionsAt(json, 'Customers'),
       paymentTerms: _optionsAt(json, 'PaymentTerms'),
-      paymentMethods: _optionsAt(json, 'PaymentMethods'),
+      salesPersons: _optionsAt(json, 'SalesPersons'),
       currencies: _optionsAt(json, 'Currencies'),
       taxes: _optionsAt(json, 'Taxes'),
       baseCurrencyId: jsonText(jsonAt(json, 'BaseCurrencyId')),
@@ -52,7 +52,7 @@ class QuotationFormLookups extends Equatable {
   List<Object?> get props => [
         customers,
         paymentTerms,
-        paymentMethods,
+        salesPersons,
         currencies,
         taxes,
         baseCurrencyId,

@@ -61,6 +61,7 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
           customers: cubit.state.lookups.customers,
           salesPeople: cubit.state.lookups.salesUsers,
           campaigns: cubit.state.campaigns,
+          outsideChannels: cubit.state.outsideChannels,
           stages: cubit.state.lookups.stages,
         ),
       ),
@@ -75,6 +76,9 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
 
+    await cubit.loadCampaignLookups();
+    if (!mounted) return;
+
     await Navigator.of(context, rootNavigator: true).push<void>(
       AppPageRoute<void>(
         builder: (_) => AddLeadPage(
@@ -83,6 +87,7 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
           salesPeople: cubit.state.lookups.salesUsers,
           customers: cubit.state.lookups.customers,
           campaigns: cubit.state.campaigns,
+          outsideChannels: cubit.state.outsideChannels,
           onCreated: (updated) async {
             await cubit.saveLead(updated);
             messenger
@@ -120,6 +125,9 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
 
+    await cubit.loadCampaignLookups();
+    if (!mounted) return;
+
     await Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute<void>(
         builder: (_) => AddLeadPage(
@@ -127,6 +135,7 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
           salesPeople: cubit.state.lookups.salesUsers,
           customers: cubit.state.lookups.customers,
           campaigns: cubit.state.campaigns,
+          outsideChannels: cubit.state.outsideChannels,
           onCreated: (lead) async {
             await cubit.addLead(lead);
             messenger

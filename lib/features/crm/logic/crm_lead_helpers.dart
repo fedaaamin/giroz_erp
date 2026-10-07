@@ -24,9 +24,8 @@ List<Lead> mapLeadsToLookupStages(List<Lead> leads, CrmLeadLookups lookups) {
   ];
 }
 
-/// Edit and delete stay open only before the `IsQuotation` stage.
-/// The quotation stage and every later `IntField` are locked.
-bool canEditOrDeleteLead(Lead lead, List<CrmPipelineStage> stages) {
+/// Earliest board `IsQuotation` sort order, or null when none.
+int? quotationStageSortOrder(List<CrmPipelineStage> stages) {
   var quotationOrder = -1;
   for (final stage in stages) {
     if (!stage.isQuotation || stage.sortOrder < 0) continue;
@@ -34,13 +33,56 @@ bool canEditOrDeleteLead(Lead lead, List<CrmPipelineStage> stages) {
       quotationOrder = stage.sortOrder;
     }
   }
-  if (quotationOrder < 0) return true;
+  return quotationOrder < 0 ? null : quotationOrder;
+}
+
+/// Edit and delete stay open only before the `IsQuotation` stage.
+/// The quotation stage and every later `IntField` are locked.
+bool canEditOrDeleteLead(Lead lead, List<CrmPipelineStage> stages) {
+  final quotationOrder = quotationStageSortOrder(stages);
+  if (quotationOrder == null) return true;
 
   for (final stage in stages) {
     if (stage.id != lead.pipelineStatusId) continue;
     return stage.sortOrder >= 0 && stage.sortOrder < quotationOrder;
   }
   return false;
+}
+
+bool leadHasQuotationNumber(Lead lead) =>
+    lead.quotationNumber?.trim().isNotEmpty == true;
+
+/// Target is after the quotation column (skipping or leaving quotation).
+bool isPastQuotationStage(
+  CrmPipelineStage target,
+  List<CrmPipelineStage> stages,
+) {
+  final quotationOrder = quotationStageSortOrder(stages);
+  if (quotationOrder != null) {
+    return target.sortOrder > quotationOrder;
+  }
+  return target.stage.order > LeadStage.quotation.order;
+}
+
+/// Dropping on quotation without an existing QTN opens create-quotation flow.
+bool requiresQuotationCreateForMove({
+  required Lead lead,
+  required CrmPipelineStage target,
+  required List<CrmPipelineStage> stages,
+}) {
+  if (leadHasQuotationNumber(lead)) return false;
+  return target.isQuotation;
+}
+
+/// Skipping past quotation with no QTN is blocked — create quotation first.
+bool blocksMovePastQuotationWithoutQuote({
+  required Lead lead,
+  required CrmPipelineStage target,
+  required List<CrmPipelineStage> stages,
+}) {
+  if (leadHasQuotationNumber(lead)) return false;
+  if (target.isQuotation) return false;
+  return isPastQuotationStage(target, stages);
 }
 
 int? findDeleteReasonId(List<CrmNamedOption> reasons, String reason) {
@@ -55,6 +97,7 @@ int? findDeleteReasonId(List<CrmNamedOption> reasons, String reason) {
 
 bool payloadAllowsMove(List<StageMoveGate> gates, StageMovePayload payload) {
   if (gates.contains(StageMoveGate.blocked)) return false;
+  if (gates.contains(StageMoveGate.quotationRequired)) return false;
   if (gates.contains(StageMoveGate.quotationDetails)) {
     final qtn = payload.quotationNumber?.trim() ?? '';
     if (qtn.isEmpty || (payload.estimatedValue ?? 0) <= 0) return false;

@@ -10,6 +10,7 @@ import 'package:giroz_erp/features/crm/ui/widgets/stage/crm_stage_quotation_conf
 import 'package:giroz_erp/features/crm/ui/widgets/stage/crm_stage_quotation_freeze_dialog.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/stage/crm_stage_sales_order_confirm_dialog.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/stage/crm_stage_skip_warning_dialog.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
 
 Future<StageMovePayload?> runStageMoveGates({
   required BuildContext context,
@@ -23,6 +24,17 @@ Future<StageMovePayload?> runStageMoveGates({
     if (!context.mounted) return null;
     if (gate == StageMoveGate.blocked) {
       await showCrmStageBlockedSheet(context, lead.stage, target);
+      return null;
+    }
+    if (gate == StageMoveGate.quotationRequired) {
+      final l10n = AppLocalizations.of(context);
+      await showCrmStageBlockedSheet(
+        context,
+        lead.stage,
+        target,
+        title: l10n.crmMustCreateQuotationTitle,
+        body: l10n.crmMustCreateQuotationBody,
+      );
       return null;
     }
     if (gate == StageMoveGate.quotationDetails) {

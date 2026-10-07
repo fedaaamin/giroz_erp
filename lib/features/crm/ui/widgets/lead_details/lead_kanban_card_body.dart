@@ -33,7 +33,7 @@ class LeadKanbanCardBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final valueLabel = NumberFormat('#,###', 'en').format(lead.value.round());
+    final valueLabel = NumberFormat('#,##0.00', 'en').format(lead.value);
     final showActions = onEdit != null || onDelete != null;
     final showCustomerLifetime = lead.stage.isTerminal;
 
@@ -73,22 +73,32 @@ class LeadKanbanCardBody extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          lead.owner,
-                          style: TextStyle(
-                            color: scheme.onSurfaceVariant,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
+                        Expanded(
+                          child: Text(
+                            lead.owner,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: scheme.onSurfaceVariant,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
-                        const Spacer(),
-                        Text(
-                          lead.source,
-                          style: TextStyle(
-                            color: scheme.onSurfaceVariant,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w500,
+                        // const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            lead.source,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
+                            style: TextStyle(
+                              color: scheme.onSurfaceVariant,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
                       ],
@@ -113,8 +123,8 @@ class LeadKanbanCardBody extends StatelessWidget {
                     ],
                     const SizedBox(height: 8),
                     Row(
-                      children: List.generate(3, (i) {
-                        final filled = i < lead.rating.clamp(0, 3);
+                      children: List.generate(5, (i) {
+                        final filled = i < lead.rating.clamp(0, 5);
                         return Icon(
                           filled
                               ? Icons.star_rounded

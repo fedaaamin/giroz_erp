@@ -14,6 +14,7 @@ class LeadAdvancedFilters extends Equatable {
     this.outsideChannel,
     this.campaignChannelId,
     this.outsideChannelId,
+    this.fromOther,
     this.fromDate,
     this.toDate,
   });
@@ -29,6 +30,7 @@ class LeadAdvancedFilters extends Equatable {
   final LeadSourceChannel? outsideChannel;
   final String? campaignChannelId;
   final String? outsideChannelId;
+  final String? fromOther;
   final DateTime? fromDate;
   final DateTime? toDate;
 
@@ -45,6 +47,8 @@ class LeadAdvancedFilters extends Equatable {
         'CampaignChannelId': campaignChannelId,
       if (outsideChannelId != null && outsideChannelId!.isNotEmpty)
         'channelsOutCampaignId': outsideChannelId,
+      if (fromOther != null && fromOther!.trim().isNotEmpty)
+        'FromOther': fromOther!.trim(),
       if (source != null) 'sourceId': source!.sourceId,
       if (fromDate != null) 'StartDate': fromDate!.toIso8601String(),
       if (toDate != null) 'EndDate': toDate!.toIso8601String(),
@@ -61,6 +65,7 @@ class LeadAdvancedFilters extends Equatable {
       outsideChannel != null ||
       (campaignChannelId?.isNotEmpty ?? false) ||
       (outsideChannelId?.isNotEmpty ?? false) ||
+      (fromOther?.isNotEmpty ?? false) ||
       fromDate != null ||
       toDate != null;
 
@@ -115,6 +120,13 @@ class LeadAdvancedFilters extends Equatable {
         lead.channelId != outsideChannelId) {
       return false;
     }
+    if (fromOther != null && fromOther!.trim().isNotEmpty) {
+      if (!lead.fromOther
+          .toLowerCase()
+          .contains(fromOther!.trim().toLowerCase())) {
+        return false;
+      }
+    }
     if (campaignChannel != null && !campaignChannel!.matches(lead.source)) {
       return false;
     }
@@ -149,6 +161,7 @@ class LeadAdvancedFilters extends Equatable {
     LeadSourceChannel? outsideChannel,
     String? campaignChannelId,
     String? outsideChannelId,
+    String? fromOther,
     DateTime? fromDate,
     DateTime? toDate,
     bool clearSalesPerson = false,
@@ -159,6 +172,7 @@ class LeadAdvancedFilters extends Equatable {
     bool clearOutsideChannel = false,
     bool clearCampaignChannelId = false,
     bool clearOutsideChannelId = false,
+    bool clearFromOther = false,
     bool clearFromDate = false,
     bool clearToDate = false,
   }) {
@@ -182,6 +196,7 @@ class LeadAdvancedFilters extends Equatable {
       outsideChannelId: clearOutsideChannelId
           ? null
           : (outsideChannelId ?? this.outsideChannelId),
+      fromOther: clearFromOther ? null : (fromOther ?? this.fromOther),
       fromDate: clearFromDate ? null : (fromDate ?? this.fromDate),
       toDate: clearToDate ? null : (toDate ?? this.toDate),
     );
@@ -198,6 +213,7 @@ class LeadAdvancedFilters extends Equatable {
         outsideChannel,
         campaignChannelId,
         outsideChannelId,
+        fromOther,
         fromDate,
         toDate,
       ];

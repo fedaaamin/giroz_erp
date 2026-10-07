@@ -5,8 +5,10 @@ import 'package:giroz_erp/l10n/app_localizations.dart';
 Future<void> showCrmStageBlockedSheet(
   BuildContext context,
   LeadStage from,
-  LeadStage to,
-) {
+  LeadStage to, {
+  String? title,
+  String? body,
+}) {
   final l10n = AppLocalizations.of(context);
   return showModalBottomSheet<void>(
     context: context,
@@ -38,12 +40,13 @@ Future<void> showCrmStageBlockedSheet(
             ),
             const SizedBox(height: 14),
             Text(
-              l10n.crmMoveBlockedTitle,
+              title ?? l10n.crmMoveBlockedTitle,
+              textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 8),
             Text(
-              l10n.crmMoveBlockedBody,
+              body ?? l10n.crmMoveBlockedBody,
               textAlign: TextAlign.center,
               style: TextStyle(color: scheme.onSurfaceVariant),
             ),

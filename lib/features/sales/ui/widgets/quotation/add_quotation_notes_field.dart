@@ -21,7 +21,7 @@ class AddQuotationNotesField extends StatelessWidget {
         SalesFormLabel(l10n.internalNotes),
         TextField(
           controller: controller,
-          maxLines: 4,
+
           decoration: salesFieldDecoration(
             context,
             hint: l10n.specialInstructionsHint,

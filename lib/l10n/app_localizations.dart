@@ -1550,6 +1550,18 @@ abstract class AppLocalizations {
   /// **'The lead will move to Quotation stage and open the quotation form.'**
   String get crmCreateQuotationBody;
 
+  /// No description provided for @crmMustCreateQuotationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation required'**
+  String get crmMustCreateQuotationTitle;
+
+  /// No description provided for @crmMustCreateQuotationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not created a quotation for this lead yet. Create the quotation first and move the lead to the Quotation stage before skipping ahead.'**
+  String get crmMustCreateQuotationBody;
+
   /// No description provided for @crmCreateQuotation.
   ///
   /// In en, this message translates to:

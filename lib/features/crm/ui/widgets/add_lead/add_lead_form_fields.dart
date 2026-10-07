@@ -84,6 +84,52 @@ class AddLeadLabeledField extends StatelessWidget {
   }
 }
 
+InputDecoration addLeadFieldDecoration(
+  BuildContext context, {
+  String? hint,
+  IconData? icon,
+  String? prefixText,
+  String? errorText,
+}) {
+  final scheme = Theme.of(context).colorScheme;
+  final errorBorder = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(10),
+    borderSide: BorderSide(color: scheme.error, width: 1.4),
+  );
+
+  return InputDecoration(
+    hintText: hint,
+    errorText: errorText,
+    errorMaxLines: 2,
+    prefixIcon: icon == null
+        ? null
+        : Icon(icon, color: scheme.onSurfaceVariant, size: 22),
+    prefixText: prefixText == null ? null : '$prefixText ',
+    prefixStyle: TextStyle(
+      color: scheme.onSurfaceVariant,
+      fontWeight: FontWeight.w600,
+      fontFamily: 'monospace',
+    ),
+    filled: true,
+    fillColor: scheme.surface,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: BorderSide(color: scheme.outlineVariant),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: BorderSide(color: scheme.outlineVariant),
+    ),
+    focusedBorder: const OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(10)),
+      borderSide: BorderSide(color: AppColors.secondary, width: 1.4),
+    ),
+    errorBorder: errorBorder,
+    focusedErrorBorder: errorBorder,
+  );
+}
+
 class AddLeadIconTextField extends StatelessWidget {
   const AddLeadIconTextField({
     super.key,
@@ -95,6 +141,7 @@ class AddLeadIconTextField extends StatelessWidget {
     this.textInputAction,
     this.inputFormatters,
     this.validator,
+    this.errorText,
   });
 
   final TextEditingController controller;
@@ -105,44 +152,22 @@ class AddLeadIconTextField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final List<TextInputFormatter>? inputFormatters;
   final String? Function(String?)? validator;
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       inputFormatters: inputFormatters,
       validator: validator,
-      decoration: InputDecoration(
-        hintText: hint,
-        prefixIcon: icon == null
-            ? null
-            : Icon(icon, color: scheme.onSurfaceVariant, size: 22),
-        prefixText: prefixText == null ? null : '$prefixText ',
-        prefixStyle: TextStyle(
-          color: scheme.onSurfaceVariant,
-          fontWeight: FontWeight.w600,
-          fontFamily: 'monospace',
-        ),
-        filled: true,
-        fillColor: scheme.surface,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: scheme.outlineVariant),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: scheme.outlineVariant),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.secondary, width: 1.4),
-        ),
+      decoration: addLeadFieldDecoration(
+        context,
+        hint: hint,
+        icon: icon,
+        prefixText: prefixText,
+        errorText: errorText,
       ),
     );
   }
@@ -158,6 +183,7 @@ class AddLeadDropdownField<T> extends StatelessWidget {
     required this.icon,
     this.hint,
     this.enabled = true,
+    this.errorText,
   });
 
   final T? value;
@@ -167,50 +193,62 @@ class AddLeadDropdownField<T> extends StatelessWidget {
   final IconData icon;
   final String? hint;
   final bool enabled;
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-
     final selected = value != null && items.contains(value) ? value : null;
 
-    return InputDecorator(
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: scheme.surface,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: scheme.outlineVariant),
+    return ButtonTheme(
+      alignedDropdown: true,
+      child: InputDecorator(
+        decoration: addLeadFieldDecoration(
+          context,
+          errorText: errorText,
+        ).copyWith(
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: scheme.outlineVariant),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.secondary, width: 1.4),
-        ),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<T>(
-          value: selected,
-          isExpanded: true,
-          hint: hint == null
-              ? null
-              : Text(hint!, style: TextStyle(color: scheme.onSurfaceVariant)),
-          icon: Icon(icon, color: scheme.onSurfaceVariant),
-          borderRadius: BorderRadius.circular(12),
-          items: items
-              .map(
-                (item) => DropdownMenuItem<T>(
-                  value: item,
-                  child: Text(labelOf(item)),
+        isEmpty: selected == null,
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<T>(
+            value: selected,
+            isExpanded: true,
+            hint: hint == null
+                ? null
+                : Text(
+                    hint!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: scheme.onSurfaceVariant),
+                  ),
+            icon: Icon(icon, color: scheme.onSurfaceVariant),
+            borderRadius: BorderRadius.circular(12),
+            selectedItemBuilder: (context) => [
+              for (final item in items)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    labelOf(item),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              )
-              .toList(growable: false),
-          onChanged: enabled ? onChanged : null,
+            ],
+            items: [
+              for (final item in items)
+                DropdownMenuItem<T>(
+                  value: item,
+                  child: Text(
+                    labelOf(item),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: enabled ? onChanged : null,
+          ),
         ),
       ),
     );

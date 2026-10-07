@@ -44,7 +44,6 @@ class QuotationCreateRequest {
       'LeadId': _emptyToNull(leadId),
       'SalesId': _emptyToNull(salesId),
       'PaymentTermId': _emptyToNull(paymentTermId),
-      'PaymentMethodId': _emptyToNull(paymentMethodId),
       'CurrencyId': currencyId,
       'Description': description,
       'Items': [

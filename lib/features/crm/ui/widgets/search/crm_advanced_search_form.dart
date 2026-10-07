@@ -18,6 +18,7 @@ class CrmAdvancedSearchForm extends StatelessWidget {
     required this.campaigns,
     required this.outsideChannelId,
     required this.outsideChannels,
+    required this.fromOtherCtrl,
     required this.fromDate,
     required this.toDate,
     required this.salesPersons,
@@ -41,6 +42,7 @@ class CrmAdvancedSearchForm extends StatelessWidget {
   final List<CrmCampaignLookup> campaigns;
   final String? outsideChannelId;
   final List<CrmNamedOption> outsideChannels;
+  final TextEditingController fromOtherCtrl;
   final DateTime? fromDate;
   final DateTime? toDate;
   final List<CrmNamedOption> salesPersons;
@@ -81,6 +83,7 @@ class CrmAdvancedSearchForm extends StatelessWidget {
           outsideChannelId: outsideChannelId,
           outsideChannels: outsideChannels,
           onOutsideChannelChanged: onOutsideChannelChanged,
+          fromOtherCtrl: fromOtherCtrl,
         ),
         const SizedBox(height: 12),
         CrmAdvancedSearchDateFields(

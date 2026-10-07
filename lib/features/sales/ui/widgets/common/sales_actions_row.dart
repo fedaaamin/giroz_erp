@@ -25,10 +25,12 @@ class SalesActionsRow extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final primary = SizedBox(
-      height: 52,
+      height: 50,
       child: FilledButton(
         onPressed: onPrimary,
+
         style: FilledButton.styleFrom(
+          elevation: 0,
           backgroundColor: AppColors.secondary,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
@@ -39,14 +41,14 @@ class SalesActionsRow extends StatelessWidget {
           uppercase ? primaryLabel.toUpperCase() : primaryLabel,
           style: const TextStyle(
             fontWeight: FontWeight.w800,
-            letterSpacing: 0.6,
+
           ),
         ),
       ),
     );
 
     final secondary = SizedBox(
-      height: 52,
+      height: 50,
       child: FilledButton(
         onPressed: onSecondary,
         style: FilledButton.styleFrom(

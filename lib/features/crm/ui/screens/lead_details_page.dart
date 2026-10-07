@@ -27,6 +27,7 @@ class LeadDetailsPage extends StatefulWidget {
     this.salesPeople = const [],
     this.customers = const [],
     this.campaigns = const [],
+    this.outsideChannels = const [],
     this.stages = const [],
     this.allLeads = const [],
   });
@@ -44,6 +45,7 @@ class LeadDetailsPage extends StatefulWidget {
   final List<CrmNamedOption> salesPeople;
   final List<CrmNamedOption> customers;
   final List<CrmCampaignLookup> campaigns;
+  final List<CrmNamedOption> outsideChannels;
   final List<CrmPipelineStage> stages;
 
   /// Full CRM lead list — used to show siblings under the same customer.

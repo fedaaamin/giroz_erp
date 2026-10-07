@@ -26,13 +26,18 @@ class SalesDropdownField<T> extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SalesFormLabel(label),
-        DropdownButtonFormField<T>(
-          initialValue: value,
-          isExpanded: true,
-          decoration: salesFieldDecoration(context, hint: hint),
-          hint: hint == null ? null : Text(hint!),
-          items: items,
-          onChanged: enabled ? onChanged : null,
+        ButtonTheme(
+          alignedDropdown: true,
+          child: DropdownButtonFormField<T>(
+            initialValue: value,
+            isExpanded: true,
+            decoration: salesFieldDecoration(context, hint: hint),
+            hint: hint == null
+                ? null
+                : Text(hint!, overflow: TextOverflow.ellipsis),
+            items: items,
+            onChanged: enabled ? onChanged : null,
+          ),
         ),
       ],
     );

@@ -21,11 +21,8 @@ class LeadKanbanCardLifetimeBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final lifetimeLabel = NumberFormat.currency(
-      locale: 'en_US',
-      symbol: '',
-      decimalDigits: 0,
-    ).format(customerLifetimeTotal).trim();
+    final lifetimeLabel =
+        NumberFormat('#,##0.00', 'en').format(customerLifetimeTotal);
 
     return Container(
       width: double.infinity,

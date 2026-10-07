@@ -8,6 +8,7 @@ import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/crm/data/models/lead.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_move_comment.dart';
 import 'package:giroz_erp/features/crm/logic/crm_lead_helpers.dart';
+import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
 import 'package:giroz_erp/features/crm/logic/lead_history_mapping.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_attachment.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_customer_key.dart';
@@ -68,6 +69,7 @@ mixin LeadDetailsPageActions on State<LeadDetailsPage> {
           salesPeople: widget.salesPeople,
           customers: widget.customers,
           campaigns: widget.campaigns,
+          outsideChannels: widget.outsideChannels,
           stages: widget.stages,
           allLeads: widget.allLeads,
         ),
@@ -91,6 +93,9 @@ mixin LeadDetailsPageActions on State<LeadDetailsPage> {
 
   Future<void> openEdit() async {
     if (!canEditOrDelete) return;
+    final cubit = context.read<CrmCubit>();
+    await cubit.loadCampaignLookups();
+    if (!mounted) return;
     await Navigator.of(context, rootNavigator: true).push<void>(
       AppPageRoute<void>(
         builder: (_) => AddLeadPage(
@@ -98,7 +103,8 @@ mixin LeadDetailsPageActions on State<LeadDetailsPage> {
           onHome: widget.onHome,
           salesPeople: widget.salesPeople,
           customers: widget.customers,
-          campaigns: widget.campaigns,
+          campaigns: cubit.state.campaigns,
+          outsideChannels: cubit.state.outsideChannels,
           onCreated: (updated) async {
             final saved = await widget.onUpdate(updated);
             if (!mounted) return;

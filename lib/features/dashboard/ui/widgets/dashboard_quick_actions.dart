@@ -37,11 +37,14 @@ class DashboardQuickActionsRow extends StatelessWidget {
     var salesPeople = const <CrmNamedOption>[];
     var customers = const <CrmNamedOption>[];
     var campaigns = const <CrmCampaignLookup>[];
+    var outsideChannels = const <CrmNamedOption>[];
     try {
       final lookups = await crm.getLeadLookups();
       salesPeople = lookups.salesUsers;
       customers = lookups.customers;
-      campaigns = (await crm.getCampaignLookups()).campaigns;
+      final campaignLookups = await crm.getCampaignLookups();
+      campaigns = campaignLookups.campaigns;
+      outsideChannels = campaignLookups.outsideChannels;
     } catch (_) {}
 
     if (!context.mounted) return;
@@ -52,6 +55,7 @@ class DashboardQuickActionsRow extends StatelessWidget {
           salesPeople: salesPeople,
           customers: customers,
           campaigns: campaigns,
+          outsideChannels: outsideChannels,
           onCreated: (lead) async {
             await crm.addLead(lead);
             messenger

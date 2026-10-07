@@ -22,6 +22,7 @@ class AddLeadPage extends StatefulWidget {
     this.customers = const [],
     this.salesPeople = const [],
     this.campaigns = const [],
+    this.outsideChannels = const [],
   });
 
   final Future<void> Function(Lead lead) onCreated;
@@ -30,6 +31,7 @@ class AddLeadPage extends StatefulWidget {
   final List<CrmNamedOption> customers;
   final List<CrmNamedOption> salesPeople;
   final List<CrmCampaignLookup> campaigns;
+  final List<CrmNamedOption> outsideChannels;
 
   bool get isEditing => initialLead != null;
 
@@ -41,7 +43,7 @@ class _AddLeadPageState extends State<AddLeadPage> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameCtrl;
   late final TextEditingController _valueCtrl;
-  late final TextEditingController _notesCtrl;
+  late final TextEditingController _fromOtherCtrl;
 
   late LeadStage _stage;
   String? _customerId;
@@ -49,7 +51,10 @@ class _AddLeadPageState extends State<AddLeadPage> {
   late LeadSourceFilter _sourceFilter;
   String? _campaignId;
   String? _campaignChannelId;
+  String? _outsideChannelId;
+  late int _rating;
   bool _saving = false;
+  bool _showErrors = false;
 
   @override
   void initState() {
@@ -63,7 +68,7 @@ class _AddLeadPageState extends State<AddLeadPage> {
               initial.value == initial.value.roundToDouble() ? 0 : 2,
             ),
     );
-    _notesCtrl = TextEditingController(text: initial?.fromOther ?? '');
+    _fromOtherCtrl = TextEditingController(text: initial?.fromOther ?? '');
     _stage = initial?.stage ?? LeadStage.lead;
     _customerId = initial?.customerId.isEmpty == true ? null : initial?.customerId;
     _ownerId =
@@ -73,14 +78,39 @@ class _AddLeadPageState extends State<AddLeadPage> {
     _campaignChannelId = initial?.campaignChannelId.isEmpty == true
         ? null
         : initial?.campaignChannelId;
+    _outsideChannelId =
+        initial?.channelId.isEmpty == true ? null : initial?.channelId;
+    _rating = (initial?.rating ?? 0).clamp(0, 3);
   }
 
   @override
   void dispose() {
     _nameCtrl.dispose();
     _valueCtrl.dispose();
-    _notesCtrl.dispose();
+    _fromOtherCtrl.dispose();
     super.dispose();
+  }
+
+  bool _hasRequiredGaps() {
+    final nameEmpty = _nameCtrl.text.trim().isEmpty;
+    final customerEmpty = (_customerId ?? '').isEmpty;
+    final amountEmpty = _valueCtrl.text.trim().isEmpty;
+    final canChangeOwner =
+        CrmClaimAccess.canChangeAssignedUser(context.read<ClaimsCubit>().state);
+    final ownerEmpty = canChangeOwner && (_ownerId ?? '').isEmpty;
+    final campaignEmpty = _sourceFilter == LeadSourceFilter.campaign &&
+        ((_campaignId ?? '').isEmpty || (_campaignChannelId ?? '').isEmpty);
+    final outsideEmpty = _sourceFilter == LeadSourceFilter.outside &&
+        (_outsideChannelId ?? '').isEmpty;
+    final otherEmpty = _sourceFilter == LeadSourceFilter.other &&
+        _fromOtherCtrl.text.trim().isEmpty;
+    return nameEmpty ||
+        customerEmpty ||
+        amountEmpty ||
+        ownerEmpty ||
+        campaignEmpty ||
+        outsideEmpty ||
+        otherEmpty;
   }
 
   Future<void> _save() async {
@@ -88,16 +118,14 @@ class _AddLeadPageState extends State<AddLeadPage> {
     FocusScope.of(context).unfocus();
     final l10n = AppLocalizations.of(context);
 
-    final name = _nameCtrl.text.trim();
-    if (name.isEmpty || (_customerId ?? '').isEmpty) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.crmFieldRequired)));
+    setState(() => _showErrors = true);
+    final formOk = _formKey.currentState?.validate() ?? false;
+    if (!formOk || _hasRequiredGaps()) {
       return;
     }
 
+    final name = _nameCtrl.text.trim();
     final value = double.tryParse(_valueCtrl.text.trim()) ?? 0;
-    final notes = _notesCtrl.text.trim();
     final initial = widget.initialLead;
     var customerName = initial?.customerName ?? '';
     for (final item in widget.customers) {
@@ -114,9 +142,22 @@ class _AddLeadPageState extends State<AddLeadPage> {
     for (final item in widget.salesPeople) {
       if (item.id == ownerId) owner = item.name;
     }
+
+    final isCampaign = _sourceFilter == LeadSourceFilter.campaign;
+    final isOutside = _sourceFilter == LeadSourceFilter.outside;
+    final isOther = _sourceFilter == LeadSourceFilter.other;
+
     var source = '';
-    for (final item in widget.campaigns) {
-      if (item.id == _campaignId) source = item.title;
+    if (isCampaign) {
+      for (final item in widget.campaigns) {
+        if (item.id == _campaignId) source = item.title;
+      }
+    } else if (isOutside) {
+      for (final item in widget.outsideChannels) {
+        if (item.id == _outsideChannelId) source = item.name;
+      }
+    } else if (isOther) {
+      source = _fromOtherCtrl.text.trim();
     }
 
     final lead = Lead(
@@ -131,17 +172,18 @@ class _AddLeadPageState extends State<AddLeadPage> {
       value: value,
       createdAt: initial?.createdAt ?? DateTime.now(),
       quotationNumber: initial?.quotationNumber,
-      rating: initial?.rating ?? 0,
+      rating: _rating,
       quotationFrozen: initial?.quotationFrozen ?? false,
       lossReason: initial?.lossReason,
       closeDate: initial?.closeDate,
       customerId: _customerId ?? '',
       pipelineStatusId: initial?.pipelineStatusId ?? '',
-      campaignId: _campaignId ?? '',
-      campaignChannelId: _campaignChannelId ?? '',
+      campaignId: isCampaign ? (_campaignId ?? '') : '',
+      campaignChannelId: isCampaign ? (_campaignChannelId ?? '') : '',
+      channelId: isOutside ? (_outsideChannelId ?? '') : '',
       assignedUserId: ownerId ?? '',
       fromSource: _sourceFilter.sourceId,
-      fromOther: notes,
+      fromOther: isOther ? _fromOtherCtrl.text.trim() : '',
     );
 
     setState(() => _saving = true);
@@ -176,13 +218,17 @@ class _AddLeadPageState extends State<AddLeadPage> {
                 customerId: _customerId,
                 customers: widget.customers,
                 valueCtrl: _valueCtrl,
-                notesCtrl: _notesCtrl,
+                fromOtherCtrl: _fromOtherCtrl,
                 ownerId: _ownerId,
                 sourceFilter: _sourceFilter,
                 campaignId: _campaignId,
                 campaignChannelId: _campaignChannelId,
+                outsideChannelId: _outsideChannelId,
                 campaigns: widget.campaigns,
+                outsideChannels: widget.outsideChannels,
                 salesOptions: widget.salesPeople,
+                rating: _rating,
+                showErrors: _showErrors,
                 canChangeOwner: CrmClaimAccess.canChangeAssignedUser(
                   context.read<ClaimsCubit>().state,
                 ),
@@ -192,13 +238,20 @@ class _AddLeadPageState extends State<AddLeadPage> {
                   _sourceFilter = v;
                   _campaignId = null;
                   _campaignChannelId = null;
+                  _outsideChannelId = null;
+                  if (v != LeadSourceFilter.other) {
+                    _fromOtherCtrl.clear();
+                  }
                 }),
                 onCampaignChanged: (v) => setState(() {
-                  _campaignId = v; 
+                  _campaignId = v;
                   _campaignChannelId = null;
                 }),
                 onCampaignChannelChanged: (v) =>
                     setState(() => _campaignChannelId = v),
+                onOutsideChannelChanged: (v) =>
+                    setState(() => _outsideChannelId = v),
+                onRatingChanged: (v) => setState(() => _rating = v),
               ),
             ),
             AddLeadActionsBar(

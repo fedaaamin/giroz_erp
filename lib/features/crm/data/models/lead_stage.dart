@@ -96,6 +96,8 @@ enum LeadLossReason {
 /// Gates the UI must satisfy before a stage move is committed.
 enum StageMoveGate {
   blocked,
+  /// Past quotation stage with no quotation number — must create QTN first.
+  quotationRequired,
   quotationDetails,
   negotiateConfirm,
   closedWonSalesOrderConfirm,

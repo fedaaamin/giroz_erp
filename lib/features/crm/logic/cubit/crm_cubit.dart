@@ -364,19 +364,6 @@ class CrmCubit extends Cubit<CrmState> {
   Future<Lead> addLead(Lead lead) async {
     final requestId = ++_leadsRequestId;
 
-    if (!isClosed) {
-      emit(
-        state.copyWith(
-          leads: [lead, ...state.leads.where((e) => e.id != lead.id)],
-          leadsLoading: false,
-          clearStageFilter: true,
-          clearAdvancedFilters: true,
-          clearError: true,
-          lastMoveMessage: 'Lead created',
-        ),
-      );
-    }
-
     final created = await _repository.addLead(lead);
     if (isClosed || requestId != _leadsRequestId) return created;
 
@@ -385,15 +372,23 @@ class CrmCubit extends Cubit<CrmState> {
     );
     if (isClosed || requestId != _leadsRequestId) return created;
 
+    // Prefer server list. Only prepend create response when it has a real id
+    // not already returned by getLeads (avoids empty-id + API-row duplicates).
+    final createdId = created.id.trim();
+    final alreadyInList =
+        createdId.isNotEmpty && leads.any((e) => e.id == createdId);
+    final next = alreadyInList || createdId.isEmpty
+        ? leads
+        : [created, ...leads];
+
     emit(
       state.copyWith(
-        leads: leadsWithLookupStages([
-          created,
-          ...leads.where((e) => e.id != created.id),
-        ], state.lookups),
+        leads: leadsWithLookupStages(next, state.lookups),
         leadsLoading: false,
         clearStageFilter: true,
         clearAdvancedFilters: true,
+        clearError: true,
+        lastMoveMessage: 'Lead created',
       ),
     );
     return created;
@@ -574,6 +569,14 @@ class CrmCubit extends Cubit<CrmState> {
 
   List<StageMoveGate> gatesForMove(Lead lead, CrmPipelineStage column) {
     final from = _columnById(lead.pipelineStatusId);
+    final stages = state.boardStages;
+    if (blocksMovePastQuotationWithoutQuote(
+      lead: lead,
+      target: column,
+      stages: stages,
+    )) {
+      return const [StageMoveGate.quotationRequired];
+    }
     return StageTransitionPolicy.gatesFor(
       from: from?.stage ?? lead.stage,
       to: column.stage,
@@ -616,19 +619,27 @@ class CrmCubit extends Cubit<CrmState> {
     final fromStage = lead.stage;
     final column = _columnById(statusId);
     final fromColumn = _columnById(lead.pipelineStatusId);
-    final gates = StageTransitionPolicy.gatesFor(
-      from: fromColumn?.stage ?? fromStage,
-      to: target,
-      toIsQuotation: column?.isQuotation ?? false,
-      toConfirmQuotation: column?.confirmQuotation ?? false,
-      toIsSalesOrder: column?.isSalesOrder ?? false,
-      fromSortOrder: fromColumn?.sortOrder,
-      toSortOrder: column?.sortOrder,
-      skipsStages: fromColumn == null || column == null
-          ? null
-          : _boardSkipsStages(from: fromColumn, to: column),
-      toIsClosedLose: column?.closedLose ?? false,
-    );
+    if (column != null &&
+        blocksMovePastQuotationWithoutQuote(
+          lead: lead,
+          target: column,
+          stages: state.boardStages,
+        )) {
+      return false;
+    }
+    final gates = column == null
+        ? StageTransitionPolicy.gatesFor(
+            from: fromColumn?.stage ?? fromStage,
+            to: target,
+            toIsQuotation: false,
+            toConfirmQuotation: false,
+            toIsSalesOrder: false,
+            fromSortOrder: fromColumn?.sortOrder,
+            toSortOrder: null,
+            skipsStages: null,
+            toIsClosedLose: false,
+          )
+        : gatesForMove(lead, column);
     if (!payloadAllowsMove(gates, payload)) return false;
 
     try {

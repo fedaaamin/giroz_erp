@@ -18,6 +18,7 @@ class CrmAdvancedSearchSourceFields extends StatelessWidget {
     required this.outsideChannelId,
     required this.outsideChannels,
     required this.onOutsideChannelChanged,
+    required this.fromOtherCtrl,
   });
 
   final LeadSourceFilter? source;
@@ -29,6 +30,7 @@ class CrmAdvancedSearchSourceFields extends StatelessWidget {
   final String? outsideChannelId;
   final List<CrmNamedOption> outsideChannels;
   final ValueChanged<String?> onOutsideChannelChanged;
+  final TextEditingController fromOtherCtrl;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +39,21 @@ class CrmAdvancedSearchSourceFields extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     InputDecoration fieldDeco(String hint) =>
         crmAdvancedSearchFieldDeco(hint: hint, scheme: scheme, isDark: isDark);
+
+    if (source == LeadSourceFilter.other) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 12),
+          CrmAdvancedSearchFieldLabel(l10n.crmSourceOther),
+          TextField(
+            controller: fromOtherCtrl,
+            decoration: fieldDeco(l10n.crmNotesHint),
+            textInputAction: TextInputAction.done,
+          ),
+        ],
+      );
+    }
 
     if (source == LeadSourceFilter.outside) {
       final selectedId = outsideChannels.any((item) => item.id == outsideChannelId)

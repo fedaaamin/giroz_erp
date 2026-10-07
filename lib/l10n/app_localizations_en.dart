@@ -760,6 +760,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'The lead will move to Quotation stage and open the quotation form.';
 
   @override
+  String get crmMustCreateQuotationTitle => 'Quotation required';
+
+  @override
+  String get crmMustCreateQuotationBody =>
+      'You have not created a quotation for this lead yet. Create the quotation first and move the lead to the Quotation stage before skipping ahead.';
+
+  @override
   String get crmCreateQuotation => 'Create Quotation';
 
   @override

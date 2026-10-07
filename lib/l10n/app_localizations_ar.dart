@@ -759,6 +759,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'سيتم نقل العميل المحتمل إلى مرحلة عرض السعر وفتح نموذج عرض السعر.';
 
   @override
+  String get crmMustCreateQuotationTitle => 'عرض السعر مطلوب';
+
+  @override
+  String get crmMustCreateQuotationBody =>
+      'لم يتم إنشاء عرض سعر لهذا العميل المحتمل بعد. أنشئ عرض السعر أولاً وانقل الليد إلى مرحلة عرض السعر قبل تخطيها إلى مرحلة لاحقة.';
+
+  @override
   String get crmCreateQuotation => 'إنشاء عرض سعر';
 
   @override

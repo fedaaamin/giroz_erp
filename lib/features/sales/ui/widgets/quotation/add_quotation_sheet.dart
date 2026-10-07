@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_named_option.dart';
-import 'package:giroz_erp/features/crm/data/repos/crm_repository.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation_catalog_item.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation_create_request.dart';
@@ -50,7 +48,7 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
   String? _leadId;
   String? _salesId;
   String? _paymentTermId;
-  String? _paymentMethodId;
+
   final _notesCtrl = TextEditingController();
   final List<SalesOrderLineItem> _items = [];
   final List<QuotationCatalogItem> _catalogItems = [];
@@ -77,30 +75,10 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
           : prefill.assignedUserId.trim();
     }
     final customerId = _customerId?.trim() ?? '';
-    _loadSalesUsers();
     if (customerId.isEmpty) {
       _bootstrapCustomers();
     } else {
       _loadForCustomer(customerId);
-    }
-  }
-
-  Future<void> _loadSalesUsers() async {
-    try {
-      final lookups = await sl<CrmRepository>().getLeadLookups();
-      if (!mounted) return;
-      final options = _salesUsersWithPrefill(lookups.salesUsers);
-      setState(() {
-        _salesUsers = options;
-        _salesId = _resolveSalesId(options);
-      });
-    } catch (_) {
-      if (!mounted) return;
-      final options = _salesUsersWithPrefill(const []);
-      setState(() {
-        _salesUsers = options;
-        _salesId = _resolveSalesId(options);
-      });
     }
   }
 
@@ -130,16 +108,6 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
       }
     }
     return null;
-  }
-
-  List<QuotationLookupOption> _salesUsersWithPrefill(
-    List<CrmNamedOption> salesUsers,
-  ) {
-    return [
-      for (final user in salesUsers)
-        if (user.id.trim().isNotEmpty)
-          QuotationLookupOption(id: user.id, name: user.name),
-    ];
   }
 
   /// Loads form-data only so user can pick a customer, then full load.
@@ -206,17 +174,17 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
   }
 
   void _applyDefaults(QuotationFormLookups lookups) {
+    _salesUsers = [
+      for (final user in lookups.salesPersons)
+        if (user.id.trim().isNotEmpty) user,
+    ];
+    _salesId = _resolveSalesId(_salesUsers);
     _currencyId ??= lookups.baseCurrencyId.isNotEmpty
         ? lookups.baseCurrencyId
         : (lookups.currencies.isEmpty ? null : lookups.currencies.first.id);
     if (_paymentTermId == null || _paymentTermId!.trim().isEmpty) {
       _paymentTermId =
           lookups.paymentTerms.isEmpty ? null : lookups.paymentTerms.first.id;
-    }
-    if (_paymentMethodId == null || _paymentMethodId!.trim().isEmpty) {
-      _paymentMethodId = lookups.paymentMethods.isEmpty
-          ? null
-          : lookups.paymentMethods.first.id;
     }
   }
 
@@ -334,7 +302,6 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
       leadId: _leadId ?? '',
       salesId: _resolveSalesId(_salesUsers) ?? '',
       paymentTermId: _paymentTermId ?? '',
-      paymentMethodId: _paymentMethodId ?? '',
       description: _notesCtrl.text.trim(),
       vendorOrCustomerName: customerName,
       lineItems: List<SalesOrderLineItem>.from(_items),
@@ -450,13 +417,13 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
                               leadId: _leadId,
                               salesId: _salesId,
                               paymentTermId: _paymentTermId,
-                              paymentMethodId: _paymentMethodId,
+
                               currencies: lookups.currencies,
                               customers: _customerOptions(lookups),
                               leads: _leadOptions(),
                               salesUsers: _salesUsers,
                               paymentTerms: lookups.paymentTerms,
-                              paymentMethods: lookups.paymentMethods,
+
                               lockLead: widget.leadPrefill != null,
                               onPickStart: () => _pickDate(start: true),
                               onPickExpiry: () => _pickDate(start: false),
@@ -468,8 +435,7 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
                                   setState(() => _salesId = v),
                               onPaymentTerm: (v) =>
                                   setState(() => _paymentTermId = v),
-                              onPaymentMethod: (v) =>
-                                  setState(() => _paymentMethodId = v),
+
                             ),
                           if (lookups != null) ...[
                             const SizedBox(height: 20),
@@ -492,7 +458,7 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
                             SalesActionsRow(
                               primaryLabel: _saving
                                   ? l10n.loading
-                                  : l10n.saveQuotation,
+                                  : l10n.save,
                               secondaryLabel: l10n.discard,
                               onPrimary: _saving ? () {} : _save,
                               onSecondary: () => Navigator.pop(context),

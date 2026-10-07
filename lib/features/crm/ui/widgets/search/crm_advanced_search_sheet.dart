@@ -25,6 +25,7 @@ class CrmAdvancedSearchSheet extends StatefulWidget {
 
 class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
   late final TextEditingController _searchCtrl;
+  late final TextEditingController _fromOtherCtrl;
   String? _salesPerson;
   String? _customer;
   LeadSourceFilter? _source;
@@ -38,6 +39,8 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
   void initState() {
     super.initState();
     _searchCtrl = TextEditingController(text: widget.initial.query);
+    _fromOtherCtrl =
+        TextEditingController(text: widget.initial.fromOther ?? '');
     _salesPerson = widget.initial.salesPerson;
     _customer = widget.initial.customer;
     _source = widget.initial.source;
@@ -58,6 +61,7 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
   @override
   void dispose() {
     _searchCtrl.dispose();
+    _fromOtherCtrl.dispose();
     super.dispose();
   }
 
@@ -103,6 +107,9 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
           _source == LeadSourceFilter.campaign ? _campaignChannelId : null,
       outsideChannelId:
           _source == LeadSourceFilter.outside ? _outsideChannelId : null,
+      fromOther: _source == LeadSourceFilter.other
+          ? _fromOtherCtrl.text.trim()
+          : null,
       fromDate: _fromDate,
       toDate: _toDate,
     );
@@ -114,6 +121,9 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
       _campaignName = null;
       _campaignChannelId = null;
       _outsideChannelId = null;
+      if (value != LeadSourceFilter.other) {
+        _fromOtherCtrl.clear();
+      }
     });
     if (value == LeadSourceFilter.campaign ||
         value == LeadSourceFilter.outside) {
@@ -190,6 +200,7 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
                             campaigns: state.campaigns,
                             outsideChannelId: _outsideChannelId,
                             outsideChannels: state.outsideChannels,
+                            fromOtherCtrl: _fromOtherCtrl,
                             fromDate: _fromDate,
                             toDate: _toDate,
                             salesPersons: state.lookups.salesUsers,

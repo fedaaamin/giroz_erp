@@ -17,13 +17,12 @@ class AddQuotationFields extends StatelessWidget {
     required this.leadId,
     required this.salesId,
     required this.paymentTermId,
-    required this.paymentMethodId,
     required this.currencies,
     required this.customers,
     required this.leads,
     required this.salesUsers,
     required this.paymentTerms,
-    required this.paymentMethods,
+
     required this.lockLead,
     required this.onPickStart,
     required this.onPickExpiry,
@@ -32,7 +31,7 @@ class AddQuotationFields extends StatelessWidget {
     required this.onLead,
     required this.onSalesUser,
     required this.onPaymentTerm,
-    required this.onPaymentMethod,
+
   });
 
   final DateTime startDate;
@@ -42,13 +41,13 @@ class AddQuotationFields extends StatelessWidget {
   final String? leadId;
   final String? salesId;
   final String? paymentTermId;
-  final String? paymentMethodId;
+
   final List<QuotationLookupOption> currencies;
   final List<QuotationLookupOption> customers;
   final List<QuotationLookupOption> leads;
   final List<QuotationLookupOption> salesUsers;
   final List<QuotationLookupOption> paymentTerms;
-  final List<QuotationLookupOption> paymentMethods;
+
   final bool lockLead;
   final VoidCallback onPickStart;
   final VoidCallback onPickExpiry;
@@ -57,7 +56,7 @@ class AddQuotationFields extends StatelessWidget {
   final ValueChanged<String?> onLead;
   final ValueChanged<String?> onSalesUser;
   final ValueChanged<String?> onPaymentTerm;
-  final ValueChanged<String?> onPaymentMethod;
+
 
   @override
   Widget build(BuildContext context) {
@@ -173,15 +172,7 @@ class AddQuotationFields extends StatelessWidget {
           items: _menuItems(paymentTerms),
           onChanged: onPaymentTerm,
         ),
-        const SizedBox(height: 14),
-        SalesDropdownField<String>(
-          label: l10n.paymentMethod,
-          value: paymentMethodId,
-          hint: l10n.paymentMethod,
-          items: _menuItems(paymentMethods),
-          enabled: false,
-          onChanged: onPaymentMethod,
-        ),
+
       ],
     );
   }
