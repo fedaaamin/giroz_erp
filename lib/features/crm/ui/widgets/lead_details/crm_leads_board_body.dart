@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
+import 'package:giroz_erp/features/claims/crm_claim_access.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_pipeline_stage.dart';
 import 'package:giroz_erp/features/crm/data/models/lead.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_customer_key.dart';
@@ -26,7 +29,7 @@ class CrmLeadsBoardBody extends StatelessWidget {
     required this.onAddLead,
     required this.onOpenLead,
     required this.onEditLead,
-    required this.onDeleteLead,
+    this.onDeleteLead,
     required this.onAcceptDrop,
   });
 
@@ -37,7 +40,7 @@ class CrmLeadsBoardBody extends StatelessWidget {
   final VoidCallback onAddLead;
   final ValueChanged<Lead> onOpenLead;
   final ValueChanged<Lead> onEditLead;
-  final ValueChanged<Lead> onDeleteLead;
+  final ValueChanged<Lead>? onDeleteLead;
   final Future<void> Function(Lead lead, CrmPipelineStage target) onAcceptDrop;
 
   @override
@@ -45,10 +48,17 @@ class CrmLeadsBoardBody extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
 
-    return BlocBuilder<CrmCubit, CrmState>(
+    return BlocBuilder<ClaimsCubit, ClaimsState>(
+      buildWhen: (prev, next) =>
+          prev.claimCodes != next.claimCodes || prev.status != next.status,
+      builder: (context, claims) {
+        return BlocBuilder<CrmCubit, CrmState>(
       builder: (context, state) {
         final cubit = context.read<CrmCubit>();
-        final leads = state.visibleLeads;
+        final leads = CrmClaimAccess.filterLeadsByAssigneeClaim(
+          claims,
+          state.visibleLeads,
+        );
         final selectedStage = state.selectedBoardStage;
         final mergeByCustomer = selectedStage?.stage.isTerminal ?? false;
         final leadGroups = mergeByCustomer
@@ -58,7 +68,7 @@ class CrmLeadsBoardBody extends StatelessWidget {
         final stageCardCount = selectedStage == null ? 0 : leadGroups.length;
         final totalAmount = selectedStage == null
             ? 0.0
-            : cubit.calculateTotalAmountForStage(selectedStage.id);
+            : _stageTotal(leads, selectedStage.id);
         final amountFmt = NumberFormat.currency(
           locale: 'en_US',
           symbol: '',
@@ -133,7 +143,11 @@ class CrmLeadsBoardBody extends StatelessWidget {
                             onOpenLead: onOpenLead,
                             onEditLead: onEditLead,
                             onDeleteLead: onDeleteLead,
-                            canEditOrDelete: cubit.canEditOrDelete,
+                            canEditOrDelete: (lead) {
+                              final claims = context.read<ClaimsCubit>().state;
+                              return CrmClaimAccess.canEditLead(claims, lead) &&
+                                  cubit.canEditOrDelete(lead);
+                            },
                             onDragStarted: (lead) =>
                                 context.read<CrmCubit>().startDrag(lead),
                             onDragUpdate: (global) => stageRailKey.currentState
@@ -161,5 +175,15 @@ class CrmLeadsBoardBody extends StatelessWidget {
         );
       },
     );
+      },
+    );
   }
+}
+
+double _stageTotal(List<Lead> leads, String statusId) {
+  var total = 0.0;
+  for (final lead in leads) {
+    if (lead.pipelineStatusId == statusId) total += lead.value;
+  }
+  return total;
 }

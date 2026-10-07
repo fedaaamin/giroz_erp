@@ -39,7 +39,7 @@ class SalesOrderPdfService {
                     style: const pw.TextStyle(
                       fontSize: 18,
                       fontWeight: pw.FontWeight.bold,
-                      color:PdfColor.fromInt(0xFF0058BE),
+                      color: PdfColor.fromInt(0xFF0058BE),
                     ),
                   ),
                   pw.SizedBox(height: 4),

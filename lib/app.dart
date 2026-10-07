@@ -9,6 +9,8 @@ import 'package:giroz_erp/core/themes/app_theme.dart';
 import 'package:giroz_erp/features/auth/logic/cubit/auth_cubit.dart';
 import 'package:giroz_erp/features/auth/logic/cubit/auth_state.dart';
 import 'package:giroz_erp/features/auth/ui/screens/login_page.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/ui/claims_session_listener.dart';
 import 'package:giroz_erp/features/home/ui/screens/home_shell_page.dart';
 import 'package:giroz_erp/features/settings/logic/cubit/preferences_cubit.dart';
 import 'package:giroz_erp/core/di/injection_container.dart';
@@ -24,8 +26,10 @@ class GirozErpApp extends StatelessWidget {
         BlocProvider.value(value: sl<AppSettingsCubit>()),
         BlocProvider.value(value: sl<PreferencesCubit>()),
         BlocProvider.value(value: sl<AuthCubit>()),
+        BlocProvider.value(value: sl<ClaimsCubit>()),
       ],
-      child: BlocBuilder<AppSettingsCubit, AppSettingsState>(
+      child: ClaimsSessionListener(
+        child: BlocBuilder<AppSettingsCubit, AppSettingsState>(
         builder: (context, settings) {
           return MaterialApp(
             debugShowCheckedModeBanner: false,
@@ -92,6 +96,7 @@ class GirozErpApp extends StatelessWidget {
             ),
           );
         },
+      ),
       ),
     );
   }

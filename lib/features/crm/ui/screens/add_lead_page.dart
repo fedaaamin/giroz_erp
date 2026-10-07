@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
+import 'package:giroz_erp/features/claims/crm_claim_access.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_campaign_lookup.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_named_option.dart';
 import 'package:giroz_erp/features/crm/data/models/lead.dart';
@@ -100,9 +103,16 @@ class _AddLeadPageState extends State<AddLeadPage> {
     for (final item in widget.customers) {
       if (item.id == _customerId) customerName = item.name;
     }
+    final canChangeOwner =
+        CrmClaimAccess.canChangeAssignedUser(context.read<ClaimsCubit>().state);
+    final ownerId = canChangeOwner
+        ? _ownerId
+        : (initial?.assignedUserId.isNotEmpty == true
+            ? initial!.assignedUserId
+            : _ownerId);
     var owner = initial?.owner ?? 'Admin';
     for (final item in widget.salesPeople) {
-      if (item.id == _ownerId) owner = item.name;
+      if (item.id == ownerId) owner = item.name;
     }
     var source = '';
     for (final item in widget.campaigns) {
@@ -129,7 +139,7 @@ class _AddLeadPageState extends State<AddLeadPage> {
       pipelineStatusId: initial?.pipelineStatusId ?? '',
       campaignId: _campaignId ?? '',
       campaignChannelId: _campaignChannelId ?? '',
-      assignedUserId: _ownerId ?? '',
+      assignedUserId: ownerId ?? '',
       fromSource: _sourceFilter.sourceId,
       fromOther: notes,
     );
@@ -173,6 +183,9 @@ class _AddLeadPageState extends State<AddLeadPage> {
                 campaignChannelId: _campaignChannelId,
                 campaigns: widget.campaigns,
                 salesOptions: widget.salesPeople,
+                canChangeOwner: CrmClaimAccess.canChangeAssignedUser(
+                  context.read<ClaimsCubit>().state,
+                ),
                 onCustomerChanged: (v) => setState(() => _customerId = v),
                 onOwnerChanged: (v) => setState(() => _ownerId = v),
                 onSourceChanged: (v) => setState(() {
@@ -181,7 +194,7 @@ class _AddLeadPageState extends State<AddLeadPage> {
                   _campaignChannelId = null;
                 }),
                 onCampaignChanged: (v) => setState(() {
-                  _campaignId = v;
+                  _campaignId = v; 
                   _campaignChannelId = null;
                 }),
                 onCampaignChannelChanged: (v) =>

@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/features/claims/crm_claim_access.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/crm/data/models/lead.dart';
-import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation_lead_prefill.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation_sheet.dart';
-import 'package:giroz_erp/l10n/app_localizations.dart';
 
-Future<void> runCrmQuotationCreationFlow({
+/// Opens create-quotation sheet. Returns created quotation, or null if cancelled.
+Future<Quotation?> createCrmQuotationForLead({
   required BuildContext context,
-  required CrmCubit crmCubit,
   required Lead lead,
 }) async {
-  final l10n = AppLocalizations.of(context);
+  final claims = context.read<ClaimsCubit>().state;
+  if (!CrmClaimAccess.canCreateQuotation(claims)) return null;
+
   final prefill = QuotationLeadPrefill(
     leadId: lead.id,
     customerId: lead.customerId,
@@ -21,17 +25,5 @@ Future<void> runCrmQuotationCreationFlow({
     estimatedAmount: lead.value > 0 ? lead.value : null,
   );
 
-  final quotation = await showAddQuotationSheet(context, leadPrefill: prefill);
-  if (!context.mounted || quotation == null) return;
-
-  await crmCubit.linkLeadQuotation(
-    leadId: lead.id,
-    quotationNumber: quotation.number,
-    value: quotation.amount,
-  );
-
-  if (!context.mounted) return;
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(l10n.crmQuotationLinked)));
+  return showAddQuotationSheet(context, leadPrefill: prefill);
 }

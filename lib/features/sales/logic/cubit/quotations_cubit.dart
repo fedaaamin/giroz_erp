@@ -123,8 +123,8 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
     );
   }
 
-  Future<QuotationFormLookups> loadFormLookups() {
-    return _repository.getQuotationFormLookups();
+  Future<QuotationFormLookups> loadFormLookups({required String customerId}) {
+    return _repository.getQuotationFormLookups(customerId: customerId);
   }
 
   Future<Quotation> create(QuotationCreateRequest request) async {

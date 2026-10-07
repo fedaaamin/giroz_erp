@@ -3,15 +3,14 @@ import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_empty_items.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation_item_tile.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation_totals_summary.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
-import 'package:intl/intl.dart';
 
 class AddQuotationItemsSection extends StatelessWidget {
   const AddQuotationItemsSection({
     super.key,
     required this.items,
     required this.currency,
-    required this.total,
     required this.onAdd,
     required this.onEdit,
     required this.onDelete,
@@ -19,7 +18,6 @@ class AddQuotationItemsSection extends StatelessWidget {
 
   final List<SalesOrderLineItem> items;
   final String currency;
-  final double total;
   final VoidCallback onAdd;
   final ValueChanged<int> onEdit;
   final ValueChanged<int> onDelete;
@@ -71,51 +69,7 @@ class AddQuotationItemsSection extends StatelessWidget {
             );
           }),
         const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: isDark
-                ? scheme.surfaceContainerHighest.withValues(alpha: 0.3)
-                : const Color(0xFFE3E2E9).withValues(alpha: 0.35),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: scheme.outlineVariant.withValues(alpha: 0.5),
-            ),
-          ),
-          child: Row(
-            children: [
-              Flexible(
-                child: Text(
-                  l10n.totalAmount.toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: Text(
-                    '${NumberFormat('#,##0.00').format(total)} $currency',
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: isDark ? scheme.onSurface : AppColors.onSurface,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        AddQuotationTotalsSummary(items: items, currency: currency),
       ],
     );
   }

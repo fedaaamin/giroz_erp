@@ -6,6 +6,7 @@ import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/core/networking/json_fields.dart';
 import 'package:giroz_erp/features/sales/data/models/delivery.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation_catalog_item.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation_create_request.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation_form_lookups.dart';
 import 'package:giroz_erp/features/sales/data/models/dashboard/sales_dashboard.dart';
@@ -379,15 +380,38 @@ class SalesRepository {
     return List.unmodifiable(_quotations);
   }
 
-  Future<QuotationFormLookups> getQuotationFormLookups() async {
+  Future<QuotationFormLookups> getQuotationFormLookups({
+    required String customerId,
+  }) async {
     final raw = await _readLookups(
-      ApiConfig.quotationsLookupsForm,
-      emptyMessage: 'Empty quotation lookups response',
+      ApiConfig.quotationsFormData,
+      emptyMessage: 'Empty quotation form-data response',
+      queryParameters: {'customerId': customerId},
     );
     if (raw is! Map) {
-      throw const ApiException(message: 'Empty quotation lookups response');
+      throw const ApiException(message: 'Empty quotation form-data response');
     }
     return QuotationFormLookups.fromJson(Map<String, dynamic>.from(raw));
+  }
+
+  Future<QuotationItemsPage> getQuotationItems({
+    required String customerId,
+    int pageNumber = 1,
+    int pageSize = 20,
+  }) async {
+    final raw = await _readLookups(
+      ApiConfig.quotationsItems,
+      emptyMessage: 'Empty quotation items response',
+      queryParameters: {
+        'customerId': customerId,
+        'pageNumber': pageNumber,
+        'pageSize': pageSize,
+      },
+    );
+    if (raw is! Map) {
+      throw const ApiException(message: 'Empty quotation items response');
+    }
+    return QuotationItemsPage.fromJson(Map<String, dynamic>.from(raw));
   }
 
   Future<Quotation> createQuotation(QuotationCreateRequest request) async {
@@ -417,8 +441,15 @@ class SalesRepository {
     return quotation;
   }
 
-  Future<Object?> _readLookups(String path, {required String emptyMessage}) async {
-    final res = await _client.get<Map<String, dynamic>>(path);
+  Future<Object?> _readLookups(
+    String path, {
+    required String emptyMessage,
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    final res = await _client.get<Map<String, dynamic>>(
+      path,
+      queryParameters: queryParameters,
+    );
     final body = res.data;
     if (body == null) throw ApiException(message: emptyMessage);
     final envelope = ApiEnvelope.unwrapResultWhenDataMissing(body);

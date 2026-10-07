@@ -27,6 +27,7 @@ class AddLeadFormBody extends StatelessWidget {
     required this.onSourceChanged,
     required this.onCampaignChanged,
     required this.onCampaignChannelChanged,
+    this.canChangeOwner = true,
   });
 
   final GlobalKey<FormState> formKey;
@@ -46,6 +47,7 @@ class AddLeadFormBody extends StatelessWidget {
   final ValueChanged<LeadSourceFilter> onSourceChanged;
   final ValueChanged<String?> onCampaignChanged;
   final ValueChanged<String?> onCampaignChannelChanged;
+  final bool canChangeOwner;
 
   @override
   Widget build(BuildContext context) {
@@ -135,6 +137,7 @@ class AddLeadFormBody extends StatelessWidget {
                   value: ownerId,
                   hint: l10n.crmSelectSalesPerson,
                   icon: Icons.person_outline_rounded,
+                  enabled: canChangeOwner,
                   items: [for (final item in salesOptions) item.id],
                   labelOf: (id) {
                     for (final item in salesOptions) {

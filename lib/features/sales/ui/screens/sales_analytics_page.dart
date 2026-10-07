@@ -1,6 +1,9 @@
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
+import 'package:giroz_erp/features/claims/sales_quote_nav_access.dart';
 import 'package:giroz_erp/features/profile/ui/screens/profile_page.dart';
 import 'package:giroz_erp/features/sales/data/models/delivery.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation.dart';
@@ -37,9 +40,13 @@ class SalesAnalyticsPage extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) {
+          create: (context) {
             final cubit = sl<SalesAnalyticsCubit>()..load();
-            final tab = ModuleDeepLink.consumeSales();
+            final claims = context.read<ClaimsCubit>().state;
+            final tab = SalesQuoteNavAccess.resolveTab(
+              claims,
+              ModuleDeepLink.consumeSales(),
+            );
             if (tab != 0) cubit.setBottomNavIndex(tab);
             return cubit;
           },
@@ -83,58 +90,83 @@ class _SalesAnalyticsViewState extends State<_SalesAnalyticsView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return BlocBuilder<SalesAnalyticsCubit, SalesAnalyticsState>(
-      builder: (context, state) {
-        final index = state.bottomNavIndex.clamp(0, 4);
-
-        return AppScaffoldBackground(
-          child: Scaffold(
-            backgroundColor: Colors.transparent,
-            body: IndexedStack(
-              index: index,
-              children: [
-                Column(
-                  children: [
-                    SalesModuleAppBar(
-                      onHome: widget.onBack,
-                      title: l10n.salesDashboard,
-                      searchActive: state.filters.isActive,
-                      onSearch: () async {
-                        final result = await showSalesFilterDialog(
-                          context: context,
-                          initial: state.filters,
-                          salesPersons: state.salesPersonFilterOptions,
-                          customers: state.customerFilterOptions,
-                        );
-                        if (result == null || !context.mounted) return;
-                        context
-                            .read<SalesAnalyticsCubit>()
-                            .applyFilters(result);
-                      },
-                      onAvatar: () {
-                        Navigator.of(context).push(
-                          AppPageRoute<void>(
-                            builder: (_) => const ProfilePage(),
-                          ),
-                        );
-                      },
-                    ),
-                    Expanded(child: SalesDashboardBody(state: state)),
-                  ],
-                ),
-                _QuotationsTab(onHome: widget.onBack),
-                _OrdersTab(onHome: widget.onBack),
-                _DeliveriesTab(onHome: widget.onBack),
-                _ReturnsTab(onHome: widget.onBack),
-              ],
-            ),
-            bottomNavigationBar: SalesBottomNav(
-              index: index,
-              onChanged: context.read<SalesAnalyticsCubit>().setBottomNavIndex,
-            ),
-          ),
-        );
+    return BlocListener<ClaimsCubit, ClaimsState>(
+      listenWhen: (prev, next) =>
+          prev.claimCodes != next.claimCodes || prev.status != next.status,
+      listener: (context, claims) {
+        final sales = context.read<SalesAnalyticsCubit>();
+        final resolved =
+            SalesQuoteNavAccess.resolveTab(claims, sales.state.bottomNavIndex);
+        if (resolved != sales.state.bottomNavIndex) {
+          sales.setBottomNavIndex(resolved);
+        }
       },
+      child: BlocBuilder<ClaimsCubit, ClaimsState>(
+        buildWhen: (prev, next) =>
+            prev.claimCodes != next.claimCodes || prev.status != next.status,
+        builder: (context, claims) {
+          final visibleTabs = SalesQuoteNavAccess.visibleTabs(claims);
+
+          return BlocBuilder<SalesAnalyticsCubit, SalesAnalyticsState>(
+            builder: (context, state) {
+              final index = SalesQuoteNavAccess.resolveTab(
+                claims,
+                state.bottomNavIndex.clamp(0, 4),
+              );
+
+              return AppScaffoldBackground(
+                child: Scaffold(
+                  backgroundColor: Colors.transparent,
+                  body: IndexedStack(
+                    index: index,
+                    children: [
+                      Column(
+                        children: [
+                          SalesModuleAppBar(
+                            onHome: widget.onBack,
+                            title: l10n.salesDashboard,
+                            searchActive: state.filters.isActive,
+                            onSearch: () async {
+                              final result = await showSalesFilterDialog(
+                                context: context,
+                                initial: state.filters,
+                                salesPersons: state.salesPersonFilterOptions,
+                                customers: state.customerFilterOptions,
+                              );
+                              if (result == null || !context.mounted) return;
+                              context
+                                  .read<SalesAnalyticsCubit>()
+                                  .applyFilters(result);
+                            },
+                            onAvatar: () {
+                              Navigator.of(context).push(
+                                AppPageRoute<void>(
+                                  builder: (_) => const ProfilePage(),
+                                ),
+                              );
+                            },
+                          ),
+                          Expanded(child: SalesDashboardBody(state: state)),
+                        ],
+                      ),
+                      _QuotationsTab(onHome: widget.onBack),
+                      _OrdersTab(onHome: widget.onBack),
+                      _DeliveriesTab(onHome: widget.onBack),
+                      _ReturnsTab(onHome: widget.onBack),
+                    ],
+                  ),
+                  bottomNavigationBar: SalesBottomNav(
+                    index: index,
+                    visibleTabs: visibleTabs,
+                    onChanged:
+                        context.read<SalesAnalyticsCubit>().setBottomNavIndex,
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }

@@ -47,6 +47,9 @@ abstract final class ApiConfig {
   static String kpiScoreById(String id) => '/api/kpi-scores/$id';
   static String kpiScoreFeedback(String id) => '/api/kpi-scores/$id/feedback';
 
+  // Claims
+  static const String claimsCrm = '/api/claims/crm';
+
   // CRM
   static const String leadDashboardAll = '/api/lead-dashboard/all';
   // static const String leadDashboardStages = '/api/lead-dashboard/stages';
@@ -67,6 +70,7 @@ abstract final class ApiConfig {
       '/api/leads/history/comments/$historyId';
 
   // Quotations
-  static const String quotationsLookupsForm = '/api/quotations/lookups/form';
-  static const String quotationsCreate = '/api/quotations/create';
-  static const String quotations = '/api/quotations';
+  static const String quotationsFormData = '/api/sales/quotations/form-data';
+  static const String quotationsItems = '/api/sales/quotations/items';
+  static const String quotationsCreate = '/api/sales/quotations';
+}

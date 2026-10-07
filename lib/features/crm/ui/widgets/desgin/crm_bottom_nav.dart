@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/claims/crm_nav_access.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/desgin/crm_bottom_nav_item.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class CrmBottomNav extends StatelessWidget {
   const CrmBottomNav({
     super.key,
     required this.index,
+    required this.visibleTabs,
     required this.onChanged,
   });
 
   final int index;
+  final List<int> visibleTabs;
   final ValueChanged<int> onChanged;
 
   @override
@@ -18,12 +22,16 @@ class CrmBottomNav extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final items = <(IconData, String)>[
-      (Icons.grid_view_rounded, l10n.dashboard),
-      (Icons.groups_outlined, l10n.crm),
-      (Icons.person_off_outlined, l10n.crmNavDeletedLeads),
-
+    final items = <(int, IconData, String)>[
+      for (final tab in visibleTabs)
+        (
+          tab,
+          _iconFor(tab),
+          _labelFor(tab, l10n),
+        ),
     ];
+
+    if (items.isEmpty) return const SizedBox.shrink();
 
     return Material(
       color: isDark
@@ -52,50 +60,37 @@ class CrmBottomNav extends StatelessWidget {
           child: SizedBox(
             height: 72,
             child: Row(
-              children: List.generate(items.length, (i) {
-                final selected = i == index;
-                final color = selected
-                    ? AppColors.secondary
-                    : scheme.onSurfaceVariant.withValues(alpha: 0.6);
-                return Expanded(
-                  child: InkWell(
-                    onTap: () => onChanged(i),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(items[i].$1, size: 20, color: color),
-                        const SizedBox(height: 4),
-                        Text(
-                          items[i].$2.toUpperCase(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 9,
-                            letterSpacing: -0.2,
-                            fontWeight:
-                                selected ? FontWeight.w800 : FontWeight.w700,
-                            color: color,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
-                          width: 4,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: selected ? color : Colors.transparent,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ],
+              children: [
+                for (final item in items)
+                  Expanded(
+                    child: CrmBottomNavItem(
+                      selected: item.$1 == index,
+                      icon: item.$2,
+                      label: item.$3,
+                      onTap: () => onChanged(item.$1),
                     ),
                   ),
-                );
-              }),
+              ],
             ),
           ),
         ),
       ),
     );
+  }
+
+  IconData _iconFor(int tab) {
+    return switch (tab) {
+      CrmNavAccess.leadsTab => Icons.groups_outlined,
+      CrmNavAccess.deletedLeadsTab => Icons.person_off_outlined,
+      _ => Icons.grid_view_rounded,
+    };
+  }
+
+  String _labelFor(int tab, AppLocalizations l10n) {
+    return switch (tab) {
+      CrmNavAccess.leadsTab => l10n.crm,
+      CrmNavAccess.deletedLeadsTab => l10n.crmNavDeletedLeads,
+      _ => l10n.dashboard,
+    };
   }
 }

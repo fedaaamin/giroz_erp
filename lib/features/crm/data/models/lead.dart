@@ -176,6 +176,7 @@ class Lead extends Equatable {
       'FromOther': _emptyToNull(fromOther),
       'FromSource': fromSource,
       'AssignedUserId': _emptyToNull(assignedUserId),
+      'QuotationNumber': _emptyToNull(quotationNumber ?? ''),
     };
   }
 

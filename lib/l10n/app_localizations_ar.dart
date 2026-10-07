@@ -1822,6 +1822,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get discountPercent => 'الخصم %';
 
   @override
+  String get discountValue => 'قيمة الخصم';
+
+  @override
   String get subtotal => 'المجموع الفرعي';
 
   @override
@@ -1829,6 +1832,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lineTotal => 'إجمالي البند';
+
+  @override
+  String get totalBeforeDiscount => 'الإجمالي قبل الخصم';
+
+  @override
+  String get totalAfterDiscount => 'الإجمالي بعد الخصم';
+
+  @override
+  String get taxAmount => 'قيمة الضريبة';
+
+  @override
+  String get deductionAmount => 'قيمة الاستقطاع';
+
+  @override
+  String get afterTax => 'بعد الضريبة';
 
   @override
   String get orderDetails => 'تفاصيل الأمر';

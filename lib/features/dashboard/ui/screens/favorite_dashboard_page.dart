@@ -4,6 +4,9 @@ import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/features/auth/logic/cubit/auth_cubit.dart';
 import 'package:giroz_erp/features/auth/logic/cubit/auth_state.dart';
+import 'package:giroz_erp/features/claims/crm_claim_codes.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_analytics.dart';
 import 'package:giroz_erp/features/crm/data/repos/crm_repository.dart';
 import 'package:giroz_erp/features/dashboard/data/models/dashboard_metrics.dart';
@@ -55,7 +58,9 @@ class _FavoriteDashboardPageState extends State<FavoriteDashboardPage> {
   Future<void> _syncCrm({bool forceReload = false}) async {
     if (!mounted) return;
     final selected = context.read<PreferencesCubit>().state.favoriteWidgets;
-    final needsCrm = selected.any((e) => e.needsCrmAnalytics);
+    final needsCrm =
+        context.read<ClaimsCubit>().hasClaim(CrmClaimCode.leadDashboard) &&
+            selected.any((e) => e.needsCrmAnalytics);
     if (!needsCrm) {
       if (_crmAnalytics != null || _loadingCrm) {
         setState(() {
@@ -118,15 +123,30 @@ class _FavoriteDashboardPageState extends State<FavoriteDashboardPage> {
             _companyId = nextId;
             _syncCrm(forceReload: true);
           },
-          child: BlocListener<PreferencesCubit, PreferencesState>(
+          child: BlocListener<ClaimsCubit, ClaimsState>(
+            listenWhen: (prev, next) =>
+                prev.claimCodes != next.claimCodes || prev.status != next.status,
+            listener: (context, _) => _syncCrm(forceReload: true),
+            child: BlocListener<PreferencesCubit, PreferencesState>(
             listenWhen: (prev, next) =>
                 prev.favoriteWidgets != next.favoriteWidgets,
             listener: (context, state) => _syncCrm(),
-            child: BlocBuilder<PreferencesCubit, PreferencesState>(
+            child: BlocBuilder<ClaimsCubit, ClaimsState>(
+              buildWhen: (prev, next) =>
+                  prev.claimCodes != next.claimCodes ||
+                  prev.status != next.status,
+              builder: (context, claims) {
+                return BlocBuilder<PreferencesCubit, PreferencesState>(
               buildWhen: (prev, next) =>
                   prev.favoriteWidgets != next.favoriteWidgets,
               builder: (context, prefs) {
-                final selected = prefs.favoriteWidgets;
+                final canCrmDashboard = claims.status != ClaimsStatus.success ||
+                    claims.hasClaim(CrmClaimCode.leadDashboard);
+                final selected = [
+                  for (final widgetType in prefs.favoriteWidgets)
+                    if (!widgetType.needsCrmAnalytics || canCrmDashboard)
+                      widgetType,
+                ];
                 if (selected.isEmpty) {
                   return Center(
                     child: Padding(
@@ -176,7 +196,10 @@ class _FavoriteDashboardPageState extends State<FavoriteDashboardPage> {
                   ),
                 );
               },
+            );
+              },
             ),
+          ),
           ),
         ),
       ),

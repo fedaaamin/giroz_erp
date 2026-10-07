@@ -3560,6 +3560,12 @@ abstract class AppLocalizations {
   /// **'Discount %'**
   String get discountPercent;
 
+  /// No description provided for @discountValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount Value'**
+  String get discountValue;
+
   /// No description provided for @subtotal.
   ///
   /// In en, this message translates to:
@@ -3577,6 +3583,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Line Total'**
   String get lineTotal;
+
+  /// No description provided for @totalBeforeDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Before Discount'**
+  String get totalBeforeDiscount;
+
+  /// No description provided for @totalAfterDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total After Discount'**
+  String get totalAfterDiscount;
+
+  /// No description provided for @taxAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax Amount'**
+  String get taxAmount;
+
+  /// No description provided for @deductionAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Deduction Amount'**
+  String get deductionAmount;
+
+  /// No description provided for @afterTax.
+  ///
+  /// In en, this message translates to:
+  /// **'After Tax'**
+  String get afterTax;
 
   /// No description provided for @orderDetails.
   ///

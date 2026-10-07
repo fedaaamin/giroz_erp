@@ -125,9 +125,7 @@ class AddQuotationFields extends StatelessWidget {
                       'DRAFT',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
-                        color: isDark
-                            ? scheme.onSurface
-                            : AppColors.onSurface,
+                        color: isDark ? scheme.onSurface : AppColors.onSurface,
                       ),
                     ),
                   ),
@@ -155,6 +153,9 @@ class AddQuotationFields extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         SalesDropdownField<String>(
+          key: ValueKey(
+            'associated_${salesId}_${salesUsers.length}',
+          ),
           label: l10n.associatedBy,
           value: salesId,
           hint: l10n.selectUser,
@@ -163,6 +164,9 @@ class AddQuotationFields extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         SalesDropdownField<String>(
+          key: ValueKey(
+            'payment_term_${paymentTermId}_${paymentTerms.length}',
+          ),
           label: l10n.paymentTerms,
           value: paymentTermId,
           hint: l10n.paymentTerms,
@@ -175,6 +179,7 @@ class AddQuotationFields extends StatelessWidget {
           value: paymentMethodId,
           hint: l10n.paymentMethod,
           items: _menuItems(paymentMethods),
+          enabled: false,
           onChanged: onPaymentMethod,
         ),
       ],

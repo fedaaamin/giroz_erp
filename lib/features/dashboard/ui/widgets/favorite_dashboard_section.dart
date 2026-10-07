@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/claims/crm_claim_codes.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_analytics.dart';
 import 'package:giroz_erp/features/crm/data/repos/crm_repository.dart';
 import 'package:giroz_erp/features/dashboard/data/models/dashboard_metrics.dart';
@@ -58,7 +61,9 @@ class _FavoriteDashboardSectionState extends State<FavoriteDashboardSection> {
   Future<void> _syncCrm({bool forceReload = false}) async {
     if (!mounted) return;
     final selected = context.read<PreferencesCubit>().state.favoriteWidgets;
-    final needsCrm = selected.any((e) => e.needsCrmAnalytics);
+    final needsCrm =
+        context.read<ClaimsCubit>().hasClaim(CrmClaimCode.leadDashboard) &&
+            selected.any((e) => e.needsCrmAnalytics);
     if (!needsCrm) {
       if (_crmAnalytics != null || _loadingCrm) {
         setState(() {
@@ -111,13 +116,26 @@ class _FavoriteDashboardSectionState extends State<FavoriteDashboardSection> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return BlocListener<PreferencesCubit, PreferencesState>(
+    return BlocListener<ClaimsCubit, ClaimsState>(
+      listenWhen: (prev, next) =>
+          prev.claimCodes != next.claimCodes || prev.status != next.status,
+      listener: (context, _) => _syncCrm(forceReload: true),
+      child: BlocListener<PreferencesCubit, PreferencesState>(
       listenWhen: (prev, next) => prev.favoriteWidgets != next.favoriteWidgets,
       listener: (context, state) => _syncCrm(),
-      child: BlocBuilder<PreferencesCubit, PreferencesState>(
+      child: BlocBuilder<ClaimsCubit, ClaimsState>(
+        buildWhen: (prev, next) =>
+            prev.claimCodes != next.claimCodes || prev.status != next.status,
+        builder: (context, claims) {
+          return BlocBuilder<PreferencesCubit, PreferencesState>(
         buildWhen: (prev, next) => prev.favoriteWidgets != next.favoriteWidgets,
         builder: (context, prefs) {
-          final selected = prefs.favoriteWidgets;
+          final canCrmDashboard = claims.status != ClaimsStatus.success ||
+              claims.hasClaim(CrmClaimCode.leadDashboard);
+          final selected = [
+            for (final widgetType in prefs.favoriteWidgets)
+              if (!widgetType.needsCrmAnalytics || canCrmDashboard) widgetType,
+          ];
           final visible = selected
               .take(DashboardWidgetType.maxVisibleOnHome)
               .toList();
@@ -196,6 +214,9 @@ class _FavoriteDashboardSectionState extends State<FavoriteDashboardSection> {
             ],
           );
         },
+          );
+        },
+      ),
       ),
     );
   }

@@ -1823,6 +1823,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discountPercent => 'Discount %';
 
   @override
+  String get discountValue => 'Discount Value';
+
+  @override
   String get subtotal => 'Subtotal';
 
   @override
@@ -1830,6 +1833,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lineTotal => 'Line Total';
+
+  @override
+  String get totalBeforeDiscount => 'Total Before Discount';
+
+  @override
+  String get totalAfterDiscount => 'Total After Discount';
+
+  @override
+  String get taxAmount => 'Tax Amount';
+
+  @override
+  String get deductionAmount => 'Deduction Amount';
+
+  @override
+  String get afterTax => 'After Tax';
 
   @override
   String get orderDetails => 'Order Details';

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
+import 'package:giroz_erp/features/claims/crm_claim_access.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_pipeline_stage.dart';
 import 'package:giroz_erp/features/crm/data/models/lead.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
@@ -31,16 +33,19 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
   }
 
   void openLeadDetails(Lead lead) {
+    final claims = context.read<ClaimsCubit>().state;
+    if (!CrmClaimAccess.canOpenLeadDetails(claims)) return;
     final cubit = context.read<CrmCubit>();
     final fresh = cubit.state.leads.where((e) => e.id == lead.id);
     final current = fresh.isEmpty ? lead : fresh.first;
+    final canDelete = CrmClaimAccess.canDeleteLead(claims);
     Navigator.of(context, rootNavigator: true).push<void>(
       AppPageRoute<void>(
         builder: (_) => LeadDetailsPage(
           lead: current,
           onHome: widget.onHome,
           onUpdate: cubit.saveLead,
-          onDelete: deleteLead,
+          onDelete: canDelete ? deleteLead : null,
           onLoadDetails: cubit.loadLeadDetails,
           onAddComment: (historyLineId, comment) =>
               cubit.addMoveCommentToHistory(
@@ -64,7 +69,9 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
 
   Future<void> openEditLead(Lead lead) async {
     final cubit = context.read<CrmCubit>();
+    final claims = context.read<ClaimsCubit>().state;
     if (!cubit.canEditOrDelete(lead)) return;
+    if (!CrmClaimAccess.canEditLead(claims, lead)) return;
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
 
@@ -89,6 +96,8 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
 
   Future<bool> deleteLead(Lead lead) async {
     final cubit = context.read<CrmCubit>();
+    final claims = context.read<ClaimsCubit>().state;
+    if (!CrmClaimAccess.canDeleteLead(claims)) return false;
     if (!cubit.canEditOrDelete(lead) || !mounted) return false;
     await cubit.loadDeleteReasons();
     if (!mounted) return false;
@@ -136,8 +145,13 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
 
   Future<void> handleStageDrop(Lead lead, CrmPipelineStage column) async {
     final cubit = context.read<CrmCubit>();
+    final claims = context.read<ClaimsCubit>().state;
     final l10n = AppLocalizations.of(context);
     final target = column.stage;
+    if (!CrmClaimAccess.canMoveLead(claims, lead, column)) {
+      cubit.endDrag();
+      return;
+    }
     final gates = cubit.gatesForMove(lead, column);
     final payload = await runStageMoveGates(
       context: context,
@@ -149,6 +163,52 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
       cubit.endDrag();
       return;
     }
+
+    // Quotation stage: create quotation first, then move status (avoids QTN=0).
+    if (payload.openQuotationForm && column.isQuotation) {
+      if (!CrmClaimAccess.canCreateQuotation(claims)) {
+        cubit.endDrag();
+        return;
+      }
+      final quotation = await createCrmQuotationForLead(
+        context: context,
+        lead: lead,
+      );
+      if (!mounted || quotation == null) {
+        cubit.endDrag();
+        return;
+      }
+      final movePayload = payload.copyWith(
+        quotationNumber: quotation.number.trim().isNotEmpty
+            ? quotation.number
+            : payload.quotationNumber,
+        estimatedValue: quotation.amount > 0
+            ? quotation.amount
+            : payload.estimatedValue,
+      );
+      final ok = await cubit.moveLeadToStage(
+        leadId: lead.id,
+        target: target,
+        payload: movePayload,
+        statusId: column.id,
+      );
+      if (!mounted) {
+        cubit.endDrag();
+        return;
+      }
+      if (!ok) {
+        cubit.endDrag();
+        return;
+      }
+      cubit.setStageFilter(column.id);
+      cubit.endDrag();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.quotationCreated)));
+      return;
+    }
+
     final ok = await cubit.moveLeadToStage(
       leadId: lead.id,
       target: target,
@@ -158,19 +218,8 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
     if (!mounted) return;
     if (!ok) return;
 
-    if (payload.openQuotationForm && column.isQuotation) {
-      final moved = _findLead(cubit, lead.id);
-      if (moved != null) {
-        await runCrmQuotationCreationFlow(
-          context: context,
-          crmCubit: cubit,
-          lead: moved,
-        );
-      }
-      return;
-    }
-
     if (column.isSalesOrder) {
+      if (!CrmClaimAccess.canCreateSalesOrder(claims)) return;
       final moved = _findLead(cubit, lead.id);
       if (moved == null) return;
       try {

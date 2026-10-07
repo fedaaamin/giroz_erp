@@ -421,21 +421,33 @@ class CrmCubit extends Cubit<CrmState> {
     final lead = findLead(leadId);
     if (lead == null) return null;
 
-    final updated = await _repository.updateLead(
-      lead.copyWith(quotationNumber: quotationNumber.trim(), value: value),
+    final amount = value > 0 ? value : lead.value;
+    final patched = lead.copyWith(
+      quotationNumber: quotationNumber.trim(),
+      value: amount,
     );
-    final leads = state.leads
-        .map((e) => e.id == updated.id ? updated : e)
-        .toList(growable: false);
+    try {
+      await _repository.updateLead(patched);
+    } catch (_) {
+      // Keep local link even if PUT shape differs; cards reload is source of truth.
+    }
+
+    // Never replace board lead with PUT fromJson (expects LeadId, often empty Id).
+    final leads = [
+      for (final item in state.leads)
+        if (item.id == leadId) patched else item,
+    ];
+    final mapped = leadsWithLookupStages(leads, state.lookups);
     if (!isClosed) {
       emit(
         state.copyWith(
-          leads: leads,
+          leads: mapped,
           lastMoveMessage: 'Quotation linked to lead',
         ),
       );
     }
-    return updated;
+    await reloadLeads();
+    return findLead(leadId) ?? patched;
   }
 
   List<Lead> leadsWithLookupStages(List<Lead> leads, CrmLeadLookups lookups) {

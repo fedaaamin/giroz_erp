@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/claims/crm_claim_access.dart';
+import 'package:giroz_erp/features/claims/crm_claim_codes.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_campaign_lookup.dart';
 import 'package:giroz_erp/features/crm/data/models/crm_named_option.dart';
 import 'package:giroz_erp/features/crm/data/repos/crm_repository.dart';
@@ -109,33 +114,63 @@ class DashboardQuickActionsRow extends StatelessWidget {
     };
   }
 
+  bool _isAllowed(ClaimsCubit claims, QuickActionType type) {
+    if (type == QuickActionType.quotations) {
+      return CrmClaimAccess.canListQuotations(claims.state);
+    }
+    if (type.category != QuickActionCategory.crm) return true;
+    if (!claims.canAccessCrmModule) return false;
+    if (claims.state.status != ClaimsStatus.success) return true;
+    return switch (type) {
+      QuickActionType.crmDashboard =>
+        claims.hasClaim(CrmClaimCode.leadDashboard),
+      QuickActionType.crmLeads || QuickActionType.newLead =>
+        claims.hasClaim(CrmClaimCode.leadListMain),
+      QuickActionType.crmDeletedLeads =>
+        claims.hasClaim(CrmClaimCode.searchDeletedLeads),
+      _ => true,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    if (enabled.isEmpty) {
-      return Text(l10n.quickActionsEmpty);
-    }
+    return BlocBuilder<ClaimsCubit, ClaimsState>(
+      buildWhen: (prev, next) =>
+          prev.claimCodes != next.claimCodes || prev.status != next.status,
+      builder: (context, _) {
+        final claims = context.read<ClaimsCubit>();
+        final visible = [
+          for (final action in enabled)
+            if (_isAllowed(claims, action)) action,
+        ];
 
-    return SizedBox(
-      height: 96,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: enabled.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 10),
-        itemBuilder: (context, index) {
-          final action = enabled[index];
-          return DashboardQuickActionChip(
-            label: quickActionLabel(context, action),
-            icon: _iconFor(action),
-            color: _colorFor(action),
-            onTap: _onTap(context, action),
-            emphasized: action == QuickActionType.newLead ||
-                action == QuickActionType.newSalesOrder ||
-                action == QuickActionType.newTask,
-          );
-        },
-      ),
+        if (visible.isEmpty) {
+          return Text(l10n.quickActionsEmpty);
+        }
+
+        return SizedBox(
+          height: 96,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: visible.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            itemBuilder: (context, index) {
+              final action = visible[index];
+              return DashboardQuickActionChip(
+                label: quickActionLabel(context, action),
+                icon: _iconFor(action),
+                color: _colorFor(action),
+                onTap: _onTap(context, action),
+                emphasized: action == QuickActionType.newLead ||
+                    action == QuickActionType.newSalesOrder ||
+                    action == QuickActionType.newTask,
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }

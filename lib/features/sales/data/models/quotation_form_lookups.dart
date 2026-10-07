@@ -1,53 +1,40 @@
 import 'package:equatable/equatable.dart';
 import 'package:giroz_erp/core/networking/json_fields.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation_lookup_option.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation_price_permissions.dart';
 
+/// Payload from `GET /api/sales/quotations/form-data`.
 class QuotationFormLookups extends Equatable {
   const QuotationFormLookups({
     required this.customers,
-    required this.items,
-    required this.unitMeasures,
     required this.paymentTerms,
     required this.paymentMethods,
     required this.currencies,
-    required this.statuses,
-    required this.leads,
-    required this.salesUsers,
+    required this.taxes,
     required this.baseCurrencyId,
+    required this.permissions,
   });
 
   final List<QuotationLookupOption> customers;
-  final List<QuotationLookupOption> items;
-  final List<QuotationLookupOption> unitMeasures;
   final List<QuotationLookupOption> paymentTerms;
   final List<QuotationLookupOption> paymentMethods;
   final List<QuotationLookupOption> currencies;
-  final List<QuotationLookupOption> statuses;
-  final List<QuotationLookupOption> leads;
-  final List<QuotationLookupOption> salesUsers;
+  final List<QuotationLookupOption> taxes;
   final String baseCurrencyId;
+  final QuotationPricePermissions permissions;
 
   factory QuotationFormLookups.fromJson(Map<String, dynamic> json) {
     return QuotationFormLookups(
-      customers: _optionsAt(json, 'customers'),
-      items: _optionsAt(json, 'items'),
-      unitMeasures: _optionsAt(json, 'unitMeasures'),
-      paymentTerms: _optionsAt(json, 'paymentTerms'),
-      paymentMethods: _optionsAt(json, 'paymentMethods'),
-      currencies: _optionsAt(json, 'currencies'),
-      statuses: _optionsAt(json, 'statuses'),
-      leads: _optionsAt(json, 'leads'),
-      salesUsers: _optionsAt(json, 'salesUsers'),
-      baseCurrencyId: jsonText(jsonAt(json, 'baseCurrencyId')),
+      customers: _optionsAt(json, 'Customers'),
+      paymentTerms: _optionsAt(json, 'PaymentTerms'),
+      paymentMethods: _optionsAt(json, 'PaymentMethods'),
+      currencies: _optionsAt(json, 'Currencies'),
+      taxes: _optionsAt(json, 'Taxes'),
+      baseCurrencyId: jsonText(jsonAt(json, 'BaseCurrencyId')),
+      permissions: QuotationPricePermissions.fromJson(
+        jsonMap(jsonAt(json, 'Permissions')) ?? const {},
+      ),
     );
-  }
-
-  /// Draft status id from lookups (`Text` = Draft). Fallback `"1"`.
-  String get draftStatusId {
-    for (final status in statuses) {
-      if (status.name.trim().toLowerCase() == 'draft') return status.id;
-    }
-    return '1';
   }
 
   QuotationLookupOption? optionById(
@@ -64,15 +51,12 @@ class QuotationFormLookups extends Equatable {
   @override
   List<Object?> get props => [
         customers,
-        items,
-        unitMeasures,
         paymentTerms,
         paymentMethods,
         currencies,
-        statuses,
-        leads,
-        salesUsers,
+        taxes,
         baseCurrencyId,
+        permissions,
       ];
 }
 

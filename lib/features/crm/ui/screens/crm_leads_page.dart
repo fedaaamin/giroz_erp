@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/features/claims/crm_claim_access.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
 import 'package:giroz_erp/features/crm/ui/mixins/crm_leads_page_actions.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/lead_details/crm_leads_board_body.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/stage/crm_stage_rail.dart';
@@ -29,18 +33,26 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> with CrmLeadsPageActions {
 
   @override
   Widget build(BuildContext context) {
-    return CrmLeadsBoardBody(
-      stageRailKey: _stageRailKey,
-      leadsScrollController: _leadsScrollController,
-      onHome: widget.onHome,
-      onAdvancedSearch: openAdvancedSearch,
-      onAddLead: openAddLead,
-      onOpenLead: openLeadDetails,
-      onEditLead: openEditLead,
-      onDeleteLead: (lead) {
-        deleteLead(lead);
+    return BlocBuilder<ClaimsCubit, ClaimsState>(
+      buildWhen: (prev, next) =>
+          prev.claimCodes != next.claimCodes || prev.status != next.status,
+      builder: (context, claims) {
+        return CrmLeadsBoardBody(
+          stageRailKey: _stageRailKey,
+          leadsScrollController: _leadsScrollController,
+          onHome: widget.onHome,
+          onAdvancedSearch: openAdvancedSearch,
+          onAddLead: openAddLead,
+          onOpenLead: openLeadDetails,
+          onEditLead: openEditLead,
+          onDeleteLead: CrmClaimAccess.canDeleteLead(claims)
+              ? (lead) {
+                  deleteLead(lead);
+                }
+              : null,
+          onAcceptDrop: handleStageDrop,
+        );
       },
-      onAcceptDrop: handleStageDrop,
     );
   }
 }

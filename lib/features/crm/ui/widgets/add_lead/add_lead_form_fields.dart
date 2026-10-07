@@ -157,6 +157,7 @@ class AddLeadDropdownField<T> extends StatelessWidget {
     required this.onChanged,
     required this.icon,
     this.hint,
+    this.enabled = true,
   });
 
   final T? value;
@@ -165,6 +166,7 @@ class AddLeadDropdownField<T> extends StatelessWidget {
   final ValueChanged<T?> onChanged;
   final IconData icon;
   final String? hint;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -208,7 +210,7 @@ class AddLeadDropdownField<T> extends StatelessWidget {
                 ),
               )
               .toList(growable: false),
-          onChanged: onChanged,
+          onChanged: enabled ? onChanged : null,
         ),
       ),
     );

@@ -9,8 +9,14 @@ class SalesOrderLineItem extends Equatable {
     this.description,
     this.unit = 'pcs',
     this.discountPercent = 0,
+    this.discountValue = 0,
     this.itemId = '',
     this.unitMeasureId = '',
+    this.taxId = '',
+    this.lessPrice = false,
+    this.originalPrice = 0,
+    this.dimensionsText = '',
+    this.taxPercentage = 0,
   });
 
   final String name;
@@ -19,13 +25,23 @@ class SalesOrderLineItem extends Equatable {
   final int quantity;
   final String unit;
   final double unitPrice;
+  /// Discount % of [unitPrice].
   final double discountPercent;
+  /// Discount amount **per unit** (not line total).
+  final double discountValue;
   final String itemId;
   final String unitMeasureId;
+  final String taxId;
+  final bool lessPrice;
+  final double originalPrice;
+  final String dimensionsText;
+  final double taxPercentage;
 
   double get lineSubtotal => quantity * unitPrice;
-  double get discountAmount => lineSubtotal * (discountPercent / 100);
+  /// Line discount = per-unit discount × quantity.
+  double get discountAmount => discountValue * quantity;
   double get total => lineSubtotal - discountAmount;
+  double get taxAmount => total * (taxPercentage / 100);
 
   SalesOrderLineItem copyWith({
     String? name,
@@ -35,8 +51,14 @@ class SalesOrderLineItem extends Equatable {
     String? unit,
     double? unitPrice,
     double? discountPercent,
+    double? discountValue,
     String? itemId,
     String? unitMeasureId,
+    String? taxId,
+    bool? lessPrice,
+    double? originalPrice,
+    String? dimensionsText,
+    double? taxPercentage,
     bool clearSku = false,
     bool clearDescription = false,
   }) {
@@ -48,8 +70,14 @@ class SalesOrderLineItem extends Equatable {
       unit: unit ?? this.unit,
       unitPrice: unitPrice ?? this.unitPrice,
       discountPercent: discountPercent ?? this.discountPercent,
+      discountValue: discountValue ?? this.discountValue,
       itemId: itemId ?? this.itemId,
       unitMeasureId: unitMeasureId ?? this.unitMeasureId,
+      taxId: taxId ?? this.taxId,
+      lessPrice: lessPrice ?? this.lessPrice,
+      originalPrice: originalPrice ?? this.originalPrice,
+      dimensionsText: dimensionsText ?? this.dimensionsText,
+      taxPercentage: taxPercentage ?? this.taxPercentage,
     );
   }
 
@@ -62,8 +90,14 @@ class SalesOrderLineItem extends Equatable {
         unit,
         unitPrice,
         discountPercent,
+        discountValue,
         itemId,
         unitMeasureId,
+        taxId,
+        lessPrice,
+        originalPrice,
+        dimensionsText,
+        taxPercentage,
       ];
 }
 

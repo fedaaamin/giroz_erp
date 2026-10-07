@@ -10,6 +10,8 @@ import 'package:giroz_erp/features/dashboard/logic/cubit/dashboard_cubit.dart';
 import 'package:giroz_erp/features/profile/data/repos/profile_repository.dart';
 import 'package:giroz_erp/features/profile/logic/cubit/profile_cubit.dart';
 import 'package:giroz_erp/features/settings/logic/cubit/preferences_cubit.dart';
+import 'package:giroz_erp/features/claims/data/repos/claims_repository.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/crm/data/repos/crm_repository.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/customers_cubit.dart';
@@ -51,6 +53,7 @@ Future<void> initDependencies() async {
   _registerNetwork();
   _registerProfile();
   _registerAuth();
+  _registerClaims();
   _registerDashboard();
   _registerSales();
   _registerHr();
@@ -83,6 +86,11 @@ void _registerAuth() {
   sl.registerLazySingleton(
     () => AuthCubit(repository: sl(), profileLocal: sl()),
   );
+}
+
+void _registerClaims() {
+  sl.registerLazySingleton(() => ClaimsRepository(sl()));
+  sl.registerLazySingleton(() => ClaimsCubit(repository: sl()));
 }
 
 void _registerSales() {

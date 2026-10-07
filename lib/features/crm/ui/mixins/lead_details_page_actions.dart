@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/claims/crm_claim_access.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/crm/data/models/lead.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_move_comment.dart';
 import 'package:giroz_erp/features/crm/logic/crm_lead_helpers.dart';
@@ -21,7 +24,11 @@ mixin LeadDetailsPageActions on State<LeadDetailsPage> {
   List<Lead> get customerLeadPool;
   set customerLeadPool(List<Lead> value);
 
-  bool get canEditOrDelete => canEditOrDeleteLead(lead, widget.stages);
+  bool get canEditOrDelete {
+    final claims = context.read<ClaimsCubit>().state;
+    if (!CrmClaimAccess.canEditLead(claims, lead)) return false;
+    return canEditOrDeleteLead(lead, widget.stages);
+  }
 
   String get leadCode {
     final number = lead.number.trim();
@@ -45,6 +52,9 @@ mixin LeadDetailsPageActions on State<LeadDetailsPage> {
 
   void openRelatedLead(Lead other) {
     if (other.id == lead.id) return;
+    if (!CrmClaimAccess.canOpenLeadDetails(context.read<ClaimsCubit>().state)) {
+      return;
+    }
     Navigator.of(context, rootNavigator: true).pushReplacement(
       AppPageRoute<void>(
         builder: (_) => LeadDetailsPage(
@@ -238,6 +248,8 @@ mixin LeadDetailsPageActions on State<LeadDetailsPage> {
   }
 
   Future<void> deleteLead() async {
+    final claims = context.read<ClaimsCubit>().state;
+    if (!CrmClaimAccess.canDeleteLead(claims)) return;
     if (!canEditOrDelete || widget.onDelete == null) return;
     final deleted = await widget.onDelete!(lead);
     if (!mounted || !deleted) return;
