@@ -4,6 +4,7 @@ import 'package:giroz_erp/features/claims/crm_claim_access.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
 import 'package:giroz_erp/features/crm/ui/mixins/crm_leads_page_actions.dart';
+import 'package:giroz_erp/features/crm/ui/mixins/crm_leads_stage_actions.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/lead_details/crm_leads_board_body.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/stage/crm_stage_rail.dart';
 
@@ -17,7 +18,8 @@ class CrmLeadsPage extends StatefulWidget {
   State<CrmLeadsPage> createState() => _CrmLeadsPageState();
 }
 
-class _CrmLeadsPageState extends State<CrmLeadsPage> with CrmLeadsPageActions {
+class _CrmLeadsPageState extends State<CrmLeadsPage>
+    with CrmLeadsPageActions, CrmLeadsStageActions {
   final GlobalKey<CrmStageRailState> _stageRailKey =
       GlobalKey<CrmStageRailState>();
   final ScrollController _leadsScrollController = ScrollController();

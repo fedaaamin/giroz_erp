@@ -5,7 +5,7 @@ import 'package:giroz_erp/features/crm/data/models/lookups/crm_leadFilter_lookup
 import 'package:giroz_erp/features/crm/data/models/lookups/crm_pipeline_stageLookup.dart';
 import 'package:giroz_erp/features/crm/data/models/lookups/CrmLookupModel.dart';
 import 'package:giroz_erp/features/crm/data/models/deleted_lead.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_filtter/lead_advanced_filters.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_filter/lead_advanced_filters.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
 import 'package:giroz_erp/features/crm/logic/crm_lead_helpers.dart';

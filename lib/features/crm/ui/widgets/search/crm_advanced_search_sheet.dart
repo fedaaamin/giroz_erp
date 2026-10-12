@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_filtter/lead_advanced_filters.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_filtter/lead_source_lookup.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_filter/lead_advanced_filters.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_filter/lead_source_lookup.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_state.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/search/crm_advanced_search_form.dart';

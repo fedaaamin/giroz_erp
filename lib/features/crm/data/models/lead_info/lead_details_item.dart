@@ -3,7 +3,20 @@ import 'package:giroz_erp/core/networking/json_fields.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_info/lead_history_sales_order.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_info/lead_stage_timeLine.dart';
 
-/// One lead inside `HistoryList` or `LeadWithHistory`.
+/// One lead row inside `HistoryList` / `LeadWithHistory`.
+///
+/// Field map for juniors:
+/// - **Identity:** [id], [number], [title], [pipelineStatusId], [createdAt]
+/// - **Amounts:** [amountTargeted], [amountClosed], [closedLoseAmount]
+/// - **Customer:** [customerId], [customerName], [companyName], [customerPhone]
+/// - **Assignee:** [assignedUserId], [assignedUserName]
+/// - **Source ids:** [fromSourceId], [campaignId], [campaignChannelId], [channelId]
+/// - **Source names:** [fromSourceName], [campaignName], [campaignChannelName],
+///   [channelName], [fromText] (see [source] getter)
+/// - **Vendor:** [vendorName], [vendorPhone]
+/// - **Nested:** [moves] timeline, [salesOrders]
+///
+/// Board UI reads `LeadCard`. Writes use `LeadWriteRequest`.
 class LeadDetailsItem extends Equatable {
   const LeadDetailsItem({
     required this.id,

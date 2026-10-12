@@ -5,7 +5,7 @@ import 'package:giroz_erp/features/claims/crm_claim_access.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/crm/data/models/lookups/crm_campaign_lookup.dart';
 import 'package:giroz_erp/features/crm/data/models/lookups/CrmLookupModel.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_filtter/lead_source_lookup.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_filter/lead_source_lookup.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_write_request.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/add_lead/add_lead_actions_bar.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/add_lead/add_lead_app_bar.dart';

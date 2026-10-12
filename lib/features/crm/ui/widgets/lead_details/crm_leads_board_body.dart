@@ -13,7 +13,7 @@ import 'package:giroz_erp/features/crm/logic/crm_lead_helpers.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_state.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/add_lead/crm_add_lead_fab.dart';
-import 'package:giroz_erp/features/crm/ui/widgets/desgin/crm_module_app_bar.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/design/crm_module_app_bar.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/lead_details/crm_leads_list_pane.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/lead_details/timeline/crm_leads_stage_summary_card.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/lead_details/crm_leads_stage_toolbar.dart';

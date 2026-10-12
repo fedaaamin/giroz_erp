@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/features/crm/data/models/lookups/crm_leadFilter_lookups.dart';
 import 'package:giroz_erp/features/crm/data/models/lookups/crm_pipeline_stageLookup.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_filtter/lead_advanced_filters.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_filter/lead_advanced_filters.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_info/lead_customer_key.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_info/lead_details.dart';

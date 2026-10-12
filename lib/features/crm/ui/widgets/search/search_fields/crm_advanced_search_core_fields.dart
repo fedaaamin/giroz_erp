@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/crm/data/models/lookups/CrmLookupModel.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_filtter/lead_source_lookup.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_filter/lead_source_lookup.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/search/search_fields_style/crm_search_field_style.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/search/search_fields_style/crm_dropDown_field.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/search/search_fields_style/label_field.dart';

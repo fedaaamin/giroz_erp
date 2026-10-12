@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/claims/crm_nav_access.dart';
-import 'package:giroz_erp/features/crm/ui/widgets/desgin/crm_bottom_nav_item.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/design/crm_bottom_nav_item.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class CrmBottomNav extends StatelessWidget {

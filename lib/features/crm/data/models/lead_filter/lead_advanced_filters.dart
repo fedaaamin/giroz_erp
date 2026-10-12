@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_filtter/lead_source_lookup.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_filter/lead_source_lookup.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
 
 class LeadAdvancedFilters extends Equatable {

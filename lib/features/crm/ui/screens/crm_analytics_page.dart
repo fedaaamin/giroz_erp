@@ -11,7 +11,7 @@ import 'package:giroz_erp/features/crm/ui/screens/crm_deleted_leads_page.dart';
 import 'package:giroz_erp/features/crm/ui/screens/crm_leads_page.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/dashboard/crm_analytics_body.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/dashboard/crm_analytics_top_bar.dart';
-import 'package:giroz_erp/features/crm/ui/widgets/desgin/crm_bottom_nav.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/design/crm_bottom_nav.dart';
 import 'package:giroz_erp/features/dashboard/data/models/module_deep_link.dart';
 import 'package:giroz_erp/features/profile/ui/screens/profile_page.dart';
 import 'package:giroz_erp/core/di/injection_container.dart';

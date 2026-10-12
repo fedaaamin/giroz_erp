@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:giroz_erp/features/crm/data/models/lookups/crm_campaign_lookup.dart';
 import 'package:giroz_erp/features/crm/data/models/lookups/CrmLookupModel.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_filtter/lead_source_lookup.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_filter/lead_source_lookup.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/add_lead/add_lead_section_card.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/add_lead/add_lead_rating_field.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';

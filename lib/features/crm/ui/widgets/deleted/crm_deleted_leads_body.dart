@@ -5,7 +5,7 @@ import 'package:giroz_erp/features/crm/data/models/deleted_lead.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_state.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/deleted/crm_deleted_leads_list.dart';
-import 'package:giroz_erp/features/crm/ui/widgets/desgin/crm_catalog_search_field.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/design/crm_catalog_search_field.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class CrmDeletedLeadsBody extends StatelessWidget {

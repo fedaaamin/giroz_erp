@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/crm/data/models/deleted_lead.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/deleted/crm_deleted_leads_body.dart';
-import 'package:giroz_erp/features/crm/ui/widgets/desgin/crm_module_app_bar.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/design/crm_module_app_bar.dart';
 
 class CrmDeletedLeadsPage extends StatefulWidget {
   const CrmDeletedLeadsPage({super.key, this.onHome, this.onBackToCrm});
