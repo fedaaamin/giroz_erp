@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_campaign_lookup.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_named_option.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_source_filter.dart';
-import 'package:giroz_erp/features/crm/ui/widgets/search/crm_advanced_search_core_fields.dart';
-import 'package:giroz_erp/features/crm/ui/widgets/search/crm_advanced_search_date_fields.dart';
-import 'package:giroz_erp/features/crm/ui/widgets/search/crm_advanced_search_source_fields.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/crm_campaign_lookup.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/CrmLookupModel.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/search/search_fields/crm_advanced_search_core_fields.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/search/search_fields/crm_advanced_search_date_fields.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/search/search_fields/crm_advanced_search_source_fields.dart';
 
 class CrmAdvancedSearchForm extends StatelessWidget {
   const CrmAdvancedSearchForm({
@@ -12,7 +11,8 @@ class CrmAdvancedSearchForm extends StatelessWidget {
     required this.searchCtrl,
     required this.salesPerson,
     required this.customer,
-    required this.source,
+    required this.sourceId,
+    required this.leadSources,
     required this.campaignName,
     required this.campaignChannelId,
     required this.campaigns,
@@ -36,20 +36,21 @@ class CrmAdvancedSearchForm extends StatelessWidget {
   final TextEditingController searchCtrl;
   final String? salesPerson;
   final String? customer;
-  final LeadSourceFilter? source;
+  final String? sourceId;
+  final List<CrmLookupModel> leadSources;
   final String? campaignName;
   final String? campaignChannelId;
   final List<CrmCampaignLookup> campaigns;
   final String? outsideChannelId;
-  final List<CrmNamedOption> outsideChannels;
+  final List<CrmLookupModel> outsideChannels;
   final TextEditingController fromOtherCtrl;
   final DateTime? fromDate;
   final DateTime? toDate;
-  final List<CrmNamedOption> salesPersons;
-  final List<CrmNamedOption> customers;
+  final List<CrmLookupModel> salesPersons;
+  final List<CrmLookupModel> customers;
   final ValueChanged<String?> onSalesPersonChanged;
   final ValueChanged<String?> onCustomerChanged;
-  final ValueChanged<LeadSourceFilter?> onSourceChanged;
+  final ValueChanged<String?> onSourceChanged;
   final ValueChanged<String?> onCampaignNameChanged;
   final ValueChanged<String?> onCampaignChannelChanged;
   final ValueChanged<String?> onOutsideChannelChanged;
@@ -66,7 +67,8 @@ class CrmAdvancedSearchForm extends StatelessWidget {
           searchCtrl: searchCtrl,
           salesPerson: salesPerson,
           customer: customer,
-          source: source,
+          sourceId: sourceId,
+          leadSources: leadSources,
           salesPersons: salesPersons,
           customers: customers,
           onSalesPersonChanged: onSalesPersonChanged,
@@ -74,7 +76,7 @@ class CrmAdvancedSearchForm extends StatelessWidget {
           onSourceChanged: onSourceChanged,
         ),
         CrmAdvancedSearchSourceFields(
-          source: source,
+          sourceId: sourceId,
           campaignId: campaignName,
           campaignChannelId: campaignChannelId,
           campaigns: campaigns,

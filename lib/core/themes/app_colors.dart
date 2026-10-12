@@ -10,7 +10,7 @@ abstract final class AppColors {
   static const Color outlineVariant = Color(0xFFD5DBE5);
   static const Color accentGreen = Color(0xFF009668);
   static const Color accentAmber = Color(0xFFE8A317);
-  static const Color danger = Color(0xFFBA1A1A);
+  static const Color danger = Color.fromARGB(255, 231, 81, 81);
   static const Color logoDarkBackground = Colors.black;
   static const Color glassLight = Color(0xE6F4F7FC);
   static const Color glassDark = Color(0xCC1C2430);

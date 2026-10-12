@@ -5,7 +5,7 @@ import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/claims/crm_claim_codes.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_analytics.dart';
+import 'package:giroz_erp/features/crm/data/models/dashboard_crm/crm_analytics.dart';
 import 'package:giroz_erp/features/crm/data/repos/crm_repository.dart';
 import 'package:giroz_erp/features/dashboard/data/models/dashboard_metrics.dart';
 import 'package:giroz_erp/features/dashboard/ui/screens/favorite_dashboard_page.dart';

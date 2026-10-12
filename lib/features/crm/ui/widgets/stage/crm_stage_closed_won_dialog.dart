@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/crm/data/models/lead.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_state.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 Future<StageMovePayload?> showCrmClosedWonDialog(
   BuildContext context,
-  Lead lead,
+  LeadCard card,
 ) async {
   final l10n = AppLocalizations.of(context);
   final valueCtrl = TextEditingController(
-    text: lead.value > 0 ? lead.value.toStringAsFixed(0) : '',
+    text: card.targetAmount > 0 ? card.targetAmount.toStringAsFixed(0) : '',
   );
   final notesCtrl = TextEditingController();
   var closeDate = DateTime.now();

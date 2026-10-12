@@ -3,19 +3,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/features/claims/crm_claim_access.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_pipeline_stage.dart';
-import 'package:giroz_erp/features/crm/data/models/lead.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/crm_pipeline_stageLookup.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_write_request.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
 import 'package:giroz_erp/features/crm/ui/screens/add_lead_page.dart';
 import 'package:giroz_erp/features/crm/ui/screens/crm_leads_page.dart';
 import 'package:giroz_erp/features/crm/ui/screens/lead_details_page.dart';
-import 'package:giroz_erp/features/crm/ui/widgets/crm_advanced_search_sheet.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/crm_quotation_flow.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/crm_sales_order_flow.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/deleted/lead_deletion_flow.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/stage/crm_stage_move_dialogs.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
+
+import '../widgets/search/crm_advanced_search_sheet_show.dart';
 
 mixin CrmLeadsPageActions on State<CrmLeadsPage> {
   ScrollController get leadsScrollController;
@@ -32,20 +34,22 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
     cubit.applyAdvancedFilters(result);
   }
 
-  void openLeadDetails(Lead lead) {
+  void openLeadDetails(LeadCard card) {
     final claims = context.read<ClaimsCubit>().state;
     if (!CrmClaimAccess.canOpenLeadDetails(claims)) return;
     final cubit = context.read<CrmCubit>();
-    final fresh = cubit.state.leads.where((e) => e.id == lead.id);
-    final current = fresh.isEmpty ? lead : fresh.first;
+    final fresh = cubit.state.leads.where((e) => e.id == card.id);
+    final currentCard = fresh.isEmpty ? card : fresh.first;
     final canDelete = CrmClaimAccess.canDeleteLead(claims);
     Navigator.of(context, rootNavigator: true).push<void>(
       AppPageRoute<void>(
         builder: (_) => LeadDetailsPage(
-          lead: current,
+          card: currentCard,
           onHome: widget.onHome,
           onUpdate: cubit.saveLead,
-          onDelete: canDelete ? deleteLead : null,
+          onDelete: canDelete
+              ? (leadId) => _deleteById(leadId)
+              : null,
           onLoadDetails: cubit.loadLeadDetails,
           onAddComment: (historyLineId, comment) =>
               cubit.addMoveCommentToHistory(
@@ -57,7 +61,6 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
             commentText: commentText,
           ),
           onDeleteComment: cubit.deleteLeadComment,
-          allLeads: cubit.state.leads,
           customers: cubit.state.lookups.customers,
           salesPeople: cubit.state.lookups.salesUsers,
           campaigns: cubit.state.campaigns,
@@ -68,26 +71,41 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
     );
   }
 
-  Future<void> openEditLead(Lead lead) async {
+  Future<void> openEditLead(LeadCard card) async {
     final cubit = context.read<CrmCubit>();
     final claims = context.read<ClaimsCubit>().state;
-    if (!cubit.canEditOrDelete(lead)) return;
-    if (!CrmClaimAccess.canEditLead(claims, lead)) return;
+    final stage =
+        cubit.state.stageById[card.statusId]?.stage ?? LeadStage.lead;
+    if (!cubit.canEditOrDelete(card)) return;
+    if (!CrmClaimAccess.canEditLeadCard(claims, card, stage: stage)) return;
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
 
     await cubit.loadCampaignLookups();
     if (!mounted) return;
 
+    final LeadWriteRequest seeded;
+    try {
+      seeded = await cubit.loadLeadForEdit(card);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.errorGeneric)));
+      return;
+    }
+    if (!mounted) return;
+
     await Navigator.of(context, rootNavigator: true).push<void>(
       AppPageRoute<void>(
         builder: (_) => AddLeadPage(
-          initialLead: lead,
+          initialRequest: seeded,
           onHome: widget.onHome,
           salesPeople: cubit.state.lookups.salesUsers,
           customers: cubit.state.lookups.customers,
           campaigns: cubit.state.campaigns,
           outsideChannels: cubit.state.outsideChannels,
+          leadSources: cubit.state.lookups.leadSourceLookUp,
           onCreated: (updated) async {
             await cubit.saveLead(updated);
             messenger
@@ -99,11 +117,14 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
     );
   }
 
-  Future<bool> deleteLead(Lead lead) async {
+  Future<bool> deleteLeadCard(LeadCard card) => _deleteById(card.id);
+
+  Future<bool> _deleteById(String leadId) async {
     final cubit = context.read<CrmCubit>();
     final claims = context.read<ClaimsCubit>().state;
     if (!CrmClaimAccess.canDeleteLead(claims)) return false;
-    if (!cubit.canEditOrDelete(lead) || !mounted) return false;
+    final card = cubit.findLead(leadId);
+    if (card == null || !cubit.canEditOrDelete(card) || !mounted) return false;
     await cubit.loadDeleteReasons();
     if (!mounted) return false;
     final l10n = AppLocalizations.of(context);
@@ -112,7 +133,7 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
       cubit: cubit,
     );
     if (reason == null || !mounted) return false;
-    final ok = await cubit.deleteLead(leadId: lead.id, deletionReason: reason);
+    final ok = await cubit.deleteLead(leadId: leadId, deletionReason: reason);
     if (!ok || !mounted) return false;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -136,6 +157,7 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
           customers: cubit.state.lookups.customers,
           campaigns: cubit.state.campaigns,
           outsideChannels: cubit.state.outsideChannels,
+          leadSources: cubit.state.lookups.leadSourceLookUp,
           onCreated: (lead) async {
             await cubit.addLead(lead);
             messenger
@@ -152,19 +174,25 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
     }
   }
 
-  Future<void> handleStageDrop(Lead lead, CrmPipelineStage column) async {
+  Future<void> handleStageDrop(
+    LeadCard card,
+    CrmPipelineStageLookUp column,
+  ) async {
     final cubit = context.read<CrmCubit>();
     final claims = context.read<ClaimsCubit>().state;
     final l10n = AppLocalizations.of(context);
     final target = column.stage;
-    if (!CrmClaimAccess.canMoveLead(claims, lead, column)) {
+    final fromStage =
+        cubit.state.stageById[card.statusId]?.stage ?? LeadStage.lead;
+    if (!CrmClaimAccess.canMoveLeadCard(claims, fromStage, column)) {
       cubit.endDrag();
       return;
     }
-    final gates = cubit.gatesForMove(lead, column);
+    final gates = cubit.gatesForMove(card, column);
     final payload = await runStageMoveGates(
       context: context,
-      lead: lead,
+      card: card,
+      fromStage: fromStage,
       target: target,
       gates: gates,
     );
@@ -181,7 +209,7 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
       }
       final quotation = await createCrmQuotationForLead(
         context: context,
-        lead: lead,
+        card: card,
       );
       if (!mounted || quotation == null) {
         cubit.endDrag();
@@ -196,7 +224,7 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
             : payload.estimatedValue,
       );
       final ok = await cubit.moveLeadToStage(
-        leadId: lead.id,
+        leadId: card.id,
         target: target,
         payload: movePayload,
         statusId: column.id,
@@ -219,7 +247,7 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
     }
 
     final ok = await cubit.moveLeadToStage(
-      leadId: lead.id,
+      leadId: card.id,
       target: target,
       payload: payload,
       statusId: column.id,
@@ -229,7 +257,7 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
 
     if (column.isSalesOrder) {
       if (!CrmClaimAccess.canCreateSalesOrder(claims)) return;
-      final moved = _findLead(cubit, lead.id);
+      final moved = _findCard(cubit, card.id);
       if (moved == null) return;
       try {
         final order = await createSalesOrderFromClosedWonLead(moved);
@@ -260,7 +288,7 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
     }
   }
 
-  Lead? _findLead(CrmCubit cubit, String id) {
+  LeadCard? _findCard(CrmCubit cubit, String id) {
     for (final item in cubit.state.leads) {
       if (item.id == id) return item;
     }

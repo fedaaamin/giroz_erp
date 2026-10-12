@@ -53,6 +53,10 @@
 	<string>Location is required for attendance check-in and check-out.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Face ID is required for attendance check-in and check-out.</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>tel</string>
+	</array>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

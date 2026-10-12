@@ -1,93 +1,116 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
-import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/claims/crm_claim_access.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
-import 'package:giroz_erp/features/crm/data/models/lead.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_move_comment.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_details.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_details_item.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_move_comment.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
 import 'package:giroz_erp/features/crm/logic/crm_lead_helpers.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
 import 'package:giroz_erp/features/crm/logic/lead_history_mapping.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_attachment.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_customer_key.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_notes.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_notes.dart';
 import 'package:giroz_erp/features/crm/ui/screens/add_lead_page.dart';
 import 'package:giroz_erp/features/crm/ui/screens/lead_details_page.dart';
-import 'package:giroz_erp/features/crm/ui/widgets/lead_details/lead_details_comment_sheet.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/lead_details/lead_details_card/lead_details_comment_sheet.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 mixin LeadDetailsPageActions on State<LeadDetailsPage> {
   TabController get tabs;
-  Lead get lead;
-  set lead(Lead value);
-  List<Lead> get customerLeadPool;
-  set customerLeadPool(List<Lead> value);
+  LeadCard get card;
+  set card(LeadCard value);
+  LeadDetails? get details;
+  set details(LeadDetails? value);
+  LeadDetailsItem get item;
+  set item(LeadDetailsItem value);
+
+  LeadStage get _itemStage {
+    final map = stageByIdMap(widget.stages);
+    return map[item.pipelineStatusId]?.stage ?? LeadStage.lead;
+  }
 
   bool get canEditOrDelete {
     final claims = context.read<ClaimsCubit>().state;
-    if (!CrmClaimAccess.canEditLead(claims, lead)) return false;
-    return canEditOrDeleteLead(lead, widget.stages);
+    if (!CrmClaimAccess.canEditLeadCard(
+      claims,
+      card,
+      stage: _itemStage,
+    )) {
+      return false;
+    }
+    return canEditOrDeleteByStatusId(item.pipelineStatusId, widget.stages);
   }
 
   String get leadCode {
-    final number = lead.number.trim();
+    final number = item.number.trim();
     if (number.isNotEmpty) return number;
-    final digits = lead.id.replaceAll(RegExp(r'[^0-9]'), '');
+    final digits = item.id.replaceAll(RegExp(r'[^0-9]'), '');
     return '#CRM-${digits.padLeft(5, '0')}';
   }
 
-  List<Lead> get sameCustomerLeads {
-    if (!lead.stage.isClosed) return [lead];
-    final pool = customerLeadPool.isEmpty ? <Lead>[lead] : customerLeadPool;
-    return LeadCustomerKey.siblingsFor(lead, pool);
-  }
+  String get ownerInitials => item.ownerInitial;
 
-  String get ownerInitials {
-    final parts = lead.owner.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty || parts.first.isEmpty) return '?';
-    if (parts.length == 1) return parts.first[0].toUpperCase();
-    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-  }
-
-  void openRelatedLead(Lead other) {
-    if (other.id == lead.id) return;
+  void openRelatedLead(LeadDetailsItem other) {
+    if (other.id == item.id) return;
     if (!CrmClaimAccess.canOpenLeadDetails(context.read<ClaimsCubit>().state)) {
       return;
     }
     Navigator.of(context, rootNavigator: true).pushReplacement(
       AppPageRoute<void>(
         builder: (_) => LeadDetailsPage(
-          lead: other,
+          card: leadCardFromDetailsItem(other),
           onUpdate: widget.onUpdate,
           onLoadDetails: widget.onLoadDetails,
           onAddComment: widget.onAddComment,
           onEditComment: widget.onEditComment,
           onDeleteComment: widget.onDeleteComment,
+          onDelete: widget.onDelete,
           onHome: widget.onHome,
           salesPeople: widget.salesPeople,
           customers: widget.customers,
           campaigns: widget.campaigns,
           outsideChannels: widget.outsideChannels,
           stages: widget.stages,
-          allLeads: widget.allLeads,
         ),
       ),
     );
   }
 
-  void callLead() {
+  Future<void> callLead() async {
     final l10n = AppLocalizations.of(context);
-    final phone = lead.phone.trim();
+    final phone = (item.customerPhone.trim().isNotEmpty
+            ? item.customerPhone
+            : (details?.customerPhone ?? ''))
+        .trim();
+    if (phone.isEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.crmNoPhone)));
+      return;
+    }
+
+    final dialNumber = phone.replaceAll(RegExp(r'[^\d+]'), '');
+    if (dialNumber.isEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.crmNoPhone)));
+      return;
+    }
+
+    final opened = await launchUrl(Uri.parse('tel:$dialNumber'));
+    if (!mounted) return;
+    if (opened) return;
+
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(
-            phone.isEmpty ? l10n.crmNoPhone : '${l10n.crmCalling} $phone',
-          ),
-        ),
+        SnackBar(content: Text('${l10n.crmCalling} $phone')),
       );
   }
 
@@ -96,19 +119,23 @@ mixin LeadDetailsPageActions on State<LeadDetailsPage> {
     final cubit = context.read<CrmCubit>();
     await cubit.loadCampaignLookups();
     if (!mounted) return;
+    final seeded = await cubit.loadLeadForEdit(card);
+    if (!mounted) return;
     await Navigator.of(context, rootNavigator: true).push<void>(
       AppPageRoute<void>(
         builder: (_) => AddLeadPage(
-          initialLead: lead,
+          initialRequest: seeded,
           onHome: widget.onHome,
           salesPeople: widget.salesPeople,
           customers: widget.customers,
           campaigns: cubit.state.campaigns,
           outsideChannels: cubit.state.outsideChannels,
+          leadSources: cubit.state.lookups.leadSourceLookUp,
           onCreated: (updated) async {
-            final saved = await widget.onUpdate(updated);
+            await widget.onUpdate(updated);
             if (!mounted) return;
-            setState(() => lead = saved);
+            await _reloadLeadDetails(openNotes: false);
+
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(
@@ -132,9 +159,8 @@ mixin LeadDetailsPageActions on State<LeadDetailsPage> {
     );
     if (submitted == null || !mounted) return;
 
-    final historyId = lead.stageHistory.isEmpty
-        ? ''
-        : lead.stageHistory.first.historyLineId;
+    final historyId =
+        item.moves.isEmpty ? '' : item.moves.first.historyLineId;
     final addComment = widget.onAddComment;
     if (historyId.isEmpty || addComment == null) {
       ScaffoldMessenger.of(context)
@@ -188,7 +214,7 @@ mixin LeadDetailsPageActions on State<LeadDetailsPage> {
     );
     if (confirmed != true || !mounted) return;
     final remove = widget.onDeleteComment;
-    setState(() => lead = leadWithoutComment(lead, comment));
+    setState(() => item = itemWithoutComment(item, comment));
     if (remove == null) return;
     try {
       await remove(comment.id);
@@ -201,20 +227,16 @@ mixin LeadDetailsPageActions on State<LeadDetailsPage> {
     }
     if (!mounted) return;
     await _reloadLeadDetails(openNotes: true);
-    if (!mounted) return;
-    setState(() => lead = leadWithoutComment(lead, comment));
   }
 
   Future<void> _reloadLeadDetails({required bool openNotes}) async {
     final loader = widget.onLoadDetails;
-    final loaded = loader == null ? null : await loader(lead);
+    final loaded = loader == null ? null : await loader(card);
     if (!mounted) return;
     setState(() {
       if (loaded != null) {
-        lead = loaded.lead;
-        if (loaded.customerLeads.isNotEmpty) {
-          customerLeadPool = loaded.customerLeads;
-        }
+        details = loaded;
+        item = historyItemFor(loaded, card.id) ?? item;
       }
       if (openNotes) tabs.index = 2;
     });
@@ -222,32 +244,6 @@ mixin LeadDetailsPageActions on State<LeadDetailsPage> {
 
   Future<void> deleteNote(int index) async {
     final l10n = AppLocalizations.of(context);
-    final entries = LeadNotes.parse(lead.feedbackNotes);
-    if (index < 0 || index >= entries.length) return;
-
-    final preview = LeadNotes.preview(entries[index]);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.crmDeleteNoteTitle),
-        content: Text(l10n.crmDeleteNoteBody(preview)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
-            child: Text(l10n.delete),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-
-    if (!mounted) return;
-    setState(() {});
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(l10n.crmNoteRemoved)));
@@ -257,14 +253,8 @@ mixin LeadDetailsPageActions on State<LeadDetailsPage> {
     final claims = context.read<ClaimsCubit>().state;
     if (!CrmClaimAccess.canDeleteLead(claims)) return;
     if (!canEditOrDelete || widget.onDelete == null) return;
-    final deleted = await widget.onDelete!(lead);
+    final deleted = await widget.onDelete!(item.id);
     if (!mounted || !deleted) return;
     Navigator.of(context).pop();
-  }
-
-  Future<void> saveAttachments(List<LeadAttachment> files) async {
-    final saved = await widget.onUpdate(lead.copyWith(attachments: files));
-    if (!mounted) return;
-    setState(() => lead = saved);
   }
 }

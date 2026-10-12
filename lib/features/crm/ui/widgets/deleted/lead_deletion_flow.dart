@@ -10,21 +10,21 @@ Future<String?> showLeadDeletionReasonFlow({
 }) {
   return showDialog<String>(
     context: context,
-    builder: (_) => _LeadDeletionReasonDialog(reasons: cubit.deletionReasons),
+    builder: (_) => LeadDeletionReasonDialog(reasons: cubit.deletionReasons),
   );
 }
 
-class _LeadDeletionReasonDialog extends StatefulWidget {
-  const _LeadDeletionReasonDialog({required this.reasons});
+class LeadDeletionReasonDialog extends StatefulWidget {
+  const LeadDeletionReasonDialog({super.key, required this.reasons});
 
   final List<String> reasons;
 
   @override
-  State<_LeadDeletionReasonDialog> createState() =>
+  State<LeadDeletionReasonDialog> createState() =>
       _LeadDeletionReasonDialogState();
 }
 
-class _LeadDeletionReasonDialogState extends State<_LeadDeletionReasonDialog> {
+class _LeadDeletionReasonDialogState extends State<LeadDeletionReasonDialog> {
   String? _selected;
 
   @override

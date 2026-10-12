@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_campaign_lookup.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_named_option.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_source_filter.dart';
-import 'package:giroz_erp/features/crm/ui/widgets/add_lead/add_lead_form_fields.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/crm_campaign_lookup.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/CrmLookupModel.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_filtter/lead_source_lookup.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/add_lead/add_lead_section_card.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/add_lead/add_lead_rating_field.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
+
+import 'add_lead_fieldText.dart';
+import 'add_lead_icon_textField.dart';
+import 'dropDown_field.dart';
 
 class AddLeadFormBody extends StatelessWidget {
   const AddLeadFormBody({
@@ -17,7 +21,8 @@ class AddLeadFormBody extends StatelessWidget {
     required this.valueCtrl,
     required this.fromOtherCtrl,
     required this.ownerId,
-    required this.sourceFilter,
+    required this.sourceId,
+    required this.leadSources,
     required this.campaignId,
     required this.campaignChannelId,
     required this.outsideChannelId,
@@ -39,21 +44,22 @@ class AddLeadFormBody extends StatelessWidget {
   final GlobalKey<FormState> formKey;
   final TextEditingController nameCtrl;
   final String? customerId;
-  final List<CrmNamedOption> customers;
+  final List<CrmLookupModel> customers;
   final TextEditingController valueCtrl;
   final TextEditingController fromOtherCtrl;
   final String? ownerId;
-  final LeadSourceFilter sourceFilter;
+  final String sourceId;
+  final List<CrmLookupModel> leadSources;
   final String? campaignId;
   final String? campaignChannelId;
   final String? outsideChannelId;
   final List<CrmCampaignLookup> campaigns;
-  final List<CrmNamedOption> outsideChannels;
-  final List<CrmNamedOption> salesOptions;
+  final List<CrmLookupModel> outsideChannels;
+  final List<CrmLookupModel> salesOptions;
   final int rating;
   final ValueChanged<String?> onCustomerChanged;
   final ValueChanged<String?> onOwnerChanged;
-  final ValueChanged<LeadSourceFilter> onSourceChanged;
+  final ValueChanged<String> onSourceChanged;
   final ValueChanged<String?> onCampaignChanged;
   final ValueChanged<String?> onCampaignChannelChanged;
   final ValueChanged<String?> onOutsideChannelChanged;
@@ -69,14 +75,19 @@ class AddLeadFormBody extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final requiredText = l10n.crmFieldRequired;
-    String sourceLabel(LeadSourceFilter filter) => switch (filter) {
-          LeadSourceFilter.campaign => l10n.crmSourceCampaign,
-          LeadSourceFilter.outside => l10n.crmSourceOutside,
-          LeadSourceFilter.other => l10n.crmSourceOther,
-        };
+    String sourceLabel(String id) {
+      for (final item in leadSources) {
+        if (item.id == id) return item.name;
+      }
+      if (LeadSourceLookup.isCampaign(id)) return l10n.crmSourceCampaign;
+      if (LeadSourceLookup.isOutside(id)) return l10n.crmSourceOutside;
+      if (LeadSourceLookup.isOther(id)) return l10n.crmSourceOther;
+      return id;
+    }
+
     final selectedCampaign = campaigns.where((e) => e.id == campaignId);
     final channels = selectedCampaign.isEmpty
-        ? const <CrmNamedOption>[]
+        ? const <CrmLookupModel>[]
         : selectedCampaign.first.channels;
 
     return Form(
@@ -183,17 +194,17 @@ class AddLeadFormBody extends StatelessWidget {
               const SizedBox(height: 12),
               AddLeadLabeledField(
                 label: l10n.crmSource,
-                child: AddLeadDropdownField<LeadSourceFilter>(
-                  value: sourceFilter,
+                child: AddLeadDropdownField<String>(
+                  value: sourceId,
                   icon: Icons.filter_alt_outlined,
-                  items: LeadSourceFilter.values,
+                  items: [for (final item in leadSources) item.id],
                   labelOf: sourceLabel,
                   onChanged: (v) {
                     if (v != null) onSourceChanged(v);
                   },
                 ),
               ),
-              if (sourceFilter == LeadSourceFilter.campaign) ...[
+              if (LeadSourceLookup.isCampaign(sourceId)) ...[
                 const SizedBox(height: 12),
                 AddLeadLabeledField(
                   label: l10n.crmSourceCampaign,
@@ -237,7 +248,7 @@ class AddLeadFormBody extends StatelessWidget {
                   ),
                 ),
               ],
-              if (sourceFilter == LeadSourceFilter.outside) ...[
+              if (LeadSourceLookup.isOutside(sourceId)) ...[
                 const SizedBox(height: 12),
                 AddLeadLabeledField(
                   label: l10n.crmSelectChannel,
@@ -260,7 +271,7 @@ class AddLeadFormBody extends StatelessWidget {
                   ),
                 ),
               ],
-              if (sourceFilter == LeadSourceFilter.other) ...[
+              if (LeadSourceLookup.isOther(sourceId)) ...[
                 const SizedBox(height: 12),
                 AddLeadLabeledField(
                   label: l10n.crmSourceOther,

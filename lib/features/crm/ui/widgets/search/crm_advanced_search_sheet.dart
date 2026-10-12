@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_advanced_filters.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_source_filter.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_filtter/lead_advanced_filters.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_filtter/lead_source_lookup.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_state.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/search/crm_advanced_search_form.dart';
@@ -28,7 +28,7 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
   late final TextEditingController _fromOtherCtrl;
   String? _salesPerson;
   String? _customer;
-  LeadSourceFilter? _source;
+  String? _sourceId;
   String? _campaignName;
   String? _campaignChannelId;
   String? _outsideChannelId;
@@ -43,14 +43,13 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
         TextEditingController(text: widget.initial.fromOther ?? '');
     _salesPerson = widget.initial.salesPerson;
     _customer = widget.initial.customer;
-    _source = widget.initial.source;
+    _sourceId = widget.initial.sourceId;
     _campaignName = widget.initial.campaignName;
     _campaignChannelId = widget.initial.campaignChannelId;
     _outsideChannelId = widget.initial.outsideChannelId;
     _fromDate = widget.initial.fromDate;
     _toDate = widget.initial.toDate;
-    if (_source == LeadSourceFilter.campaign ||
-        _source == LeadSourceFilter.outside) {
+    if (LeadSourceLookup.needsCampaignLookups(_sourceId)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         context.read<CrmCubit>().loadCampaignLookups();
@@ -101,13 +100,15 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
       query: _searchCtrl.text.trim(),
       salesPerson: _salesPerson,
       customer: _customer,
-      source: _source,
-      campaignName: _source == LeadSourceFilter.campaign ? _campaignName : null,
-      campaignChannelId:
-          _source == LeadSourceFilter.campaign ? _campaignChannelId : null,
+      sourceId: _sourceId,
+      campaignName:
+          LeadSourceLookup.isCampaign(_sourceId) ? _campaignName : null,
+      campaignChannelId: LeadSourceLookup.isCampaign(_sourceId)
+          ? _campaignChannelId
+          : null,
       outsideChannelId:
-          _source == LeadSourceFilter.outside ? _outsideChannelId : null,
-      fromOther: _source == LeadSourceFilter.other
+          LeadSourceLookup.isOutside(_sourceId) ? _outsideChannelId : null,
+      fromOther: LeadSourceLookup.isOther(_sourceId)
           ? _fromOtherCtrl.text.trim()
           : null,
       fromDate: _fromDate,
@@ -115,18 +116,17 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
     );
   }
 
-  void _onSourceChanged(LeadSourceFilter? value) {
+  void _onSourceChanged(String? value) {
     setState(() {
-      _source = value;
+      _sourceId = value;
       _campaignName = null;
       _campaignChannelId = null;
       _outsideChannelId = null;
-      if (value != LeadSourceFilter.other) {
+      if (!LeadSourceLookup.isOther(value)) {
         _fromOtherCtrl.clear();
       }
     });
-    if (value == LeadSourceFilter.campaign ||
-        value == LeadSourceFilter.outside) {
+    if (LeadSourceLookup.needsCampaignLookups(value)) {
       _loadCampaignsIfNeeded();
     }
   }
@@ -194,7 +194,8 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
                             searchCtrl: _searchCtrl,
                             salesPerson: _salesPerson,
                             customer: _customer,
-                            source: _source,
+                            sourceId: _sourceId,
+                            leadSources: state.lookups.leadSourceLookUp,
                             campaignName: _campaignName,
                             campaignChannelId: _campaignChannelId,
                             campaigns: state.campaigns,

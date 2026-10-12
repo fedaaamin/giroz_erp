@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/crm/data/models/lead.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 Future<bool?> showCrmCreateSalesOrderConfirmDialog(
   BuildContext context,
-  Lead lead,
+  LeadCard card,
 ) {
   final l10n = AppLocalizations.of(context);
-  final customerName = lead.displayCustomerName;
+  final customerName = card.displayCustomerName;
   return showDialog<bool>(
     context: context,
     builder: (context) {

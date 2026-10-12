@@ -26,7 +26,7 @@ Future<void> showCrmStageBlockedSheet(
           children: [
             Container(
               width: 40,
-              height: 4,
+              height: 5,
               decoration: BoxDecoration(
                 color: scheme.outlineVariant,
                 borderRadius: BorderRadius.circular(99),
@@ -61,7 +61,7 @@ Future<void> showCrmStageBlockedSheet(
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
-              height: 48,
+              height: 55,
               child: FilledButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(l10n.crmAcknowledge),

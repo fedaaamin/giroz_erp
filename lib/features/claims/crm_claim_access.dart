@@ -1,7 +1,7 @@
 import 'package:giroz_erp/features/claims/crm_claim_codes.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_pipeline_stage.dart';
-import 'package:giroz_erp/features/crm/data/models/lead.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/crm_pipeline_stageLookup.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
 
 /// Claim checks for CRM actions that already exist in the mobile app.
@@ -14,25 +14,29 @@ abstract final class CrmClaimAccess {
       claims.status != ClaimsStatus.success ||
       claims.hasClaim(CrmClaimCode.deleteLead);
 
-  static bool canEditLead(ClaimsState claims, Lead lead) {
+  static bool canEditLeadCard(
+    ClaimsState claims,
+    LeadCard card, {
+    required LeadStage stage,
+  }) {
     if (claims.status != ClaimsStatus.success) return true;
-    if (lead.stage.isClosed) {
+    if (stage.isClosed) {
       return claims.hasClaim(CrmClaimCode.editClosedStage);
     }
     return claims.hasClaim(CrmClaimCode.editOpenStage);
   }
 
-  static bool canMoveLead(
+  static bool canMoveLeadCard(
     ClaimsState claims,
-    Lead lead,
-    CrmPipelineStage column,
+    LeadStage fromStage,
+    CrmPipelineStageLookUp column,
   ) {
     if (claims.status != ClaimsStatus.success) return true;
     final target = column.stage;
     if (target.isClosed) {
       return claims.hasClaim(CrmClaimCode.closeLeadWonLost);
     }
-    if (lead.stage.isClosed) {
+    if (fromStage.isClosed) {
       return claims.hasClaim(CrmClaimCode.editClosedStage);
     }
     return claims.hasClaim(CrmClaimCode.editOpenStage);
@@ -70,14 +74,15 @@ abstract final class CrmClaimAccess {
       claims.hasClaim(CrmClaimCode.editLeadSalesOrder);
 
   /// Drop unassigned leads when the user lacks `SUL`.
-  static List<Lead> filterLeadsByAssigneeClaim(
+  /// Cards expose assignee name only (no user id).
+  static List<LeadCard> filterLeadsByAssigneeClaim(
     ClaimsState claims,
-    List<Lead> leads,
+    List<LeadCard> leads,
   ) {
     if (canSeeUnassignedLeads(claims)) return leads;
     return [
       for (final lead in leads)
-        if (lead.assignedUserId.trim().isNotEmpty) lead,
+        if (lead.assignedUserName.trim().isNotEmpty) lead,
     ];
   }
 }

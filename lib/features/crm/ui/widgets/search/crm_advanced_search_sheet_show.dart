@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_advanced_filters.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_filtter/lead_advanced_filters.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/search/crm_advanced_search_sheet.dart';
 

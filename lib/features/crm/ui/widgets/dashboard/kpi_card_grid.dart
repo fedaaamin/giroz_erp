@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/widgets/widget_favorite_button.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_analytics.dart';
 import 'package:giroz_erp/features/settings/data/models/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
+
+import '../../../data/models/dashboard_crm/crm_kpi_metric.dart';
 
 class KpiCardGrid extends StatelessWidget {
   const KpiCardGrid({super.key, required this.kpis});
@@ -47,21 +48,6 @@ class CrmKpiCard extends StatelessWidget {
       _ => metric.id,
     };
 
-    final trendLabel = metric.trend == CrmTrendDirection.stable
-        ? l10n.crmTrendStable
-        : metric.trendLabel;
-
-    final trendColor = switch (metric.trend) {
-      CrmTrendDirection.up => const Color(0xFF16A34A),
-      CrmTrendDirection.down => const Color(0xFFEF4444),
-      CrmTrendDirection.stable => scheme.onSurfaceVariant,
-    };
-
-    final trendIcon = switch (metric.trend) {
-      CrmTrendDirection.up => Icons.trending_up,
-      CrmTrendDirection.down => Icons.trending_down,
-      CrmTrendDirection.stable => Icons.horizontal_rule,
-    };
     final favoriteType = DashboardWidgetType.fromCrmKpiId(metric.id);
 
     return Container(
@@ -131,25 +117,7 @@ class CrmKpiCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Icon(trendIcon, size: 12, color: trendColor),
-                    const SizedBox(width: 2),
-                    Flexible(
-                      child: Text(
-                        trendLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 10,
-                          height: 1.1,
-                          fontWeight: FontWeight.w700,
-                          color: trendColor,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+
               ],
             ),
           ),

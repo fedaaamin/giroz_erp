@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_analytics.dart';
+import 'package:giroz_erp/features/crm/data/models/dashboard_crm/crm_campaign_dashboard.dart';
 
 class CampaignProgressList extends StatelessWidget {
   const CampaignProgressList({super.key, required this.campaigns});

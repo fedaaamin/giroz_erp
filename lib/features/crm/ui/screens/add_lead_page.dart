@@ -3,11 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/features/claims/crm_claim_access.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_campaign_lookup.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_named_option.dart';
-import 'package:giroz_erp/features/crm/data/models/lead.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_source_filter.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/crm_campaign_lookup.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/CrmLookupModel.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_filtter/lead_source_lookup.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_write_request.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/add_lead/add_lead_actions_bar.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/add_lead/add_lead_app_bar.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/add_lead/add_lead_form_body.dart';
@@ -17,23 +16,25 @@ class AddLeadPage extends StatefulWidget {
   const AddLeadPage({
     super.key,
     required this.onCreated,
-    this.initialLead,
+    this.initialRequest,
     this.onHome,
     this.customers = const [],
     this.salesPeople = const [],
     this.campaigns = const [],
     this.outsideChannels = const [],
+    this.leadSources = const [],
   });
 
-  final Future<void> Function(Lead lead) onCreated;
-  final Lead? initialLead;
+  final Future<void> Function(LeadWriteRequest request) onCreated;
+  final LeadWriteRequest? initialRequest;
   final VoidCallback? onHome;
-  final List<CrmNamedOption> customers;
-  final List<CrmNamedOption> salesPeople;
+  final List<CrmLookupModel> customers;
+  final List<CrmLookupModel> salesPeople;
   final List<CrmCampaignLookup> campaigns;
-  final List<CrmNamedOption> outsideChannels;
+  final List<CrmLookupModel> outsideChannels;
+  final List<CrmLookupModel> leadSources;
 
-  bool get isEditing => initialLead != null;
+  bool get isEditing => initialRequest != null;
 
   @override
   State<AddLeadPage> createState() => _AddLeadPageState();
@@ -45,10 +46,9 @@ class _AddLeadPageState extends State<AddLeadPage> {
   late final TextEditingController _valueCtrl;
   late final TextEditingController _fromOtherCtrl;
 
-  late LeadStage _stage;
   String? _customerId;
   String? _ownerId;
-  late LeadSourceFilter _sourceFilter;
+  late String _sourceId;
   String? _campaignId;
   String? _campaignChannelId;
   String? _outsideChannelId;
@@ -56,25 +56,34 @@ class _AddLeadPageState extends State<AddLeadPage> {
   bool _saving = false;
   bool _showErrors = false;
 
+  List<CrmLookupModel> get _sourceOptions =>
+      LeadSourceLookup.options(widget.leadSources);
+
   @override
   void initState() {
     super.initState();
-    final initial = widget.initialLead;
-    _nameCtrl = TextEditingController(text: initial?.name ?? '');
+    final initial = widget.initialRequest;
+    _nameCtrl = TextEditingController(text: initial?.title ?? '');
     _valueCtrl = TextEditingController(
-      text: initial == null || initial.value <= 0
+      text: initial == null || initial.amountTargeted <= 0
           ? ''
-          : initial.value.toStringAsFixed(
-              initial.value == initial.value.roundToDouble() ? 0 : 2,
+          : initial.amountTargeted.toStringAsFixed(
+              initial.amountTargeted == initial.amountTargeted.roundToDouble()
+                  ? 0
+                  : 2,
             ),
     );
     _fromOtherCtrl = TextEditingController(text: initial?.fromOther ?? '');
-    _stage = initial?.stage ?? LeadStage.lead;
-    _customerId = initial?.customerId.isEmpty == true ? null : initial?.customerId;
-    _ownerId =
-        initial?.assignedUserId.isEmpty == true ? null : initial?.assignedUserId;
-    _sourceFilter = _sourceFrom(initial?.fromSource ?? 0);
-    _campaignId = initial?.campaignId.isEmpty == true ? null : initial?.campaignId;
+    _customerId =
+        initial?.customerId.isEmpty == true ? null : initial?.customerId;
+    _ownerId = initial?.assignedUserId.isEmpty == true
+        ? null
+        : initial?.assignedUserId;
+    _sourceId =
+        LeadSourceLookup.idFromFromSource(initial?.fromSource ?? 0) ??
+            LeadSourceLookup.campaignId;
+    _campaignId =
+        initial?.campaignId.isEmpty == true ? null : initial?.campaignId;
     _campaignChannelId = initial?.campaignChannelId.isEmpty == true
         ? null
         : initial?.campaignChannelId;
@@ -98,11 +107,11 @@ class _AddLeadPageState extends State<AddLeadPage> {
     final canChangeOwner =
         CrmClaimAccess.canChangeAssignedUser(context.read<ClaimsCubit>().state);
     final ownerEmpty = canChangeOwner && (_ownerId ?? '').isEmpty;
-    final campaignEmpty = _sourceFilter == LeadSourceFilter.campaign &&
+    final campaignEmpty = LeadSourceLookup.isCampaign(_sourceId) &&
         ((_campaignId ?? '').isEmpty || (_campaignChannelId ?? '').isEmpty);
-    final outsideEmpty = _sourceFilter == LeadSourceFilter.outside &&
+    final outsideEmpty = LeadSourceLookup.isOutside(_sourceId) &&
         (_outsideChannelId ?? '').isEmpty;
-    final otherEmpty = _sourceFilter == LeadSourceFilter.other &&
+    final otherEmpty = LeadSourceLookup.isOther(_sourceId) &&
         _fromOtherCtrl.text.trim().isEmpty;
     return nameEmpty ||
         customerEmpty ||
@@ -126,11 +135,7 @@ class _AddLeadPageState extends State<AddLeadPage> {
 
     final name = _nameCtrl.text.trim();
     final value = double.tryParse(_valueCtrl.text.trim()) ?? 0;
-    final initial = widget.initialLead;
-    var customerName = initial?.customerName ?? '';
-    for (final item in widget.customers) {
-      if (item.id == _customerId) customerName = item.name;
-    }
+    final initial = widget.initialRequest;
     final canChangeOwner =
         CrmClaimAccess.canChangeAssignedUser(context.read<ClaimsCubit>().state);
     final ownerId = canChangeOwner
@@ -138,57 +143,31 @@ class _AddLeadPageState extends State<AddLeadPage> {
         : (initial?.assignedUserId.isNotEmpty == true
             ? initial!.assignedUserId
             : _ownerId);
-    var owner = initial?.owner ?? 'Admin';
-    for (final item in widget.salesPeople) {
-      if (item.id == ownerId) owner = item.name;
-    }
 
-    final isCampaign = _sourceFilter == LeadSourceFilter.campaign;
-    final isOutside = _sourceFilter == LeadSourceFilter.outside;
-    final isOther = _sourceFilter == LeadSourceFilter.other;
+    final isCampaign = LeadSourceLookup.isCampaign(_sourceId);
+    final isOutside = LeadSourceLookup.isOutside(_sourceId);
+    final isOther = LeadSourceLookup.isOther(_sourceId);
 
-    var source = '';
-    if (isCampaign) {
-      for (final item in widget.campaigns) {
-        if (item.id == _campaignId) source = item.title;
-      }
-    } else if (isOutside) {
-      for (final item in widget.outsideChannels) {
-        if (item.id == _outsideChannelId) source = item.name;
-      }
-    } else if (isOther) {
-      source = _fromOtherCtrl.text.trim();
-    }
-
-    final lead = Lead(
+    final request = LeadWriteRequest(
       id: initial?.id ?? '',
-      name: name,
-      company: initial?.company ?? '',
-      customerName: customerName,
-      source: source,
-      stage: _stage,
-      phone: initial?.phone ?? '',
-      owner: owner,
-      value: value,
-      createdAt: initial?.createdAt ?? DateTime.now(),
-      quotationNumber: initial?.quotationNumber,
+      title: name,
       rating: _rating,
-      quotationFrozen: initial?.quotationFrozen ?? false,
-      lossReason: initial?.lossReason,
-      closeDate: initial?.closeDate,
       customerId: _customerId ?? '',
-      pipelineStatusId: initial?.pipelineStatusId ?? '',
+      amountTargeted: value,
       campaignId: isCampaign ? (_campaignId ?? '') : '',
       campaignChannelId: isCampaign ? (_campaignChannelId ?? '') : '',
       channelId: isOutside ? (_outsideChannelId ?? '') : '',
-      assignedUserId: ownerId ?? '',
-      fromSource: _sourceFilter.sourceId,
       fromOther: isOther ? _fromOtherCtrl.text.trim() : '',
+      fromSource: LeadSourceLookup.toFromSource(_sourceId),
+      assignedUserId: ownerId ?? '',
+      pipelineStatusId: initial?.pipelineStatusId ?? '',
+      quotationNumber: initial?.quotationNumber ?? '',
+      isClosed: initial?.isClosed ?? false,
     );
 
     setState(() => _saving = true);
     try {
-      await widget.onCreated(lead);
+      await widget.onCreated(request);
       if (!mounted) return;
       Navigator.of(context, rootNavigator: true).pop();
     } catch (e) {
@@ -220,7 +199,8 @@ class _AddLeadPageState extends State<AddLeadPage> {
                 valueCtrl: _valueCtrl,
                 fromOtherCtrl: _fromOtherCtrl,
                 ownerId: _ownerId,
-                sourceFilter: _sourceFilter,
+                sourceId: _sourceId,
+                leadSources: _sourceOptions,
                 campaignId: _campaignId,
                 campaignChannelId: _campaignChannelId,
                 outsideChannelId: _outsideChannelId,
@@ -235,11 +215,11 @@ class _AddLeadPageState extends State<AddLeadPage> {
                 onCustomerChanged: (v) => setState(() => _customerId = v),
                 onOwnerChanged: (v) => setState(() => _ownerId = v),
                 onSourceChanged: (v) => setState(() {
-                  _sourceFilter = v;
+                  _sourceId = v;
                   _campaignId = null;
                   _campaignChannelId = null;
                   _outsideChannelId = null;
-                  if (v != LeadSourceFilter.other) {
+                  if (!LeadSourceLookup.isOther(v)) {
                     _fromOtherCtrl.clear();
                   }
                 }),
@@ -263,14 +243,5 @@ class _AddLeadPageState extends State<AddLeadPage> {
         ),
       ),
     );
-  }
-
-  LeadSourceFilter _sourceFrom(int value) {
-    if (value <= 0) return LeadSourceFilter.campaign;
-    final index = value - 1;
-    if (index < 0 || index >= LeadSourceFilter.values.length) {
-      return LeadSourceFilter.other;
-    }
-    return LeadSourceFilter.values[index];
   }
 }

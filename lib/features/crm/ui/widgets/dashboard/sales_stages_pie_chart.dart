@@ -1,7 +1,8 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_analytics.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/dashboard/sales_stage_pie_legend.dart';
+
+import '../../../data/models/dashboard_crm/crm_sales_stage.dart';
 
 class SalesStagesPieChart extends StatelessWidget {
   const SalesStagesPieChart({super.key, required this.stages});

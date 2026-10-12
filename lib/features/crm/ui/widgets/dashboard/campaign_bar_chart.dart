@@ -1,6 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_analytics.dart';
+import 'package:giroz_erp/features/crm/data/models/dashboard_crm/crm_campaign_dashboard.dart';
 
 class CampaignBarChart extends StatelessWidget {
   const CampaignBarChart({super.key, required this.campaigns});

@@ -1,8 +1,6 @@
 ---
-description: Junior-readable code, short functions, clear names, Clean Architecture
 alwaysApply: true
 ---
-
 # Simple Code + Clean Architecture
 
 Write code a junior teammate can review without a walkthrough.

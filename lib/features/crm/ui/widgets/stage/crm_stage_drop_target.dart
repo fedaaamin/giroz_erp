@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/crm/data/models/lead.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
 
 class CrmStageDropTarget extends StatelessWidget {
@@ -23,16 +23,16 @@ class CrmStageDropTarget extends StatelessWidget {
   final bool selected;
   final bool dragging;
   final bool canAccept;
-  final bool Function(Lead lead) willAccept;
+  final bool Function(LeadCard card) willAccept;
   final VoidCallback onSelect;
-  final Future<void> Function(Lead lead, LeadStage target) onAccept;
+  final Future<void> Function(LeadCard card, LeadStage target) onAccept;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isLose = stage == LeadStage.closedLost;
 
-    return DragTarget<Lead>(
+    return DragTarget<LeadCard>(
       onWillAcceptWithDetails: (details) => willAccept(details.data),
       onAcceptWithDetails: (details) => onAccept(details.data, stage),
       builder: (context, candidate, rejected) {

@@ -6,8 +6,8 @@ import 'package:giroz_erp/features/claims/crm_claim_access.dart';
 import 'package:giroz_erp/features/claims/crm_claim_codes.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_campaign_lookup.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_named_option.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/crm_campaign_lookup.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/CrmLookupModel.dart';
 import 'package:giroz_erp/features/crm/data/repos/crm_repository.dart';
 import 'package:giroz_erp/features/crm/ui/screens/add_lead_page.dart';
 import 'package:giroz_erp/features/dashboard/data/models/module_deep_link.dart';
@@ -34,14 +34,16 @@ class DashboardQuickActionsRow extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final crm = sl<CrmRepository>();
 
-    var salesPeople = const <CrmNamedOption>[];
-    var customers = const <CrmNamedOption>[];
+    var salesPeople = const <CrmLookupModel>[];
+    var customers = const <CrmLookupModel>[];
     var campaigns = const <CrmCampaignLookup>[];
-    var outsideChannels = const <CrmNamedOption>[];
+    var outsideChannels = const <CrmLookupModel>[];
+    var leadSources = const <CrmLookupModel>[];
     try {
       final lookups = await crm.getLeadLookups();
       salesPeople = lookups.salesUsers;
       customers = lookups.customers;
+      leadSources = lookups.leadSourceLookUp;
       final campaignLookups = await crm.getCampaignLookups();
       campaigns = campaignLookups.campaigns;
       outsideChannels = campaignLookups.outsideChannels;
@@ -56,6 +58,7 @@ class DashboardQuickActionsRow extends StatelessWidget {
           customers: customers,
           campaigns: campaigns,
           outsideChannels: outsideChannels,
+          leadSources: leadSources,
           onCreated: (lead) async {
             await crm.addLead(lead);
             messenger

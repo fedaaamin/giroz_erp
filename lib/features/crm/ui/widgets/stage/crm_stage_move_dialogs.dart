@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/crm/data/models/lead.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_state.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/stage/crm_stage_blocked_sheet.dart';
@@ -14,7 +14,8 @@ import 'package:giroz_erp/l10n/app_localizations.dart';
 
 Future<StageMovePayload?> runStageMoveGates({
   required BuildContext context,
-  required Lead lead,
+  required LeadCard card,
+  required LeadStage fromStage,
   required LeadStage target,
   required List<StageMoveGate> gates,
 }) async {
@@ -23,14 +24,14 @@ Future<StageMovePayload?> runStageMoveGates({
   for (final gate in gates) {
     if (!context.mounted) return null;
     if (gate == StageMoveGate.blocked) {
-      await showCrmStageBlockedSheet(context, lead.stage, target);
+      await showCrmStageBlockedSheet(context, fromStage, target);
       return null;
     }
     if (gate == StageMoveGate.quotationRequired) {
       final l10n = AppLocalizations.of(context);
       await showCrmStageBlockedSheet(
         context,
-        lead.stage,
+        fromStage,
         target,
         title: l10n.crmMustCreateQuotationTitle,
         body: l10n.crmMustCreateQuotationBody,
@@ -38,7 +39,7 @@ Future<StageMovePayload?> runStageMoveGates({
       return null;
     }
     if (gate == StageMoveGate.quotationDetails) {
-      final result = await showCrmCreateQuotationConfirmDialog(context, lead);
+      final result = await showCrmCreateQuotationConfirmDialog(context, card);
       if (result == null) return null;
       payload = payload.copyWith(
         quotationNumber: result.quotationNumber,
@@ -48,13 +49,13 @@ Future<StageMovePayload?> runStageMoveGates({
       continue;
     }
     if (gate == StageMoveGate.negotiateConfirm) {
-      final ok = await showCrmMoveToNegotiateDialog(context, lead);
+      final ok = await showCrmMoveToNegotiateDialog(context, card);
       if (ok != true) return null;
       payload = payload.copyWith(negotiateConfirmed: true);
       continue;
     }
     if (gate == StageMoveGate.closedWonSalesOrderConfirm) {
-      final ok = await showCrmCreateSalesOrderConfirmDialog(context, lead);
+      final ok = await showCrmCreateSalesOrderConfirmDialog(context, card);
       if (ok != true) return null;
       payload = payload.copyWith(closedWonSalesOrderConfirmed: true);
       continue;
@@ -72,7 +73,7 @@ Future<StageMovePayload?> runStageMoveGates({
       continue;
     }
     if (gate == StageMoveGate.closedWonDetails) {
-      final result = await showCrmClosedWonDialog(context, lead);
+      final result = await showCrmClosedWonDialog(context, card);
       if (result == null) return null;
       payload = payload.copyWith(
         finalDealValue: result.finalDealValue,

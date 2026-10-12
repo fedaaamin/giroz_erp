@@ -1,13 +1,14 @@
 import 'package:equatable/equatable.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_analytics.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_campaign_lookup.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_lead_lookups.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_pipeline_stage.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_named_option.dart';
+import 'package:giroz_erp/features/crm/data/models/dashboard_crm/crm_analytics.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/crm_campaign_lookup.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/crm_leadFilter_lookups.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/crm_pipeline_stageLookup.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/CrmLookupModel.dart';
 import 'package:giroz_erp/features/crm/data/models/deleted_lead.dart';
-import 'package:giroz_erp/features/crm/data/models/lead.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_advanced_filters.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_filtter/lead_advanced_filters.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
+import 'package:giroz_erp/features/crm/logic/crm_lead_helpers.dart';
 
 enum CrmStatus { initial, loading, success, failure }
 
@@ -23,7 +24,7 @@ class CrmState extends Equatable {
     this.deletedLeadsLoading = false,
     this.stageFilter,
     this.advancedFilters = LeadAdvancedFilters.empty,
-    this.lookups = CrmLeadLookups.empty,
+    this.lookups = CrmLeadFilterLookups.empty,
     this.campaigns = const [],
     this.outsideChannels = const [],
     this.draggingLeadId,
@@ -35,15 +36,15 @@ class CrmState extends Equatable {
   final CrmAnalytics? analytics;
   final String? errorMessage;
   final int bottomNavIndex;
-  final List<Lead> leads;
+  final List<LeadCard> leads;
   final bool leadsLoading;
   final List<DeletedLead> deletedLeads;
   final bool deletedLeadsLoading;
   final String? stageFilter;
   final LeadAdvancedFilters advancedFilters;
-  final CrmLeadLookups lookups;
+  final CrmLeadFilterLookups lookups;
   final List<CrmCampaignLookup> campaigns;
-  final List<CrmNamedOption> outsideChannels;
+  final List<CrmLookupModel> outsideChannels;
   final String? draggingLeadId;
   final LeadStage? dragFromStage;
   final String? lastMoveMessage;
@@ -51,7 +52,11 @@ class CrmState extends Equatable {
   bool get isLoading => status == CrmStatus.loading;
   bool get isDragging => draggingLeadId != null;
 
-  Lead? get draggingLead {
+  /// Stage id → column. Built once from current lookups.
+  Map<String, CrmPipelineStageLookUp> get stageById =>
+      stageByIdMap(lookups.stages);
+
+  LeadCard? get draggingLead {
     if (draggingLeadId == null) return null;
     for (final lead in leads) {
       if (lead.id == draggingLeadId) return lead;
@@ -60,17 +65,17 @@ class CrmState extends Equatable {
   }
 
   /// Leads after advanced search only (no stage filter).
-  List<Lead> get advancedFilteredLeads {
+  List<LeadCard> get advancedFilteredLeads {
     if (!advancedFilters.isActive) return leads;
     final filters = _advancedFiltersWithNames();
     return leads.where(filters.matches).toList(growable: false);
   }
 
-  List<Lead> get visibleLeads {
-    Iterable<Lead> result = advancedFilteredLeads;
+  List<LeadCard> get visibleLeads {
+    Iterable<LeadCard> result = advancedFilteredLeads;
     final statusId = stageFilter;
     if (statusId != null && statusId.isNotEmpty) {
-      result = result.where((e) => e.pipelineStatusId == statusId);
+      result = result.where((e) => e.statusId == statusId);
     }
     return result.toList(growable: false);
   }
@@ -86,7 +91,7 @@ class CrmState extends Equatable {
     );
   }
 
-  String? _optionName(List<CrmNamedOption> options, String? id) {
+  String? _optionName(List<CrmLookupModel> options, String? id) {
     if (id == null || id.isEmpty) return null;
     for (final item in options) {
       if (item.id == id) return item.name;
@@ -103,18 +108,18 @@ class CrmState extends Equatable {
   }
 
   int countForStatus(String statusId) =>
-      advancedFilteredLeads.where((e) => e.pipelineStatusId == statusId).length;
+      advancedFilteredLeads.where((e) => e.statusId == statusId).length;
 
-  /// Every `StageLookUp` row, in `IntField` order. Disabled rows stay off.
-  List<CrmPipelineStage> get boardStages {
+  /// Enabled `StageLookUp` rows, in `IntField` order.
+  List<CrmPipelineStageLookUp> get boardStages {
     final ordered = [
       for (final item in lookups.stages)
-        if (item.sortOrder >= 0 && item.id.isNotEmpty) item,
+        if (item.id.isNotEmpty) item,
     ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     return ordered;
   }
 
-  CrmPipelineStage? get selectedBoardStage {
+  CrmPipelineStageLookUp? get selectedBoardStage {
     final statusId = stageFilter;
     if (statusId == null || statusId.isEmpty) return null;
     for (final item in lookups.stages) {
@@ -123,7 +128,7 @@ class CrmState extends Equatable {
     return null;
   }
 
-  CrmPipelineStage? columnForStatus(String statusId) {
+  CrmPipelineStageLookUp? columnForStatus(String statusId) {
     if (statusId.isEmpty) return null;
     for (final item in lookups.stages) {
       if (item.id == statusId) return item;
@@ -132,10 +137,10 @@ class CrmState extends Equatable {
   }
 
   /// Forward-only by StageLookUp `IntField`, not enum name mapping.
-  bool canDropOn(CrmPipelineStage target) {
+  bool canDropOn(CrmPipelineStageLookUp target) {
     final lead = draggingLead;
     if (lead == null) return false;
-    final from = columnForStatus(lead.pipelineStatusId);
+    final from = columnForStatus(lead.statusId);
     if (from == null) return false;
     return StageTransitionPolicy.canDropForward(
       fromStage: from.stage,
@@ -150,15 +155,15 @@ class CrmState extends Equatable {
     CrmAnalytics? analytics,
     String? errorMessage,
     int? bottomNavIndex,
-    List<Lead>? leads,
+    List<LeadCard>? leads,
     bool? leadsLoading,
     List<DeletedLead>? deletedLeads,
     bool? deletedLeadsLoading,
     String? stageFilter,
     LeadAdvancedFilters? advancedFilters,
-    CrmLeadLookups? lookups,
+    CrmLeadFilterLookups? lookups,
     List<CrmCampaignLookup>? campaigns,
-    List<CrmNamedOption>? outsideChannels,
+    List<CrmLookupModel>? outsideChannels,
     String? draggingLeadId,
     LeadStage? dragFromStage,
     String? lastMoveMessage,

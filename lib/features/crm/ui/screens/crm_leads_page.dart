@@ -46,8 +46,8 @@ class _CrmLeadsPageState extends State<CrmLeadsPage> with CrmLeadsPageActions {
           onOpenLead: openLeadDetails,
           onEditLead: openEditLead,
           onDeleteLead: CrmClaimAccess.canDeleteLead(claims)
-              ? (lead) {
-                  deleteLead(lead);
+              ? (card) {
+                  deleteLeadCard(card);
                 }
               : null,
           onAcceptDrop: handleStageDrop,

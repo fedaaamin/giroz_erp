@@ -45,7 +45,6 @@ class _CrmDeletedLeadsPageState extends State<CrmDeletedLeadsPage>
           (r) =>
               r.name.toLowerCase().contains(q) ||
               r.company.toLowerCase().contains(q) ||
-              r.code.toLowerCase().contains(q) ||
               r.deletionReason.toLowerCase().contains(q) ||
               r.assignedTo.toLowerCase().contains(q),
         )

@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_pipeline_stage.dart';
-import 'package:giroz_erp/features/crm/data/models/lead.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/crm_pipeline_stageLookup.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_state.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/stage/crm_stage_drop_target.dart';
@@ -16,8 +16,9 @@ class CrmStageRail extends StatefulWidget {
   });
 
   final CrmState state;
-  final ValueChanged<CrmPipelineStage> onSelect;
-  final Future<void> Function(Lead lead, CrmPipelineStage target) onAccept;
+  final ValueChanged<CrmPipelineStageLookUp> onSelect;
+  final Future<void> Function(LeadCard lead, CrmPipelineStageLookUp target)
+  onAccept;
 
   @override
   State<CrmStageRail> createState() => CrmStageRailState();
@@ -99,7 +100,7 @@ class CrmStageRailState extends State<CrmStageRail> {
           color: scheme.outlineVariant.withValues(alpha: 0.5),
         ),
       ),
-      child: DragTarget<Lead>(
+      child: DragTarget<LeadCard>(
         // Keep receiving drag moves over the whole rail for auto-scroll.
         onWillAcceptWithDetails: (_) => false,
         onMove: (details) => handleDragPointer(details.offset),
@@ -119,8 +120,8 @@ class CrmStageRailState extends State<CrmStageRail> {
                   canAccept: state.isDragging
                       ? state.canDropOn(column)
                       : true,
-                  willAccept: (lead) {
-                    final from = state.columnForStatus(lead.pipelineStatusId);
+                  willAccept: (card) {
+                    final from = state.columnForStatus(card.statusId);
                     if (from == null) return false;
                     return StageTransitionPolicy.canDropForward(
                       fromStage: from.stage,
@@ -130,7 +131,7 @@ class CrmStageRailState extends State<CrmStageRail> {
                     );
                   },
                   onSelect: () => widget.onSelect(column),
-                  onAccept: (lead, _) => widget.onAccept(lead, column),
+                  onAccept: (card, _) => widget.onAccept(card, column),
                 ),
             ],
           );

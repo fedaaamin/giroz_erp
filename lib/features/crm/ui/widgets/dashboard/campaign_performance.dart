@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/widgets/widget_favorite_button.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_analytics.dart';
+import 'package:giroz_erp/features/crm/data/models/dashboard_crm/crm_campaign_dashboard.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/dashboard/campaign_bar_chart.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/dashboard/campaign_progress_list.dart';
 import 'package:giroz_erp/features/settings/data/models/dashboard_widget_type.dart';

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_analytics.dart';
+import 'package:giroz_erp/features/crm/data/models/dashboard_crm/crm_analytics.dart';
+import 'package:giroz_erp/features/crm/data/models/dashboard_crm/crm_campaign_dashboard.dart' show CrmCampaign;
+import 'package:giroz_erp/features/crm/data/models/dashboard_crm/crm_kpi_metric.dart';
+import 'package:giroz_erp/features/crm/data/models/dashboard_crm/crm_sales_stage.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/dashboard/campaign_performance.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/dashboard/revenue_win_ratio_card.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/dashboard/sales_stages_chart.dart';
@@ -15,6 +18,8 @@ import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_status_bar_c
 import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_top_customers_section.dart';
 import 'package:giroz_erp/features/settings/data/models/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
+
+import '../../../crm/data/models/dashboard_crm/crm_revenue_win_ratio.dart';
 
 /// Full-detail favorite chart/widget for the Favorite Dashboard.
 class DetailedFavoriteWidget extends StatelessWidget {
@@ -67,8 +72,7 @@ class DetailedFavoriteWidget extends StatelessWidget {
           fallback: const CrmKpiMetric(
             id: 'targeted',
             value: '29.02M',
-            trendLabel: '+4.2%',
-            trend: CrmTrendDirection.up,
+   
           ),
         ),
       DashboardWidgetType.closedKpi => DetailedFavoriteKpiCard(
@@ -77,8 +81,7 @@ class DetailedFavoriteWidget extends StatelessWidget {
           fallback: const CrmKpiMetric(
             id: 'closed',
             value: '14.95M',
-            trendLabel: '+1.8%',
-            trend: CrmTrendDirection.up,
+
           ),
         ),
       DashboardWidgetType.pipelineKpi => DetailedFavoriteKpiCard(
@@ -87,8 +90,7 @@ class DetailedFavoriteWidget extends StatelessWidget {
           fallback: const CrmKpiMetric(
             id: 'pipeline',
             value: '17.57M',
-            trendLabel: '-2.4%',
-            trend: CrmTrendDirection.down,
+
           ),
         ),
       DashboardWidgetType.rateKpi => DetailedFavoriteKpiCard(
@@ -97,8 +99,7 @@ class DetailedFavoriteWidget extends StatelessWidget {
           fallback: const CrmKpiMetric(
             id: 'rate',
             value: '51.5%',
-            trendLabel: 'stable',
-            trend: CrmTrendDirection.stable,
+
           ),
         ),
       DashboardWidgetType.salesStagesRadial => SalesStagesChart(

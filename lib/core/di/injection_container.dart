@@ -12,11 +12,6 @@ import 'package:giroz_erp/features/profile/logic/cubit/profile_cubit.dart';
 import 'package:giroz_erp/features/settings/logic/cubit/preferences_cubit.dart';
 import 'package:giroz_erp/features/claims/data/repos/claims_repository.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
-import 'package:giroz_erp/features/crm/data/repos/crm_repository.dart';
-import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
-import 'package:giroz_erp/features/crm/logic/cubit/customers_cubit.dart';
-import 'package:giroz_erp/features/crm/logic/cubit/leads_cubit.dart';
-import 'package:giroz_erp/features/crm/logic/cubit/opportunities_cubit.dart';
 import 'package:giroz_erp/features/hr/data/repos/hr_repository.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/attendance_cubit.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/employee_dashboard_cubit.dart';
@@ -57,8 +52,6 @@ Future<void> initDependencies() async {
   _registerDashboard();
   _registerSales();
   _registerHr();
-  _registerCrm();
-
   // Wire 401 → logout after AuthCubit exists.
   sl<ApiClient>().setUnauthorizedHandler(() => sl<AuthCubit>().logout());
 }
@@ -128,17 +121,4 @@ void _registerHr() {
   sl.registerFactory(() => PayrollCubit(repository: sl()));
 }
 
-void _registerCrm() {
-  sl.registerLazySingleton(() => CrmRepository(sl()));
 
-  sl.registerFactory<CrmCubit>(() => CrmCubit(repository: sl<CrmRepository>()));
-  sl.registerFactory<LeadsCubit>(
-    () => LeadsCubit(repository: sl<CrmRepository>()),
-  );
-  sl.registerFactory<CustomersCubit>(
-    () => CustomersCubit(repository: sl<CrmRepository>()),
-  );
-  sl.registerFactory<OpportunitiesCubit>(
-    () => OpportunitiesCubit(repository: sl<CrmRepository>()),
-  );
-}

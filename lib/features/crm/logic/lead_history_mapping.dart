@@ -1,159 +1,71 @@
-import 'package:giroz_erp/features/crm/data/models/crm_lead_lookups.dart';
-import 'package:giroz_erp/features/crm/data/models/lead.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_attachment.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_history_details.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_move_comment.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_stage_history.dart';
-import 'package:giroz_erp/features/crm/logic/crm_lead_helpers.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_attachment.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_details.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_details_item.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_move_comment.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_stage_timeLine.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/crm_pipeline_stageLookup.dart';
 
-class LoadedLeadDetails {
-  const LoadedLeadDetails({
-    required this.lead,
-    required this.customerLeads,
-  });
-
-  final Lead lead;
-  final List<Lead> customerLeads;
-}
-
-LeadHistoryItem? historyItemFor(LeadHistoryDetails details, String leadId) {
-  final focused = details.focusedLead;
-  if (focused != null) return focused;
-  for (final item in details.leads) {
-    if (item.id == leadId) return item;
-  }
-  return null;
-}
-
-Lead mergeHistoryItem({
-  required Lead card,
-  required LeadHistoryItem item,
-  required LeadHistoryDetails details,
-  required List<LeadStageHistoryEntry> moves,
-}) {
-  final base = leadFromHistoryItem(item, details, card);
-  return base.copyWith(stageHistory: moves);
-}
-
-List<Lead> historyCustomerLeads({
-  required LeadHistoryDetails details,
-  required List<Lead> board,
-  required Lead opened,
-  required CrmLeadLookups lookups,
-}) {
-  final rows = _historyRows(details, board, opened);
-  return mapLeadsToLookupStages(rows, lookups);
-}
-
-Lead leadFromHistoryItem(
-  LeadHistoryItem item,
-  LeadHistoryDetails details,
-  Lead? card,
-) {
-  final base = card ?? _blankLead(item, details);
-  return base.copyWith(
-    name: _textOr(item.title, base.name),
-    company: _companyName(item, details, base.company),
-    customerName: _customerName(item, details, base.customerName),
-    phone: _customerPhone(item, details, base.phone),
-    source: _sourceOr(item, base.source),
-    owner: _textOr(item.assignedUserName, base.owner),
-    value: item.amountTargeted,
-    amountClosed: item.amountClosed,
-    closedLoseAmount: item.closedLoseAmount,
-    number: _textOr(item.number, base.number),
-    vendorName: item.vendorName,
-    vendorPhone: item.vendorPhone,
-    customerId: _customerId(item, details, base.customerId),
-    pipelineStatusId: _textOr(item.pipelineStatusId, base.pipelineStatusId),
-    campaignId: _textOr(item.campaignId, base.campaignId),
-    campaignChannelId: _textOr(item.campaignChannelId, base.campaignChannelId),
-    channelId: _textOr(item.channelId, base.channelId),
-    assignedUserId: _textOr(item.assignedUserId, base.assignedUserId),
-    fromSource: item.fromSourceId == 0 ? base.fromSource : item.fromSourceId,
-    fromOther: _textOr(item.fromText, base.fromOther),
-    createdAt: item.createdAt,
-    stageHistory: item.moves,
-    salesOrders: item.salesOrders,
-  );
-}
-
-List<Lead> _historyRows(
-  LeadHistoryDetails details,
-  List<Lead> board,
-  Lead opened,
-) {
-  if (details.leads.isEmpty) return [opened];
-  final rows = [
-    for (final item in details.leads)
-      item.id == opened.id
-          ? opened
-          : leadFromHistoryItem(item, details, _boardLead(board, item.id)),
-  ];
-  if (rows.any((lead) => lead.id == opened.id)) return rows;
-  return [opened, ...rows];
-}
-
-Lead? _boardLead(List<Lead> board, String leadId) {
-  for (final lead in board) {
-    if (lead.id == leadId) return lead;
-  }
-  return null;
-}
-
-Lead _blankLead(LeadHistoryItem item, LeadHistoryDetails details) {
-  return Lead(
+/// Sibling / related open — thin card from history row.
+LeadCard leadCardFromDetailsItem(LeadDetailsItem item) {
+  return LeadCard(
     id: item.id,
-    name: _textOr(item.title, details.customerName),
-    company: _companyName(item, details, ''),
-    customerName: _customerName(item, details, ''),
-    source: _sourceOr(item, ''),
-    stage: LeadStage.lead,
-    createdAt: item.createdAt,
+    title: item.title,
+    customerName: item.customerName,
+    customerId: item.customerId,
+    assignedUserName: item.assignedUserName,
+    fromSourceName: item.fromSourceName,
+    campaignName: item.campaignName,
+    campaignChannelName: item.campaignChannelName,
+    fromText: item.fromText,
+    channelName: item.channelName,
+    targetAmount: item.amountTargeted,
+    closedAmount: item.amountClosed,
+    closedLoseAmount: item.closedLoseAmount,
+    rating: 0,
+    quotationId: '',
+    quotationNumber: '',
+    quotationIsConfirmed: false,
+    statusId: item.pipelineStatusId,
+    createdAtUtc: item.createdAt,
+    updatedAtUtc: null,
+    companyCurrencySign: '',
   );
 }
 
-String _companyName(
-  LeadHistoryItem item,
-  LeadHistoryDetails details,
-  String fallback,
+LeadDetailsItem? historyItemFor(LeadDetails details, String leadId) {
+  return details.itemFor(leadId);
+}
+
+/// Attach API comments onto timeline moves (no `Lead` conversion).
+LeadDetails detailsWithCommentedMoves(
+  LeadDetails details,
+  String leadId,
+  List<LeadStageTimeLine> moves,
 ) {
-  return _textOr(item.companyName, _textOr(details.companyName, fallback));
+  final focused = historyItemFor(details, leadId);
+  if (focused == null) return details;
+  final updatedFocused = focused.copyWith(moves: moves);
+  final leads = [
+    for (final item in details.leads)
+      if (item.id == leadId) updatedFocused else item,
+  ];
+  return details.copyWith(focusedLead: updatedFocused, leads: leads);
 }
 
-String _customerName(
-  LeadHistoryItem item,
-  LeadHistoryDetails details,
-  String fallback,
+LeadDetailsItem itemWithoutComment(
+  LeadDetailsItem item,
+  LeadMoveComment comment,
 ) {
-  return _textOr(item.customerName, _textOr(details.customerName, fallback));
+  return item.copyWith(
+    moves: [
+      for (final entry in item.moves) _entryWithoutComment(entry, comment),
+    ],
+  );
 }
 
-String _customerPhone(LeadHistoryItem item, LeadHistoryDetails details, String fallback) {
-  return _textOr(item.customerPhone, _textOr(details.customerPhone, fallback));
-}
-
-String _customerId(LeadHistoryItem item, LeadHistoryDetails details, String fallback) {
-  return _textOr(item.customerId, _textOr(details.customerId, fallback));
-}
-
-String _sourceOr(LeadHistoryItem item, String fallback) {
-  if (item.campaignName.isNotEmpty) return item.campaignName;
-  if (item.campaignChannelName.isNotEmpty) return item.campaignChannelName;
-  if (item.channelName.isNotEmpty) return item.channelName;
-  if (item.fromSourceName.isNotEmpty) return item.fromSourceName;
-  return _textOr(item.fromText, fallback);
-}
-
-String _textOr(String value, String fallback) {
-  final text = value.trim();
-  if (text.isEmpty) return fallback;
-  return text;
-}
-
-List<LeadStageHistoryEntry> movesWithComments(
-  List<LeadStageHistoryEntry> moves,
+List<LeadStageTimeLine> movesWithComments(
+  List<LeadStageTimeLine> moves,
   List<LeadMoveComment> comments,
 ) {
   if (comments.isEmpty) return moves;
@@ -162,8 +74,8 @@ List<LeadStageHistoryEntry> movesWithComments(
   ];
 }
 
-LeadStageHistoryEntry _moveWithComments(
-  LeadStageHistoryEntry move,
+LeadStageTimeLine _moveWithComments(
+  LeadStageTimeLine move,
   List<LeadMoveComment> comments,
 ) {
   final matched = [
@@ -172,32 +84,16 @@ LeadStageHistoryEntry _moveWithComments(
   ];
   if (matched.isEmpty) return move;
   return move.copyWith(
-    files: _filesWithComments(move.files, matched),
+    files: [
+      ...move.files,
+      for (final comment in matched) ...comment.attachments,
+    ],
     comments: matched,
   );
 }
 
-List<LeadAttachment> _filesWithComments(
-  List<LeadAttachment> files,
-  List<LeadMoveComment> comments,
-) {
-  return [
-    ...files,
-    for (final comment in comments) ...comment.attachments,
-  ];
-}
-
-Lead leadWithoutComment(Lead lead, LeadMoveComment comment) {
-  return lead.copyWith(
-    stageHistory: [
-      for (final entry in lead.stageHistory)
-        _entryWithoutComment(entry, comment),
-    ],
-  );
-}
-
-LeadStageHistoryEntry _entryWithoutComment(
-  LeadStageHistoryEntry entry,
+LeadStageTimeLine _entryWithoutComment(
+  LeadStageTimeLine entry,
   LeadMoveComment comment,
 ) {
   return entry.copyWith(
@@ -205,8 +101,14 @@ LeadStageHistoryEntry _entryWithoutComment(
       for (final item in entry.comments)
         if (!_sameId(item.id, comment.id)) item,
     ],
-    notes: _notesWithoutText(entry.notes, comment.text),
-    files: _filesWithoutComment(entry.files, comment),
+    notes: [
+      for (final note in entry.notes)
+        if (note.trim() != comment.text.trim()) note,
+    ],
+    files: [
+      for (final file in entry.files)
+        if (!comment.attachments.any((a) => a.id == file.id)) file,
+    ],
   );
 }
 
@@ -214,26 +116,29 @@ bool _sameId(String left, String right) {
   return left.trim().toLowerCase() == right.trim().toLowerCase();
 }
 
-List<String> _notesWithoutText(List<String> notes, String text) {
-  final removed = text.trim();
-  if (removed.isEmpty) return notes;
-  return [
-    for (final note in notes)
-      if (note.trim() != removed) note,
-  ];
+double closedAmountFromDetails({
+  required LeadDetails details,
+  required Map<String, CrmPipelineStageLookUp> stageById,
+}) {
+  final id = details.customerId.trim();
+  if (id.isEmpty) return 0;
+  var total = 0.0;
+  for (final item in details.leads) {
+    final stage = stageById[item.pipelineStatusId]?.stage;
+    if (stage == null || !stage.isClosed) continue;
+    if (item.customerId.trim() != id && details.customerId.trim() != id) {
+      continue;
+    }
+    total += item.amountClosed != 0 ? item.amountClosed : item.closedLoseAmount;
+  }
+  return total;
 }
 
-List<LeadAttachment> _filesWithoutComment(
-  List<LeadAttachment> files,
-  LeadMoveComment comment,
-) {
-  final removedIds = {
-    for (final file in comment.attachments)
-      if (file.id.trim().isNotEmpty) file.id,
-  };
-  if (removedIds.isEmpty) return files;
+List<LeadAttachment> attachmentsFromMoves(List<LeadStageTimeLine> moves) {
   return [
-    for (final file in files)
-      if (!removedIds.contains(file.id)) file,
+    for (final move in moves) ...[
+      ...move.files,
+      for (final comment in move.comments) ...comment.attachments,
+    ],
   ];
 }

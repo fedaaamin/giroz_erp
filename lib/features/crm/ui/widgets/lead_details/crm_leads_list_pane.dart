@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/crm/data/models/lead.dart';
-import 'package:giroz_erp/features/crm/ui/widgets/lead_details/lead_kanban_card.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/crm_pipeline_stageLookup.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/lead_details/kanban_card/lead_kanban_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class CrmLeadsListPane extends StatelessWidget {
@@ -10,9 +12,10 @@ class CrmLeadsListPane extends StatelessWidget {
     required this.errorMessage,
     required this.leadsEmpty,
     required this.leadGroups,
+    required this.stageById,
     required this.scrollController,
     required this.onRetry,
-    required this.customerKeyForLead,
+    required this.customerKeyForCard,
     required this.lifetimeTotalFor,
     required this.closedLeadCountFor,
     required this.countClosedCustomerLeads,
@@ -20,6 +23,7 @@ class CrmLeadsListPane extends StatelessWidget {
     required this.onEditLead,
     required this.onDeleteLead,
     required this.canEditOrDelete,
+    required this.isStageOverdue,
     required this.onDragStarted,
     required this.onDragUpdate,
     required this.onDragEnded,
@@ -28,18 +32,20 @@ class CrmLeadsListPane extends StatelessWidget {
   final bool loading;
   final String? errorMessage;
   final bool leadsEmpty;
-  final List<List<Lead>> leadGroups;
+  final List<List<LeadCard>> leadGroups;
+  final Map<String, CrmPipelineStageLookUp> stageById;
   final ScrollController scrollController;
   final VoidCallback onRetry;
-  final String Function(Lead lead) customerKeyForLead;
-  final double? Function(Lead lead) lifetimeTotalFor;
-  final int Function(Lead lead) closedLeadCountFor;
+  final String Function(LeadCard card) customerKeyForCard;
+  final double? Function(LeadCard card) lifetimeTotalFor;
+  final int Function(LeadCard card) closedLeadCountFor;
   final bool countClosedCustomerLeads;
-  final void Function(Lead lead) onOpenLead;
-  final void Function(Lead lead)? onEditLead;
-  final void Function(Lead lead)? onDeleteLead;
-  final bool Function(Lead lead) canEditOrDelete;
-  final void Function(Lead lead) onDragStarted;
+  final void Function(LeadCard card) onOpenLead;
+  final void Function(LeadCard card)? onEditLead;
+  final void Function(LeadCard card)? onDeleteLead;
+  final bool Function(LeadCard card) canEditOrDelete;
+  final bool Function(LeadCard card) isStageOverdue;
+  final void Function(LeadCard card) onDragStarted;
   final void Function(Offset global) onDragUpdate;
   final VoidCallback onDragEnded;
 
@@ -87,36 +93,42 @@ class CrmLeadsListPane extends StatelessWidget {
       itemBuilder: (context, index) {
         final group = leadGroups[index];
         final representative = group.first;
+        final column = stageById[representative.statusId];
+        final stage = column?.stage ?? LeadStage.lead;
+        final stageLabel = column?.title.isNotEmpty == true
+            ? column!.title
+            : stage.badgeLabel;
         final mergedCount = group.length;
         final summedValue = group.fold<double>(
           0,
-          (sum, item) => sum + item.value,
+          (sum, item) => sum + item.targetAmount,
         );
-        final displayLead = mergedCount > 1
-            ? representative.copyWith(value: summedValue, quotationNumber: null)
-            : representative;
-        final customerKey = customerKeyForLead(representative);
-        final loadedTotal = representative.stage.isTerminal
-            ? lifetimeTotalFor(representative)
-            : 0.0;
-        final lifetimeLoading =
-            representative.stage.isTerminal && loadedTotal == null;
+        final amountOverride = mergedCount > 1 ? summedValue : null;
+        final customerKey = customerKeyForCard(representative);
+        final loadedTotal =
+            stage.isTerminal ? lifetimeTotalFor(representative) : 0.0;
+        final lifetimeLoading = stage.isTerminal && loadedTotal == null;
         final customerLeadCount = _leadCountForCard(
-          representative,
+          stage,
           mergedCount,
           countClosedCustomerLeads,
-          closedLeadCountFor,
+          () => closedLeadCountFor(representative),
         );
         return KeyedSubtree(
           key: ValueKey(
             mergedCount > 1 ? 'customer-$customerKey' : representative.id,
           ),
           child: LeadKanbanCard(
-            lead: displayLead,
+            card: representative,
+            stage: stage,
+            stageLabel: stageLabel,
+            amountOverride: amountOverride,
+            hideQuotation: mergedCount > 1,
             mergedLeadCount: mergedCount,
             customerLifetimeTotal: loadedTotal ?? 0,
             lifetimeLoading: lifetimeLoading,
             customerLeadCount: customerLeadCount,
+            isOverdue: isStageOverdue(representative),
             onTap: () => onOpenLead(representative),
             onEdit: canEditOrDelete(representative) && onEditLead != null
                 ? () => onEditLead!(representative)
@@ -135,12 +147,12 @@ class CrmLeadsListPane extends StatelessWidget {
 }
 
 int _leadCountForCard(
-  Lead lead,
+  LeadStage stage,
   int mergedCount,
   bool countClosedCustomerLeads,
-  int Function(Lead lead) closedLeadCountFor,
+  int Function() closedLeadCountFor,
 ) {
-  if (!lead.stage.isTerminal) return 0;
+  if (!stage.isTerminal) return 0;
   if (!countClosedCustomerLeads) return mergedCount;
-  return closedLeadCountFor(lead);
+  return closedLeadCountFor();
 }

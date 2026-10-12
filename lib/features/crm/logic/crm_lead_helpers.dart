@@ -1,34 +1,25 @@
-import 'package:giroz_erp/features/crm/data/models/crm_lead_lookups.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_pipeline_stage.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_named_option.dart';
-import 'package:giroz_erp/features/crm/data/models/lead.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_customer_key.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/crm_pipeline_stageLookup.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/CrmLookupModel.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_customer_key.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_state.dart';
 
-/// LookupForForm stage id wins after cards load.
-List<Lead> mapLeadsToLookupStages(List<Lead> leads, CrmLeadLookups lookups) {
-  if (lookups.stages.isEmpty) return List<Lead>.from(leads);
-  final stageById = {
-    for (final stage in lookups.stages)
-      if (stage.sortOrder >= 0 && stage.id.isNotEmpty) stage.id: stage,
+/// LookupForForm stage id → column. Build once after lookups load.
+Map<String, CrmPipelineStageLookUp> stageByIdMap(
+  List<CrmPipelineStageLookUp> stages,
+) {
+  return {
+    for (final stage in stages)
+      if (stage.id.isNotEmpty) stage.id: stage,
   };
-  return [
-    for (final lead in leads)
-      stageById[lead.pipelineStatusId] == null
-          ? lead
-          : lead.copyWith(
-              stage: stageById[lead.pipelineStatusId]!.stage,
-              stageLabel: stageById[lead.pipelineStatusId]!.title,
-            ),
-  ];
 }
 
 /// Earliest board `IsQuotation` sort order, or null when none.
-int? quotationStageSortOrder(List<CrmPipelineStage> stages) {
+int? quotationStageSortOrder(List<CrmPipelineStageLookUp> stages) {
   var quotationOrder = -1;
   for (final stage in stages) {
-    if (!stage.isQuotation || stage.sortOrder < 0) continue;
+    if (!stage.isQuotation) continue;
     if (quotationOrder < 0 || stage.sortOrder < quotationOrder) {
       quotationOrder = stage.sortOrder;
     }
@@ -36,26 +27,46 @@ int? quotationStageSortOrder(List<CrmPipelineStage> stages) {
   return quotationOrder < 0 ? null : quotationOrder;
 }
 
-/// Edit and delete stay open only before the `IsQuotation` stage.
-/// The quotation stage and every later `IntField` are locked.
-bool canEditOrDeleteLead(Lead lead, List<CrmPipelineStage> stages) {
+bool canEditOrDeleteCard(LeadCard card, List<CrmPipelineStageLookUp> stages) {
+  return canEditOrDeleteByStatusId(card.statusId, stages);
+}
+
+bool canEditOrDeleteByStatusId(
+  String statusId,
+  List<CrmPipelineStageLookUp> stages,
+) {
   final quotationOrder = quotationStageSortOrder(stages);
   if (quotationOrder == null) return true;
 
   for (final stage in stages) {
-    if (stage.id != lead.pipelineStatusId) continue;
-    return stage.sortOrder >= 0 && stage.sortOrder < quotationOrder;
+    if (stage.id != statusId) continue;
+    return stage.sortOrder < quotationOrder;
   }
   return false;
 }
 
-bool leadHasQuotationNumber(Lead lead) =>
-    lead.quotationNumber?.trim().isNotEmpty == true;
+bool cardHasQuotationNumber(LeadCard card) =>
+    card.quotationNumber.trim().isNotEmpty;
+
+/// Cards clock for DueDay: `UpdatedAtUtc`, else `CreatedAtUtc`.
+DateTime cardStageAnchorAt(LeadCard card) =>
+    card.updatedAtUtc ?? card.createdAtUtc ?? DateTime.now();
+
+bool isCardStageOverdue({
+  required LeadCard card,
+  required CrmPipelineStageLookUp stage,
+  DateTime? now,
+}) {
+  if (stage.dueDay <= 0) return false;
+  final anchor = cardStageAnchorAt(card);
+  final current = now ?? DateTime.now();
+  return current.difference(anchor).inHours >= stage.dueDay;
+}
 
 /// Target is after the quotation column (skipping or leaving quotation).
 bool isPastQuotationStage(
-  CrmPipelineStage target,
-  List<CrmPipelineStage> stages,
+  CrmPipelineStageLookUp target,
+  List<CrmPipelineStageLookUp> stages,
 ) {
   final quotationOrder = quotationStageSortOrder(stages);
   if (quotationOrder != null) {
@@ -64,28 +75,26 @@ bool isPastQuotationStage(
   return target.stage.order > LeadStage.quotation.order;
 }
 
-/// Dropping on quotation without an existing QTN opens create-quotation flow.
-bool requiresQuotationCreateForMove({
-  required Lead lead,
-  required CrmPipelineStage target,
-  required List<CrmPipelineStage> stages,
+bool requiresQuotationCreateForCardMove({
+  required LeadCard card,
+  required CrmPipelineStageLookUp target,
 }) {
-  if (leadHasQuotationNumber(lead)) return false;
+  if (cardHasQuotationNumber(card)) return false;
   return target.isQuotation;
 }
 
 /// Skipping past quotation with no QTN is blocked — create quotation first.
-bool blocksMovePastQuotationWithoutQuote({
-  required Lead lead,
-  required CrmPipelineStage target,
-  required List<CrmPipelineStage> stages,
+bool blocksCardMovePastQuotationWithoutQuote({
+  required LeadCard card,
+  required CrmPipelineStageLookUp target,
+  required List<CrmPipelineStageLookUp> stages,
 }) {
-  if (leadHasQuotationNumber(lead)) return false;
+  if (cardHasQuotationNumber(card)) return false;
   if (target.isQuotation) return false;
   return isPastQuotationStage(target, stages);
 }
 
-int? findDeleteReasonId(List<CrmNamedOption> reasons, String reason) {
+int? findDeleteReasonId(List<CrmLookupModel> reasons, String reason) {
   final key = reason.trim().toLowerCase();
   for (final item in reasons) {
     if (item.name.trim().toLowerCase() == key) {
@@ -129,35 +138,35 @@ bool payloadAllowsMove(List<StageMoveGate> gates, StageMovePayload payload) {
 }
 
 class LeadLifetimeCache {
-  List<Lead>? _leadsRef;
+  List<LeadCard>? _cardsRef;
   Map<String, double> _totals = const {};
   Map<String, int> _counts = const {};
 
-  void refresh(List<Lead> leads) {
-    if (identical(_leadsRef, leads)) return;
+  void refresh(List<LeadCard> cards) {
+    if (identical(_cardsRef, cards)) return;
     final totals = <String, double>{};
     final counts = <String, int>{};
-    for (final lead in leads) {
-      final key = LeadCustomerKey.key(lead);
-      totals[key] = (totals[key] ?? 0) + lead.value;
+    for (final card in cards) {
+      final key = LeadCustomerKey.cardKey(card);
+      totals[key] = (totals[key] ?? 0) + card.targetAmount;
       counts[key] = (counts[key] ?? 0) + 1;
     }
-    _leadsRef = leads;
+    _cardsRef = cards;
     _totals = totals;
     _counts = counts;
   }
 
-  double totalFor(String customerId, List<Lead> leads) {
+  double totalFor(String customerId, List<LeadCard> cards) {
     final key = customerId.trim().toLowerCase();
     if (key.isEmpty) return 0;
-    refresh(leads);
+    refresh(cards);
     return _totals[key] ?? 0;
   }
 
-  int countFor(String customerId, List<Lead> leads) {
+  int countFor(String customerId, List<LeadCard> cards) {
     final key = customerId.trim().toLowerCase();
     if (key.isEmpty) return 0;
-    refresh(leads);
+    refresh(cards);
     return _counts[key] ?? 0;
   }
 }

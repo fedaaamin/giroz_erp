@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:dio/dio.dart';
 import 'package:giroz_erp/core/constants/api_config.dart';
 import 'package:giroz_erp/core/networking/api_client.dart';
@@ -7,18 +6,17 @@ import 'package:giroz_erp/core/networking/api_envelope.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/core/networking/api_response.dart';
 import 'package:giroz_erp/core/networking/json_fields.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_analytics.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_campaign_lookup.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_lead_lookups.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_named_option.dart';
-
-import 'package:giroz_erp/features/crm/data/models/customer.dart';
+import 'package:giroz_erp/features/crm/data/models/dashboard_crm/crm_analytics.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/crm_campaign_lookup.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/crm_leadFilter_lookups.dart';
+import 'package:giroz_erp/features/crm/data/models/lookups/CrmLookupModel.dart';
 import 'package:giroz_erp/features/crm/data/models/deleted_lead.dart';
-import 'package:giroz_erp/features/crm/data/models/lead.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_advanced_filters.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_history_details.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_move_comment.dart';
-import 'package:giroz_erp/features/crm/data/models/opportunity.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_filtter/lead_advanced_filters.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_details.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_move_comment.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_write_request.dart';
+
 
 class CrmRepository {
   CrmRepository(this._client);
@@ -36,19 +34,9 @@ class CrmRepository {
     return CrmAnalytics.fromJson(Map<String, dynamic>.from(raw));
   }
 
-  // /// Stage columns. Each `StageId` is the card `StatusId`.
-  // Future<List<CrmPipelineStage>> getDashboardStages() async {
-  //   final raw = await _read(
-  //     ApiConfig.leadsLookupForForm,
-  //     emptyMessage: 'Empty CRM stages response',
-  //   );
-  //   return [
-  //     for (final item in jsonMaps(raw)) CrmPipelineStage.fromDashboard(item),
-  //   ];
-  // }
 
   /// Cards arrive as JSON arrays separated by newlines. Join them into one list.
-  Future<List<Lead>> getLeads([
+  Future<List<LeadCard>> getLeads([
     LeadAdvancedFilters filters = LeadAdvancedFilters.empty,
   ]) async {
     final res = await _client.get<String>(
@@ -60,7 +48,7 @@ class CrmRepository {
     if (body.isEmpty) {
       throw const ApiException(message: 'Empty CRM cards response');
     }
-    final leads = <Lead>[];
+    final leads = <LeadCard>[];
     for (final line in body.split('\n')) {
       final text = line.trim();
       if (text.isEmpty) continue;
@@ -70,26 +58,26 @@ class CrmRepository {
       }
       for (final item in decoded) {
         if (item is! Map) continue;
-        leads.add(Lead.fromJson(Map<String, dynamic>.from(item)));
+        leads.add(LeadCard.fromJson(Map<String, dynamic>.from(item)));
       }
     }
     return leads;
   }
 
-  Future<Lead> addLead(Lead lead) async {
+  Future<void> addLead(LeadWriteRequest request) async {
     final res = await _client.post<Map<String, dynamic>>(
       ApiConfig.leads,
-      data: lead.toCreateJson(),
+      data: request.toCreateJson(),
     );
-    return _savedLead(res.data) ?? lead;
+    _throwIfFailed(res.data);
   }
 
-  Future<Lead> updateLead(Lead lead) async {
+  Future<void> updateLead(LeadWriteRequest request) async {
     final res = await _client.put<Map<String, dynamic>>(
-      ApiConfig.leadById(lead.id),
-      data: lead.toUpdateJson(),
+      ApiConfig.leadById(request.id),
+      data: request.toUpdateJson(),
     );
-    return _savedLead(res.data) ?? lead;
+    _throwIfFailed(res.data);
   }
 
   Future<void> deleteLead({
@@ -125,7 +113,7 @@ class CrmRepository {
     _throwIfFailed(res.data);
   }
 
-  Future<CrmLeadLookups> getLeadLookups() async {
+  Future<CrmLeadFilterLookups> getLeadLookups() async {
     final raw = await _read(
       ApiConfig.leadsLookupForForm,
       emptyMessage: 'Empty CRM lookup response',
@@ -133,11 +121,11 @@ class CrmRepository {
     if (raw is! Map) {
       throw const ApiException(message: 'Empty CRM lookup response');
     }
-    return CrmLeadLookups.fromJson(Map<String, dynamic>.from(raw));
+    return CrmLeadFilterLookups.fromJson(Map<String, dynamic>.from(raw));
   }
 
   Future<
-    ({List<CrmCampaignLookup> campaigns, List<CrmNamedOption> outsideChannels})
+    ({List<CrmCampaignLookup> campaigns, List<CrmLookupModel> outsideChannels})
   >
   getCampaignLookups() async {
     final raw = await _read(
@@ -152,18 +140,18 @@ class CrmRepository {
       campaigns: CrmCampaignLookup.listFromData(json),
       outsideChannels: [
         for (final row in jsonMaps(jsonAt(json, 'ChannelsLookup')))
-          CrmNamedOption.fromJson(row),
+          CrmLookupModel.fromJson(row),
       ],
     );
   }
 
-  Future<List<CrmNamedOption>> getDeleteReasons() async {
+  Future<List<CrmLookupModel>> getDeleteReasons() async {
     final raw = await _read(
       ApiConfig.leadsDeletedReasons,
       emptyMessage: 'Empty CRM delete-reasons response',
     );
     return [
-      for (final item in jsonMaps(raw)) CrmNamedOption.fromDeleteReason(item),
+      for (final item in jsonMaps(raw)) CrmLookupModel.fromDeleteReason(item),
     ];
   }
 
@@ -180,15 +168,19 @@ class CrmRepository {
     return [for (final item in jsonMaps(raw)) DeletedLead.fromJson(item)];
   }
 
-  Future<LeadHistoryDetails> getLeadHistory(Lead lead) async {
-    final id = lead.stage.isClosed && lead.customerId.isNotEmpty
-        ? lead.customerId
-        : lead.id;
+  Future<LeadDetails> getLeadHistory({
+    required String leadId,
+    required String customerId,
+    required String statusId,
+    required bool isClosed,
+  }) async {
+    final queryCustomerId =
+        isClosed && customerId.trim().isNotEmpty ? customerId : leadId;
     final raw = await _read(
       ApiConfig.leadsHistory,
       query: {
-        'customerId': id,
-        if (lead.pipelineStatusId.isNotEmpty) 'statusId': lead.pipelineStatusId,
+        'customerId': queryCustomerId,
+        if (statusId.trim().isNotEmpty) 'statusId': statusId,
       },
       emptyMessage: 'Empty CRM history response',
     );
@@ -196,7 +188,7 @@ class CrmRepository {
     if (data == null) {
       throw const ApiException(message: 'Empty CRM history response');
     }
-    return LeadHistoryDetails.fromJson(data);
+    return LeadDetails.fromJson(data);
   }
 
   Future<List<LeadMoveComment>> getLeadComments(String targetId) async {
@@ -237,19 +229,7 @@ class CrmRepository {
     _throwIfFailed(res.data);
   }
 
-  Future<List<Customer>> getCustomers() async => const [];
 
-  Future<Customer> addCustomer(Customer customer) async => customer;
-
-  Future<Customer> updateCustomer(Customer customer) async => customer;
-
-  Future<List<Opportunity>> getOpportunities() async => const [];
-
-  Future<Opportunity> addOpportunity(Opportunity opportunity) async =>
-      opportunity;
-
-  Future<Opportunity> updateOpportunity(Opportunity opportunity) async =>
-      opportunity;
 
   Future<Object?> _read(
     String path, {
@@ -270,18 +250,6 @@ class CrmRepository {
       );
     }
     return ApiEnvelope.payload(envelope);
-  }
-
-  Lead? _savedLead(Object? body) {
-    if (body is! Map) return null;
-    final parsed = ApiResponse.fromJson(Map<String, dynamic>.from(body), (raw) {
-      if (raw is! Map) return null;
-      return Lead.fromJson(Map<String, dynamic>.from(raw));
-    });
-    if (!parsed.success) {
-      throw ApiException(message: parsed.message, errors: parsed.errors);
-    }
-    return parsed.data;
   }
 
   void _throwIfFailed(Object? body) {

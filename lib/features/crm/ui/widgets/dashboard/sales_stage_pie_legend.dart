@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_analytics.dart';
+
 import 'package:giroz_erp/features/crm/ui/widgets/dashboard/sales_stage_pie_legend_column.dart';
+
+import '../../../data/models/dashboard_crm/crm_sales_stage.dart';
 
 class SalesStagePieLegend extends StatelessWidget {
   const SalesStagePieLegend({

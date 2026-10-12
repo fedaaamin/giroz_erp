@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/crm/data/models/crm_analytics.dart';
+import 'package:giroz_erp/features/crm/data/models/dashboard_crm/crm_analytics.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/dashboard/kpi_card_grid.dart';
+
+import '../../../crm/data/models/dashboard_crm/crm_kpi_metric.dart';
 
 class DetailedFavoriteKpiCard extends StatelessWidget {
   const DetailedFavoriteKpiCard({

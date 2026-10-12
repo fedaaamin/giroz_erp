@@ -85,16 +85,16 @@ class DeletedLeadCard extends StatelessWidget {
                                 ),
                               ),
                             ],
-                            const SizedBox(height: 6),
-                            Text(
-                              lead.code,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.4,
-                                color: AppColors.secondary,
-                              ),
-                            ),
+                            // const SizedBox(height: 6),
+                            // Text(
+                            //   lead.code,
+                            //   style: const TextStyle(
+                            //     fontSize: 12,
+                            //     fontWeight: FontWeight.w700,
+                            //     letterSpacing: 0.4,
+                            //     color: AppColors.secondary,
+                            //   ),
+                            // ),
                           ],
                         ),
                       ),
@@ -113,7 +113,7 @@ class DeletedLeadCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${money.format(lead.value)} ${lead.currency}',
+                            '${money.format(lead.amount)} ',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
@@ -204,7 +204,6 @@ class _MetaChip extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 11,
