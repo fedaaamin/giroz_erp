@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
-import 'package:giroz_erp/features/crm/ui/widgets/lead_details/kanban_card/lead_kanban_card_actions.dart';
-import 'package:giroz_erp/features/crm/ui/widgets/lead_details/kanban_card/lead_kanban_card_header.dart';
-import 'package:giroz_erp/features/crm/ui/widgets/lead_details/kanban_card/lead_kanban_card_lifetime.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/board/kanban_card/lead_kanban_card_actions.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/board/kanban_card/lead_kanban_card_header.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/board/kanban_card/lead_kanban_card_lifetime.dart';
 import 'package:intl/intl.dart';
 
 class LeadKanbanCardBody extends StatelessWidget {

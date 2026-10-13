@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:giroz_erp/core/networking/json_fields.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_display.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_info/lead_history_sales_order.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_info/lead_stage_timeLine.dart';
 
@@ -76,34 +77,24 @@ class LeadDetailsItem extends Equatable {
   final List<LeadStageTimeLine> moves;
   final List<LeadHistorySalesOrder> salesOrders;
 
-  String get displayCustomerName {
-    if (customerName.trim().isNotEmpty) return customerName.trim();
-    if (title.trim().isNotEmpty) return title.trim();
-    return companyName.trim();
-  }
+  String get displayCustomerName => leadDisplayCustomerName(
+        customerName: customerName,
+        title: title,
+        companyName: companyName,
+      );
 
-  String get source {
-    if (campaignName.trim().isNotEmpty) return campaignName.trim();
-    if (campaignChannelName.trim().isNotEmpty) {
-      return campaignChannelName.trim();
-    }
-    if (channelName.trim().isNotEmpty) return channelName.trim();
-    if (fromSourceName.trim().isNotEmpty) return fromSourceName.trim();
-    return fromText.trim();
-  }
+  String get source => leadSourceLabel(
+        campaignName: campaignName,
+        fromSourceName: fromSourceName,
+        fromText: fromText,
+        campaignChannelName: campaignChannelName,
+        channelName: channelName,
+        includeChannelFallbacks: true,
+      );
 
-  String get ownerInitial {
-    final parts = assignedUserName.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty || parts.first.isEmpty) return '?';
-    if (parts.length == 1) return parts.first[0].toUpperCase();
-    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-  }
+  String get ownerInitial => leadOwnerInitials(assignedUserName);
 
-  String get initial {
-    final name = displayCustomerName;
-    if (name.isEmpty) return '?';
-    return name[0].toUpperCase();
-  }
+  String get initial => leadFirstInitial(displayCustomerName);
 
   LeadDetailsItem copyWith({
     String? id,

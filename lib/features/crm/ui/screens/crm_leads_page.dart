@@ -5,7 +5,7 @@ import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
 import 'package:giroz_erp/features/crm/ui/mixins/crm_leads_page_actions.dart';
 import 'package:giroz_erp/features/crm/ui/mixins/crm_leads_stage_actions.dart';
-import 'package:giroz_erp/features/crm/ui/widgets/lead_details/crm_leads_board_body.dart';
+import 'package:giroz_erp/features/crm/ui/widgets/board/crm_leads_board_body.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/stage/crm_stage_rail.dart';
 
 /// CRM Kanban board with drag-and-drop stage transitions + business rules.

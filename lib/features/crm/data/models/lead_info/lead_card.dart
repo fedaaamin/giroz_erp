@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:giroz_erp/core/networking/json_fields.dart';
+import 'package:giroz_erp/features/crm/data/models/lead_info/lead_display.dart';
 
 /// One row from `GET /api/leads/cards`.
 class LeadCard extends Equatable {
@@ -50,31 +51,22 @@ class LeadCard extends Equatable {
   final String companyCurrencySign;
 
   /// Customer label for cards. Falls back to title.
-  String get displayCustomerName {
-    if (customerName.trim().isNotEmpty) return customerName.trim();
-    return title.trim();
-  }
+  String get displayCustomerName => leadDisplayCustomerName(
+        customerName: customerName,
+        title: title,
+      );
 
   /// Campaign → from-source name → free text.
-  String get source {
-    if (campaignName.trim().isNotEmpty) return campaignName.trim();
-    if (fromSourceName.trim().isNotEmpty) return fromSourceName.trim();
-    return fromText.trim();
-  }
+  String get source => leadSourceLabel(
+        campaignName: campaignName,
+        fromSourceName: fromSourceName,
+        fromText: fromText,
+      );
 
   /// Initials of [assignedUserName] for kanban avatars.
-  String get ownerInitial {
-    final parts = assignedUserName.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty || parts.first.isEmpty) return '?';
-    if (parts.length == 1) return parts.first[0].toUpperCase();
-    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-  }
+  String get ownerInitial => leadOwnerInitials(assignedUserName);
 
-  String get initial {
-    final name = displayCustomerName;
-    if (name.isEmpty) return '?';
-    return name[0].toUpperCase();
-  }
+  String get initial => leadFirstInitial(displayCustomerName);
 
   factory LeadCard.fromJson(Map<String, dynamic> json) {
     return LeadCard(
