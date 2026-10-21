@@ -14,25 +14,8 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
 
   final SalesRepository _repository;
 
-  String? customerFilter;
-
   bool get filtersActive =>
-      state.query.trim().isNotEmpty ||
-      state.statusFilter != null ||
-      customerFilter != null;
-
-  List<String> get customerOptions =>
-      _names(state.items.map((item) => item.customerName));
-
-  List<String> get statusOptions =>
-      _names(state.items.map((item) => item.status));
-
-  List<String> _names(Iterable<String> values) {
-    return {
-      for (final value in values)
-        if (value.trim().isNotEmpty) value,
-    }.toList()..sort();
-  }
+      state.query.trim().isNotEmpty || state.statusFilter != null;
 
   Future<SalesReturn> getReturn(String id) {
     return _repository.getReturnById(id);
@@ -120,12 +103,7 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
     emit(
       state.copyWith(
         items: items,
-        visibleItems: _applyFilters(
-          items,
-          state.query,
-          state.statusFilter,
-          customerFilter,
-        ),
+        visibleItems: _applyFilters(items, state.query, state.statusFilter),
       ),
     );
   }
@@ -144,12 +122,7 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
     emit(
       state.copyWith(
         items: items,
-        visibleItems: _applyFilters(
-          items,
-          state.query,
-          state.statusFilter,
-          customerFilter,
-        ),
+        visibleItems: _applyFilters(items, state.query, state.statusFilter),
       ),
     );
   }
@@ -197,12 +170,7 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
       state.copyWith(
         status: ListStatus.success,
         items: items,
-        visibleItems: _applyFilters(
-          items,
-          state.query,
-          state.statusFilter,
-          customerFilter,
-        ),
+        visibleItems: _applyFilters(items, state.query, state.statusFilter),
         pageNumber: page.pageNumber,
         hasNextPage: replace ? page.hasNextPage : added > 0 && page.hasNextPage,
         loadingMore: false,
@@ -225,12 +193,7 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
     emit(
       state.copyWith(
         query: query,
-        visibleItems: _applyFilters(
-          state.items,
-          query,
-          state.statusFilter,
-          customerFilter,
-        ),
+        visibleItems: _applyFilters(state.items, query, state.statusFilter),
       ),
     );
   }
@@ -240,12 +203,7 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
       state.copyWith(
         statusFilter: status,
         clearStatusFilter: status == null,
-        visibleItems: _applyFilters(
-          state.items,
-          state.query,
-          status,
-          customerFilter,
-        ),
+        visibleItems: _applyFilters(state.items, state.query, status),
       ),
     );
   }
@@ -253,26 +211,23 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
   void applyFilters({
     required String query,
     String? status,
-    String? customer,
   }) {
-    customerFilter = customer;
     emit(
       state.copyWith(
         query: query,
         statusFilter: status,
         clearStatusFilter: status == null,
-        visibleItems: _applyFilters(state.items, query, status, customer),
+        visibleItems: _applyFilters(state.items, query, status),
       ),
     );
   }
 
   void resetFilters() {
-    customerFilter = null;
     emit(
       state.copyWith(
         query: '',
         clearStatusFilter: true,
-        visibleItems: _applyFilters(state.items, '', null, null),
+        visibleItems: _applyFilters(state.items, '', null),
       ),
     );
   }
@@ -283,12 +238,7 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
     emit(
       state.copyWith(
         items: items,
-        visibleItems: _applyFilters(
-          items,
-          state.query,
-          state.statusFilter,
-          customerFilter,
-        ),
+        visibleItems: _applyFilters(items, state.query, state.statusFilter),
       ),
     );
   }
@@ -301,12 +251,7 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
     emit(
       state.copyWith(
         items: items,
-        visibleItems: _applyFilters(
-          items,
-          state.query,
-          state.statusFilter,
-          customerFilter,
-        ),
+        visibleItems: _applyFilters(items, state.query, state.statusFilter),
       ),
     );
   }
@@ -315,19 +260,17 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
     List<SalesReturn> source,
     String query,
     String? status,
-    String? customer,
   ) {
     final q = query.trim().toLowerCase();
     return source.where((item) {
-      final matchesStatus = status == null || item.status == status;
-      final matchesCustomer =
-          customer == null || item.customerName == customer;
+      final matchesStatus = status == null ||
+          item.status.toLowerCase() == status.toLowerCase();
       final matchesQuery = q.isEmpty ||
           item.number.toLowerCase().contains(q) ||
           item.orderNumber.toLowerCase().contains(q) ||
           item.customerName.toLowerCase().contains(q) ||
           item.status.toLowerCase().contains(q);
-      return matchesStatus && matchesCustomer && matchesQuery;
+      return matchesStatus && matchesQuery;
     }).toList(growable: false);
   }
 }

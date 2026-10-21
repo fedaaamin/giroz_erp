@@ -1,26 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/logic/cubit/deliveries_cubit.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class DeliveriesSearchFilters {
   const DeliveriesSearchFilters({
-    this.customer,
     this.status,
     this.query = '',
   });
 
-  final String? customer;
   final String? status;
   final String query;
 
   static const empty = DeliveriesSearchFilters();
 }
 
+const deliveryFilterStatuses = [
+  'cancelled',
+  'confirmed',
+  'delivered',
+  'draft',
+  'pending',
+];
+
 Future<DeliveriesSearchFilters?> showDeliveriesSearchSheet({
   required BuildContext context,
   required DeliveriesSearchFilters initial,
-  List<String> customers = const [],
 }) {
   return showModalBottomSheet<DeliveriesSearchFilters>(
     context: context,
@@ -28,36 +32,30 @@ Future<DeliveriesSearchFilters?> showDeliveriesSearchSheet({
     useSafeArea: true,
     backgroundColor: Colors.transparent,
     barrierColor: Colors.black.withValues(alpha: 0.45),
-    builder: (_) => _DeliveriesSearchSheet(
-      initial: initial,
-      customers: customers.isEmpty ? DeliveriesCubit.customers : customers,
-    ),
+    builder: (_) => _DeliveriesSearchSheet(initial: initial),
   );
 }
 
 class _DeliveriesSearchSheet extends StatefulWidget {
-  const _DeliveriesSearchSheet({
-    required this.initial,
-    required this.customers,
-  });
+  const _DeliveriesSearchSheet({required this.initial});
 
   final DeliveriesSearchFilters initial;
-  final List<String> customers;
 
   @override
   State<_DeliveriesSearchSheet> createState() => _DeliveriesSearchSheetState();
 }
 
 class _DeliveriesSearchSheetState extends State<_DeliveriesSearchSheet> {
-  String? _customer;
   String? _status;
   late final TextEditingController _queryCtrl;
 
   @override
   void initState() {
     super.initState();
-    _customer = widget.initial.customer;
-    _status = widget.initial.status;
+    final initialStatus = widget.initial.status?.toLowerCase();
+    _status = deliveryFilterStatuses.contains(initialStatus)
+        ? initialStatus
+        : null;
     _queryCtrl = TextEditingController(text: widget.initial.query);
   }
 
@@ -141,21 +139,6 @@ class _DeliveriesSearchSheetState extends State<_DeliveriesSearchSheet> {
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String?>(
-                    initialValue: _customer,
-                    decoration: fieldDeco(l10n.searchByCustomer),
-                    items: [
-                      DropdownMenuItem(
-                        value: null,
-                        child: Text(l10n.searchByCustomer),
-                      ),
-                      ...widget.customers.map(
-                        (c) => DropdownMenuItem(value: c, child: Text(c)),
-                      ),
-                    ],
-                    onChanged: (v) => setState(() => _customer = v),
-                  ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String?>(
                     initialValue: _status,
                     decoration: fieldDeco(l10n.searchByStatus),
                     items: [
@@ -163,7 +146,7 @@ class _DeliveriesSearchSheetState extends State<_DeliveriesSearchSheet> {
                         value: null,
                         child: Text(l10n.searchByStatus),
                       ),
-                      ...DeliveriesCubit.statuses.map(
+                      ...deliveryFilterStatuses.map(
                         (s) => DropdownMenuItem(value: s, child: Text(s)),
                       ),
                     ],
@@ -187,7 +170,6 @@ class _DeliveriesSearchSheetState extends State<_DeliveriesSearchSheet> {
                               Navigator.pop(
                                 context,
                                 DeliveriesSearchFilters(
-                                  customer: _customer,
                                   status: _status,
                                   query: _queryCtrl.text.trim(),
                                 ),

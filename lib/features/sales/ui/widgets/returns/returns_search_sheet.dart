@@ -4,23 +4,28 @@ import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class ReturnsSearchFilters {
   const ReturnsSearchFilters({
-    this.customer,
     this.status,
     this.query = '',
   });
 
-  final String? customer;
   final String? status;
   final String query;
 
   static const empty = ReturnsSearchFilters();
 }
 
+const returnFilterStatuses = [
+  'cancelled',
+  'confirmed',
+  'delivered',
+  'draft',
+  'pending',
+  'received',
+];
+
 Future<ReturnsSearchFilters?> showReturnsSearchSheet({
   required BuildContext context,
   required ReturnsSearchFilters initial,
-  List<String> customers = const [],
-  List<String> statuses = const [],
 }) {
   return showModalBottomSheet<ReturnsSearchFilters>(
     context: context,
@@ -28,39 +33,30 @@ Future<ReturnsSearchFilters?> showReturnsSearchSheet({
     useSafeArea: true,
     backgroundColor: Colors.transparent,
     barrierColor: Colors.black.withValues(alpha: 0.45),
-    builder: (_) => _ReturnsSearchSheet(
-      initial: initial,
-      customers: customers,
-      statuses: statuses,
-    ),
+    builder: (_) => _ReturnsSearchSheet(initial: initial),
   );
 }
 
 class _ReturnsSearchSheet extends StatefulWidget {
-  const _ReturnsSearchSheet({
-    required this.initial,
-    required this.customers,
-    required this.statuses,
-  });
+  const _ReturnsSearchSheet({required this.initial});
 
   final ReturnsSearchFilters initial;
-  final List<String> customers;
-  final List<String> statuses;
 
   @override
   State<_ReturnsSearchSheet> createState() => _ReturnsSearchSheetState();
 }
 
 class _ReturnsSearchSheetState extends State<_ReturnsSearchSheet> {
-  String? _customer;
   String? _status;
   late final TextEditingController _queryCtrl;
 
   @override
   void initState() {
     super.initState();
-    _customer = widget.initial.customer;
-    _status = widget.initial.status;
+    final initialStatus = widget.initial.status?.toLowerCase();
+    _status = returnFilterStatuses.contains(initialStatus)
+        ? initialStatus
+        : null;
     _queryCtrl = TextEditingController(text: widget.initial.query);
   }
 
@@ -144,21 +140,6 @@ class _ReturnsSearchSheetState extends State<_ReturnsSearchSheet> {
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String?>(
-                    initialValue: _customer,
-                    decoration: fieldDeco(l10n.searchByCustomer),
-                    items: [
-                      DropdownMenuItem(
-                        value: null,
-                        child: Text(l10n.searchByCustomer),
-                      ),
-                      ...widget.customers.map(
-                        (c) => DropdownMenuItem(value: c, child: Text(c)),
-                      ),
-                    ],
-                    onChanged: (v) => setState(() => _customer = v),
-                  ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String?>(
                     initialValue: _status,
                     decoration: fieldDeco(l10n.searchByStatus),
                     items: [
@@ -166,11 +147,7 @@ class _ReturnsSearchSheetState extends State<_ReturnsSearchSheet> {
                         value: null,
                         child: Text(l10n.searchByStatus),
                       ),
-                      ...{
-                        ...widget.statuses,
-                        if (_status != null && _status!.trim().isNotEmpty)
-                          _status!,
-                      }.map(
+                      ...returnFilterStatuses.map(
                         (s) => DropdownMenuItem(value: s, child: Text(s)),
                       ),
                     ],
@@ -194,7 +171,6 @@ class _ReturnsSearchSheetState extends State<_ReturnsSearchSheet> {
                               Navigator.pop(
                                 context,
                                 ReturnsSearchFilters(
-                                  customer: _customer,
                                   status: _status,
                                   query: _queryCtrl.text.trim(),
                                 ),

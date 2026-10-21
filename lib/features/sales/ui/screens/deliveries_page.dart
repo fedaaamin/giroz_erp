@@ -48,23 +48,18 @@ class DeliveriesPage extends StatelessWidget {
     final state = cubit.state;
     final result = await showDeliveriesSearchSheet(
       context: context,
-      customers: cubit.customerOptions,
       initial: DeliveriesSearchFilters(
-        customer: cubit.customerFilter,
         status: state.statusFilter,
         query: state.query,
       ),
     );
     if (result == null || !context.mounted) return;
-    if (result.query.isEmpty &&
-        result.status == null &&
-        result.customer == null) {
+    if (result.query.isEmpty && result.status == null) {
       cubit.resetFilters();
     } else {
       cubit.applyFilters(
         query: result.query,
         status: result.status,
-        customer: result.customer,
       );
     }
   }

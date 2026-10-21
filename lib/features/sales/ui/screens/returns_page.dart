@@ -21,24 +21,18 @@ class ReturnsPage extends StatelessWidget {
     final state = cubit.state;
     final result = await showReturnsSearchSheet(
       context: context,
-      customers: cubit.customerOptions,
-      statuses: cubit.statusOptions,
       initial: ReturnsSearchFilters(
-        customer: cubit.customerFilter,
         status: state.statusFilter,
         query: state.query,
       ),
     );
     if (result == null || !context.mounted) return;
-    if (result.query.isEmpty &&
-        result.status == null &&
-        result.customer == null) {
+    if (result.query.isEmpty && result.status == null) {
       cubit.resetFilters();
     } else {
       cubit.applyFilters(
         query: result.query,
         status: result.status,
-        customer: result.customer,
       );
     }
   }
