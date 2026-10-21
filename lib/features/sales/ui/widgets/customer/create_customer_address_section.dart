@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/sales/data/models/customer_country.dart';
-import 'package:giroz_erp/features/sales/data/models/quotation_lookup_option.dart';
+import 'package:giroz_erp/features/sales/data/models/create_customer/customer_country.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/customer/create_customer_lookup_menu.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/customer/create_customer_text_field.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_lookup_dropdown.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/lookup/quotation_lookup_dropdown.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/customer/create_customer_section_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 

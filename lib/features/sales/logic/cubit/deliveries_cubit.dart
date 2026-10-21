@@ -1,8 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
-import 'package:giroz_erp/features/sales/data/models/delivery.dart';
-import 'package:giroz_erp/features/sales/data/models/delivery_create_request.dart';
+import 'package:giroz_erp/features/sales/data/models/delivery/delivery.dart';
+import 'package:giroz_erp/features/sales/data/models/sales_order/sales_paged_list.dart';
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
+import 'package:giroz_erp/features/sales/data/models/delivery/delivery_create_result.dart';
 
 class DeliveriesCubit extends Cubit<ListViewState<Delivery>> {
   DeliveriesCubit({required SalesRepository repository})
@@ -55,24 +56,66 @@ class DeliveriesCubit extends Cubit<ListViewState<Delivery>> {
   }
 
   Future<void> load() async {
-    emit(state.copyWith(status: ListStatus.loading, clearError: true));
+    emit(
+      state.copyWith(
+        status: ListStatus.loading,
+        clearError: true,
+        pageNumber: 1,
+        hasNextPage: false,
+        loadingMore: false,
+      ),
+    );
     try {
-      final items = await _repository.getDeliveries();
-      emit(
-        state.copyWith(
-          status: ListStatus.success,
-          items: items,
-          visibleItems: _applyFilters(items, state.query, state.statusFilter),
-        ),
-      );
+      final page = await _repository.getDeliveries(pageNumber: 1);
+      _emitPage(page, replace: true);
     } catch (_) {
       emit(
         state.copyWith(
           status: ListStatus.failure,
           errorMessage: 'Failed to load deliveries',
+          loadingMore: false,
         ),
       );
     }
+  }
+
+  Future<void> loadMore() async {
+    if (state.loadingMore || !state.hasNextPage || state.isLoading) return;
+    emit(state.copyWith(loadingMore: true));
+    try {
+      final page = await _repository.getDeliveries(
+        pageNumber: state.pageNumber + 1,
+      );
+      _emitPage(page, replace: false);
+    } catch (_) {
+      emit(state.copyWith(loadingMore: false));
+    }
+  }
+
+  void _emitPage(SalesPagedList<Delivery> page, {required bool replace}) {
+    final items = replace ? page.items : _appendDeliveries(page.items);
+    final added = items.length - state.items.length;
+    emit(
+      state.copyWith(
+        status: ListStatus.success,
+        items: items,
+        visibleItems: _applyFilters(items, state.query, state.statusFilter),
+        pageNumber: page.pageNumber,
+        hasNextPage: replace ? page.hasNextPage : added > 0 && page.hasNextPage,
+        loadingMore: false,
+        clearError: true,
+      ),
+    );
+  }
+
+  List<Delivery> _appendDeliveries(List<Delivery> incoming) {
+    final ids = {for (final item in state.items) item.id};
+    final next = List<Delivery>.of(state.items);
+    for (final item in incoming) {
+      if (item.id.isNotEmpty && !ids.add(item.id)) continue;
+      next.add(item);
+    }
+    return next;
   }
 
   void search(String query) {

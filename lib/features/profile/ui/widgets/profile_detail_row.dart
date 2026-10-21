@@ -21,6 +21,7 @@ class ProfileDetailRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ProfileIconBox(icon: icon, bg: iconBg, color: iconColor),
         const SizedBox(width: 12),

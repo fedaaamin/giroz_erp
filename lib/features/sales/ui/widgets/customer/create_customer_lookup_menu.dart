@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/sales/data/models/quotation_lookup_option.dart';
-import 'package:giroz_erp/features/sales/data/models/quotation_lookup_page.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_lookup_dropdown.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_page.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/lookup/quotation_lookup_dropdown.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class CreateCustomerLookupMenu extends StatelessWidget {

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
-import 'package:giroz_erp/features/sales/data/models/delivery.dart';
+import 'package:giroz_erp/features/sales/data/models/delivery/delivery.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/deliveries_cubit.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/delivery/delivery_details/delivery_details_view.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';

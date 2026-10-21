@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/data/models/delivery.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_details/quotation_details_contact_chip.dart';
+import 'package:giroz_erp/features/sales/data/models/delivery/delivery.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/delivery/created_details/created_delivery_contact_chips.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_details/quotation_details_field_row.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_details/quotation_details_panel_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
@@ -87,30 +87,5 @@ class CreatedDeliveryCustomer extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-class CreatedDeliveryContactChips extends StatelessWidget {
-  const CreatedDeliveryContactChips({super.key, required this.delivery});
-
-  final Delivery delivery;
-
-  @override
-  Widget build(BuildContext context) {
-    final chips = <Widget>[];
-    final phone = delivery.phone?.trim() ?? '';
-    final email = delivery.customerEmail?.trim() ?? '';
-    if (phone.isNotEmpty) {
-      chips.add(
-        QuotationDetailsContactChip(icon: Icons.phone_outlined, text: phone),
-      );
-    }
-    if (email.isNotEmpty) {
-      chips.add(
-        QuotationDetailsContactChip(icon: Icons.mail_outline, text: email),
-      );
-    }
-    if (chips.isEmpty) return const SizedBox.shrink();
-    return Wrap(spacing: 6, runSpacing: 6, children: chips);
   }
 }

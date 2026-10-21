@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/data/models/sales_return.dart';
+import 'package:giroz_erp/features/sales/data/models/return/sales_return.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_details/quotation_details_field_row.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_details/quotation_details_panel_card.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/returns/return_details/return_details_contact.dart';

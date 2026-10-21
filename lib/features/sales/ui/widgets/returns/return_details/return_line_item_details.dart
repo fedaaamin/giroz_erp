@@ -1,5 +1,5 @@
+import 'package:giroz_erp/features/sales/data/models/return/return_line_item.dart';
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/sales/data/models/sales_return.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_line_item_detail_row.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/returns/return_details/return_line_item_price_row.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/returns/return_quantity_text.dart';

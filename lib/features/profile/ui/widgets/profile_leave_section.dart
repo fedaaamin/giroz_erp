@@ -17,8 +17,8 @@ class ProfileLeaveSection extends StatelessWidget {
     return ProfileDetailSection(
       title: l10n.leaveDetails,
       rows: [
-        _row(l10n.annualVacationDays, profileCount(profile.annualVacationDays)),
         _row(l10n.remainingVacationDays, profileCount(profile.remainingVacationDays)),
+        _row(l10n.annualVacationDays, profileCount(profile.annualVacationDays)),
         _row(l10n.sickLeaveDaysTaken, profileCount(profile.sickLeaveDaysTaken)),
       ],
     );

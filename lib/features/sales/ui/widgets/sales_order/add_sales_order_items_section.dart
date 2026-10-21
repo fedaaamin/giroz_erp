@@ -1,6 +1,6 @@
+import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order_line_item.dart';
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/data/models/sales_order.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_empty_items.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_form_label.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/add_sales_order_item_tile.dart';

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/sales/data/models/sales_order.dart';
+import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_details/quotation_details_contact_chip.dart';
 
 class OrderDetailsCustomerSubtitle extends StatelessWidget {

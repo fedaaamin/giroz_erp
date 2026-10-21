@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:giroz_erp/features/sales/data/models/customer_country.dart';
-import 'package:giroz_erp/features/sales/data/models/quotation_lookup_option.dart';
+import 'package:giroz_erp/features/sales/data/models/create_customer/customer_country.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
 
 class CustomerCreateState extends Equatable {
   const CustomerCreateState({

@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/data/models/sales_return.dart';
+import 'package:giroz_erp/features/sales/data/models/return/sales_return.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/returns_cubit.dart';
-import 'package:giroz_erp/features/sales/ui/screens/return_details_page.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/common/sales_load_more_list.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/returns/add_return_sheet.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/returns/return_card.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/returns/returns_search_sheet.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/returns/add_return/add_return_sheet.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/returns/returns_page_body.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/returns/search/returns_search_filters.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/returns/search/returns_search_sheet.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class ReturnsPage extends StatelessWidget {
@@ -76,70 +73,11 @@ class ReturnsPage extends StatelessWidget {
             ),
             child: const Icon(Icons.add, size: 28),
           ),
-          body: _buildBody(context, state, cubit, l10n),
-        );
-      },
-    );
-  }
-
-  Widget _buildBody(
-    BuildContext context,
-    ListViewState<SalesReturn> state,
-    ReturnsCubit cubit,
-    AppLocalizations l10n,
-  ) {
-    if (state.isLoading && state.items.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    if (state.hasError && state.items.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(state.errorMessage ?? l10n.errorGeneric),
-            const SizedBox(height: 12),
-            FilledButton(onPressed: cubit.load, child: Text(l10n.retry)),
-          ],
-        ),
-      );
-    }
-
-    if (state.visibleItems.isEmpty) {
-      return AppPullRefresh(
-        onRefresh: cubit.load,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          children: [
-            SizedBox(
-              height: MediaQuery.sizeOf(context).height * 0.35,
-              child: Center(child: Text(l10n.noResults)),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return SalesLoadMoreList(
-      onRefresh: cubit.load,
-      onNearEnd: cubit.loadMore,
-      itemCount: state.visibleItems.length,
-      loadingMore: state.loadingMore,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final item = state.visibleItems[index];
-        return ReturnCard(
-          salesReturn: item,
-          onTap: () {
-            Navigator.of(context).push(
-              AppPageRoute<void>(
-                builder: (_) => BlocProvider.value(
-                  value: cubit,
-                  child: ReturnDetailsPage(returnId: item.id),
-                ),
-              ),
-            );
-          },
+          body: ReturnsPageBody(
+            state: state,
+            onRefresh: cubit.load,
+            onLoadMore: cubit.loadMore,
+          ),
         );
       },
     );

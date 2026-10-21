@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/data/models/deliverable_order_item.dart';
+import 'package:giroz_erp/features/sales/data/models/delivery/deliverable_order_item.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/delivery/deliverable_item_card.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/delivery/deliverable_shipment_status.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';

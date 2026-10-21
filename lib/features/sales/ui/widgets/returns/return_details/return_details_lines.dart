@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/data/models/sales_return.dart';
+import 'package:giroz_erp/features/sales/data/models/return/sales_return.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_details_field_deco.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/returns/return_details/return_line_item_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
+import 'package:giroz_erp/features/sales/data/models/return/return_line_item.dart';
 
 class ReturnDetailsLines extends StatelessWidget {
   const ReturnDetailsLines({

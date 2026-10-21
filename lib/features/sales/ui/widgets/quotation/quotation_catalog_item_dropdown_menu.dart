@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/sales/data/models/quotation_catalog_item.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_catalog_item.dart';
 
 class QuotationCatalogItemDropdownMenu extends StatelessWidget {
   const QuotationCatalogItemDropdownMenu({

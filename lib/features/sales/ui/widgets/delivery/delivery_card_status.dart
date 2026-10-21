@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/sales_order/sales_order_card_status.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/sales_order/sales_order_card/sales_order_status_style.dart';
 
 SalesOrderStatusStyle deliveryCardStatusStyle({
   required bool isDark,

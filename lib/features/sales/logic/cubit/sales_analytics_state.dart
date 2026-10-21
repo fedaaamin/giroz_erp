@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:giroz_erp/features/sales/data/models/dashboard/sales_dashboard.dart';
 import 'package:giroz_erp/features/sales/data/models/dashboard/sales_dashboard_filters.dart';
+import 'package:giroz_erp/features/sales/data/models/dashboard/sales_top_customer.dart';
+import 'package:giroz_erp/features/sales/data/models/dashboard/sales_ranking_entry.dart';
 
 enum SalesAnalyticsStatus { initial, loading, success, failure }
 

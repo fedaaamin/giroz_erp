@@ -1,23 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:giroz_erp/core/networking/json_fields.dart';
-import 'package:giroz_erp/features/sales/data/models/quotation_lookup_option.dart';
-
-class DashboardDatePreset extends Equatable {
-  const DashboardDatePreset({required this.key, required this.label});
-
-  final String key;
-  final String label;
-
-  factory DashboardDatePreset.fromJson(Map<String, dynamic> json) {
-    return DashboardDatePreset(
-      key: jsonText(jsonAt(json, 'Key')),
-      label: jsonText(jsonAt(json, 'Label')),
-    );
-  }
-
-  @override
-  List<Object?> get props => [key, label];
-}
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
+import 'package:giroz_erp/features/sales/data/models/dashboard/dashboard_date_preset.dart';
 
 class DashboardFilterLookups extends Equatable {
   const DashboardFilterLookups({

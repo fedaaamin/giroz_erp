@@ -20,14 +20,13 @@ class ProfileJobSection extends StatelessWidget {
       rows: [
         _row(Icons.work_outline, l10n.jobTitle, profileText(profile.jobTitle)),
         _row(Icons.apartment_outlined, l10n.department, profileText(profile.department)),
+        _row(Icons.check_circle_outline, l10n.status, status),
         _row(Icons.badge_outlined, l10n.position, profileText(profile.position)),
         _row(Icons.person_outline, l10n.manager, profileText(profile.managerName)),
         _row(Icons.description_outlined, l10n.contractType, profileText(profile.contractType)),
         _row(Icons.event_outlined, l10n.hiringDate, profileDate(profile.hiringDate)),
         _row(Icons.event_available_outlined, l10n.startingDate, profileDate(profile.startingDate)),
         _row(Icons.event_busy_outlined, l10n.contractExpiryDate, profileDate(profile.contractExpiryDate)),
-        _row(Icons.check_circle_outline, l10n.status, status),
-        _row(Icons.block_outlined, l10n.terminated, profileFlag(profile.isTerminated, l10n)),
       ],
     );
   }

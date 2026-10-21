@@ -3,6 +3,8 @@ import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/sales/data/models/dashboard/sales_profile_details_args.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/profile/sales_profile_info_card.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/profile/sales_profile_info_row.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -154,15 +156,18 @@ class SalesProfileDetailsPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            _InfoCard(
+            SalesProfileInfoCard(
               title: l10n.overview,
               rows: [
                 if (args.rank != null)
-                  _InfoRow(label: l10n.rank, value: '#${args.rank}'),
-                _InfoRow(label: l10n.profileName, value: args.name),
-                _InfoRow(label: l10n.totalSales, value: money.format(args.amount)),
+                  SalesProfileInfoRow(label: l10n.rank, value: '#${args.rank}'),
+                SalesProfileInfoRow(label: l10n.profileName, value: args.name),
+                SalesProfileInfoRow(
+                  label: l10n.totalSales,
+                  value: money.format(args.amount),
+                ),
                 if (args.subtitle != null && args.subtitle!.isNotEmpty)
-                  _InfoRow(
+                  SalesProfileInfoRow(
                     label: args.kind == SalesProfileKind.customer
                         ? l10n.tier
                         : l10n.category,
@@ -175,75 +180,4 @@ class SalesProfileDetailsPage extends StatelessWidget {
       ),
     );
   }
-}
-
-class _InfoCard extends StatelessWidget {
-  const _InfoCard({required this.title, required this.rows});
-
-  final String title;
-  final List<_InfoRow> rows;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? scheme.surfaceContainerHigh : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.45),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 12),
-          for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0) const Divider(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    rows[i].label,
-                    style: TextStyle(
-                      color: scheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    rows[i].value,
-                    textAlign: TextAlign.end,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _InfoRow {
-  const _InfoRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
 }

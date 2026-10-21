@@ -28,7 +28,17 @@ class DetailedFavoriteWidget extends StatelessWidget {
     required this.type,
     required this.metrics,
     this.crmAnalytics,
-    this.salesDashboard = SalesDashboard.demo,
+    this.salesDashboard = const SalesDashboard(
+      totalSales: 0,
+      returnsAmount: 0,
+      netRevenue: 0,
+      quotationBars: [],
+      orderBars: [],
+      topCustomers: [],
+      salesPersons: [],
+      customerRankings: [],
+      teamRankings: [],
+    ),
   });
 
   final DashboardWidgetType type;

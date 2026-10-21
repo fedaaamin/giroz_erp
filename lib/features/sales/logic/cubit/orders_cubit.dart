@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
-import 'package:giroz_erp/features/sales/data/models/sales_order.dart';
-import 'package:giroz_erp/features/sales/data/models/sales_paged_list.dart';
+import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order.dart';
+import 'package:giroz_erp/features/sales/data/models/sales_order/sales_paged_list.dart';
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/orders_state.dart';
 

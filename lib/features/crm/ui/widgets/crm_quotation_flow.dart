@@ -3,9 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/features/claims/crm_claim_access.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
-import 'package:giroz_erp/features/sales/data/models/quotation.dart';
-import 'package:giroz_erp/features/sales/data/models/quotation_lead_prefill.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation_sheet.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lead_prefill.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation/add_quotation_sheet.dart';
 
 /// Opens create-quotation sheet. Returns created quotation, or null if cancelled.
 Future<Quotation?> createCrmQuotationForLead({

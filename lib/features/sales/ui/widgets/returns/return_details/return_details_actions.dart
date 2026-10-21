@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/sales/data/models/sales_return.dart';
+import 'package:giroz_erp/features/sales/data/models/return/sales_return.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/returns/return_details/return_action_label.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 

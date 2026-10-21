@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/sales/data/models/dashboard/dashboard_filter_lookups.dart';
-import 'package:giroz_erp/features/sales/data/models/quotation_lookup_option.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_filter_chips.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_filter_customer_dropdown.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_lookup_dropdown.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/lookup/quotation_lookup_dropdown.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_filter_date_range.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_filter_from_to_dates.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_filter_lookup_field.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/lookup/quotation_lookup_dropdown_result.dart';
 
 class SalesFilterSheetBody extends StatelessWidget {
   const SalesFilterSheetBody({

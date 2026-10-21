@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/data/models/sales_order.dart';
+import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_document_status_badge.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_card_status.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_card/quotation_card_status.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class OrderDetailsHeader extends StatelessWidget {

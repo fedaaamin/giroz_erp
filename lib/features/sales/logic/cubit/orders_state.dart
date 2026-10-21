@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
-import 'package:giroz_erp/features/sales/data/models/sales_order.dart';
+import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order.dart';
 
 class OrdersListState extends Equatable {
   const OrdersListState({

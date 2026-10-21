@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/widgets/widget_favorite_button.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/data/models/dashboard/sales_dashboard.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_status_bar_column.dart';
 import 'package:giroz_erp/features/settings/data/models/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
+import 'package:giroz_erp/features/sales/data/models/dashboard/sales_status_bar.dart';
 
 class SalesStatusBarChart extends StatelessWidget {
   const SalesStatusBarChart({
@@ -27,8 +28,6 @@ class SalesStatusBarChart extends StatelessWidget {
   final DateTime? fromDate;
   final DateTime? toDate;
   final double maxBarHeight;
-
-  static final _money = NumberFormat('#,##0.00', 'en');
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +101,7 @@ class SalesStatusBarChart extends StatelessWidget {
               children: [
                 for (final bar in bars)
                   Expanded(
-                    child: _BarColumn(
+                    child: SalesStatusBarColumn(
                       label: bar.label.isEmpty
                           ? _labelFor(l10n, bar.id)
                           : bar.label,
@@ -163,75 +162,5 @@ class SalesStatusBarChart extends StatelessWidget {
       'fully' => l10n.fully,
       _ => id,
     };
-  }
-}
-
-class _BarColumn extends StatelessWidget {
-  const _BarColumn({
-    required this.label,
-    required this.fraction,
-    required this.totalValue,
-    required this.color,
-    required this.maxHeight,
-  });
-
-  final String label;
-  final double fraction;
-  final double totalValue;
-  final Color color;
-  final double maxHeight;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final height = (fraction * maxHeight).clamp(4.0, maxHeight);
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              SalesStatusBarChart._money.format(totalValue),
-              style: TextStyle(
-                fontSize: 10,
-                height: 1.1,
-                fontWeight: FontWeight.w700,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          const SizedBox(height: 4),
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 500),
-            curve: Curves.easeOutCubic,
-            width: double.infinity,
-            height: height,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(8),
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 10,
-              height: 1.1,
-              fontWeight: FontWeight.w600,
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

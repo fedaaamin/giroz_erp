@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/sales/data/models/quotation_lookup_option.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_lookup_dropdown.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/lookup/quotation_lookup_dropdown.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/lookup/quotation_lookup_dropdown_result.dart';
 
 class SalesFilterCustomerDropdown extends StatelessWidget {
   const SalesFilterCustomerDropdown({

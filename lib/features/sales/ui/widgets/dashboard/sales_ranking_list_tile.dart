@@ -1,6 +1,6 @@
+import 'package:giroz_erp/features/sales/data/models/dashboard/sales_ranking_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/data/models/dashboard/sales_dashboard.dart';
 import 'package:intl/intl.dart';
 
 class SalesRankingListTile extends StatelessWidget {
@@ -26,16 +26,14 @@ class SalesRankingListTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
           children: [
-            SizedBox(
-              width: 28,
-              child: Text(
-                '#${entry.rank}',
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: scheme.onSurfaceVariant,
-                ),
+            Text(
+              '#${entry.rank}',
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                color: scheme.onSurfaceVariant,
               ),
             ),
+            const SizedBox(width: 10),
             CircleAvatar(
               radius: 16,
               backgroundColor: AppColors.secondary.withValues(alpha: 0.1),

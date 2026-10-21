@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:giroz_erp/features/sales/data/models/create_customer_draft.dart';
-import 'package:giroz_erp/features/sales/data/models/created_customer.dart';
-import 'package:giroz_erp/features/sales/data/models/customer_country.dart';
-import 'package:giroz_erp/features/sales/data/models/customer_country_page.dart';
-import 'package:giroz_erp/features/sales/data/models/quotation_lookup_option.dart';
-import 'package:giroz_erp/features/sales/data/models/quotation_lookup_page.dart';
+import 'package:giroz_erp/features/sales/data/models/create_customer/create_customer_draft.dart';
+import 'package:giroz_erp/features/sales/data/models/create_customer/created_customer.dart';
+import 'package:giroz_erp/features/sales/data/models/create_customer/customer_country.dart';
+import 'package:giroz_erp/features/sales/data/models/create_customer/customer_country_page.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_page.dart';
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/customer_create_state.dart';
 

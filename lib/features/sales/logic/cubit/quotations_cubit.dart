@@ -1,12 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
-import 'package:giroz_erp/features/sales/data/models/quotation.dart';
-import 'package:giroz_erp/features/sales/data/models/sales_paged_list.dart';
-import 'package:giroz_erp/features/sales/data/models/quotation_convert_result.dart';
-import 'package:giroz_erp/features/sales/data/models/quotation_create_request.dart';
-import 'package:giroz_erp/features/sales/data/models/quotation_form_lookups.dart';
-import 'package:giroz_erp/features/sales/data/models/quotation_update_request.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation.dart';
+import 'package:giroz_erp/features/sales/data/models/sales_order/sales_paged_list.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_convert_result.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_create_request.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_form_lookups.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_update_request.dart';
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
 
 class QuotationsCubit extends Cubit<ListViewState<Quotation>> {

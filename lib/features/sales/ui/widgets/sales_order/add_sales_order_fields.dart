@@ -1,10 +1,11 @@
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/lookup/quotation_lookup_dropdown_result.dart';
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/sales/data/models/quotation_lookup_option.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_date_button.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_dropdown_field.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_field_decoration.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_form_label.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_lookup_dropdown.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/lookup/quotation_lookup_dropdown.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/add_sales_order_status_box.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';

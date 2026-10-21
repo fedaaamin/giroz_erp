@@ -1,6 +1,6 @@
+import 'package:giroz_erp/features/sales/data/models/dashboard/sales_top_customer.dart';
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/data/models/dashboard/sales_dashboard.dart';
 import 'package:intl/intl.dart';
 
 class SalesFeaturedCustomerCard extends StatelessWidget {

@@ -1,5 +1,5 @@
+import 'package:giroz_erp/features/sales/data/models/dashboard/sales_top_customer.dart';
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/sales/data/models/dashboard/sales_dashboard.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_grid_customer_card.dart';
 import 'package:intl/intl.dart';
 

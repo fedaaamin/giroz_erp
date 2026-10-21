@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/sales/data/models/sales_return.dart';
+import 'package:giroz_erp/features/sales/data/models/return/sales_return.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_details_field_deco.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_details/quotation_details_notes_card.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/returns/return_details/return_details_customer.dart';
@@ -9,6 +9,7 @@ import 'package:giroz_erp/features/sales/ui/widgets/returns/return_details/retur
 import 'package:giroz_erp/features/sales/ui/widgets/returns/return_details/return_details_meta.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/returns/return_details/return_details_money.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
+import 'package:giroz_erp/features/sales/data/models/return/return_line_item.dart';
 
 class ReturnDetailsBody extends StatelessWidget {
   const ReturnDetailsBody({

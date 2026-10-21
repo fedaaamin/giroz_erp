@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/sales/data/models/sales_order.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_line_item_card.dart';
+import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order_line_item.dart';
 
 class OrderLineItemCard extends StatelessWidget {
   const OrderLineItemCard({

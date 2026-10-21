@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/widgets/widget_favorite_button.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_net_metric_row.dart';
 import 'package:giroz_erp/features/settings/data/models/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
@@ -68,13 +69,13 @@ class SalesNetPerformanceCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
-          _MetricRow(
+          SalesNetMetricRow(
             label: l10n.totalSalesSold,
             value: _fmt.format(totalSales),
             accent: AppColors.secondary,
           ),
           const SizedBox(height: 14),
-          _MetricRow(
+          SalesNetMetricRow(
             label: l10n.returnsLabel,
             value: _fmt.format(returnsAmount),
             accent: AppColors.danger,
@@ -85,7 +86,7 @@ class SalesNetPerformanceCard extends StatelessWidget {
             color: scheme.outlineVariant.withValues(alpha: 0.5),
           ),
           const SizedBox(height: 14),
-          _MetricRow(
+          SalesNetMetricRow(
             label: l10n.deliveries,
             value: _fmt.format(netRevenue),
             accent: AppColors.accentGreen,
@@ -93,58 +94,6 @@ class SalesNetPerformanceCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _MetricRow extends StatelessWidget {
-  const _MetricRow({
-    required this.label,
-    required this.value,
-    required this.accent,
-    this.emphasize = false,
-  });
-
-  final String label;
-  final String value;
-  final Color accent;
-  final bool emphasize;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return Row(
-      children: [
-        Container(
-          width: 4,
-          height: emphasize ? 36 : 28,
-          decoration: BoxDecoration(
-            color: accent,
-            borderRadius: BorderRadius.circular(4),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: emphasize ? 14 : 13,
-              fontWeight: emphasize ? FontWeight.w700 : FontWeight.w500,
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: emphasize ? 18 : 15,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
-            color: emphasize ? accent : scheme.onSurface,
-          ),
-        ),
-      ],
     );
   }
 }

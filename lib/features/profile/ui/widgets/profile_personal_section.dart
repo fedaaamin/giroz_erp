@@ -22,9 +22,9 @@ class ProfilePersonalSection extends StatelessWidget {
         child: Text(l10n.edit),
       ),
       rows: [
-        _row(Icons.person_outline, l10n.profileName, profile.name),
-        _row(Icons.mail_outline, l10n.emailAddress, profile.email),
         _row(Icons.phone_outlined, l10n.phone, profile.phoneNumber),
+        _row(Icons.mail_outline, l10n.emailAddress, profile.email),
+        _row(Icons.person_outline, l10n.profileName, profile.name),
         _row(Icons.location_on_outlined, l10n.residentialAddress, profile.address),
         _row(Icons.badge_outlined, l10n.nationalId, profile.nationalId),
       ],

@@ -5,6 +5,8 @@ import 'package:giroz_erp/features/settings/data/models/favorite_dashboard_type.
 import 'package:giroz_erp/features/settings/logic/cubit/preferences_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+const _clearedFavoriteWidgets = '__none__';
+
 class PreferencesCubit extends Cubit<PreferencesState> {
   PreferencesCubit(this._prefs) : super(const PreferencesState()) {
     _hydrate();
@@ -25,13 +27,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
       orElse: () => FavoriteDashboardType.sales,
     );
 
-    final widgets = widgetsRaw == null || widgetsRaw.isEmpty
-        ? DashboardWidgetType.defaults
-        : widgetsRaw
-            .map(DashboardWidgetType.fromPersistedName)
-            .whereType<DashboardWidgetType>()
-            .take(DashboardWidgetType.maxFavorites)
-            .toList(growable: false);
+    final widgets = _readFavoriteWidgets(widgetsRaw);
 
     final actions = actionsRaw == null
         ? QuickActionType.defaults
@@ -42,15 +38,13 @@ class PreferencesCubit extends Cubit<PreferencesState> {
             .take(QuickActionType.maxFavorites)
             .toList(growable: false);
 
-    final favoriteWidgets =
-        widgets.isEmpty ? DashboardWidgetType.defaults : widgets;
     final enabledQuickActions =
         actions.isEmpty ? QuickActionType.defaults : actions;
 
     emit(
       state.copyWith(
         favoriteDashboard: favorite,
-        favoriteWidgets: favoriteWidgets,
+        favoriteWidgets: widgets,
         enabledQuickActions: enabledQuickActions,
       ),
     );
@@ -59,7 +53,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
         widgetsRaw.length > DashboardWidgetType.maxFavorites) {
       _prefs.setStringList(
         AppConstants.prefsFavoriteWidgetsKey,
-        favoriteWidgets.map((e) => e.name).toList(growable: false),
+        _storedFavoriteWidgetNames(widgets),
       );
     }
   }
@@ -76,10 +70,7 @@ class PreferencesCubit extends Cubit<PreferencesState> {
       if (unique.length >= DashboardWidgetType.maxFavorites) break;
     }
     emit(state.copyWith(favoriteWidgets: unique));
-    await _prefs.setStringList(
-      AppConstants.prefsFavoriteWidgetsKey,
-      unique.map((e) => e.name).toList(growable: false),
-    );
+    await _persistFavoriteWidgets(unique);
   }
 
   bool isWidgetFavorite(DashboardWidgetType type) =>
@@ -97,11 +88,32 @@ class PreferencesCubit extends Cubit<PreferencesState> {
       next.add(type);
     }
     emit(state.copyWith(favoriteWidgets: next));
-    await _prefs.setStringList(
-      AppConstants.prefsFavoriteWidgetsKey,
-      next.map((e) => e.name).toList(growable: false),
-    );
+    await _persistFavoriteWidgets(next);
     return true;
+  }
+
+  /// `null` means the user never picked charts. An empty list means they cleared them.
+  List<DashboardWidgetType> _readFavoriteWidgets(List<String>? raw) {
+    if (raw == null) return DashboardWidgetType.defaults;
+    return raw
+        .where((name) => name != _clearedFavoriteWidgets)
+        .map(DashboardWidgetType.fromPersistedName)
+        .whereType<DashboardWidgetType>()
+        .take(DashboardWidgetType.maxFavorites)
+        .toList(growable: false);
+  }
+
+  Future<void> _persistFavoriteWidgets(List<DashboardWidgetType> widgets) {
+    return _prefs.setStringList(
+      AppConstants.prefsFavoriteWidgetsKey,
+      _storedFavoriteWidgetNames(widgets),
+    );
+  }
+
+  /// Android drops an empty string list, so a cleared dashboard is stored as a marker.
+  List<String> _storedFavoriteWidgetNames(List<DashboardWidgetType> widgets) {
+    if (widgets.isEmpty) return const [_clearedFavoriteWidgets];
+    return widgets.map((widget) => widget.name).toList(growable: false);
   }
 
   Future<void> setQuickActions(List<QuickActionType> actions) async {

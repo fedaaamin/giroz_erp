@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/data/models/delivery.dart';
+import 'package:giroz_erp/features/sales/data/models/delivery/delivery.dart';
 
 class DeliveryCardHeader extends StatelessWidget {
   const DeliveryCardHeader({super.key, required this.delivery});

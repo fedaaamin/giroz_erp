@@ -1,6 +1,6 @@
+import 'package:giroz_erp/features/sales/data/models/return/return_line_item.dart';
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/data/models/sales_return.dart';
 
 class ReturnLineItemHeader extends StatelessWidget {
   const ReturnLineItemHeader({

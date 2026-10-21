@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/sales/data/models/dashboard/dashboard_filter_lookups.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_filter_chips.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_filter_date_chip.dart';
+import 'package:giroz_erp/features/sales/data/models/dashboard/dashboard_date_preset.dart';
 
 class SalesFilterDateRange extends StatelessWidget {
   const SalesFilterDateRange({
