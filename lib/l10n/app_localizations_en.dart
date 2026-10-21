@@ -75,6 +75,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirm => 'Confirm';
 
   @override
+  String get receive => 'Receive';
+
+  @override
+  String get returnedQuantity => 'Returned Quantity';
+
+  @override
+  String get deliveredQuantity => 'Delivered Quantity';
+
+  @override
+  String get issueNote => 'Issue Note';
+
+  @override
   String get noResults => 'No results found';
 
   @override
@@ -1727,7 +1739,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectCustomer => 'Select Customer';
 
   @override
+  String get createNewCustomer => 'Create new customer';
+
+  @override
+  String get createCustomerUnavailable =>
+      'Create customer is not available yet';
+
+  @override
+  String get createCustomer => 'Create Customer';
+
+  @override
+  String get representativeName => 'Representative Name';
+
+  @override
+  String get pleaseChoosePaymentTerm => 'Please Choose Payment Term';
+
+  @override
+  String get customerPaymentMethod => 'Customer Payment Method';
+
+  @override
+  String get pleaseChooseCustomerPaymentMethod =>
+      'Please Choose Customer Payment Method';
+
+  @override
+  String get customerAddress => 'Address';
+
+  @override
+  String get country => 'Country';
+
+  @override
+  String get pleaseChooseCountry => 'Please choose country';
+
+  @override
+  String get government => 'Government';
+
+  @override
+  String get pleaseChooseGovernment => 'Please choose government';
+
+  @override
+  String get communication => 'Communication';
+
+  @override
   String get selectCustomerHint => 'Select a customer...';
+
+  @override
+  String get chooseCustomerBeforeAddItem =>
+      'Choose a customer first before adding items';
 
   @override
   String get quotationNumberOptional => 'Quotation Number (Optional)';
@@ -1848,6 +1905,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalAfterDiscount => 'Total After Discount';
 
   @override
+  String get subtotalAfterDiscount => 'Sub Total After Discount';
+
+  @override
+  String get uom => 'UOM';
+
+  @override
+  String get tax => 'Tax';
+
+  @override
   String get taxAmount => 'Tax Amount';
 
   @override
@@ -1886,6 +1952,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shippingAddress => 'Shipping Address';
 
   @override
+  String get originalPrice => 'Original Price';
+
+  @override
+  String get dimensions => 'Dimensions';
+
+  @override
+  String get additionalInfo => 'Additional Info';
+
+  @override
+  String get salesOrderNumber => 'Sales Order Number';
+
+  @override
+  String get leadId => 'Lead ID';
+
+  @override
+  String get itemId => 'Item ID';
+
+  @override
   String taxWithPercent(String percent) {
     return 'Tax ($percent%)';
   }
@@ -1898,6 +1982,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editOrder => 'Edit Order';
+
+  @override
+  String get deleteOrder => 'Delete Order';
+
+  @override
+  String get confirmDeleteOrder =>
+      'Delete this sales order? This cannot be undone.';
 
   @override
   String get approveAndConfirm => 'Approve & Confirm';
@@ -1924,6 +2015,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sendToDelivery => 'Send to Delivery';
+
+  @override
+  String get configureItemQuantity => 'Configure Item Quantity';
+
+  @override
+  String orderedQuantityValue(String quantity, String unit) {
+    return 'Ordered quantity: $quantity $unit';
+  }
+
+  @override
+  String get shipmentStatus => 'Shipment Status';
+
+  @override
+  String get partiallyShipped => 'Partially Shipped';
+
+  @override
+  String get fullyShipped => 'Fully Shipped';
+
+  @override
+  String get createDelivery => 'Create Delivery';
+
+  @override
+  String get deliveryNumber => 'Delivery Number';
+
+  @override
+  String get markDelivered => 'Mark delivered';
+
+  @override
+  String get noDeliverableItems => 'No items left to deliver';
 
   @override
   String get orderMovedToDelivery => 'Order moved to Deliveries';
@@ -1980,6 +2100,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveQuotation => 'Save Quotation';
 
   @override
+  String get editQuotation => 'Edit Quotation';
+
+  @override
+  String get deleteQuotation => 'Delete Quotation';
+
+  @override
+  String get confirmDeleteQuotation =>
+      'Delete this quotation? This cannot be undone.';
+
+  @override
   String get discard => 'Discard';
 
   @override
@@ -2002,6 +2132,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quotationSaved => 'Quotation saved';
+
+  @override
+  String get quotationUpdated => 'Quotation updated';
+
+  @override
+  String get quotationDeleted => 'Quotation deleted';
+
+  @override
+  String get convertToOrder => 'Convert to Order';
+
+  @override
+  String get quotationConfirmed => 'Quotation confirmed';
+
+  @override
+  String get quotationConvertedToOrder => 'Quotation converted to order';
 
   @override
   String get currencyLabel => 'Currency';
@@ -2028,6 +2173,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addNewReturn => 'Add New Return';
 
   @override
+  String get customer => 'Customer';
+
+  @override
+  String get deliveryOrder => 'Delivery Order';
+
+  @override
+  String get chooseDeliveryOrder => 'Please choose delivery order';
+
+  @override
+  String get description => 'Description';
+
+  @override
   String get saveDelivery => 'Save Delivery';
 
   @override
@@ -2038,6 +2195,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get returnCreated => 'Return created';
+
+  @override
+  String get selectDelivery => 'Select a delivery';
+
+  @override
+  String maxReturnable(String quantity) {
+    return 'Max $quantity';
+  }
+
+  @override
+  String get returnItemRequired => 'Add at least one item';
+
+  @override
+  String get quantityTooHigh => 'Quantity is above the returnable amount';
+
+  @override
+  String get confirmRemoveReturnItem => 'Remove this item from the return?';
+
+  @override
+  String get removeItem => 'Remove item';
+
+  @override
+  String get loadMore => 'Load more';
 
   @override
   String get deliveryDate => 'Delivery Date';
@@ -2065,6 +2245,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get returnDetails => 'Return Details';
+
+  @override
+  String get deleteReturn => 'Delete Return';
+
+  @override
+  String get confirmDeleteReturn =>
+      'Delete this return? This cannot be undone.';
 
   @override
   String get deliverySaved => 'Delivery saved';
@@ -2834,6 +3021,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskDuplicated => 'Task duplicated';
+
+  @override
+  String get active => 'Active';
+
+  @override
+  String get nationalId => 'National ID';
+
+  @override
+  String get jobTitle => 'Job Title';
+
+  @override
+  String get hiringDate => 'Hiring Date';
+
+  @override
+  String get startingDate => 'Starting Date';
+
+  @override
+  String get contractExpiryDate => 'Contract Expiry Date';
+
+  @override
+  String get annualVacationDays => 'Annual Vacation Days';
+
+  @override
+  String get remainingVacationDays => 'Remaining Vacation Days';
+
+  @override
+  String get sickLeaveDaysTaken => 'Sick Leave Days Taken';
+
+  @override
+  String get accountNumber => 'Account Number';
+
+  @override
+  String get bankName => 'Bank Name';
+
+  @override
+  String get sociallyInsured => 'Socially Insured';
+
+  @override
+  String get applyTaxes => 'Apply Taxes';
+
+  @override
+  String get terminated => 'Terminated';
+
+  @override
+  String get employmentDetails => 'Employment';
+
+  @override
+  String get salaryDetails => 'Salary';
+
+  @override
+  String get leaveDetails => 'Leave';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get currentPassword => 'Current Password';
+
+  @override
+  String get newPassword => 'New Password';
+
+  @override
+  String get confirmPassword => 'Confirm Password';
+
+  @override
+  String get changePassword => 'Change Password';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get passwordChanged => 'Password changed';
+
+  @override
+  String get profileUpdated => 'Profile updated';
 
   @override
   String archiveTaskConfirm(String title) {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Shared fade + slide route used for in-app navigation.
+/// Shared fade + horizontal slide route used for in-app navigation.
 class AppPageRoute<T> extends PageRouteBuilder<T> {
   AppPageRoute({
     required WidgetBuilder builder,
@@ -19,8 +19,9 @@ class AppPageRoute<T> extends PageRouteBuilder<T> {
               curve: Curves.easeOutCubic,
               reverseCurve: Curves.easeInCubic,
             );
+            final isRtl = Directionality.of(context) == TextDirection.rtl;
             final slide = Tween<Offset>(
-              begin: const Offset(0.06, 0.02),
+              begin: Offset(isRtl ? -0.22 : 0.22, 0),
               end: Offset.zero,
             ).animate(curved);
 

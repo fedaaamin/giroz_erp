@@ -10,6 +10,9 @@ class ListViewState<T> extends Equatable {
     this.query = '',
     this.statusFilter,
     this.errorMessage,
+    this.pageNumber = 1,
+    this.hasNextPage = false,
+    this.loadingMore = false,
   });
 
   final ListStatus status;
@@ -18,6 +21,9 @@ class ListViewState<T> extends Equatable {
   final String query;
   final String? statusFilter;
   final String? errorMessage;
+  final int pageNumber;
+  final bool hasNextPage;
+  final bool loadingMore;
 
   bool get isLoading => status == ListStatus.loading;
   bool get hasError => status == ListStatus.failure;
@@ -31,6 +37,9 @@ class ListViewState<T> extends Equatable {
     bool clearStatusFilter = false,
     String? errorMessage,
     bool clearError = false,
+    int? pageNumber,
+    bool? hasNextPage,
+    bool? loadingMore,
   }) {
     return ListViewState<T>(
       status: status ?? this.status,
@@ -40,10 +49,22 @@ class ListViewState<T> extends Equatable {
       statusFilter:
           clearStatusFilter ? null : (statusFilter ?? this.statusFilter),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      pageNumber: pageNumber ?? this.pageNumber,
+      hasNextPage: hasNextPage ?? this.hasNextPage,
+      loadingMore: loadingMore ?? this.loadingMore,
     );
   }
 
   @override
-  List<Object?> get props =>
-      [status, items, visibleItems, query, statusFilter, errorMessage];
+  List<Object?> get props => [
+        status,
+        items,
+        visibleItems,
+        query,
+        statusFilter,
+        errorMessage,
+        pageNumber,
+        hasNextPage,
+        loadingMore,
+      ];
 }

@@ -32,6 +32,7 @@ class ApiClient {
               ),
             ) {
     _dio.interceptors.add(_authInterceptor);
+    _authInterceptor.attach(_dio);
     if (kDebugMode) {
       _dio.interceptors.add(
         PrettyDioLogger(

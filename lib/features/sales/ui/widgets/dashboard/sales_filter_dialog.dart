@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/di/injection_container.dart';
+import 'package:giroz_erp/features/sales/data/models/dashboard/dashboard_filter_lookups.dart';
 import 'package:giroz_erp/features/sales/data/models/dashboard/sales_dashboard_filters.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation_lookup_option.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation_lookup_page.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_lookup_dropdown.dart';
+import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_filter_sheet_body.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_filter_sheet_footer.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_filter_sheet_header.dart';
-import 'package:giroz_erp/l10n/app_localizations.dart';
 
 Future<SalesDashboardFilters?> showSalesFilterDialog({
   required BuildContext context,
   required SalesDashboardFilters initial,
-  required List<String> salesPersons,
-  required List<String> customers,
 }) {
   return showModalBottomSheet<SalesDashboardFilters>(
     context: context,
@@ -17,50 +20,85 @@ Future<SalesDashboardFilters?> showSalesFilterDialog({
     useSafeArea: true,
     backgroundColor: Colors.transparent,
     barrierColor: Colors.black.withValues(alpha: 0.45),
-    builder: (context) => SalesFilterSheet(
-      initial: initial,
-      salesPersons: salesPersons,
-      customers: customers,
-    ),
+    builder: (context) => SalesFilterSheet(initial: initial),
   );
 }
 
 class SalesFilterSheet extends StatefulWidget {
-  const SalesFilterSheet({
-    super.key,
-    required this.initial,
-    required this.salesPersons,
-    required this.customers,
-  });
+  const SalesFilterSheet({super.key, required this.initial});
 
   final SalesDashboardFilters initial;
-  final List<String> salesPersons;
-  final List<String> customers;
 
   @override
   State<SalesFilterSheet> createState() => _SalesFilterSheetState();
 }
 
 class _SalesFilterSheetState extends State<SalesFilterSheet> {
-  SalesDateRangeType? _dateRangeType;
-  final Set<String> _salesPersons = {};
-  final Set<String> _customers = {};
-  final _salesPersonQuery = TextEditingController();
-  final _customerQuery = TextEditingController();
+  DashboardFilterLookups _lookups = const DashboardFilterLookups();
+  List<QuotationLookupOption> _customers = const [];
+  int _customersPageNumber = 1;
+  bool _customersHasNextPage = false;
+  bool _loading = true;
+  String? _datePresetKey;
+  String? _userId;
+  String? _customerId;
+  DateTime? _fromDate;
+  DateTime? _toDate;
 
   @override
   void initState() {
     super.initState();
-    _dateRangeType = widget.initial.dateRangeType;
-    _salesPersons.addAll(widget.initial.salesPersons);
-    _customers.addAll(widget.initial.customers);
+    final initial = widget.initial;
+    _datePresetKey = initial.datePresetKey;
+    _userId = initial.userId;
+    _customerId = initial.customerId;
+    _fromDate = initial.fromDate;
+    _toDate = initial.toDate;
+    _loadLookups();
   }
 
-  @override
-  void dispose() {
-    _salesPersonQuery.dispose();
-    _customerQuery.dispose();
-    super.dispose();
+  Future<void> _loadLookups() async {
+    try {
+      final repo = sl<SalesRepository>();
+      final lookupsFuture = repo.getDashboardFilterLookups();
+      final customersFuture = repo.getDashboardCustomers();
+      final lookups = await lookupsFuture;
+      final customers = await customersFuture;
+      if (!mounted) return;
+      setState(() {
+        _lookups = lookups;
+        _customers = customers.items;
+        _customersPageNumber = customers.pageNumber;
+        _customersHasNextPage = customers.hasNextPage;
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      _showError(error);
+    }
+  }
+
+  Future<QuotationLookupPage> _loadCustomersPage(int nextPage) {
+    return sl<SalesRepository>().getDashboardCustomers(pageNumber: nextPage);
+  }
+
+  void _onCustomersPageLoaded(QuotationLookupDropdownResult result) {
+    setState(() {
+      _customers = [
+        for (final customer in result.items)
+          if (customer.id.trim().isNotEmpty) customer,
+      ];
+      _customersPageNumber = result.pageNumber;
+      _customersHasNextPage = result.hasNextPage;
+    });
+  }
+
+  void _showError(Object error) {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text('$error')));
   }
 
   void _reset() {
@@ -70,28 +108,36 @@ class _SalesFilterSheetState extends State<SalesFilterSheet> {
   void _apply() {
     Navigator.of(context).pop(
       SalesDashboardFilters(
-        dateRangeType: _dateRangeType,
-        salesPersons: _salesPersons.toList(growable: false),
-        customers: _customers.toList(growable: false),
+        datePresetKey: _datePresetKey,
+        datePresetLabel: _presetLabel(),
+        userId: _userId,
+        userName: _nameFor(_lookups.users, _userId),
+        customerId: _customerId,
+        customerName: _nameFor(_customers, _customerId),
+        fromDate: _lookups.supportsCustomDateRange ? _fromDate : null,
+        toDate: _lookups.supportsCustomDateRange ? _toDate : null,
       ),
     );
   }
 
-  String _dateLabel(AppLocalizations l10n, SalesDateRangeType type) {
-    return switch (type) {
-      SalesDateRangeType.thisMonth => l10n.dateRangeThisMonth,
-      SalesDateRangeType.lastMonth => l10n.dateRangeLastMonth,
-      SalesDateRangeType.thisQuarter => l10n.dateRangeThisQuarter,
-      SalesDateRangeType.thisYear => l10n.dateRangeThisYear,
-      SalesDateRangeType.lastYear => l10n.dateRangeLastYear,
-      SalesDateRangeType.allTime => l10n.dateRangeAllTime,
-    };
+  String? _presetLabel() {
+    final key = _datePresetKey?.trim() ?? '';
+    if (key.isEmpty) return null;
+    for (final preset in _lookups.datePresets) {
+      if (preset.key.toLowerCase() == key.toLowerCase()) {
+        final label = preset.label.trim();
+        return label.isEmpty ? null : label;
+      }
+    }
+    return null;
   }
 
-  List<String> _filtered(List<String> source, String query) {
-    final q = query.trim().toLowerCase();
-    if (q.isEmpty) return source;
-    return source.where((e) => e.toLowerCase().contains(q)).toList();
+  String? _nameFor(List<QuotationLookupOption> options, String? id) {
+    if (id == null || id.isEmpty) return null;
+    for (final option in options) {
+      if (option.id == id) return option.name;
+    }
+    return null;
   }
 
   @override
@@ -100,7 +146,6 @@ class _SalesFilterSheetState extends State<SalesFilterSheet> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final maxH = MediaQuery.sizeOf(context).height * 0.88;
-
     final surface = isDark ? scheme.surface : Colors.white;
     final softFill = isDark
         ? scheme.surfaceContainerHighest.withValues(alpha: 0.45)
@@ -123,38 +168,7 @@ class _SalesFilterSheetState extends State<SalesFilterSheet> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 SalesFilterSheetHeader(softFill: softFill),
-                Flexible(
-                  child: SalesFilterSheetBody(
-                    dateRangeType: _dateRangeType,
-                    salesPersons: _salesPersons,
-                    customers: _customers,
-                    salesPersonQuery: _salesPersonQuery,
-                    customerQuery: _customerQuery,
-                    allSalesPersons: widget.salesPersons,
-                    allCustomers: widget.customers,
-                    softFill: softFill,
-                    dateLabel: _dateLabel,
-                    filtered: _filtered,
-                    onDateRangeChanged: (value) =>
-                        setState(() => _dateRangeType = value),
-                    onSalesPersonQueryChanged: (_) => setState(() {}),
-                    onCustomerQueryChanged: (_) => setState(() {}),
-                    onSalesPersonToggle: (name) => setState(() {
-                      if (_salesPersons.contains(name)) {
-                        _salesPersons.remove(name);
-                      } else {
-                        _salesPersons.add(name);
-                      }
-                    }),
-                    onCustomerToggle: (name) => setState(() {
-                      if (_customers.contains(name)) {
-                        _customers.remove(name);
-                      } else {
-                        _customers.add(name);
-                      }
-                    }),
-                  ),
-                ),
+                Flexible(child: _sheetContent(softFill)),
                 SalesFilterSheetFooter(
                   surface: surface,
                   onReset: _reset,
@@ -165,6 +179,37 @@ class _SalesFilterSheetState extends State<SalesFilterSheet> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _sheetContent(Color softFill) {
+    if (_loading) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+    return SalesFilterSheetBody(
+      lookups: _lookups,
+      customers: _customers,
+      customersPageNumber: _customersPageNumber,
+      customersHasNextPage: _customersHasNextPage,
+      loadCustomersPage: _loadCustomersPage,
+      customerName: _nameFor(_customers, _customerId),
+      datePresetKey: _datePresetKey,
+      userId: _userId,
+      customerId: _customerId,
+      fromDate: _fromDate,
+      toDate: _toDate,
+      softFill: softFill,
+      onDatePresetChanged: (value) => setState(() => _datePresetKey = value),
+      onUserChanged: (value) => setState(() => _userId = value),
+      onCustomerChanged: (value) => setState(() => _customerId = value),
+      onCustomersPageLoaded: _onCustomersPageLoaded,
+      onFromDateChanged: (value) => setState(() => _fromDate = value),
+      onToDateChanged: (value) => setState(() => _toDate = value),
     );
   }
 }

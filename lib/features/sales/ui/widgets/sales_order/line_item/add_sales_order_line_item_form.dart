@@ -14,6 +14,7 @@ class AddSalesOrderLineItemForm extends StatelessWidget {
     required this.descCtrl,
     required this.qtyCtrl,
     required this.priceCtrl,
+    this.showDiscount = true,
     required this.discountCtrl,
     required this.unit,
     required this.units,
@@ -30,6 +31,7 @@ class AddSalesOrderLineItemForm extends StatelessWidget {
   final TextEditingController descCtrl;
   final TextEditingController qtyCtrl;
   final TextEditingController priceCtrl;
+  final bool showDiscount;
   final TextEditingController discountCtrl;
   final String unit;
   final List<String> units;
@@ -138,26 +140,28 @@ class AddSalesOrderLineItemForm extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  LineItemFieldLabel(l10n.discountPercent),
-                  TextField(
-                    controller: discountCtrl,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    onChanged: (_) => onChanged(),
-                    decoration: lineItemInputDeco(
-                      context,
-                      hint: '0',
-                      suffix: '%',
+            if (showDiscount) ...[
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    LineItemFieldLabel(l10n.discountPercent),
+                    TextField(
+                      controller: discountCtrl,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      onChanged: (_) => onChanged(),
+                      decoration: lineItemInputDeco(
+                        context,
+                        hint: '0',
+                        suffix: '%',
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+            ],
           ],
         ),
         const SizedBox(height: 16),
@@ -175,11 +179,13 @@ class AddSalesOrderLineItemForm extends StatelessWidget {
                 label: l10n.subtotal,
                 value: '${money.format(subtotal)} $currency',
               ),
+              if (showDiscount) ...[
               const SizedBox(height: 6),
               LineItemTotalRow(
                 label: l10n.discount,
                 value: '- ${money.format(discountAmount)} $currency',
               ),
+              ],
               const Divider(height: 18),
               LineItemTotalRow(
                 label: l10n.lineTotal,

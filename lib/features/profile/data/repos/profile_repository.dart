@@ -1,45 +1,57 @@
-import 'package:giroz_erp/core/constants/app_constants.dart';
+import 'package:giroz_erp/core/constants/api_config.dart';
+import 'package:giroz_erp/core/networking/api_client.dart';
+import 'package:giroz_erp/core/networking/api_envelope.dart';
+import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/features/auth/data/models/user.dart';
-import 'package:giroz_erp/features/auth/data/models/user_role.dart';
+import 'package:giroz_erp/features/profile/data/models/profile_password_change.dart';
+import 'package:giroz_erp/features/profile/data/models/profile_personal_update.dart';
 import 'package:giroz_erp/features/profile/data/models/user_profile.dart';
 
 class ProfileRepository {
-  UserProfile _profile = const UserProfile(
-    id: 'u1',
-    displayName: 'Alexander Vance',
-    fullName: 'Alexander Sterling Vance',
-    email: 'alexander.vance@gmail.com',
-    phone: '+201852345678',
-    address: '12 Nile Corniche, Cairo, Egypt',
-    role: 'Administrator',
-    twoFactorEnabled: true,
-  );
+  ProfileRepository(this._client);
 
-  void syncFromAuth(User user) {
-    _profile = UserProfile(
-      id: user.id,
-      displayName: user.displayName,
-      fullName: user.displayName,
-      email: user.primaryEmail,
-      phone: _profile.phone,
-      address: _profile.address,
-      role: user.role.label,
-      twoFactorEnabled: user.role == UserRole.manager,
-    );
-  }
+  final ApiClient _client;
+
+  /// Login still notifies profile storage. The page reads `GET /api/profile`.
+  void syncFromAuth(User _) {}
 
   Future<UserProfile> getProfile() async {
-    await Future<void>.delayed(AppConstants.mockLatency);
-    return _profile;
+    final res = await _client.get<Map<String, dynamic>>(ApiConfig.profile);
+    final payload = ApiEnvelope.payload(_envelope(res.data));
+    if (payload is! Map) {
+      throw const ApiException(message: 'Empty profile response');
+    }
+    return UserProfile.fromJson(Map<String, dynamic>.from(payload));
   }
 
-  Future<UserProfile> updateTwoFactor(bool enabled) async {
-    await Future<void>.delayed(AppConstants.mockLatency);
-    _profile = _profile.copyWith(twoFactorEnabled: enabled);
-    return _profile;
+  Future<void> updatePersonal(ProfilePersonalUpdate update) async {
+    final res = await _client.put<Map<String, dynamic>>(
+      ApiConfig.profile,
+      data: update.toJson(),
+    );
+    _envelope(res.data);
   }
 
-  Future<void> logout() async {
-    await Future<void>.delayed(AppConstants.mockLatency);
+  Future<void> changePassword(ProfilePasswordChange change) async {
+    final res = await _client.put<Map<String, dynamic>>(
+      ApiConfig.changePassword,
+      data: change.toJson(),
+    );
+    _envelope(res.data);
   }
+
+  Future<void> logout() async {}
+}
+
+Map<String, dynamic> _envelope(Map<String, dynamic>? body) {
+  if (body == null) {
+    throw const ApiException(message: 'Empty profile response');
+  }
+  final envelope = ApiEnvelope.unwrapResultWhenDataMissing(body);
+  if (!ApiEnvelope.isSuccess(envelope)) {
+    throw ApiException(
+      message: ApiEnvelope.messageOf(envelope, 'Empty profile response'),
+    );
+  }
+  return envelope;
 }

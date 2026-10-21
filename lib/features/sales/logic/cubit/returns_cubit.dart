@@ -1,5 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
+import 'package:giroz_erp/features/sales/data/models/eligible_delivery.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation_lookup_page.dart';
+import 'package:giroz_erp/features/sales/data/models/return_create_request.dart';
+import 'package:giroz_erp/features/sales/data/models/sales_paged_list.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_return.dart';
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
 
@@ -12,49 +16,209 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
 
   String? customerFilter;
 
-  static const statuses = ['Pending', 'Approved', 'Rejected', 'Completed'];
-  static const customers = [
-    'Global Logistics Inc.',
-    'Starlight Retail Group',
-    'Apex Manufacturing',
-    'Horizon Tech Solutions',
-    'Al Noor Trading',
-  ];
-
   bool get filtersActive =>
       state.query.trim().isNotEmpty ||
       state.statusFilter != null ||
       customerFilter != null;
 
-  List<String> get customerOptions {
-    final fromItems = state.items.map((e) => e.customerName);
-    return {...customers, ...fromItems}.toList()..sort();
+  List<String> get customerOptions =>
+      _names(state.items.map((item) => item.customerName));
+
+  List<String> get statusOptions =>
+      _names(state.items.map((item) => item.status));
+
+  List<String> _names(Iterable<String> values) {
+    return {
+      for (final value in values)
+        if (value.trim().isNotEmpty) value,
+    }.toList()..sort();
+  }
+
+  Future<SalesReturn> getReturn(String id) {
+    return _repository.getReturnById(id);
+  }
+
+  Future<QuotationLookupPage> loadReturnCustomers({
+    int pageNumber = 1,
+    int pageSize = 20,
+  }) {
+    return _repository.getReturnCustomers(
+      pageNumber: pageNumber,
+      pageSize: pageSize,
+    );
+  }
+
+  Future<EligibleDeliveryPage> loadEligibleDeliveries({
+    String? customer,
+    int pageNumber = 1,
+    int pageSize = 20,
+  }) {
+    return _repository.getEligibleDeliveries(
+      customer: customer,
+      pageNumber: pageNumber,
+      pageSize: pageSize,
+    );
+  }
+
+  Future<List<ReturnableDeliveryItem>> loadReturnableItems(
+    String deliveryId,
+  ) {
+    return _repository.getReturnableItems(deliveryId);
+  }
+
+  Future<SalesReturn> receive(String id) async {
+    final updated = await _repository.receiveReturn(id);
+    _replace(updated);
+    return updated;
+  }
+
+  Future<SalesReturn> updateItem({
+    required String returnId,
+    required String itemId,
+    required double quantity,
+    String? issueNote,
+  }) async {
+    final updated = await _repository.updateReturnItem(
+      returnId: returnId,
+      itemId: itemId,
+      quantity: quantity,
+      issueNote: issueNote,
+    );
+    _replace(updated);
+    return updated;
+  }
+
+  Future<SalesReturn> deleteItem({
+    required String returnId,
+    required String itemId,
+  }) async {
+    final updated = await _repository.deleteReturnItem(
+      returnId: returnId,
+      itemId: itemId,
+    );
+    _replace(updated);
+    return updated;
+  }
+
+  Future<SalesReturn> confirm(String id) async {
+    final updated = await _repository.confirmReturn(id);
+    _replace(updated);
+    return updated;
+  }
+
+  Future<SalesReturn> cancel(String id) async {
+    final updated = await _repository.cancelReturn(id);
+    _replace(updated);
+    return updated;
+  }
+
+  Future<void> delete(String id) async {
+    await _repository.deleteReturn(id);
+    final items = state.items.where((item) => item.id != id).toList(
+      growable: false,
+    );
+    emit(
+      state.copyWith(
+        items: items,
+        visibleItems: _applyFilters(
+          items,
+          state.query,
+          state.statusFilter,
+          customerFilter,
+        ),
+      ),
+    );
+  }
+
+  Future<String> downloadPdf(SalesReturn salesReturn) {
+    return _repository.downloadReturnPdf(
+      id: salesReturn.id,
+      fileName: salesReturn.number,
+    );
+  }
+
+  void _replace(SalesReturn updated) {
+    final items = state.items
+        .map((item) => item.id == updated.id ? updated : item)
+        .toList(growable: false);
+    emit(
+      state.copyWith(
+        items: items,
+        visibleItems: _applyFilters(
+          items,
+          state.query,
+          state.statusFilter,
+          customerFilter,
+        ),
+      ),
+    );
   }
 
   Future<void> load() async {
-    emit(state.copyWith(status: ListStatus.loading, clearError: true));
+    emit(
+      state.copyWith(
+        status: ListStatus.loading,
+        clearError: true,
+        pageNumber: 1,
+        hasNextPage: false,
+        loadingMore: false,
+      ),
+    );
     try {
-      final items = await _repository.getReturns();
-      emit(
-        state.copyWith(
-          status: ListStatus.success,
-          items: items,
-          visibleItems: _applyFilters(
-            items,
-            state.query,
-            state.statusFilter,
-            customerFilter,
-          ),
-        ),
-      );
+      final page = await _repository.getReturns(pageNumber: 1);
+      _emitPage(page, replace: true);
     } catch (_) {
       emit(
         state.copyWith(
           status: ListStatus.failure,
           errorMessage: 'Failed to load returns',
+          loadingMore: false,
         ),
       );
     }
+  }
+
+  Future<void> loadMore() async {
+    if (state.loadingMore || !state.hasNextPage || state.isLoading) return;
+    final nextPage = state.pageNumber + 1;
+    emit(state.copyWith(loadingMore: true));
+    try {
+      final page = await _repository.getReturns(pageNumber: nextPage);
+      _emitPage(page, replace: false);
+    } catch (_) {
+      emit(state.copyWith(loadingMore: false));
+    }
+  }
+
+  void _emitPage(SalesPagedList<SalesReturn> page, {required bool replace}) {
+    final items = replace ? page.items : _appendReturns(page.items);
+    final added = items.length - state.items.length;
+    emit(
+      state.copyWith(
+        status: ListStatus.success,
+        items: items,
+        visibleItems: _applyFilters(
+          items,
+          state.query,
+          state.statusFilter,
+          customerFilter,
+        ),
+        pageNumber: page.pageNumber,
+        hasNextPage: replace ? page.hasNextPage : added > 0 && page.hasNextPage,
+        loadingMore: false,
+        clearError: true,
+      ),
+    );
+  }
+
+  List<SalesReturn> _appendReturns(List<SalesReturn> incoming) {
+    final ids = {for (final item in state.items) item.id};
+    final next = List<SalesReturn>.of(state.items);
+    for (final item in incoming) {
+      if (item.id.isNotEmpty && !ids.add(item.id)) continue;
+      next.add(item);
+    }
+    return next;
   }
 
   void search(String query) {
@@ -113,8 +277,8 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
     );
   }
 
-  Future<void> add(SalesReturn salesReturn) async {
-    final created = await _repository.addReturn(salesReturn);
+  Future<void> add(CreateSalesReturnRequest request) async {
+    final created = await _repository.createReturn(request);
     final items = [created, ...state.items];
     emit(
       state.copyWith(

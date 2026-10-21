@@ -32,6 +32,7 @@ class QuotationCatalogItemDropdown extends StatefulWidget {
     required this.onSelected,
     this.selectedItemId,
     this.valueLabel,
+    this.loadItems,
   });
 
   final String label;
@@ -43,6 +44,11 @@ class QuotationCatalogItemDropdown extends StatefulWidget {
   final String? selectedItemId;
   final String? valueLabel;
   final ValueChanged<QuotationCatalogItemDropdownResult> onSelected;
+  final Future<QuotationItemsPage> Function({
+    required String customerId,
+    required int pageNumber,
+    int pageSize,
+  })? loadItems;
 
   @override
   State<QuotationCatalogItemDropdown> createState() =>
@@ -103,7 +109,8 @@ class _QuotationCatalogItemDropdownState
     setState(() => _loadingMore = true);
     _overlayEntry?.markNeedsBuild();
     try {
-      final page = await sl<SalesRepository>().getQuotationItems(
+      final page = await (widget.loadItems ??
+          sl<SalesRepository>().getQuotationItems)(
         customerId: widget.customerId,
         pageNumber: _pageNumber + 1,
         pageSize: 20,

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/logic/cubit/quotations_cubit.dart';
+import 'package:giroz_erp/features/sales/data/models/order_filter_lookups.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation_lookup_option.dart';
+import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/sales_order/orders_advanced_search_dropdown.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class QuotationsSearchFilters {
@@ -44,6 +48,8 @@ class _QuotationsSearchSheetState extends State<_QuotationsSearchSheet> {
   String? _user;
   String? _status;
   late final TextEditingController _queryCtrl;
+  OrderFilterLookups _lookups = const OrderFilterLookups();
+  bool _loading = true;
 
   @override
   void initState() {
@@ -51,6 +57,24 @@ class _QuotationsSearchSheetState extends State<_QuotationsSearchSheet> {
     _user = widget.initial.associatedBy;
     _status = widget.initial.status;
     _queryCtrl = TextEditingController(text: widget.initial.query);
+    _loadLookups();
+  }
+
+  Future<void> _loadLookups() async {
+    try {
+      final lookups = await sl<SalesRepository>().getQuotationFilterLookups();
+      if (!mounted) return;
+      setState(() {
+        _lookups = lookups;
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text('$error')));
+    }
   }
 
   @override
@@ -83,6 +107,8 @@ class _QuotationsSearchSheetState extends State<_QuotationsSearchSheet> {
               color: scheme.outlineVariant.withValues(alpha: 0.5),
             ),
           ),
+          isDense: true,
+          constraints: const BoxConstraints(minHeight: 56),
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         );
@@ -132,54 +158,44 @@ class _QuotationsSearchSheetState extends State<_QuotationsSearchSheet> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  DropdownButtonFormField<String?>(
-                    initialValue: _user,
-                    isExpanded: true,
-                    decoration: fieldDeco(l10n.selectAllUsers),
-                    items: [
-                      DropdownMenuItem(
-                        value: null,
-                        child: Text(
-                          l10n.selectAllUsers,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                  if (_loading)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 24),
+                      child: CircularProgressIndicator(),
+                    )
+                  else ...[
+                    OrdersAdvancedSearchDropdown<String?>(
+                      value: _user,
+                      hint: l10n.selectAllUsers,
+                      decoration: fieldDeco(l10n.selectAllUsers),
+                      items: _filterNameItems(
+                        _lookups.salesPersons,
+                        l10n.selectAllUsers,
+                        _user,
                       ),
-                      ...QuotationsCubit.users.map(
-                        (u) => DropdownMenuItem(
-                          value: u,
-                          child: Text(u, overflow: TextOverflow.ellipsis),
-                        ),
+                      onChanged: (v) => setState(() => _user = v),
+                    ),
+                    const SizedBox(height: 12),
+                    OrdersAdvancedSearchDropdown<String?>(
+                      value: _status,
+                      hint: l10n.searchByStatus,
+                      decoration: fieldDeco(l10n.searchByStatus),
+                      items: _filterNameItems(
+                        _lookups.statuses,
+                        l10n.searchByStatus,
+                        _status,
                       ),
-                    ],
-                    onChanged: (v) => setState(() => _user = v),
-                  ),
+                      onChanged: (v) => setState(() => _status = v),
+                    ),
+                  ],
                   const SizedBox(height: 12),
-                  DropdownButtonFormField<String?>(
-                    initialValue: _status,
-                    isExpanded: true,
-                    decoration: fieldDeco(l10n.searchByStatus),
-                    items: [
-                      DropdownMenuItem(
-                        value: null,
-                        child: Text(
-                          l10n.searchByStatus,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                  SizedBox(
+                    height: 56,
+                    child: TextField(
+                      controller: _queryCtrl,
+                      decoration: fieldDeco(l10n.search).copyWith(
+                        suffixIcon: const Icon(Icons.search_rounded),
                       ),
-                      ...QuotationsCubit.statuses.map(
-                        (s) => DropdownMenuItem(
-                          value: s,
-                          child: Text(s, overflow: TextOverflow.ellipsis),
-                        ),
-                      ),
-                    ],
-                    onChanged: (v) => setState(() => _status = v),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _queryCtrl,
-                    decoration: fieldDeco(l10n.search).copyWith(
-                      suffixIcon: const Icon(Icons.search_rounded),
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -257,4 +273,35 @@ class _QuotationsSearchSheetState extends State<_QuotationsSearchSheet> {
       ),
     );
   }
+}
+
+List<DropdownMenuItem<String?>> _filterNameItems(
+  List<QuotationLookupOption> options,
+  String allLabel,
+  String? selected,
+) {
+  final names = <String>[];
+  final seen = <String>{};
+  void addName(String? name) {
+    final trimmed = name?.trim() ?? '';
+    if (trimmed.isEmpty || !seen.add(trimmed)) return;
+    names.add(trimmed);
+  }
+
+  addName(selected);
+  for (final option in options) {
+    addName(option.name);
+  }
+
+  return [
+    DropdownMenuItem(
+      value: null,
+      child: Text(allLabel, overflow: TextOverflow.ellipsis),
+    ),
+    for (final name in names)
+      DropdownMenuItem(
+        value: name,
+        child: Text(name, overflow: TextOverflow.ellipsis),
+      ),
+  ];
 }

@@ -26,10 +26,13 @@ class ApiEnvelope {
   }
 
   static bool isSuccess(Map<String, dynamic> json) {
-    if (!json.containsKey('Success') && !json.containsKey('success')) {
-      return true;
+    if (json.containsKey('Success') || json.containsKey('success')) {
+      return jsonFlag(jsonAt(json, 'Success'));
     }
-    return jsonFlag(jsonAt(json, 'Success'));
+    if (json.containsKey('Succeeded') || json.containsKey('succeeded')) {
+      return jsonFlag(json['Succeeded'] ?? json['succeeded']);
+    }
+    return true;
   }
 
   static String messageOf(Map<String, dynamic> json, [String fallback = '']) {

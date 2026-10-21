@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/core/routing/app_tab_switcher.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cubit.dart';
+import 'package:giroz_erp/features/dashboard/data/models/dashboard_home_module.dart';
 import 'package:giroz_erp/features/crm/ui/screens/crm_analytics_page.dart';
 import 'package:giroz_erp/features/dashboard/data/models/module_deep_link.dart';
 import 'package:giroz_erp/features/dashboard/ui/screens/dashboard_page.dart';
@@ -29,6 +32,9 @@ class _HomeShellPageState extends State<HomeShellPage> {
   }
 
   void _openModule(int index, {int tab = 0}) {
+    final module = DashboardHomeModule.forNavIndex(index);
+    final companyModules = context.read<CompanyConfigCubit>().state.modules;
+    if (module != null && !module.isEnabled(companyModules)) return;
     if (index == 4 && !context.read<ClaimsCubit>().canAccessCrmModule) return;
     if (index >= 1 && index <= 4) {
       ModuleDeepLink.setForModule(index, tab);
@@ -106,23 +112,9 @@ class _HomeShellPageState extends State<HomeShellPage> {
         _onSystemBack();
       },
       child: Scaffold(
-        body: AnimatedSwitcher(
+        body: AppTabSwitcher(
           duration: const Duration(milliseconds: 320),
           reverseDuration: const Duration(milliseconds: 240),
-          switchInCurve: Curves.easeOutCubic,
-          switchOutCurve: Curves.easeInCubic,
-          layoutBuilder: (currentChild, _) =>
-              currentChild ?? const SizedBox.shrink(),
-          transitionBuilder: (child, animation) {
-            final slide = Tween<Offset>(
-              begin: const Offset(0.04, 0.015),
-              end: Offset.zero,
-            ).animate(animation);
-            return FadeTransition(
-              opacity: animation,
-              child: SlideTransition(position: slide, child: child),
-            );
-          },
           child: KeyedSubtree(
             key: ValueKey<String>('$_index-$_moduleGen'),
             child: _pageFor(_index),

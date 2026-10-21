@@ -1,0 +1,45 @@
+import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/sales/data/models/sales_return.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/returns/return_quantity_text.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
+
+class ReturnLineItemSummary extends StatelessWidget {
+  const ReturnLineItemSummary({
+    super.key,
+    required this.item,
+    required this.money,
+  });
+
+  final ReturnLineItem item;
+  final NumberFormat money;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final unit = item.unit.trim();
+    final quantity = returnQuantityText(item.quantity);
+    final quantityText = unit.isEmpty ? quantity : '$quantity $unit';
+
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            '${l10n.returnedQuantity}: $quantityText',
+            style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+          ),
+        ),
+        Text(
+          money.format(item.total),
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+            color: AppColors.secondary,
+          ),
+        ),
+      ],
+    );
+  }
+}

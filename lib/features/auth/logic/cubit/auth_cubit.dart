@@ -11,9 +11,9 @@ class AuthCubit extends Cubit<AuthState> {
   AuthCubit({
     required AuthRepository repository,
     required ProfileRepository profileLocal,
-  })  : _repository = repository,
-        _profileLocal = profileLocal,
-        super(const AuthInitial());
+  }) : _repository = repository,
+       _profileLocal = profileLocal,
+       super(const AuthInitial());
 
   final AuthRepository _repository;
   final ProfileRepository _profileLocal;

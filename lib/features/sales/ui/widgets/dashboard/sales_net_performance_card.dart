@@ -86,7 +86,7 @@ class SalesNetPerformanceCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           _MetricRow(
-            label: l10n.netRevenue,
+            label: l10n.deliveries,
             value: _fmt.format(netRevenue),
             accent: AppColors.accentGreen,
             emphasize: true,

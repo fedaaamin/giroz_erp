@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:giroz_erp/core/helpers/list_view_state.dart';
+import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/quotations_cubit.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_details/quotation_details_view.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
-class QuotationDetailsPage extends StatelessWidget {
+class QuotationDetailsPage extends StatefulWidget {
   const QuotationDetailsPage({
     super.key,
     required this.quotationId,
@@ -18,31 +18,83 @@ class QuotationDetailsPage extends StatelessWidget {
   final VoidCallback? onHome;
 
   @override
+  State<QuotationDetailsPage> createState() => _QuotationDetailsPageState();
+}
+
+class _QuotationDetailsPageState extends State<QuotationDetailsPage> {
+  Quotation? _quotation;
+  Object? _error;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final detail =
+          await context.read<QuotationsCubit>().fetchDetail(widget.quotationId);
+      if (!mounted) return;
+      setState(() {
+        _quotation = detail;
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = error;
+        _loading = false;
+      });
+    }
+  }
+
+  void _onUpdated(Quotation quotation) {
+    setState(() => _quotation = quotation);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return BlocBuilder<QuotationsCubit, ListViewState<Quotation>>(
-      builder: (context, state) {
-        final matches = state.items.where((e) => e.id == quotationId);
-        final quotation = matches.isEmpty ? null : matches.first;
-        if (quotation == null) {
-          return AppScaffoldBackground(
-            child: Scaffold(
-              backgroundColor: Colors.transparent,
-              appBar: AppBar(
-                title: Text(l10n.quotationDetails),
-                backgroundColor: Colors.transparent,
-              ),
-              body: Center(child: Text(l10n.noResults)),
-            ),
-          );
-        }
+    if (_loading) {
+      return AppScaffoldBackground(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            title: Text(l10n.quotationDetails),
+            backgroundColor: Colors.transparent,
+          ),
+          body: const Center(child: CircularProgressIndicator()),
+        ),
+      );
+    }
 
-        return QuotationDetailsView(
-          quotation: quotation,
-          onHome: onHome,
-        );
-      },
+    if (_error != null || _quotation == null) {
+      final message = _error is ApiException
+          ? (_error! as ApiException).message
+          : l10n.noResults;
+      return AppScaffoldBackground(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            title: Text(l10n.quotationDetails),
+            backgroundColor: Colors.transparent,
+          ),
+          body: Center(child: Text(message)),
+        ),
+      );
+    }
+
+    return QuotationDetailsView(
+      quotation: _quotation!,
+      onHome: widget.onHome,
+      onQuotationUpdated: _onUpdated,
     );
   }
 }

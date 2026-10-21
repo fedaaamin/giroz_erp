@@ -27,44 +27,15 @@ class SalesAnalyticsState extends Equatable {
 
   bool get isLoading => status == SalesAnalyticsStatus.loading;
 
-  List<String> get salesPersonFilterOptions {
-    final dash = dashboard;
-    if (dash == null) return const [];
-    return List<String>.unmodifiable(dash.salesPersons);
-  }
-
-  List<String> get customerFilterOptions {
-    final dash = dashboard;
-    if (dash == null) return const [];
-    final names = <String>{
-      ...dash.topCustomers.map((e) => e.name),
-      ...dash.customerRankings.map((e) => e.name),
-    };
-    return names.toList(growable: false)..sort();
-  }
-
   List<SalesTopCustomer> get filteredTopCustomers {
-    final dash = dashboard;
-    if (dash == null) return const [];
-    if (filters.customers.isEmpty) return dash.topCustomers;
-    final selected = filters.customers.toSet();
-    return dash.topCustomers
-        .where((c) => selected.contains(c.name))
-        .toList(growable: false);
+    return dashboard?.topCustomers ?? const [];
   }
 
   List<SalesRankingEntry> get activeRankings {
     final dash = dashboard;
     if (dash == null) return const [];
-    if (rankingMode == SalesRankingMode.teams) {
-      return dash.teamRankings;
-    }
-    final source = dash.customerRankings;
-    if (filters.customers.isEmpty) return source;
-    final selected = filters.customers.toSet();
-    return source
-        .where((e) => selected.contains(e.name))
-        .toList(growable: false);
+    if (rankingMode == SalesRankingMode.teams) return dash.teamRankings;
+    return dash.customerRankings;
   }
 
   SalesAnalyticsState copyWith({
@@ -90,12 +61,12 @@ class SalesAnalyticsState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        dashboard,
-        errorMessage,
-        bottomNavIndex,
-        rankingMode,
-        rankingsExpanded,
-        filters,
-      ];
+    status,
+    dashboard,
+    errorMessage,
+    bottomNavIndex,
+    rankingMode,
+    rankingsExpanded,
+    filters,
+  ];
 }

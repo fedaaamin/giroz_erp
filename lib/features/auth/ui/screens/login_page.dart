@@ -103,14 +103,7 @@ class _LoginView extends StatelessWidget {
                           const SizedBox(height: 22),
                           const LoginForm(),
                           const SizedBox(height: 16),
-                          Text(
-                            l10n.loginDemoAccountsHint,
-                            style: TextStyle(
-                              fontSize: 11,
-                              height: 1.35,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
+
                         ],
                       ),
                     ),

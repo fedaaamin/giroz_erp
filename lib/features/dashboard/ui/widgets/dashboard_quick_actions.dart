@@ -6,6 +6,9 @@ import 'package:giroz_erp/features/claims/crm_claim_access.dart';
 import 'package:giroz_erp/features/claims/crm_claim_codes.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
+import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cubit.dart';
+import 'package:giroz_erp/features/company_config/logic/cubit/company_config_state.dart';
+import 'package:giroz_erp/features/dashboard/data/models/dashboard_home_module.dart';
 import 'package:giroz_erp/features/crm/data/models/lookups/crm_campaign_lookup.dart';
 import 'package:giroz_erp/features/crm/data/models/lookups/CrmLookupModel.dart';
 import 'package:giroz_erp/features/crm/data/repos/crm_repository.dart';
@@ -121,7 +124,13 @@ class DashboardQuickActionsRow extends StatelessWidget {
     };
   }
 
-  bool _isAllowed(ClaimsCubit claims, QuickActionType type) {
+  bool _isAllowed(
+    ClaimsCubit claims,
+    CompanyConfigState config,
+    QuickActionType type,
+  ) {
+    final module = DashboardHomeModule.forNavIndex(type.moduleIndex);
+    if (module != null && !module.isEnabled(config.modules)) return false;
     if (type == QuickActionType.quotations) {
       return CrmClaimAccess.canListQuotations(claims.state);
     }
@@ -143,14 +152,17 @@ class DashboardQuickActionsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return BlocBuilder<ClaimsCubit, ClaimsState>(
+    return BlocBuilder<CompanyConfigCubit, CompanyConfigState>(
+      buildWhen: (prev, next) => prev.modules != next.modules,
+      builder: (context, config) {
+        return BlocBuilder<ClaimsCubit, ClaimsState>(
       buildWhen: (prev, next) =>
           prev.claimCodes != next.claimCodes || prev.status != next.status,
       builder: (context, _) {
         final claims = context.read<ClaimsCubit>();
         final visible = [
           for (final action in enabled)
-            if (_isAllowed(claims, action)) action,
+            if (_isAllowed(claims, config, action)) action,
         ];
 
         if (visible.isEmpty) {
@@ -177,6 +189,8 @@ class DashboardQuickActionsRow extends StatelessWidget {
             },
           ),
         );
+      },
+    );
       },
     );
   }

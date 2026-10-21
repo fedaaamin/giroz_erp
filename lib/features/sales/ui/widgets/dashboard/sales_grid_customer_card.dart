@@ -65,14 +65,16 @@ class SalesGridCustomerCard extends StatelessWidget {
                   color: AppColors.secondary,
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                customer.tier,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: scheme.onSurfaceVariant,
+              if (customer.tier.trim().isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  customer.tier,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

@@ -8,7 +8,7 @@ import 'package:giroz_erp/features/sales/ui/widgets/common/sales_details_field_d
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_details_header.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/delivery/delivery_details/delivery_date_card.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/delivery/delivery_details/delivery_info_row.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/delivery/delivery_details/delivery_line_item_card.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_line_item_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class DeliveryDetailsBody extends StatelessWidget {
@@ -168,13 +168,10 @@ class DeliveryDetailsBody extends StatelessWidget {
             final item = delivery.lineItems[i];
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: DeliveryLineItemCard(
+              child: QuotationLineItemCard(
                 index: i + 1,
-                title: item.name,
-                subtitle: [
-                  if (item.sku != null) item.sku!,
-                  '${item.quantity} ${item.unit}',
-                ].join(' • '),
+                item: item,
+                currency: delivery.currency,
               ),
             );
           }),

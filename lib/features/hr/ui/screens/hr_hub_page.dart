@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
+import 'package:giroz_erp/core/routing/app_tab_switcher.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/features/auth/data/models/user_role.dart';
 import 'package:giroz_erp/features/auth/logic/cubit/auth_cubit.dart';
@@ -108,9 +109,11 @@ class _HrHubPageState extends State<HrHubPage> {
         backgroundColor: Colors.transparent,
         // Build only active tab — IndexedStack was booting every tab's
         // BlocProviders/API loads at once (401 → logout storm).
-        body: KeyedSubtree(
-          key: ValueKey(tab.id),
-          child: body,
+        body: AppTabSwitcher(
+          child: KeyedSubtree(
+            key: ValueKey(tab.id),
+            child: body,
+          ),
         ),
         bottomNavigationBar: HrBottomNav(
           index: index,

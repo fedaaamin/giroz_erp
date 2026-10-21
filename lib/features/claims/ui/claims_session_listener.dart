@@ -3,8 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/features/auth/logic/cubit/auth_cubit.dart';
 import 'package:giroz_erp/features/auth/logic/cubit/auth_state.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cubit.dart';
 
-/// Loads CRM claims on auth/company change; clears on logout.
+/// Loads CRM claims and company modules on auth/company change; clears on logout.
 class ClaimsSessionListener extends StatefulWidget {
   const ClaimsSessionListener({super.key, required this.child});
 
@@ -26,12 +27,15 @@ class _ClaimsSessionListenerState extends State<ClaimsSessionListener> {
 
   void _syncClaims(AuthState state) {
     final claimsCubit = context.read<ClaimsCubit>();
+    final companyConfig = context.read<CompanyConfigCubit>();
     if (state is AuthSuccess) {
       claimsCubit.load();
+      companyConfig.load();
       return;
     }
     if (state is AuthRestoring || state is AuthLoading) return;
     claimsCubit.clear();
+    companyConfig.clear();
   }
 
   bool _shouldSync(AuthState previous, AuthState next) {

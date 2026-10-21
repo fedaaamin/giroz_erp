@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
+import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cubit.dart';
+import 'package:giroz_erp/features/company_config/logic/cubit/company_config_state.dart';
 import 'package:giroz_erp/features/dashboard/data/models/dashboard_home_module.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
@@ -14,14 +16,18 @@ class DashboardModulesGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return BlocBuilder<ClaimsCubit, ClaimsState>(
+    return BlocBuilder<CompanyConfigCubit, CompanyConfigState>(
+      buildWhen: (prev, next) => prev.modules != next.modules,
+      builder: (context, config) {
+        return BlocBuilder<ClaimsCubit, ClaimsState>(
       buildWhen: (prev, next) =>
           prev.claimCodes != next.claimCodes || prev.status != next.status,
       builder: (context, claims) {
         final modules = [
           for (final module in DashboardHomeModule.all)
-            if (module != DashboardHomeModule.crm || claims.canAccessCrmModule)
-              module,
+            if (module.isEnabled(config.modules))
+              if (module != DashboardHomeModule.crm || claims.canAccessCrmModule)
+                module,
         ];
 
         return GridView.builder(
@@ -43,6 +49,8 @@ class DashboardModulesGrid extends StatelessWidget {
           color: module.accent,
           onTap: () => onOpenModule(module.navIndex),
         );
+      },
+    );
       },
     );
       },

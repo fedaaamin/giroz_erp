@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cubit.dart';
 import 'package:giroz_erp/features/dashboard/data/models/dashboard_home_module.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/widget_menu_category_accordion.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/widget_menu_sheet_header.dart';
@@ -118,9 +120,11 @@ class _WidgetMenuBottomSheetState extends State<WidgetMenuBottomSheet> {
         : _headerTint;
 
     // Same order / modules as home [DashboardModulesGrid].
+    final companyModules = context.watch<CompanyConfigCubit>().state.modules;
     final categories = [
       for (final module in DashboardHomeModule.all)
-        (module.widgetCategory, module.customizeCategoryLabel(l10n)),
+        if (module.isEnabled(companyModules))
+          (module.widgetCategory, module.customizeCategoryLabel(l10n)),
     ];
 
     return DraggableScrollableSheet(

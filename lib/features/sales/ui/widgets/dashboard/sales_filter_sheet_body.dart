@@ -1,45 +1,55 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/sales/data/models/dashboard/sales_dashboard_filters.dart';
+import 'package:giroz_erp/features/sales/data/models/dashboard/dashboard_filter_lookups.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation_lookup_option.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_filter_chips.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_filter_fields.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_filter_customer_dropdown.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_lookup_dropdown.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_filter_date_range.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_filter_from_to_dates.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_filter_lookup_field.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class SalesFilterSheetBody extends StatelessWidget {
   const SalesFilterSheetBody({
     super.key,
-    required this.dateRangeType,
-    required this.salesPersons,
+    required this.lookups,
     required this.customers,
-    required this.salesPersonQuery,
-    required this.customerQuery,
-    required this.allSalesPersons,
-    required this.allCustomers,
+    required this.customersPageNumber,
+    required this.customersHasNextPage,
+    required this.loadCustomersPage,
+    required this.customerName,
+    required this.datePresetKey,
+    required this.userId,
+    required this.customerId,
+    required this.fromDate,
+    required this.toDate,
     required this.softFill,
-    required this.dateLabel,
-    required this.filtered,
-    required this.onDateRangeChanged,
-    required this.onSalesPersonQueryChanged,
-    required this.onCustomerQueryChanged,
-    required this.onSalesPersonToggle,
-    required this.onCustomerToggle,
+    required this.onDatePresetChanged,
+    required this.onUserChanged,
+    required this.onCustomerChanged,
+    required this.onCustomersPageLoaded,
+    required this.onFromDateChanged,
+    required this.onToDateChanged,
   });
 
-  final SalesDateRangeType? dateRangeType;
-  final Set<String> salesPersons;
-  final Set<String> customers;
-  final TextEditingController salesPersonQuery;
-  final TextEditingController customerQuery;
-  final List<String> allSalesPersons;
-  final List<String> allCustomers;
+  final DashboardFilterLookups lookups;
+  final List<QuotationLookupOption> customers;
+  final int customersPageNumber;
+  final bool customersHasNextPage;
+  final QuotationLookupPageLoader loadCustomersPage;
+  final String? customerName;
+  final String? datePresetKey;
+  final String? userId;
+  final String? customerId;
+  final DateTime? fromDate;
+  final DateTime? toDate;
   final Color softFill;
-  final String Function(AppLocalizations l10n, SalesDateRangeType type)
-      dateLabel;
-  final List<String> Function(List<String> source, String query) filtered;
-  final ValueChanged<SalesDateRangeType?> onDateRangeChanged;
-  final ValueChanged<String> onSalesPersonQueryChanged;
-  final ValueChanged<String> onCustomerQueryChanged;
-  final ValueChanged<String> onSalesPersonToggle;
-  final ValueChanged<String> onCustomerToggle;
+  final ValueChanged<String?> onDatePresetChanged;
+  final ValueChanged<String?> onUserChanged;
+  final ValueChanged<String?> onCustomerChanged;
+  final ValueChanged<QuotationLookupDropdownResult> onCustomersPageLoaded;
+  final ValueChanged<DateTime> onFromDateChanged;
+  final ValueChanged<DateTime> onToDateChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -52,64 +62,54 @@ class SalesFilterSheetBody extends StatelessWidget {
         children: [
           SalesFilterSectionTitle(l10n.dateRangeType),
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              SalesFilterDateChip(
-                label: l10n.all,
-                selected: dateRangeType == null,
-                onTap: () => onDateRangeChanged(null),
-              ),
-              ...SalesDateRangeType.values.map(
-                (e) => SalesFilterDateChip(
-                  label: dateLabel(l10n, e),
-                  selected: dateRangeType == e,
-                  onTap: () => onDateRangeChanged(e),
-                ),
-              ),
-            ],
+          SalesFilterDateRange(
+            presets: lookups.datePresets,
+            selectedKey: datePresetKey,
+            allLabel: l10n.all,
+            onSelected: onDatePresetChanged,
           ),
           const SizedBox(height: 22),
-          SalesFilterSectionTitle(
-            l10n.crmSelectSalesPerson,
-            count: salesPersons.length,
+          SalesFilterLookupField(
+            label: l10n.selectUser,
+            hint: l10n.pleaseSelect,
+            allLabel: l10n.all,
+            value: userId,
+            options: lookups.users,
+            onChanged: onUserChanged,
           ),
-          const SizedBox(height: 10),
-          SalesFilterSearchField(
-            controller: salesPersonQuery,
-            hint: l10n.search,
-            fill: softFill,
-            onChanged: onSalesPersonQueryChanged,
-          ),
-          const SizedBox(height: 10),
-          SalesFilterChipGrid(
-            options: filtered(allSalesPersons, salesPersonQuery.text),
-            selected: salesPersons,
-            emptyLabel: l10n.noResults,
-            onToggle: onSalesPersonToggle,
-          ),
+          if (lookups.supportsCustomDateRange) ..._dateFields(l10n),
           const SizedBox(height: 22),
-          SalesFilterSectionTitle(
-            l10n.selectCustomers,
-            count: customers.length,
-          ),
-          const SizedBox(height: 10),
-          SalesFilterSearchField(
-            controller: customerQuery,
-            hint: l10n.search,
-            fill: softFill,
-            onChanged: onCustomerQueryChanged,
-          ),
-          const SizedBox(height: 10),
-          SalesFilterChipGrid(
-            options: filtered(allCustomers, customerQuery.text),
-            selected: customers,
-            emptyLabel: l10n.noResults,
-            onToggle: onCustomerToggle,
+          SalesFilterCustomerDropdown(
+            label: l10n.selectCustomer,
+            hint: l10n.selectCustomerHint,
+            allLabel: l10n.all,
+            customers: customers,
+            pageNumber: customersPageNumber,
+            hasNextPage: customersHasNextPage,
+            loadPage: loadCustomersPage,
+            customerId: customerId,
+            customerName: customerName,
+            onSelected: onCustomerChanged,
+            onPageLoaded: onCustomersPageLoaded,
           ),
         ],
       ),
     );
+  }
+
+  List<Widget> _dateFields(AppLocalizations l10n) {
+    return [
+      const SizedBox(height: 22),
+      SalesFilterFromToDates(
+        fromLabel: l10n.fromDate,
+        toLabel: l10n.toDate,
+        hint: l10n.pleaseSelect,
+        fromDate: fromDate,
+        toDate: toDate,
+        softFill: softFill,
+        onFromChanged: onFromDateChanged,
+        onToChanged: onToDateChanged,
+      ),
+    ];
   }
 }

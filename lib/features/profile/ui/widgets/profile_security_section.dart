@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/features/profile/data/models/user_profile.dart';
-import 'package:giroz_erp/features/profile/logic/cubit/profile_cubit.dart';
 import 'package:giroz_erp/features/profile/ui/widgets/profile_card.dart';
+import 'package:giroz_erp/features/profile/ui/widgets/profile_change_password_dialog.dart';
 import 'package:giroz_erp/features/profile/ui/widgets/profile_icon_box.dart';
 import 'package:giroz_erp/features/profile/ui/widgets/profile_theme_colors.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
@@ -58,7 +57,7 @@ class ProfileSecuritySection extends StatelessWidget {
                     ),
                   ),
                   FilledButton.tonal(
-                    onPressed: () {},
+                    onPressed: () => showProfileChangePasswordDialog(context),
                     style: FilledButton.styleFrom(
                       backgroundColor: profileBlue.withValues(alpha: 0.12),
                       foregroundColor: profileBlue,
@@ -67,49 +66,7 @@ class ProfileSecuritySection extends StatelessWidget {
                   ),
                 ],
               ),
-              const Divider(height: 24),
-              Row(
-                children: [
-                  ProfileIconBox(
-                    icon: Icons.verified_user_outlined,
-                    bg: profileTeal.withValues(alpha: 0.12),
-                    color: profileTeal,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.twoFactorAuth.toUpperCase(),
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: scheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          profile.twoFactorEnabled
-                              ? l10n.twoFactorEnabled
-                              : l10n.twoFactorDisabled,
-                          style: TextStyle(
-                            color: profile.twoFactorEnabled
-                                ? profileTeal
-                                : scheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Switch(
-                    value: profile.twoFactorEnabled,
-                    activeThumbColor: profileBlue,
-                    onChanged: (value) =>
-                        context.read<ProfileCubit>().setTwoFactor(value),
-                  ),
-                ],
-              ),
+
             ],
           ),
         ),

@@ -1,4 +1,5 @@
 import 'package:giroz_erp/core/routing/app_page_route.dart';
+import 'package:giroz_erp/core/routing/app_tab_switcher.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
@@ -53,7 +54,7 @@ class SalesAnalyticsPage extends StatelessWidget {
         ),
         BlocProvider(create: (_) => sl<OrdersCubit>()..load()),
         BlocProvider(create: (_) => sl<DeliveriesCubit>()..load()),
-        BlocProvider(create: (_) => sl<QuotationsCubit>()..load()),
+        BlocProvider(create: (_) => sl<QuotationsCubit>()),
         BlocProvider(create: (_) => sl<ReturnsCubit>()..load()),
       ],
       child: _SalesAnalyticsView(onBack: onBack),
@@ -83,7 +84,7 @@ class _SalesAnalyticsViewState extends State<_SalesAnalyticsView> {
     if (!mounted) return;
     final order = await showAddSalesOrderSheet(context);
     if (order == null || !mounted) return;
-    await context.read<OrdersCubit>().add(order);
+    await context.read<OrdersCubit>().load();
   }
 
   @override
@@ -95,8 +96,10 @@ class _SalesAnalyticsViewState extends State<_SalesAnalyticsView> {
           prev.claimCodes != next.claimCodes || prev.status != next.status,
       listener: (context, claims) {
         final sales = context.read<SalesAnalyticsCubit>();
-        final resolved =
-            SalesQuoteNavAccess.resolveTab(claims, sales.state.bottomNavIndex);
+        final resolved = SalesQuoteNavAccess.resolveTab(
+          claims,
+          sales.state.bottomNavIndex,
+        );
         if (resolved != sales.state.bottomNavIndex) {
           sales.setBottomNavIndex(resolved);
         }
@@ -117,49 +120,52 @@ class _SalesAnalyticsViewState extends State<_SalesAnalyticsView> {
               return AppScaffoldBackground(
                 child: Scaffold(
                   backgroundColor: Colors.transparent,
-                  body: IndexedStack(
-                    index: index,
-                    children: [
-                      Column(
-                        children: [
-                          SalesModuleAppBar(
-                            onHome: widget.onBack,
-                            title: l10n.salesDashboard,
-                            searchActive: state.filters.isActive,
-                            onSearch: () async {
-                              final result = await showSalesFilterDialog(
-                                context: context,
-                                initial: state.filters,
-                                salesPersons: state.salesPersonFilterOptions,
-                                customers: state.customerFilterOptions,
-                              );
-                              if (result == null || !context.mounted) return;
-                              context
-                                  .read<SalesAnalyticsCubit>()
-                                  .applyFilters(result);
-                            },
-                            onAvatar: () {
-                              Navigator.of(context).push(
-                                AppPageRoute<void>(
-                                  builder: (_) => const ProfilePage(),
-                                ),
-                              );
-                            },
-                          ),
-                          Expanded(child: SalesDashboardBody(state: state)),
-                        ],
-                      ),
-                      _QuotationsTab(onHome: widget.onBack),
-                      _OrdersTab(onHome: widget.onBack),
-                      _DeliveriesTab(onHome: widget.onBack),
-                      _ReturnsTab(onHome: widget.onBack),
-                    ],
+                  body: AppTabSwitcher(
+                    child: KeyedSubtree(
+                      key: ValueKey<int>(index),
+                      child: switch (index) {
+                        1 => _QuotationsTab(onHome: widget.onBack),
+                        2 => _OrdersTab(onHome: widget.onBack),
+                        3 => _DeliveriesTab(onHome: widget.onBack),
+                        4 => _ReturnsTab(onHome: widget.onBack),
+                        _ => Column(
+                          children: [
+                            SalesModuleAppBar(
+                              onHome: widget.onBack,
+                              title: l10n.salesDashboard,
+                              searchActive: state.filters.isActive,
+                              onSearch: () async {
+                                final result = await showSalesFilterDialog(
+                                  context: context,
+                                  initial: state.filters,
+                                );
+                                if (result == null || !context.mounted) {
+                                  return;
+                                }
+                                context
+                                    .read<SalesAnalyticsCubit>()
+                                    .applyFilters(result);
+                              },
+                              onAvatar: () {
+                                Navigator.of(context).push(
+                                  AppPageRoute<void>(
+                                    builder: (_) => const ProfilePage(),
+                                  ),
+                                );
+                              },
+                            ),
+                            Expanded(child: SalesDashboardBody(state: state)),
+                          ],
+                        ),
+                      },
+                    ),
                   ),
                   bottomNavigationBar: SalesBottomNav(
                     index: index,
                     visibleTabs: visibleTabs,
-                    onChanged:
-                        context.read<SalesAnalyticsCubit>().setBottomNavIndex,
+                    onChanged: context
+                        .read<SalesAnalyticsCubit>()
+                        .setBottomNavIndex,
                   ),
                 ),
               );
@@ -171,10 +177,27 @@ class _SalesAnalyticsViewState extends State<_SalesAnalyticsView> {
   }
 }
 
-class _QuotationsTab extends StatelessWidget {
+class _QuotationsTab extends StatefulWidget {
   const _QuotationsTab({this.onHome});
 
   final VoidCallback? onHome;
+
+  @override
+  State<_QuotationsTab> createState() => _QuotationsTabState();
+}
+
+class _QuotationsTabState extends State<_QuotationsTab> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final cubit = context.read<QuotationsCubit>();
+      if (cubit.state.status == ListStatus.initial) {
+        cubit.load();
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -186,16 +209,14 @@ class _QuotationsTab extends StatelessWidget {
         return Column(
           children: [
             SalesModuleAppBar(
-              onHome: onHome,
+              onHome: widget.onHome,
               title: l10n.quotations,
               searchActive: cubit.filtersActive,
               onSearch: () => QuotationsPage.openSearch(context),
               onAvatar: () {
-                Navigator.of(context).push(
-                  AppPageRoute<void>(
-                    builder: (_) => const ProfilePage(),
-                  ),
-                );
+                Navigator.of(
+                  context,
+                ).push(AppPageRoute<void>(builder: (_) => const ProfilePage()));
               },
             ),
             const Expanded(child: QuotationsPage()),
@@ -253,11 +274,9 @@ class _DeliveriesTab extends StatelessWidget {
               searchActive: cubit.filtersActive,
               onSearch: () => DeliveriesPage.openSearch(context),
               onAvatar: () {
-                Navigator.of(context).push(
-                  AppPageRoute<void>(
-                    builder: (_) => const ProfilePage(),
-                  ),
-                );
+                Navigator.of(
+                  context,
+                ).push(AppPageRoute<void>(builder: (_) => const ProfilePage()));
               },
             ),
             const Expanded(child: DeliveriesPage()),
@@ -288,11 +307,9 @@ class _ReturnsTab extends StatelessWidget {
               searchActive: cubit.filtersActive,
               onSearch: () => ReturnsPage.openSearch(context),
               onAvatar: () {
-                Navigator.of(context).push(
-                  AppPageRoute<void>(
-                    builder: (_) => const ProfilePage(),
-                  ),
-                );
+                Navigator.of(
+                  context,
+                ).push(AppPageRoute<void>(builder: (_) => const ProfilePage()));
               },
             ),
             const Expanded(child: ReturnsPage()),

@@ -3,17 +3,45 @@ import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
-import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/sales/data/models/delivery.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/deliveries_cubit.dart';
-import 'package:giroz_erp/features/sales/ui/screens/delivery_details_page.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/delivery/add_delivery_sheet.dart';
+import 'package:giroz_erp/features/sales/ui/screens/created_delivery_details_page.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/delivery/deliveries_search_sheet.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/delivery/delivery_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class DeliveriesPage extends StatelessWidget {
   const DeliveriesPage({super.key});
+
+  Future<void> _openDelivery(BuildContext context, String id) async {
+    final cubit = context.read<DeliveriesCubit>();
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+    try {
+      final delivery = await cubit.fetchDetail(id);
+      if (!context.mounted) return;
+      navigator.pop();
+      navigator.push(
+        AppPageRoute<void>(
+          builder: (_) => CreatedDeliveryDetailsPage(
+            delivery: delivery,
+            cubit: cubit,
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      navigator.pop();
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text('$error')));
+    }
+  }
 
   static Future<void> openSearch(BuildContext context) async {
     final cubit = context.read<DeliveriesCubit>();
@@ -51,27 +79,6 @@ class DeliveriesPage extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: Colors.transparent,
-          floatingActionButton: FloatingActionButton(
-            heroTag: null,
-            onPressed: () async {
-              final delivery = await showAddDeliverySheet(context);
-              if (delivery == null || !context.mounted) return;
-              await cubit.add(delivery);
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  SnackBar(content: Text(l10n.deliveryCreated)),
-                );
-            },
-            backgroundColor: AppColors.secondary,
-            foregroundColor: Colors.white,
-            elevation: 8,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Icon(Icons.add, size: 28),
-          ),
           body: _buildBody(context, state, cubit, l10n),
         );
       },
@@ -126,16 +133,7 @@ class DeliveriesPage extends StatelessWidget {
           final item = state.visibleItems[index];
           return DeliveryCard(
             delivery: item,
-            onTap: () {
-              Navigator.of(context).push(
-                AppPageRoute<void>(
-                  builder: (_) => BlocProvider.value(
-                    value: cubit,
-                    child: DeliveryDetailsPage(deliveryId: item.id),
-                  ),
-                ),
-              );
-            },
+            onTap: () => _openDelivery(context, item.id),
           );
         },
       ),

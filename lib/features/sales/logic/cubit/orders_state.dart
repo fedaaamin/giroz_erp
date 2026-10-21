@@ -11,6 +11,9 @@ class OrdersListState extends Equatable {
     this.statusFilter,
     this.salesRepFilter,
     this.errorMessage,
+    this.pageNumber = 1,
+    this.hasNextPage = false,
+    this.loadingMore = false,
   });
 
   final ListStatus status;
@@ -20,6 +23,9 @@ class OrdersListState extends Equatable {
   final String? statusFilter;
   final String? salesRepFilter;
   final String? errorMessage;
+  final int pageNumber;
+  final bool hasNextPage;
+  final bool loadingMore;
 
   bool get isLoading => status == ListStatus.loading;
   bool get hasError => status == ListStatus.failure;
@@ -39,6 +45,9 @@ class OrdersListState extends Equatable {
     bool clearSalesRepFilter = false,
     String? errorMessage,
     bool clearError = false,
+    int? pageNumber,
+    bool? hasNextPage,
+    bool? loadingMore,
   }) {
     return OrdersListState(
       status: status ?? this.status,
@@ -50,6 +59,9 @@ class OrdersListState extends Equatable {
       salesRepFilter:
           clearSalesRepFilter ? null : (salesRepFilter ?? this.salesRepFilter),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      pageNumber: pageNumber ?? this.pageNumber,
+      hasNextPage: hasNextPage ?? this.hasNextPage,
+      loadingMore: loadingMore ?? this.loadingMore,
     );
   }
 
@@ -62,5 +74,8 @@ class OrdersListState extends Equatable {
         statusFilter,
         salesRepFilter,
         errorMessage,
+        pageNumber,
+        hasNextPage,
+        loadingMore,
       ];
 }

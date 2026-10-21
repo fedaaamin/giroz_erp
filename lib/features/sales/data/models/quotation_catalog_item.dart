@@ -117,7 +117,7 @@ class QuotationCatalogItem extends Equatable {
       defaultPrice: jsonNumber(jsonAt(json, 'DefaultPrice')),
       unitMeasureId: jsonText(jsonAt(json, 'UnitMeasureId')),
       unitMeasureName: jsonText(jsonAt(json, 'UnitMeasureName')),
-      taxId: jsonText(jsonAt(json, 'TaxId')),
+      taxId: _catalogTaxId(json),
       taxPercentage: parseTaxPercentage(json),
       minSalesLimit: _nullableNumber(jsonAt(json, 'MinSalesLimit')),
       maxSalesLimit: _nullableNumber(jsonAt(json, 'MaxSalesLimit')),
@@ -160,6 +160,14 @@ class QuotationCatalogItem extends Equatable {
         averagePrice,
         permissions,
       ];
+}
+
+String _catalogTaxId(Map<String, dynamic> json) {
+  final direct = jsonText(jsonAt(json, 'TaxId'));
+  if (direct.isNotEmpty) return direct;
+  final tax = jsonMap(jsonAt(json, 'Tax'));
+  if (tax == null) return '';
+  return jsonText(jsonAt(tax, 'Id'));
 }
 
 /// Paginated page from `GET /api/sales/quotations/items`.

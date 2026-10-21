@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Theme-level page transition: fade + slight upward slide.
+/// Theme-level page transition: fade + horizontal slide.
 class AppPageTransitionsBuilder extends PageTransitionsBuilder {
   const AppPageTransitionsBuilder();
 
@@ -21,12 +21,13 @@ class AppPageTransitionsBuilder extends PageTransitionsBuilder {
       curve: Curves.easeOutCubic,
       reverseCurve: Curves.easeInCubic,
     );
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return FadeTransition(
       opacity: curved,
       child: SlideTransition(
         position: Tween<Offset>(
-          begin: const Offset(0.05, 0.02),
+          begin: Offset(isRtl ? -0.22 : 0.22, 0),
           end: Offset.zero,
         ).animate(curved),
         child: child,

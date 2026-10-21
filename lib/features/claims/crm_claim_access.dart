@@ -61,6 +61,11 @@ abstract final class CrmClaimAccess {
       (claims.hasClaim(CrmClaimCode.quotationAccess) &&
           claims.hasClaim(CrmClaimCode.editQuotation));
 
+  static bool canDeleteQuotation(ClaimsState claims) =>
+      claims.status != ClaimsStatus.success ||
+      (claims.hasClaim(CrmClaimCode.quotationAccess) &&
+          claims.hasClaim(CrmClaimCode.deleteQuotation));
+
   static bool canChangeAssignedUser(ClaimsState claims) =>
       claims.status != ClaimsStatus.success ||
       claims.hasClaim(CrmClaimCode.changeAssignedUser);

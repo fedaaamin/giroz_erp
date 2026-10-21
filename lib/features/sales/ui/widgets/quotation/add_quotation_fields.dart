@@ -4,6 +4,7 @@ import 'package:giroz_erp/features/sales/data/models/quotation_lookup_option.dar
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_date_button.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_dropdown_field.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_form_label.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_lookup_dropdown.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -19,19 +20,27 @@ class AddQuotationFields extends StatelessWidget {
     required this.paymentTermId,
     required this.currencies,
     required this.customers,
+    required this.customersPageNumber,
+    required this.customersHasNextPage,
+    required this.loadCustomersPage,
     required this.leads,
     required this.salesUsers,
+    required this.salesUsersPageNumber,
+    required this.salesUsersHasNextPage,
+    required this.loadSalesUsersPage,
     required this.paymentTerms,
-
     required this.lockLead,
+    this.showLead = true,
     required this.onPickStart,
     required this.onPickExpiry,
     required this.onCurrency,
-    required this.onCustomer,
+    required this.onCustomerSelected,
+    required this.onCreateCustomer,
+    this.onCustomersPageLoaded,
     required this.onLead,
-    required this.onSalesUser,
+    required this.onSalesUserSelected,
+    this.onSalesUsersPageLoaded,
     required this.onPaymentTerm,
-
   });
 
   final DateTime startDate;
@@ -44,19 +53,28 @@ class AddQuotationFields extends StatelessWidget {
 
   final List<QuotationLookupOption> currencies;
   final List<QuotationLookupOption> customers;
+  final int customersPageNumber;
+  final bool customersHasNextPage;
+  final QuotationLookupPageLoader loadCustomersPage;
   final List<QuotationLookupOption> leads;
   final List<QuotationLookupOption> salesUsers;
+  final int salesUsersPageNumber;
+  final bool salesUsersHasNextPage;
+  final QuotationLookupPageLoader loadSalesUsersPage;
   final List<QuotationLookupOption> paymentTerms;
 
   final bool lockLead;
+  final bool showLead;
   final VoidCallback onPickStart;
   final VoidCallback onPickExpiry;
   final ValueChanged<String> onCurrency;
-  final ValueChanged<String?> onCustomer;
+  final ValueChanged<QuotationLookupDropdownResult> onCustomerSelected;
+  final VoidCallback onCreateCustomer;
+  final ValueChanged<QuotationLookupDropdownResult>? onCustomersPageLoaded;
   final ValueChanged<String?> onLead;
-  final ValueChanged<String?> onSalesUser;
+  final ValueChanged<QuotationLookupDropdownResult> onSalesUserSelected;
+  final ValueChanged<QuotationLookupDropdownResult>? onSalesUsersPageLoaded;
   final ValueChanged<String?> onPaymentTerm;
-
 
   @override
   Widget build(BuildContext context) {
@@ -134,47 +152,65 @@ class AddQuotationFields extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 14),
-        SalesDropdownField<String>(
+        QuotationLookupDropdown(
           label: l10n.customerName,
-          value: customerId,
           hint: l10n.selectCustomer,
-          items: _menuItems(customers),
-          onChanged: onCustomer,
+          items: customers,
+          pageNumber: customersPageNumber,
+          hasNextPage: customersHasNextPage,
+          loadPage: loadCustomersPage,
+          selectedId: customerId,
+          valueLabel: _nameForId(customers, customerId),
+          onSelected: onCustomerSelected,
+          onPageLoaded: onCustomersPageLoaded,
+          createLabel: l10n.createNewCustomer,
+          onCreate: onCreateCustomer,
         ),
-        const SizedBox(height: 14),
-        SalesDropdownField<String>(
-          label: l10n.lead,
-          value: leadId,
-          hint: l10n.selectLead,
-          items: _menuItems(leads),
-          enabled: !lockLead,
-          onChanged: onLead,
-        ),
-        const SizedBox(height: 14),
-        SalesDropdownField<String>(
-          key: ValueKey(
-            'associated_${salesId}_${salesUsers.length}',
+        if (showLead) ...[
+          const SizedBox(height: 14),
+          SalesDropdownField<String>(
+            label: l10n.lead,
+            value: leadId,
+            hint: l10n.selectLead,
+            items: _menuItems(leads),
+            enabled: !lockLead,
+            onChanged: onLead,
           ),
+        ],
+        const SizedBox(height: 14),
+        QuotationLookupDropdown(
+          key: ValueKey('associated_$salesId'),
           label: l10n.associatedBy,
-          value: salesId,
           hint: l10n.selectUser,
-          items: _menuItems(salesUsers),
-          onChanged: onSalesUser,
+          items: salesUsers,
+          pageNumber: salesUsersPageNumber,
+          hasNextPage: salesUsersHasNextPage,
+          loadPage: loadSalesUsersPage,
+          selectedId: salesId,
+          valueLabel: _nameForId(salesUsers, salesId),
+          onSelected: onSalesUserSelected,
+          onPageLoaded: onSalesUsersPageLoaded,
         ),
         const SizedBox(height: 14),
         SalesDropdownField<String>(
-          key: ValueKey(
-            'payment_term_${paymentTermId}_${paymentTerms.length}',
-          ),
+          key: ValueKey('payment_term_${paymentTermId}_${paymentTerms.length}'),
           label: l10n.paymentTerms,
           value: paymentTermId,
           hint: l10n.paymentTerms,
           items: _menuItems(paymentTerms),
           onChanged: onPaymentTerm,
         ),
-
       ],
     );
+  }
+
+  String? _nameForId(List<QuotationLookupOption> options, String? id) {
+    final current = id?.trim() ?? '';
+    if (current.isEmpty) return null;
+    for (final option in options) {
+      if (option.id == current) return option.name;
+    }
+    return null;
   }
 
   List<DropdownMenuItem<String>> _menuItems(

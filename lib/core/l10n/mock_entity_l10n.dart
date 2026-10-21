@@ -4,7 +4,6 @@ import 'package:giroz_erp/features/hr/data/models/attendance.dart';
 import 'package:giroz_erp/features/hr/data/models/employee.dart';
 import 'package:giroz_erp/features/hr/data/models/payroll.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/hr_request.dart';
-import 'package:giroz_erp/features/profile/data/models/user_profile.dart';
 import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
 
 extension LocalizedEmployeeX on Employee {
@@ -68,14 +67,5 @@ extension LocalizedBoardTaskX on BoardTask {
               date: s.date.mock(context),
             ),
         ],
-      );
-}
-
-extension LocalizedUserProfileX on UserProfile {
-  UserProfile localized(BuildContext context) => copyWith(
-        displayName: displayName.mock(context),
-        fullName: fullName.mock(context),
-        address: address.mock(context),
-        role: role.mock(context),
       );
 }

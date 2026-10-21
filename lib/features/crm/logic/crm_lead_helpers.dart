@@ -48,21 +48,6 @@ bool canEditOrDeleteByStatusId(
 bool cardHasQuotationNumber(LeadCard card) =>
     card.quotationNumber.trim().isNotEmpty;
 
-/// Cards clock for DueDay: `UpdatedAtUtc`, else `CreatedAtUtc`.
-DateTime cardStageAnchorAt(LeadCard card) =>
-    card.updatedAtUtc ?? card.createdAtUtc ?? DateTime.now();
-
-bool isCardStageOverdue({
-  required LeadCard card,
-  required CrmPipelineStageLookUp stage,
-  DateTime? now,
-}) {
-  if (stage.dueDay <= 0) return false;
-  final anchor = cardStageAnchorAt(card);
-  final current = now ?? DateTime.now();
-  return current.difference(anchor).inHours >= stage.dueDay;
-}
-
 /// Target is after the quotation column (skipping or leaving quotation).
 bool isPastQuotationStage(
   CrmPipelineStageLookUp target,

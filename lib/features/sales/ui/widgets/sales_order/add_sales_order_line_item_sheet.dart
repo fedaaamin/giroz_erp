@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/di/injection_container.dart';
+import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cubit.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation_catalog_item.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation_lookup_option.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order.dart';
+import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/common/sales_dropdown_field.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_catalog_item_dropdown.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/line_item/add_sales_order_line_item_form.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
@@ -8,6 +15,11 @@ Future<SalesOrderLineItem?> showAddSalesOrderLineItemSheet({
   required BuildContext context,
   SalesOrderLineItem? initial,
   String currency = 'EGP',
+  String customerId = '',
+  List<QuotationCatalogItem> catalogItems = const [],
+  List<QuotationLookupOption> taxes = const [],
+  int itemsPageNumber = 1,
+  bool itemsHasNextPage = false,
 }) {
   return showDialog<SalesOrderLineItem>(
     context: context,
@@ -15,6 +27,11 @@ Future<SalesOrderLineItem?> showAddSalesOrderLineItemSheet({
     builder: (context) => AddSalesOrderLineItemSheet(
       initial: initial,
       currency: currency,
+      customerId: customerId,
+      catalogItems: catalogItems,
+      taxes: taxes,
+      itemsPageNumber: itemsPageNumber,
+      itemsHasNextPage: itemsHasNextPage,
     ),
   );
 }
@@ -24,10 +41,20 @@ class AddSalesOrderLineItemSheet extends StatefulWidget {
     super.key,
     this.initial,
     this.currency = 'EGP',
+    this.customerId = '',
+    this.catalogItems = const [],
+    this.taxes = const [],
+    this.itemsPageNumber = 1,
+    this.itemsHasNextPage = false,
   });
 
   final SalesOrderLineItem? initial;
   final String currency;
+  final String customerId;
+  final List<QuotationCatalogItem> catalogItems;
+  final List<QuotationLookupOption> taxes;
+  final int itemsPageNumber;
+  final bool itemsHasNextPage;
 
   @override
   State<AddSalesOrderLineItemSheet> createState() =>
@@ -45,6 +72,13 @@ class _AddSalesOrderLineItemSheetState
   late final TextEditingController _priceCtrl;
   late final TextEditingController _discountCtrl;
   late String _unit;
+  late List<QuotationCatalogItem> _catalogItems;
+  late int _itemsPageNumber;
+  late bool _itemsHasNextPage;
+  String? _itemId;
+  String? _taxId;
+  double _taxPercentage = 0;
+  double _deductionPercentage = 0;
 
   @override
   void initState() {
@@ -61,6 +95,14 @@ class _AddSalesOrderLineItemSheetState
       text: (initial?.discountPercent ?? 0).toStringAsFixed(0),
     );
     _unit = initial?.unit ?? 'pcs';
+    _catalogItems = List<QuotationCatalogItem>.from(widget.catalogItems);
+    _itemsPageNumber = widget.itemsPageNumber;
+    _itemsHasNextPage = widget.itemsHasNextPage;
+    _itemId = initial?.itemId;
+    _taxId = initial?.taxId;
+    _taxPercentage = initial?.taxPercentage ?? 0;
+    _deductionPercentage = initial?.deductionPercentage ?? 0;
+    _applyConfiguredTax();
   }
 
   @override
@@ -84,6 +126,32 @@ class _AddSalesOrderLineItemSheetState
   double get _subtotal => _qty * _price;
   double get _discountAmount => _subtotal * (_discount / 100);
   double get _total => _subtotal - _discountAmount;
+
+  bool get _allowItemDiscount =>
+      sl<CompanyConfigCubit>().state.modules.salesOrderPerItemDiscount;
+
+  void _applyConfiguredTax() {
+    if ((_taxId?.trim() ?? '').isNotEmpty) return;
+    final taxId = sl<CompanyConfigCubit>().state.modules.matchingDefaultTaxId(
+      [for (final tax in widget.taxes) tax.id],
+    );
+    if (taxId == null) return;
+    _taxId = taxId;
+    _applyTax(taxId);
+  }
+
+  void _applyTax(String? taxId) {
+    _taxId = taxId;
+    _taxPercentage = 0;
+    _deductionPercentage = 0;
+    if (taxId == null || taxId.trim().isEmpty) return;
+    for (final tax in widget.taxes) {
+      if (tax.id != taxId) continue;
+      _taxPercentage = tax.percentage;
+      _deductionPercentage = tax.deductionPercentage;
+      return;
+    }
+  }
 
   void _save() {
     final l10n = AppLocalizations.of(context);
@@ -118,7 +186,11 @@ class _AddSalesOrderLineItemSheetState
         quantity: qty,
         unit: _unit,
         unitPrice: _price,
-        discountPercent: _discount,
+        discountPercent: _allowItemDiscount ? _discount : 0,
+        itemId: _itemId ?? '',
+        taxId: _taxId ?? '',
+        taxPercentage: _taxPercentage,
+        deductionPercentage: _deductionPercentage,
       ),
     );
   }
@@ -163,21 +235,78 @@ class _AddSalesOrderLineItemSheetState
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                child: AddSalesOrderLineItemForm(
-                  nameCtrl: _nameCtrl,
-                  skuCtrl: _skuCtrl,
-                  descCtrl: _descCtrl,
-                  qtyCtrl: _qtyCtrl,
-                  priceCtrl: _priceCtrl,
-                  discountCtrl: _discountCtrl,
-                  unit: _unit,
-                  units: _units,
-                  currency: widget.currency,
-                  subtotal: _subtotal,
-                  discountAmount: _discountAmount,
-                  total: _total,
-                  onUnit: (v) => setState(() => _unit = v),
-                  onChanged: () => setState(() {}),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.customerId.trim().isNotEmpty) ...[
+                      QuotationCatalogItemDropdown(
+                        label: l10n.itemName,
+                        hint: l10n.itemNameHint,
+                        catalogItems: _catalogItems,
+                        customerId: widget.customerId,
+                        pageNumber: _itemsPageNumber,
+                        hasNextPage: _itemsHasNextPage,
+                        selectedItemId: _itemId,
+                        valueLabel: _nameCtrl.text.trim().isEmpty
+                            ? null
+                            : _nameCtrl.text.trim(),
+                        loadItems: sl<SalesRepository>().getOrderItems,
+                        onSelected: (result) {
+                          final item = result.selectedItem;
+                          setState(() {
+                            _catalogItems = result.catalogItems;
+                            _itemsPageNumber = result.pageNumber;
+                            _itemsHasNextPage = result.hasNextPage;
+                            _itemId = item.itemId;
+                            _nameCtrl.text = item.displayName;
+                            _skuCtrl.text = item.itemNumber;
+                            _priceCtrl.text =
+                                item.defaultPrice.toStringAsFixed(2);
+                            if (item.unitMeasureName.trim().isNotEmpty) {
+                              _unit = item.unitMeasureName;
+                            }
+                            _taxId = item.taxId;
+                            _applyTax(item.taxId);
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    if (widget.taxes.isNotEmpty) ...[
+                      SalesDropdownField<String>(
+                        label: l10n.taxAmount,
+                        value: _taxId,
+                        hint: l10n.taxAmount,
+                        items: [
+                          for (final tax in widget.taxes)
+                            if (tax.id.trim().isNotEmpty)
+                              DropdownMenuItem(
+                                value: tax.id,
+                                child: Text(tax.name),
+                              ),
+                        ],
+                        onChanged: (value) => setState(() => _applyTax(value)),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    AddSalesOrderLineItemForm(
+                      nameCtrl: _nameCtrl,
+                      skuCtrl: _skuCtrl,
+                      descCtrl: _descCtrl,
+                      qtyCtrl: _qtyCtrl,
+                      priceCtrl: _priceCtrl,
+                      showDiscount: _allowItemDiscount,
+                      discountCtrl: _discountCtrl,
+                      unit: _unit,
+                      units: _units,
+                      currency: widget.currency,
+                      subtotal: _subtotal,
+                      discountAmount: _discountAmount,
+                      total: _total,
+                      onUnit: (v) => setState(() => _unit = v),
+                      onChanged: () => setState(() {}),
+                    ),
+                  ],
                 ),
               ),
             ),

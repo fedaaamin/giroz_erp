@@ -27,6 +27,7 @@ LeadCard leadCardFromDetailsItem(LeadDetailsItem item) {
     quotationNumber: '',
     quotationIsConfirmed: false,
     statusId: item.pipelineStatusId,
+    isOverdue: false,
     createdAtUtc: item.createdAt,
     updatedAtUtc: null,
     companyCurrencySign: '',

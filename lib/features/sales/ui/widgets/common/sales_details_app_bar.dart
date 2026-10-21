@@ -7,50 +7,46 @@ class SalesDetailsAppBar extends StatelessWidget {
     required this.title,
     this.onHome,
     this.homeTooltip,
+    this.showHome = true,
+    this.actions = const [],
   });
 
   final String title;
   final VoidCallback? onHome;
   final String? homeTooltip;
+  final bool showHome;
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surface = isDark ? scheme.surface : const Color(0xFFF8F9FF);
+
+    final iconColor = isDark ? scheme.onSurface : AppColors.onSurface;
 
     return SafeArea(
       bottom: false,
-      child: Container(
-        height: 56,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: BoxDecoration(
-          color: surface.withValues(alpha: 0.9),
-          border: Border(
-            bottom: BorderSide(
-              color: scheme.outlineVariant.withValues(alpha: 0.5),
+      child: Row(
+        children: [
+          IconButton(
+            onPressed: () => Navigator.of(context).pop(),
+            icon: Icon(
+              Icons.arrow_back_rounded,
+              color: iconColor,
             ),
           ),
-        ),
-        child: Row(
-          children: [
-            IconButton(
-              onPressed: () => Navigator.of(context).pop(),
-              icon: Icon(
-                Icons.arrow_back_rounded,
-                color: isDark ? scheme.onSurface : AppColors.onSurface,
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: iconColor,
               ),
             ),
-            Expanded(
-              child: Text(
-                title,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: isDark ? scheme.onSurface : AppColors.onSurface,
-                ),
-              ),
-            ),
+          ),
+          ...actions,
+          if (showHome)
             IconButton(
               tooltip: homeTooltip,
               onPressed: () {
@@ -63,11 +59,10 @@ class SalesDetailsAppBar extends StatelessWidget {
               },
               icon: Icon(
                 Icons.home_outlined,
-                color: isDark ? scheme.onSurface : AppColors.onSurface,
+                color: iconColor,
               ),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }

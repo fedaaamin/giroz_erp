@@ -5,6 +5,7 @@ import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/features/auth/logic/cubit/auth_cubit.dart';
 import 'package:giroz_erp/features/auth/logic/cubit/auth_state.dart';
+import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cubit.dart';
 import 'package:giroz_erp/features/dashboard/logic/cubit/dashboard_cubit.dart';
 import 'package:giroz_erp/features/dashboard/logic/cubit/dashboard_state.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/dashboard_header.dart';
@@ -47,7 +48,10 @@ class _DashboardViewState extends State<DashboardView> {
   int _favoritesReloadToken = 0;
 
   Future<void> _refreshDashboard() async {
-    await context.read<DashboardCubit>().load();
+    await Future.wait([
+      context.read<DashboardCubit>().load(),
+      context.read<CompanyConfigCubit>().load(),
+    ]);
     if (!mounted) return;
     setState(() => _favoritesReloadToken++);
   }

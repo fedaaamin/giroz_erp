@@ -114,8 +114,9 @@ mixin CrmCubitStage on Cubit<CrmState>, CrmCubitLookups, CrmCubitLeads {
       leadId: leadId,
       pipelineStatus: pipelineStatus,
       customerRating: card.rating,
-      confirmQuotation:
-          (column?.confirmQuotation ?? false) && payload.freezeConfirmed,
+      confirmQuotation: _companyAllowsConfirmQuotation() &&
+          (column?.confirmQuotation ?? false) &&
+          payload.freezeConfirmed,
     );
     await reloadLeads();
     if (!isClosed) {
@@ -129,6 +130,10 @@ mixin CrmCubitStage on Cubit<CrmState>, CrmCubitLookups, CrmCubitLeads {
       );
     }
     return true;
+  }
+
+  bool _companyAllowsConfirmQuotation() {
+    return sl<CompanyConfigCubit>().state.modules.confirmQuotationInCrm;
   }
 
   CrmPipelineStageLookUp? _columnById(String? statusId) {

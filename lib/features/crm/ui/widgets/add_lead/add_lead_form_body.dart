@@ -31,6 +31,7 @@ class AddLeadFormBody extends StatelessWidget {
     required this.salesOptions,
     required this.rating,
     required this.onCustomerChanged,
+    required this.onCreateCustomer,
     required this.onOwnerChanged,
     required this.onSourceChanged,
     required this.onCampaignChanged,
@@ -58,6 +59,7 @@ class AddLeadFormBody extends StatelessWidget {
   final List<CrmLookupModel> salesOptions;
   final int rating;
   final ValueChanged<String?> onCustomerChanged;
+  final VoidCallback onCreateCustomer;
   final ValueChanged<String?> onOwnerChanged;
   final ValueChanged<String> onSourceChanged;
   final ValueChanged<String?> onCampaignChanged;
@@ -115,9 +117,8 @@ class AddLeadFormBody extends StatelessWidget {
                   icon: Icons.person_outline_rounded,
                   hint: l10n.crmLeadNameHint,
                   textInputAction: TextInputAction.next,
-                  validator: (v) => (v == null || v.trim().isEmpty)
-                      ? requiredText
-                      : null,
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? requiredText : null,
                 ),
               ),
               const SizedBox(height: 12),
@@ -138,6 +139,8 @@ class AddLeadFormBody extends StatelessWidget {
                     }
                     return id;
                   },
+                  createLabel: l10n.createNewCustomer,
+                  onCreate: onCreateCustomer,
                   onChanged: onCustomerChanged,
                 ),
               ),
@@ -164,9 +167,8 @@ class AddLeadFormBody extends StatelessWidget {
                     valueCtrl.text.trim().isEmpty,
                     requiredText,
                   ),
-                  validator: (v) => (v == null || v.trim().isEmpty)
-                      ? requiredText
-                      : null,
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? requiredText : null,
                 ),
               ),
               const SizedBox(height: 12),
@@ -284,9 +286,8 @@ class AddLeadFormBody extends StatelessWidget {
                       fromOtherCtrl.text.trim().isEmpty,
                       requiredText,
                     ),
-                    validator: (v) => (v == null || v.trim().isEmpty)
-                        ? requiredText
-                        : null,
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? requiredText : null,
                   ),
                 ),
               ],

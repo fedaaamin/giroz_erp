@@ -38,6 +38,8 @@ class FavoriteDashboardSection extends StatefulWidget {
 class _FavoriteDashboardSectionState extends State<FavoriteDashboardSection> {
   CrmAnalytics? _crmAnalytics;
   bool _loadingCrm = false;
+  /// False until first CRM sync finishes — blocks demo-data flash on startup.
+  bool _crmSyncDone = false;
 
   @override
   void initState() {
@@ -65,10 +67,11 @@ class _FavoriteDashboardSectionState extends State<FavoriteDashboardSection> {
         context.read<ClaimsCubit>().hasClaim(CrmClaimCode.leadDashboard) &&
             selected.any((e) => e.needsCrmAnalytics);
     if (!needsCrm) {
-      if (_crmAnalytics != null || _loadingCrm) {
+      if (!_crmSyncDone || _crmAnalytics != null || _loadingCrm) {
         setState(() {
           _crmAnalytics = null;
           _loadingCrm = false;
+          _crmSyncDone = true;
         });
       }
       return;
@@ -81,10 +84,14 @@ class _FavoriteDashboardSectionState extends State<FavoriteDashboardSection> {
       setState(() {
         _crmAnalytics = analytics;
         _loadingCrm = false;
+        _crmSyncDone = true;
       });
     } catch (_) {
       if (!mounted) return;
-      setState(() => _loadingCrm = false);
+      setState(() {
+        _loadingCrm = false;
+        _crmSyncDone = true;
+      });
     }
   }
 
@@ -181,9 +188,9 @@ class _FavoriteDashboardSectionState extends State<FavoriteDashboardSection> {
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 )
-              else if (_loadingCrm &&
-                  visible.any((e) => e.needsCrmAnalytics) &&
-                  _crmAnalytics == null)
+              else if (visible.any((e) => e.needsCrmAnalytics) &&
+                  _crmAnalytics == null &&
+                  (!_crmSyncDone || _loadingCrm))
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 24),
                   child: Center(child: CircularProgressIndicator()),

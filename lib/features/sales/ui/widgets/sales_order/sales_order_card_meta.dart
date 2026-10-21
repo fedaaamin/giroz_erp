@@ -7,13 +7,19 @@ class SalesOrderMetaDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 1,
-      height: 36,
-      margin: const EdgeInsets.symmetric(horizontal: 6),
-      color: isDark
-          ? Colors.white.withValues(alpha: 0.08)
-          : const Color(0xFFD5DEEA),
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 10,
+      ),
+      child: Container(
+        width: 1,
+        height: 36,
+
+        margin: const EdgeInsets.symmetric(horizontal: 6),
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.08)
+            : const Color(0xFFD5DEEA),
+      ),
     );
   }
 }
@@ -49,20 +55,18 @@ class SalesOrderMetaCell extends StatelessWidget {
           mainAxisAlignment:
               alignEnd ? MainAxisAlignment.end : MainAxisAlignment.start,
           children: [
-            Icon(icon, size: 12, color: scheme.outline),
+            Icon(icon, size: 12, color: scheme.onSurfaceVariant),
             const SizedBox(width: 4),
-            Flexible(
-              child: Text(
-                label.toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 9,
-                  height: 1.2,
-                  letterSpacing: 0.4,
-                  fontWeight: FontWeight.w700,
-                  color: scheme.outline,
-                ),
+            Text(
+              label.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 9,
+                height: 1.2,
+                letterSpacing: 0.4,
+                fontWeight: FontWeight.w700,
+                color: scheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -81,30 +85,34 @@ class SalesOrderMetaCell extends StatelessWidget {
             ),
           )
         else
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: value,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    color: scheme.onSurface,
-                  ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                value,
+                maxLines: 1,
+                softWrap: false,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: scheme.onSurface,
                 ),
-                TextSpan(
-                  text: ' $trailing',
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  trailing!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  softWrap: false,
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
-                    color: scheme.outline,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
-              ],
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.end,
+              ),
+            ],
           ),
       ],
     );

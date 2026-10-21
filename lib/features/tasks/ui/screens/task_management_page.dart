@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
+import 'package:giroz_erp/core/routing/app_tab_switcher.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/calendar/ui/screens/calendar_screen.dart';
@@ -221,40 +222,47 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
               },
             ),
             Expanded(
-              child: switch (_tab) {
-                0 => DashboardScreen(
-                    tasks: _visibleTasks,
-                    onOpenTask: _openDetails,
-                  ),
-                2 => TaskBoardPane(
-                    tasks: _visibleTasks,
-                    todoCount: _count(TaskBoardStatus.todo),
-                    progressCount: _count(TaskBoardStatus.inProgress),
-                    pendingCount: _count(TaskBoardStatus.pending),
-                    doneCount: _count(TaskBoardStatus.complete),
-                    draggingId: _draggingId,
-                    onOpenDetails: _openDetails,
-                    onOpenSubtasks: _openSubtasks,
-                    onDragStarted: (t) => setState(() => _draggingId = t.id),
-                    onDragEnded: () => setState(() => _draggingId = null),
-                    onStatusTap: _openStatusSheet,
-                    onStatusAccept: _setStatus,
-                  ),
-                3 => CalendarScreen(
-                    tasks: _visibleTasks,
-                    onAdd: _addTask,
-                    onOpenTask: _openDetails,
-                  ),
-                _ => AllTasksScreen(
-                    tasks: _visibleTasks,
-                    onAdd: _addTask,
-                    onEdit: _editTask,
-                    onChangeStatus: _changeTaskStatus,
-                    onAssignUsers: _assignUsers,
-                    onDelete: _confirmDeleteTask,
-                    onOpenTask: _openDetails,
-                  ),
-              },
+              child: AppTabSwitcher(
+                child: KeyedSubtree(
+                  key: ValueKey<int>(_tab),
+                  child: switch (_tab) {
+                    0 => DashboardScreen(
+                        tasks: _visibleTasks,
+                        onOpenTask: _openDetails,
+                      ),
+                    2 => TaskBoardPane(
+                        tasks: _visibleTasks,
+                        todoCount: _count(TaskBoardStatus.todo),
+                        progressCount: _count(TaskBoardStatus.inProgress),
+                        pendingCount: _count(TaskBoardStatus.pending),
+                        doneCount: _count(TaskBoardStatus.complete),
+                        draggingId: _draggingId,
+                        onOpenDetails: _openDetails,
+                        onOpenSubtasks: _openSubtasks,
+                        onDragStarted: (t) =>
+                            setState(() => _draggingId = t.id),
+                        onDragEnded: () =>
+                            setState(() => _draggingId = null),
+                        onStatusTap: _openStatusSheet,
+                        onStatusAccept: _setStatus,
+                      ),
+                    3 => CalendarScreen(
+                        tasks: _visibleTasks,
+                        onAdd: _addTask,
+                        onOpenTask: _openDetails,
+                      ),
+                    _ => AllTasksScreen(
+                        tasks: _visibleTasks,
+                        onAdd: _addTask,
+                        onEdit: _editTask,
+                        onChangeStatus: _changeTaskStatus,
+                        onAssignUsers: _assignUsers,
+                        onDelete: _confirmDeleteTask,
+                        onOpenTask: _openDetails,
+                      ),
+                  },
+                ),
+              ),
             ),
           ],
         ),

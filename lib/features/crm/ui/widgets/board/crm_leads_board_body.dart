@@ -9,7 +9,6 @@ import 'package:giroz_erp/features/crm/data/models/lead_info/lead_customer_key.d
 import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
 import 'package:giroz_erp/features/crm/data/models/lookups/crm_pipeline_stageLookup.dart';
-import 'package:giroz_erp/features/crm/logic/crm_lead_helpers.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_state.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/add_lead/crm_add_lead_fab.dart';
@@ -170,14 +169,7 @@ class CrmLeadsBoardBody extends StatelessWidget {
                                       ) &&
                                       cubit.canEditOrDelete(card);
                                 },
-                                isStageOverdue: (card) {
-                                  final column = stageById[card.statusId];
-                                  if (column == null) return false;
-                                  return isCardStageOverdue(
-                                    card: card,
-                                    stage: column,
-                                  );
-                                },
+                                isStageOverdue: (card) => card.isOverdue,
                                 onDragStarted: (card) =>
                                     context.read<CrmCubit>().startDrag(card),
                                 onDragUpdate: (global) => stageRailKey

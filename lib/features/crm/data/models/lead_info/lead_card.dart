@@ -23,6 +23,7 @@ class LeadCard extends Equatable {
     required this.quotationNumber,
     required this.quotationIsConfirmed,
     required this.statusId,
+    required this.isOverdue,
     required this.createdAtUtc,
     required this.updatedAtUtc,
     required this.companyCurrencySign,
@@ -46,6 +47,7 @@ class LeadCard extends Equatable {
   final String quotationNumber;
   final bool quotationIsConfirmed;
   final String statusId;
+  final bool isOverdue;
   final DateTime? createdAtUtc;
   final DateTime? updatedAtUtc;
   final String companyCurrencySign;
@@ -88,6 +90,7 @@ class LeadCard extends Equatable {
       quotationNumber: jsonText(jsonAt(json, 'QuotationNumber')),
       quotationIsConfirmed: jsonFlag(jsonAt(json, 'QuotationIsConfirmed')),
       statusId: jsonText(jsonAt(json, 'StatusId')),
+      isOverdue: jsonFlag(jsonAt(json, 'IsOverdue')),
       createdAtUtc: jsonDate(jsonAt(json, 'CreatedAtUtc')),
       updatedAtUtc: jsonDate(jsonAt(json, 'UpdatedAtUtc')),
       companyCurrencySign: jsonText(jsonAt(json, 'CompanyCurrencySign')),
@@ -114,6 +117,7 @@ class LeadCard extends Equatable {
     quotationNumber,
     quotationIsConfirmed,
     statusId,
+    isOverdue,
     createdAtUtc,
     updatedAtUtc,
     companyCurrencySign,

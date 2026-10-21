@@ -8,13 +8,18 @@ class QuotationLookupOption extends Equatable {
     required this.name,
     this.code = '',
     this.percentage = 0,
+    this.deductionPercentage = 0,
   });
 
   final String id;
   final String name;
   final String code;
+
   /// Tax rate percent (e.g. 18 for 18%).
   final double percentage;
+
+  /// Deduction rate percent from `DeductionPercentage`.
+  final double deductionPercentage;
 
   factory QuotationLookupOption.fromJson(Map<String, dynamic> json) {
     return QuotationLookupOption(
@@ -22,15 +27,51 @@ class QuotationLookupOption extends Equatable {
       name: jsonText(jsonAt(json, 'Name') ?? jsonAt(json, 'Text')),
       code: jsonText(jsonAt(json, 'Code')),
       percentage: parseTaxPercentage(json),
+      deductionPercentage: parseDeductionPercentage(json),
+    );
+  }
+
+  /// Tax row. `Id` when present, otherwise `TaxId`.
+  factory QuotationLookupOption.fromTaxJson(Map<String, dynamic> json) {
+    final id = jsonText(jsonAt(json, 'Id'));
+    return QuotationLookupOption(
+      id: id.isNotEmpty ? id : jsonText(jsonAt(json, 'TaxId')),
+      name: jsonText(jsonAt(json, 'Name') ?? jsonAt(json, 'Text')),
+      code: jsonText(jsonAt(json, 'Code')),
+      percentage: parseTaxPercentage(json),
+      deductionPercentage: parseDeductionPercentage(json),
+    );
+  }
+
+  /// Customer row from `GET /api/sales/dashboard/customers`.
+  factory QuotationLookupOption.fromDashboardCustomerJson(
+    Map<String, dynamic> json,
+  ) {
+    return QuotationLookupOption(
+      id: jsonText(jsonAt(json, 'CustomerId')),
+      name: jsonText(jsonAt(json, 'Name')),
+    );
+  }
+
+  /// Customer row from `GET /api/sales/quotations/customers`.
+  factory QuotationLookupOption.fromCustomerJson(Map<String, dynamic> json) {
+    final displayName = jsonText(jsonAt(json, 'DisplayName'));
+    final name = jsonText(jsonAt(json, 'Name'));
+    return QuotationLookupOption(
+      id: jsonText(jsonAt(json, 'Id')),
+      name: displayName.isEmpty ? name : displayName,
+      code: jsonText(jsonAt(json, 'Number')),
     );
   }
 
   @override
-  List<Object?> get props => [id, name, code, percentage];
+  List<Object?> get props => [id, name, code, percentage, deductionPercentage];
 }
 
-/// Reads tax % from common API keys, Code, or digits inside Name.
+/// `Percentage` on a tax row, including 0. Other lookups keep the old keys.
 double parseTaxPercentage(Map<String, dynamic> json) {
+  final percentage = jsonAt(json, 'Percentage');
+  if (percentage != null) return _asPercent(percentage);
   for (final key in const [
     'TaxPercentage',
     'Percentage',
@@ -56,6 +97,10 @@ double parseTaxPercentage(Map<String, dynamic> json) {
   final fromName = _percentFromText(jsonText(jsonAt(json, 'Name')));
   if (fromName > 0) return fromName;
   return _percentFromText(jsonText(jsonAt(json, 'Text')));
+}
+
+double parseDeductionPercentage(Map<String, dynamic> json) {
+  return _asPercent(jsonAt(json, 'DeductionPercentage'));
 }
 
 double _asPercent(Object? raw) {

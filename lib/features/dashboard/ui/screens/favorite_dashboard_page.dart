@@ -34,6 +34,8 @@ class FavoriteDashboardPage extends StatefulWidget {
 class _FavoriteDashboardPageState extends State<FavoriteDashboardPage> {
   CrmAnalytics? _crmAnalytics;
   bool _loadingCrm = false;
+  /// False until first CRM sync finishes — blocks demo-data flash.
+  bool _crmSyncDone = false;
   late String _companyId;
 
   @override
@@ -62,10 +64,11 @@ class _FavoriteDashboardPageState extends State<FavoriteDashboardPage> {
         context.read<ClaimsCubit>().hasClaim(CrmClaimCode.leadDashboard) &&
             selected.any((e) => e.needsCrmAnalytics);
     if (!needsCrm) {
-      if (_crmAnalytics != null || _loadingCrm) {
+      if (!_crmSyncDone || _crmAnalytics != null || _loadingCrm) {
         setState(() {
           _crmAnalytics = null;
           _loadingCrm = false;
+          _crmSyncDone = true;
         });
       }
       return;
@@ -78,10 +81,14 @@ class _FavoriteDashboardPageState extends State<FavoriteDashboardPage> {
       setState(() {
         _crmAnalytics = analytics;
         _loadingCrm = false;
+        _crmSyncDone = true;
       });
     } catch (_) {
       if (!mounted) return;
-      setState(() => _loadingCrm = false);
+      setState(() {
+        _loadingCrm = false;
+        _crmSyncDone = true;
+      });
     }
   }
 
@@ -174,9 +181,9 @@ class _FavoriteDashboardPageState extends State<FavoriteDashboardPage> {
                   );
                 }
 
-                if (_loadingCrm &&
-                    selected.any((e) => e.needsCrmAnalytics) &&
-                    _crmAnalytics == null) {
+                if (selected.any((e) => e.needsCrmAnalytics) &&
+                    _crmAnalytics == null &&
+                    (!_crmSyncDone || _loadingCrm)) {
                   return const Center(child: CircularProgressIndicator());
                 }
 

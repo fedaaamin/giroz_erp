@@ -78,15 +78,17 @@ class SalesFeaturedCustomerCard extends StatelessWidget {
                         color: isDark ? scheme.onSurface : AppColors.onSurface,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      customer.tier,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: scheme.onSurfaceVariant,
+                    if (customer.tier.trim().isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        customer.tier,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),

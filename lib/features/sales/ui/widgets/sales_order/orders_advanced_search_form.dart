@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/logic/cubit/orders_cubit.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation_lookup_option.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/orders_advanced_search_dropdown.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class OrdersAdvancedSearchForm extends StatelessWidget {
   const OrdersAdvancedSearchForm({
     super.key,
+    required this.salesPersons,
+    required this.statuses,
     required this.salesRep,
     required this.status,
     required this.queryCtrl,
@@ -16,6 +18,8 @@ class OrdersAdvancedSearchForm extends StatelessWidget {
     required this.onReset,
   });
 
+  final List<QuotationLookupOption> salesPersons;
+  final List<QuotationLookupOption> statuses;
   final String? salesRep;
   final String? status;
   final TextEditingController queryCtrl;
@@ -36,40 +40,32 @@ class OrdersAdvancedSearchForm extends StatelessWidget {
         OrdersAdvancedSearchDropdown<String?>(
           value: salesRep,
           hint: l10n.allSalesRepresentatives,
-          items: [
-            DropdownMenuItem(
-              value: null,
-              child: Text(l10n.allSalesRepresentatives),
-            ),
-            ...OrdersCubit.salesReps.map(
-              (e) => DropdownMenuItem(value: e, child: Text(e)),
-            ),
-          ],
+          items: _nameItems(
+            salesPersons,
+            l10n.allSalesRepresentatives,
+            salesRep,
+          ),
           onChanged: onSalesRep,
         ),
         const SizedBox(height: 12),
         OrdersAdvancedSearchDropdown<String?>(
           value: status,
           hint: l10n.allStatuses,
-          items: [
-            DropdownMenuItem(
-              value: null,
-              child: Text(l10n.allStatuses),
-            ),
-            ...OrdersCubit.statuses.map(
-              (e) => DropdownMenuItem(value: e, child: Text(e)),
-            ),
-          ],
+          items: _nameItems(statuses, l10n.allStatuses, status),
           onChanged: onStatus,
         ),
         const SizedBox(height: 12),
-        TextField(
-          controller: queryCtrl,
-          textInputAction: TextInputAction.search,
-          decoration: InputDecoration(
+        SizedBox(
+          height: 56,
+          child: TextField(
+            controller: queryCtrl,
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
             hintText: l10n.searchCustomerOrId,
             filled: true,
             fillColor: isDark ? scheme.surface : Colors.white,
+            isDense: true,
+            constraints: const BoxConstraints(minHeight: 56),
             suffixIcon: Icon(
               Icons.search_rounded,
               color: scheme.outline,
@@ -92,6 +88,7 @@ class OrdersAdvancedSearchForm extends StatelessWidget {
                 color: AppColors.secondary,
                 width: 1.6,
               ),
+            ),
             ),
           ),
         ),
@@ -142,4 +139,29 @@ class OrdersAdvancedSearchForm extends StatelessWidget {
       ],
     );
   }
+}
+
+List<DropdownMenuItem<String?>> _nameItems(
+  List<QuotationLookupOption> options,
+  String allLabel,
+  String? selected,
+) {
+  final names = <String>[];
+  final seen = <String>{};
+  void addName(String? name) {
+    final trimmed = name?.trim() ?? '';
+    if (trimmed.isEmpty || !seen.add(trimmed)) return;
+    names.add(trimmed);
+  }
+
+  addName(selected);
+  for (final option in options) {
+    addName(option.name);
+  }
+
+  return [
+    DropdownMenuItem(value: null, child: Text(allLabel)),
+    for (final name in names)
+      DropdownMenuItem(value: name, child: Text(name)),
+  ];
 }

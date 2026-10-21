@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/logic/cubit/returns_cubit.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class ReturnsSearchFilters {
@@ -21,6 +20,7 @@ Future<ReturnsSearchFilters?> showReturnsSearchSheet({
   required BuildContext context,
   required ReturnsSearchFilters initial,
   List<String> customers = const [],
+  List<String> statuses = const [],
 }) {
   return showModalBottomSheet<ReturnsSearchFilters>(
     context: context,
@@ -30,7 +30,8 @@ Future<ReturnsSearchFilters?> showReturnsSearchSheet({
     barrierColor: Colors.black.withValues(alpha: 0.45),
     builder: (_) => _ReturnsSearchSheet(
       initial: initial,
-      customers: customers.isEmpty ? ReturnsCubit.customers : customers,
+      customers: customers,
+      statuses: statuses,
     ),
   );
 }
@@ -39,10 +40,12 @@ class _ReturnsSearchSheet extends StatefulWidget {
   const _ReturnsSearchSheet({
     required this.initial,
     required this.customers,
+    required this.statuses,
   });
 
   final ReturnsSearchFilters initial;
   final List<String> customers;
+  final List<String> statuses;
 
   @override
   State<_ReturnsSearchSheet> createState() => _ReturnsSearchSheetState();
@@ -163,7 +166,11 @@ class _ReturnsSearchSheetState extends State<_ReturnsSearchSheet> {
                         value: null,
                         child: Text(l10n.searchByStatus),
                       ),
-                      ...ReturnsCubit.statuses.map(
+                      ...{
+                        ...widget.statuses,
+                        if (_status != null && _status!.trim().isNotEmpty)
+                          _status!,
+                      }.map(
                         (s) => DropdownMenuItem(value: s, child: Text(s)),
                       ),
                     ],

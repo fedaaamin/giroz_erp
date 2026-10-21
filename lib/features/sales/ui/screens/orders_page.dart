@@ -3,13 +3,11 @@ import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/data/models/delivery.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order.dart';
-import 'package:giroz_erp/features/sales/logic/cubit/deliveries_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/orders_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/orders_state.dart';
-import 'package:giroz_erp/features/sales/logic/cubit/sales_analytics_cubit.dart';
 import 'package:giroz_erp/features/sales/ui/screens/order_details_page.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/common/sales_load_more_list.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/add_sales_order_sheet.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/sales_order_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
@@ -19,7 +17,28 @@ import '../widgets/sales_order/orders_advanced_search_sheet.dart';
 class OrdersPage extends StatelessWidget {
   const OrdersPage({super.key});
 
-  static const _deliveriesTabIndex = 3;
+  static Future<void> _confirmOrder(
+    BuildContext context,
+    OrdersCubit cubit,
+    SalesOrder order,
+    AppLocalizations l10n,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await cubit.confirm(order.id);
+      if (!context.mounted) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.orderApproved)));
+    } catch (error) {
+      if (!context.mounted) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text('${l10n.errorGeneric}: $error')),
+        );
+    }
+  }
 
   static Future<void> openSearch(BuildContext context) async {
     final cubit = context.read<OrdersCubit>();
@@ -46,67 +65,6 @@ class OrdersPage extends StatelessWidget {
     }
   }
 
-  Future<void> _sendToDelivery(
-    BuildContext context,
-    SalesOrder order,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final deliveriesCubit = context.read<DeliveriesCubit>();
-    final already = deliveriesCubit.state.items.any(
-      (d) =>
-          d.orderNumber == order.number ||
-          d.orderNumber == '#${order.number}' ||
-          d.orderNumber.replaceFirst('#', '') ==
-              order.number.replaceFirst('#', ''),
-    );
-    if (already) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.orderAlreadyInDelivery)));
-      context.read<SalesAnalyticsCubit>().setBottomNavIndex(_deliveriesTabIndex);
-      return;
-    }
-
-    final id = DateTime.now().millisecondsSinceEpoch.toString();
-    await deliveriesCubit.add(
-      Delivery(
-        id: 'dl_$id',
-        number: 'DL-$id',
-        orderNumber: order.number.replaceFirst('#', ''),
-        customerName: order.customerName,
-        status: 'Pending',
-        deliveryDate: order.expectedDelivery ??
-            DateTime.now().add(const Duration(days: 2)),
-        createdAt: DateTime.now(),
-        phone: order.primaryContact,
-        shippingAddress: order.shippingAddress ?? order.billingAddress,
-        packagesCount: order.lineItems.isEmpty ? 1 : order.lineItems.length,
-        notes: order.notes,
-        lineItems: order.lineItems
-            .map(
-              (e) => DeliveryLineItem(
-                name: e.name,
-                quantity: e.quantity,
-                sku: e.sku,
-                unit: e.unit,
-              ),
-            )
-            .toList(growable: false),
-      ),
-    );
-
-    if (!context.mounted) return;
-    await context.read<OrdersCubit>().update(
-          order.copyWith(status: 'Processing'),
-        );
-    if (!context.mounted) return;
-
-    context.read<SalesAnalyticsCubit>().setBottomNavIndex(_deliveriesTabIndex);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.orderMovedToDelivery)));
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -122,7 +80,7 @@ class OrdersPage extends StatelessWidget {
             onPressed: () async {
               final order = await showAddSalesOrderSheet(context);
               if (order == null || !context.mounted) return;
-              await cubit.add(order);
+              await cubit.load();
             },
             backgroundColor: AppColors.secondary,
             foregroundColor: Colors.white,
@@ -179,30 +137,31 @@ class OrdersPage extends StatelessWidget {
       );
     }
 
-    return AppPullRefresh(
+    return SalesLoadMoreList(
       onRefresh: cubit.load,
-      child: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-        itemCount: state.visibleItems.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          final order = state.visibleItems[index];
-          return SalesOrderCard(
-            order: order,
-            onDeliver: () => _sendToDelivery(context, order),
-            onTap: () {
-              Navigator.of(context).push(
-                AppPageRoute<void>(
-                  builder: (_) => BlocProvider.value(
-                    value: cubit,
-                    child: OrderDetailsPage(orderId: order.id),
-                  ),
+      onNearEnd: cubit.loadMore,
+      itemCount: state.visibleItems.length,
+      loadingMore: state.loadingMore,
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        final order = state.visibleItems[index];
+        return SalesOrderCard(
+          order: order,
+          onConfirm: order.canConfirm
+              ? () => _confirmOrder(context, cubit, order, l10n)
+              : null,
+          onTap: () {
+            Navigator.of(context).push(
+              AppPageRoute<void>(
+                builder: (_) => BlocProvider.value(
+                  value: cubit,
+                  child: OrderDetailsPage(orderId: order.id),
                 ),
-              );
-            },
-          );
-        },
-      ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

@@ -1,36 +1,66 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/common/sales_document_status_style.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/sales_order/sales_order_card_status.dart';
 
-SalesDocumentStatusStyle deliveryCardStatusStyle(String status, bool isDark) {
-  return switch (status.toLowerCase()) {
-    'completed' => SalesDocumentStatusStyle(
-        bg: isDark
-            ? AppColors.accentGreen.withValues(alpha: 0.2)
-            : const Color(0xFFE6F4EA),
-        fg: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF1E7E34),
-        border: AppColors.accentGreen.withValues(alpha: 0.25),
+SalesOrderStatusStyle deliveryCardStatusStyle({
+  required bool isDark,
+  String? severity,
+  String? label,
+}) {
+  return switch (_deliveryStatusKey(severity, label)) {
+    'success' => _deliveryStatus(
+        isDark: isDark,
+        accent: AppColors.accentGreen,
+        lightBg: const Color(0xFFECFDF5),
+        lightFg: const Color(0xFF047857),
+        darkFg: const Color(0xFF6EE7B7),
+        icon: Icons.check_circle_rounded,
       ),
-    'in progress' => SalesDocumentStatusStyle(
-        bg: isDark
-            ? AppColors.secondary.withValues(alpha: 0.2)
-            : const Color(0xFFD3E3FD).withValues(alpha: 0.4),
-        fg: isDark ? const Color(0xFF93C5FD) : AppColors.secondary,
-        border: AppColors.secondary.withValues(alpha: 0.25),
+    'primary' => _deliveryStatus(
+        isDark: isDark,
+        accent: AppColors.secondary,
+        lightBg: const Color(0xFFEFF6FF),
+        lightFg: const Color(0xFF1D4ED8),
+        darkFg: const Color(0xFF93C5FD),
+        icon: Icons.local_shipping_rounded,
       ),
-    'cancelled' => SalesDocumentStatusStyle(
-        bg: isDark
-            ? AppColors.danger.withValues(alpha: 0.18)
-            : const Color(0xFFFFDAD6).withValues(alpha: 0.4),
-        fg: isDark ? const Color(0xFFFCA5A5) : AppColors.danger,
-        border: AppColors.danger.withValues(alpha: 0.25),
+    'danger' => _deliveryStatus(
+        isDark: isDark,
+        accent: AppColors.danger,
+        lightBg: const Color(0xFFFFDAD6),
+        lightFg: AppColors.danger,
+        darkFg: const Color(0xFFFCA5A5),
+        icon: Icons.cancel_rounded,
       ),
-    _ => SalesDocumentStatusStyle(
-        bg: isDark
-            ? AppColors.accentAmber.withValues(alpha: 0.2)
-            : const Color(0xFFFFFBEB),
-        fg: isDark ? const Color(0xFFFCD34D) : const Color(0xFFB45309),
-        border: AppColors.accentAmber.withValues(alpha: 0.3),
+    _ => _deliveryStatus(
+        isDark: isDark,
+        accent: AppColors.accentAmber,
+        lightBg: const Color(0xFFFFFBEB),
+        lightFg: const Color(0xFFB45309),
+        darkFg: const Color(0xFFFCD34D),
+        icon: Icons.schedule_rounded,
       ),
   };
+}
+
+String _deliveryStatusKey(String? severity, String? label) {
+  final severityText = severity?.trim() ?? '';
+  if (severityText.isNotEmpty) return severityText.toLowerCase();
+  return (label ?? '').trim().toLowerCase();
+}
+
+SalesOrderStatusStyle _deliveryStatus({
+  required bool isDark,
+  required Color accent,
+  required Color lightBg,
+  required Color lightFg,
+  required Color darkFg,
+  required IconData icon,
+}) {
+  return SalesOrderStatusStyle(
+    accent: accent,
+    bg: isDark ? accent.withValues(alpha: 0.18) : lightBg,
+    fg: isDark ? darkFg : lightFg,
+    icon: icon,
+  );
 }

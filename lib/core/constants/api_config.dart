@@ -1,8 +1,7 @@
 /// HR Mobile API configuration — update paths here when backend changes.
 abstract final class ApiConfig {
   static const String baseUrl = 'https://hrapi.girozerp.com/';
-  static const String defaultCompanyId =
-      'f37c79b7-f634-40b1-ad4e-8f199806830c';
+  static const String defaultCompanyId = 'f37c79b7-f634-40b1-ad4e-8f199806830c';
 
   /// When true, fall back to local mock accounts if remote login fails
   /// (network **or** invalid credentials that match a demo account).
@@ -15,6 +14,7 @@ abstract final class ApiConfig {
   static const String login = '/api/auth/login';
   static const String refresh = '/api/auth/refresh';
   static const String logout = '/api/auth/logout';
+  static const String companyConfigurations = '/api/auth/company/configurations';
 
   // Profile
   static const String profile = '/api/profile';
@@ -72,5 +72,59 @@ abstract final class ApiConfig {
   // Quotations
   static const String quotationsFormData = '/api/sales/quotations/form-data';
   static const String quotationsItems = '/api/sales/quotations/items';
-  static const String quotationsCreate = '/api/sales/quotations';
+  static const String quotationsCustomers = '/api/sales/quotations/customers';
+  static const String quotations = '/api/sales/quotations';
+  static const String quotationsFiltersLookup =
+      '/api/sales/quotations/filters-lookup';
+  static String quotationById(String id) => '/api/sales/quotations/$id';
+  static String quotationPdf(String id) => '/api/sales/quotations/$id/pdf';
+  static String quotationConfirm(String id) =>
+      '/api/sales/quotations/$id/confirm';
+  static String quotationConvertToOrder(String id) =>
+      '/api/sales/quotations/$id/convert-to-order';
+
+  // Sales orders
+  static const String salesOrders = '/api/sales/orders';
+  static const String ordersFiltersLookup = '/api/sales/orders/filters-lookup';
+  static const String ordersFormData = '/api/sales/orders/form-data';
+  static const String ordersCustomers = '/api/sales/orders/customers';
+  static const String ordersItems = '/api/sales/orders/items';
+  static String orderById(String id) => '/api/sales/orders/$id';
+  static String orderConfirm(String id) => '/api/sales/orders/$id/confirm';
+  static String orderCancel(String id) => '/api/sales/orders/$id/cancel';
+  static String orderPdf(String id) => '/api/sales/orders/$id/pdf';
+  static String orderDeliverableItems(String id) =>
+      '/api/sales/orders/$id/deliverable-items';
+
+  static const String salesDashboard = '/api/sales/dashboard';
+  static const String dashboardFiltersLookup =
+      '/api/sales/dashboard/filters-lookup';
+  static const String dashboardCustomers = '/api/sales/dashboard/customers';
+
+  static const String salesReturns = '/api/sales/returns';
+  static const String returnEligibleDeliveries =
+      '/api/sales/returns/eligible-deliveries';
+  static const String returnCustomers = '/api/sales/returns/customers';
+  static String returnById(String id) => '/api/sales/returns/$id';
+  static String returnConfirm(String id) => '/api/sales/returns/$id/confirm';
+  static String returnCancel(String id) => '/api/sales/returns/$id/cancel';
+  static String returnReceive(String id) => '/api/sales/returns/$id/receive';
+  static String returnPdf(String id) => '/api/sales/returns/$id/pdf';
+  static String returnableItems(String deliveryId) =>
+      '/api/sales/returns/returnable-items/$deliveryId';
+  static String returnItem(String id, String itemId) =>
+      '/api/sales/returns/$id/items/$itemId';
+
+  // Sales deliveries
+  static const String salesDeliveries = '/api/sales/deliveries';
+  static String deliveryById(String id) => '/api/sales/deliveries/$id';
+  static String deliveryConfirm(String id) =>
+      '/api/sales/deliveries/$id/confirm';
+  static String deliveryCancel(String id) => '/api/sales/deliveries/$id/cancel';
+  static String deliveryDate(String id) => '/api/sales/deliveries/$id/date';
+  static String deliveryPdf(String id) => '/api/sales/deliveries/$id/pdf';
+
+  static const String countries = '/api/countries';
+  static const String paymentTerms = '/api/payment-terms';
+  static const String customers = '/api/customers';
 }

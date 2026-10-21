@@ -33,10 +33,12 @@ class SalesDocumentMetaCell extends StatelessWidget {
           label.toUpperCase(),
           style: TextStyle(
             fontSize: 10,
+
             fontWeight: FontWeight.w700,
             letterSpacing: 0.8,
             color: scheme.onSurfaceVariant,
           ),
+
         ),
         const SizedBox(height: 4),
         Text(

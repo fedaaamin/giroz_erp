@@ -7,6 +7,11 @@ class ProfileHeaderSection extends StatelessWidget {
 
   final UserProfile profile;
 
+  String get _badge {
+    if (profile.jobTitle.trim().isNotEmpty) return profile.jobTitle.trim();
+    return profile.position.trim();
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -45,7 +50,7 @@ class ProfileHeaderSection extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            profile.displayName,
+            profile.name,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -54,24 +59,26 @@ class ProfileHeaderSection extends StatelessWidget {
             profile.email,
             style: TextStyle(color: scheme.onSurfaceVariant),
           ),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 6,
-            ),
-            decoration: BoxDecoration(
-              color: profileBlue,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              profile.role,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
+          if (_badge.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 6,
+              ),
+              decoration: BoxDecoration(
+                color: profileBlue,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                _badge,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );

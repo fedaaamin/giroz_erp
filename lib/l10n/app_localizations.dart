@@ -230,6 +230,30 @@ abstract class AppLocalizations {
   /// **'Confirm'**
   String get confirm;
 
+  /// No description provided for @receive.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive'**
+  String get receive;
+
+  /// No description provided for @returnedQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned Quantity'**
+  String get returnedQuantity;
+
+  /// No description provided for @deliveredQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered Quantity'**
+  String get deliveredQuantity;
+
+  /// No description provided for @issueNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue Note'**
+  String get issueNote;
+
   /// No description provided for @noResults.
   ///
   /// In en, this message translates to:
@@ -3374,11 +3398,95 @@ abstract class AppLocalizations {
   /// **'Select Customer'**
   String get selectCustomer;
 
+  /// No description provided for @createNewCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new customer'**
+  String get createNewCustomer;
+
+  /// No description provided for @createCustomerUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Create customer is not available yet'**
+  String get createCustomerUnavailable;
+
+  /// No description provided for @createCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Customer'**
+  String get createCustomer;
+
+  /// No description provided for @representativeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Representative Name'**
+  String get representativeName;
+
+  /// No description provided for @pleaseChoosePaymentTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Please Choose Payment Term'**
+  String get pleaseChoosePaymentTerm;
+
+  /// No description provided for @customerPaymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Payment Method'**
+  String get customerPaymentMethod;
+
+  /// No description provided for @pleaseChooseCustomerPaymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Please Choose Customer Payment Method'**
+  String get pleaseChooseCustomerPaymentMethod;
+
+  /// No description provided for @customerAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get customerAddress;
+
+  /// No description provided for @country.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get country;
+
+  /// No description provided for @pleaseChooseCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose country'**
+  String get pleaseChooseCountry;
+
+  /// No description provided for @government.
+  ///
+  /// In en, this message translates to:
+  /// **'Government'**
+  String get government;
+
+  /// No description provided for @pleaseChooseGovernment.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose government'**
+  String get pleaseChooseGovernment;
+
+  /// No description provided for @communication.
+  ///
+  /// In en, this message translates to:
+  /// **'Communication'**
+  String get communication;
+
   /// No description provided for @selectCustomerHint.
   ///
   /// In en, this message translates to:
   /// **'Select a customer...'**
   String get selectCustomerHint;
+
+  /// No description provided for @chooseCustomerBeforeAddItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a customer first before adding items'**
+  String get chooseCustomerBeforeAddItem;
 
   /// No description provided for @quotationNumberOptional.
   ///
@@ -3608,6 +3716,24 @@ abstract class AppLocalizations {
   /// **'Total After Discount'**
   String get totalAfterDiscount;
 
+  /// No description provided for @subtotalAfterDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub Total After Discount'**
+  String get subtotalAfterDiscount;
+
+  /// No description provided for @uom.
+  ///
+  /// In en, this message translates to:
+  /// **'UOM'**
+  String get uom;
+
+  /// No description provided for @tax.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax'**
+  String get tax;
+
   /// No description provided for @taxAmount.
   ///
   /// In en, this message translates to:
@@ -3680,6 +3806,42 @@ abstract class AppLocalizations {
   /// **'Shipping Address'**
   String get shippingAddress;
 
+  /// No description provided for @originalPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Original Price'**
+  String get originalPrice;
+
+  /// No description provided for @dimensions.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimensions'**
+  String get dimensions;
+
+  /// No description provided for @additionalInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional Info'**
+  String get additionalInfo;
+
+  /// No description provided for @salesOrderNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Order Number'**
+  String get salesOrderNumber;
+
+  /// No description provided for @leadId.
+  ///
+  /// In en, this message translates to:
+  /// **'Lead ID'**
+  String get leadId;
+
+  /// No description provided for @itemId.
+  ///
+  /// In en, this message translates to:
+  /// **'Item ID'**
+  String get itemId;
+
   /// No description provided for @taxWithPercent.
   ///
   /// In en, this message translates to:
@@ -3703,6 +3865,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit Order'**
   String get editOrder;
+
+  /// No description provided for @deleteOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Order'**
+  String get deleteOrder;
+
+  /// No description provided for @confirmDeleteOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this sales order? This cannot be undone.'**
+  String get confirmDeleteOrder;
 
   /// No description provided for @approveAndConfirm.
   ///
@@ -3751,6 +3925,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send to Delivery'**
   String get sendToDelivery;
+
+  /// No description provided for @configureItemQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure Item Quantity'**
+  String get configureItemQuantity;
+
+  /// No description provided for @orderedQuantityValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordered quantity: {quantity} {unit}'**
+  String orderedQuantityValue(String quantity, String unit);
+
+  /// No description provided for @shipmentStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipment Status'**
+  String get shipmentStatus;
+
+  /// No description provided for @partiallyShipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially Shipped'**
+  String get partiallyShipped;
+
+  /// No description provided for @fullyShipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Fully Shipped'**
+  String get fullyShipped;
+
+  /// No description provided for @createDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Delivery'**
+  String get createDelivery;
+
+  /// No description provided for @deliveryNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Number'**
+  String get deliveryNumber;
+
+  /// No description provided for @markDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark delivered'**
+  String get markDelivered;
+
+  /// No description provided for @noDeliverableItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No items left to deliver'**
+  String get noDeliverableItems;
 
   /// No description provided for @orderMovedToDelivery.
   ///
@@ -3860,6 +4088,24 @@ abstract class AppLocalizations {
   /// **'Save Quotation'**
   String get saveQuotation;
 
+  /// No description provided for @editQuotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Quotation'**
+  String get editQuotation;
+
+  /// No description provided for @deleteQuotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Quotation'**
+  String get deleteQuotation;
+
+  /// No description provided for @confirmDeleteQuotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this quotation? This cannot be undone.'**
+  String get confirmDeleteQuotation;
+
   /// No description provided for @discard.
   ///
   /// In en, this message translates to:
@@ -3907,6 +4153,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quotation saved'**
   String get quotationSaved;
+
+  /// No description provided for @quotationUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation updated'**
+  String get quotationUpdated;
+
+  /// No description provided for @quotationDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation deleted'**
+  String get quotationDeleted;
+
+  /// No description provided for @convertToOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert to Order'**
+  String get convertToOrder;
+
+  /// No description provided for @quotationConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation confirmed'**
+  String get quotationConfirmed;
+
+  /// No description provided for @quotationConvertedToOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation converted to order'**
+  String get quotationConvertedToOrder;
 
   /// No description provided for @currencyLabel.
   ///
@@ -3956,6 +4232,30 @@ abstract class AppLocalizations {
   /// **'Add New Return'**
   String get addNewReturn;
 
+  /// No description provided for @customer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get customer;
+
+  /// No description provided for @deliveryOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Order'**
+  String get deliveryOrder;
+
+  /// No description provided for @chooseDeliveryOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose delivery order'**
+  String get chooseDeliveryOrder;
+
+  /// No description provided for @description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get description;
+
   /// No description provided for @saveDelivery.
   ///
   /// In en, this message translates to:
@@ -3979,6 +4279,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Return created'**
   String get returnCreated;
+
+  /// No description provided for @selectDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a delivery'**
+  String get selectDelivery;
+
+  /// No description provided for @maxReturnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Max {quantity}'**
+  String maxReturnable(String quantity);
+
+  /// No description provided for @returnItemRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one item'**
+  String get returnItemRequired;
+
+  /// No description provided for @quantityTooHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity is above the returnable amount'**
+  String get quantityTooHigh;
+
+  /// No description provided for @confirmRemoveReturnItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this item from the return?'**
+  String get confirmRemoveReturnItem;
+
+  /// No description provided for @removeItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove item'**
+  String get removeItem;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get loadMore;
 
   /// No description provided for @deliveryDate.
   ///
@@ -4033,6 +4375,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Return Details'**
   String get returnDetails;
+
+  /// No description provided for @deleteReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Return'**
+  String get deleteReturn;
+
+  /// No description provided for @confirmDeleteReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this return? This cannot be undone.'**
+  String get confirmDeleteReturn;
 
   /// No description provided for @deliverySaved.
   ///
@@ -5461,6 +5815,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Task duplicated'**
   String get taskDuplicated;
+
+  /// No description provided for @active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get active;
+
+  /// No description provided for @nationalId.
+  ///
+  /// In en, this message translates to:
+  /// **'National ID'**
+  String get nationalId;
+
+  /// No description provided for @jobTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Job Title'**
+  String get jobTitle;
+
+  /// No description provided for @hiringDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Hiring Date'**
+  String get hiringDate;
+
+  /// No description provided for @startingDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting Date'**
+  String get startingDate;
+
+  /// No description provided for @contractExpiryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Contract Expiry Date'**
+  String get contractExpiryDate;
+
+  /// No description provided for @annualVacationDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual Vacation Days'**
+  String get annualVacationDays;
+
+  /// No description provided for @remainingVacationDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining Vacation Days'**
+  String get remainingVacationDays;
+
+  /// No description provided for @sickLeaveDaysTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Sick Leave Days Taken'**
+  String get sickLeaveDaysTaken;
+
+  /// No description provided for @accountNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Number'**
+  String get accountNumber;
+
+  /// No description provided for @bankName.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Name'**
+  String get bankName;
+
+  /// No description provided for @sociallyInsured.
+  ///
+  /// In en, this message translates to:
+  /// **'Socially Insured'**
+  String get sociallyInsured;
+
+  /// No description provided for @applyTaxes.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Taxes'**
+  String get applyTaxes;
+
+  /// No description provided for @terminated.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminated'**
+  String get terminated;
+
+  /// No description provided for @employmentDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Employment'**
+  String get employmentDetails;
+
+  /// No description provided for @salaryDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary'**
+  String get salaryDetails;
+
+  /// No description provided for @leaveDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leaveDetails;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Password'**
+  String get currentPassword;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New Password'**
+  String get newPassword;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Password'**
+  String get confirmPassword;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Password'**
+  String get changePassword;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed'**
+  String get passwordChanged;
+
+  /// No description provided for @profileUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated'**
+  String get profileUpdated;
 
   /// No description provided for @archiveTaskConfirm.
   ///

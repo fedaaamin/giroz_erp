@@ -8,8 +8,11 @@ import 'package:giroz_erp/features/claims/crm_claim_access.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation.dart';
+import 'package:giroz_erp/features/sales/logic/cubit/orders_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/quotations_cubit.dart';
+import 'package:giroz_erp/features/sales/ui/screens/order_details_page.dart';
 import 'package:giroz_erp/features/sales/ui/screens/quotation_details_page.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/common/sales_load_more_list.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation_sheet.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_card.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotations_search_sheet.dart';
@@ -17,6 +20,63 @@ import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class QuotationsPage extends StatelessWidget {
   const QuotationsPage({super.key});
+
+  static Future<void> _confirmQuotation(
+    BuildContext context,
+    QuotationsCubit cubit,
+    Quotation item,
+    AppLocalizations l10n,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await cubit.confirm(item.id);
+      if (!context.mounted) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.quotationConfirmed)));
+    } catch (error) {
+      if (!context.mounted) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text('${l10n.errorGeneric}: $error')),
+        );
+    }
+  }
+
+  static Future<void> _convertQuotation(
+    BuildContext context,
+    QuotationsCubit cubit,
+    Quotation item,
+    AppLocalizations l10n,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final result = await cubit.convertToOrder(item);
+      if (!context.mounted) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(l10n.quotationConvertedToOrder)),
+        );
+      final ordersCubit = context.read<OrdersCubit>();
+      await Navigator.of(context).push(
+        AppPageRoute<void>(
+          builder: (_) => BlocProvider.value(
+            value: ordersCubit,
+            child: OrderDetailsPage(orderId: result.salesOrderId),
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text('${l10n.errorGeneric}: $error')),
+        );
+    }
+  }
 
   static Future<void> openSearch(BuildContext context) async {
     final cubit = context.read<QuotationsCubit>();
@@ -128,29 +188,35 @@ class QuotationsPage extends StatelessWidget {
       );
     }
 
-    return AppPullRefresh(
+    return SalesLoadMoreList(
       onRefresh: cubit.load,
-      child: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
-        itemCount: state.visibleItems.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 16),
-        itemBuilder: (context, index) {
-          final item = state.visibleItems[index];
-          return QuotationCard(
-            quotation: item,
-            onTap: () {
-              Navigator.of(context).push(
-                AppPageRoute<void>(
-                  builder: (_) => BlocProvider.value(
-                    value: cubit,
-                    child: QuotationDetailsPage(quotationId: item.id),
-                  ),
+      onNearEnd: cubit.loadMore,
+      itemCount: state.visibleItems.length,
+      loadingMore: state.loadingMore,
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
+      separatorBuilder: (_, _) => const SizedBox(height: 16),
+      itemBuilder: (context, index) {
+        final item = state.visibleItems[index];
+        return QuotationCard(
+          quotation: item,
+          onTap: () {
+            Navigator.of(context).push(
+              AppPageRoute<void>(
+                builder: (_) => BlocProvider.value(
+                  value: cubit,
+                  child: QuotationDetailsPage(quotationId: item.id),
                 ),
-              );
-            },
-          );
-        },
-      ),
+              ),
+            );
+          },
+          onConfirm: item.canConfirm
+              ? () => _confirmQuotation(context, cubit, item, l10n)
+              : null,
+          onConvertToOrder: item.canConvertToOrder
+              ? () => _convertQuotation(context, cubit, item, l10n)
+              : null,
+        );
+      },
     );
   }
 }

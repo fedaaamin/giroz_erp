@@ -12,6 +12,10 @@ import 'package:giroz_erp/features/profile/logic/cubit/profile_cubit.dart';
 import 'package:giroz_erp/features/settings/logic/cubit/preferences_cubit.dart';
 import 'package:giroz_erp/features/claims/data/repos/claims_repository.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/company_config/data/repos/company_config_repository.dart';
+import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cubit.dart';
+import 'package:giroz_erp/features/crm/data/repos/crm_repository.dart';
+import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
 import 'package:giroz_erp/features/hr/data/repos/hr_repository.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/attendance_cubit.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/employee_dashboard_cubit.dart';
@@ -30,6 +34,7 @@ import 'package:giroz_erp/features/hr/logic/cubit/payroll_periods_cubit.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/payslip_detail_cubit.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/payslips_cubit.dart';
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
+import 'package:giroz_erp/features/sales/logic/cubit/customer_create_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/deliveries_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/orders_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/quotations_cubit.dart';
@@ -49,6 +54,7 @@ Future<void> initDependencies() async {
   _registerProfile();
   _registerAuth();
   _registerClaims();
+  _registerCrm();
   _registerDashboard();
   _registerSales();
   _registerHr();
@@ -68,7 +74,7 @@ void _registerDashboard() {
 }
 
 void _registerProfile() {
-  sl.registerLazySingleton(() => ProfileRepository());
+  sl.registerLazySingleton(() => ProfileRepository(sl()));
   sl.registerFactory(() => ProfileCubit(repository: sl()));
 }
 
@@ -84,6 +90,13 @@ void _registerAuth() {
 void _registerClaims() {
   sl.registerLazySingleton(() => ClaimsRepository(sl()));
   sl.registerLazySingleton(() => ClaimsCubit(repository: sl()));
+  sl.registerLazySingleton(() => CompanyConfigRepository(sl()));
+  sl.registerLazySingleton(() => CompanyConfigCubit(repository: sl()));
+}
+
+void _registerCrm() {
+  sl.registerLazySingleton(() => CrmRepository(sl()));
+  sl.registerFactory(() => CrmCubit(repository: sl()));
 }
 
 void _registerSales() {
@@ -91,6 +104,7 @@ void _registerSales() {
 
   sl.registerFactory(() => SalesAnalyticsCubit(repository: sl()));
   sl.registerFactory(() => QuotationsCubit(repository: sl()));
+  sl.registerFactory(() => CustomerCreateCubit(repository: sl()));
   sl.registerFactory(() => OrdersCubit(repository: sl()));
   sl.registerFactory(() => DeliveriesCubit(repository: sl()));
   sl.registerFactory(() => ReturnsCubit(repository: sl()));
@@ -120,5 +134,3 @@ void _registerHr() {
   sl.registerFactory(() => PayrollDetailCubit(repository: sl()));
   sl.registerFactory(() => PayrollCubit(repository: sl()));
 }
-
-

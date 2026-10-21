@@ -75,6 +75,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get confirm => 'تأكيد';
 
   @override
+  String get receive => 'استلام';
+
+  @override
+  String get returnedQuantity => 'الكمية المرتجعة';
+
+  @override
+  String get deliveredQuantity => 'الكمية المسلمة';
+
+  @override
+  String get issueNote => 'ملاحظة المشكلة';
+
+  @override
   String get noResults => 'لا توجد نتائج';
 
   @override
@@ -1726,7 +1738,51 @@ class AppLocalizationsAr extends AppLocalizations {
   String get selectCustomer => 'اختيار العميل';
 
   @override
+  String get createNewCustomer => 'إنشاء عميل جديد';
+
+  @override
+  String get createCustomerUnavailable => 'إنشاء العميل غير متاح حالياً';
+
+  @override
+  String get createCustomer => 'إنشاء عميل';
+
+  @override
+  String get representativeName => 'اسم المندوب';
+
+  @override
+  String get pleaseChoosePaymentTerm => 'يرجى اختيار شرط الدفع';
+
+  @override
+  String get customerPaymentMethod => 'طريقة دفع العميل';
+
+  @override
+  String get pleaseChooseCustomerPaymentMethod =>
+      'يرجى اختيار طريقة دفع العميل';
+
+  @override
+  String get customerAddress => 'العنوان';
+
+  @override
+  String get country => 'الدولة';
+
+  @override
+  String get pleaseChooseCountry => 'يرجى اختيار الدولة';
+
+  @override
+  String get government => 'المحافظة';
+
+  @override
+  String get pleaseChooseGovernment => 'يرجى اختيار المحافظة';
+
+  @override
+  String get communication => 'التواصل';
+
+  @override
   String get selectCustomerHint => 'اختر عميلاً...';
+
+  @override
+  String get chooseCustomerBeforeAddItem =>
+      'اختر العميل أولاً قبل إضافة الأصناف';
 
   @override
   String get quotationNumberOptional => 'رقم عرض السعر (اختياري)';
@@ -1847,6 +1903,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get totalAfterDiscount => 'الإجمالي بعد الخصم';
 
   @override
+  String get subtotalAfterDiscount => 'المجموع بعد الخصم';
+
+  @override
+  String get uom => 'وحدة القياس';
+
+  @override
+  String get tax => 'الضريبة';
+
+  @override
   String get taxAmount => 'قيمة الضريبة';
 
   @override
@@ -1885,6 +1950,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shippingAddress => 'عنوان الشحن';
 
   @override
+  String get originalPrice => 'السعر الأصلي';
+
+  @override
+  String get dimensions => 'الأبعاد';
+
+  @override
+  String get additionalInfo => 'معلومات إضافية';
+
+  @override
+  String get salesOrderNumber => 'رقم أمر المبيعات';
+
+  @override
+  String get leadId => 'معرف العميل المحتمل';
+
+  @override
+  String get itemId => 'معرف الصنف';
+
+  @override
   String taxWithPercent(String percent) {
     return 'الضريبة ($percent%)';
   }
@@ -1897,6 +1980,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editOrder => 'تعديل الأمر';
+
+  @override
+  String get deleteOrder => 'حذف الأمر';
+
+  @override
+  String get confirmDeleteOrder => 'حذف أمر البيع؟ لا يمكن التراجع عن هذا.';
 
   @override
   String get approveAndConfirm => 'اعتماد وتأكيد';
@@ -1923,6 +2012,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sendToDelivery => 'إرسال للتسليم';
+
+  @override
+  String get configureItemQuantity => 'ضبط كمية الصنف';
+
+  @override
+  String orderedQuantityValue(String quantity, String unit) {
+    return 'الكمية المطلوبة: $quantity $unit';
+  }
+
+  @override
+  String get shipmentStatus => 'حالة الشحن';
+
+  @override
+  String get partiallyShipped => 'شحن جزئي';
+
+  @override
+  String get fullyShipped => 'شحن كامل';
+
+  @override
+  String get createDelivery => 'إنشاء التسليم';
+
+  @override
+  String get deliveryNumber => 'رقم التسليم';
+
+  @override
+  String get markDelivered => 'تأكيد التسليم';
+
+  @override
+  String get noDeliverableItems => 'لا توجد أصناف متبقية للتسليم';
 
   @override
   String get orderMovedToDelivery => 'تم نقل الأمر إلى التسليمات';
@@ -1979,6 +2097,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saveQuotation => 'حفظ عرض السعر';
 
   @override
+  String get editQuotation => 'تعديل عرض السعر';
+
+  @override
+  String get deleteQuotation => 'حذف عرض السعر';
+
+  @override
+  String get confirmDeleteQuotation => 'حذف عرض السعر؟ لا يمكن التراجع عن هذا.';
+
+  @override
   String get discard => 'تجاهل';
 
   @override
@@ -2001,6 +2128,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quotationSaved => 'تم حفظ عرض السعر';
+
+  @override
+  String get quotationUpdated => 'تم تحديث عرض السعر';
+
+  @override
+  String get quotationDeleted => 'تم حذف عرض السعر';
+
+  @override
+  String get convertToOrder => 'تحويل لأمر بيع';
+
+  @override
+  String get quotationConfirmed => 'تم تأكيد عرض السعر';
+
+  @override
+  String get quotationConvertedToOrder => 'تم تحويل عرض السعر لأمر بيع';
 
   @override
   String get currencyLabel => 'العملة';
@@ -2027,6 +2169,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addNewReturn => 'إضافة مرتجع جديد';
 
   @override
+  String get customer => 'العميل';
+
+  @override
+  String get deliveryOrder => 'أمر التسليم';
+
+  @override
+  String get chooseDeliveryOrder => 'اختر أمر التسليم';
+
+  @override
+  String get description => 'الوصف';
+
+  @override
   String get saveDelivery => 'حفظ التسليم';
 
   @override
@@ -2037,6 +2191,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get returnCreated => 'تم إنشاء المرتجع';
+
+  @override
+  String get selectDelivery => 'اختر تسليماً';
+
+  @override
+  String maxReturnable(String quantity) {
+    return 'الحد الأقصى $quantity';
+  }
+
+  @override
+  String get returnItemRequired => 'أضف صنفاً واحداً على الأقل';
+
+  @override
+  String get quantityTooHigh => 'الكمية أكبر من الكمية المتاحة للإرجاع';
+
+  @override
+  String get confirmRemoveReturnItem => 'إزالة هذا الصنف من المرتجع؟';
+
+  @override
+  String get removeItem => 'إزالة الصنف';
+
+  @override
+  String get loadMore => 'تحميل المزيد';
 
   @override
   String get deliveryDate => 'تاريخ التسليم';
@@ -2064,6 +2241,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get returnDetails => 'تفاصيل المرتجع';
+
+  @override
+  String get deleteReturn => 'حذف المرتجع';
+
+  @override
+  String get confirmDeleteReturn => 'حذف هذا المرتجع؟ لا يمكن التراجع عن هذا.';
 
   @override
   String get deliverySaved => 'تم حفظ التسليم';
@@ -2832,6 +3015,84 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get taskDuplicated => 'تم نسخ المهمة';
+
+  @override
+  String get active => 'نشط';
+
+  @override
+  String get nationalId => 'الرقم القومي';
+
+  @override
+  String get jobTitle => 'المسمى الوظيفي';
+
+  @override
+  String get hiringDate => 'تاريخ التعيين';
+
+  @override
+  String get startingDate => 'تاريخ البدء';
+
+  @override
+  String get contractExpiryDate => 'تاريخ انتهاء العقد';
+
+  @override
+  String get annualVacationDays => 'أيام الإجازة السنوية';
+
+  @override
+  String get remainingVacationDays => 'أيام الإجازة المتبقية';
+
+  @override
+  String get sickLeaveDaysTaken => 'أيام الإجازة المرضية';
+
+  @override
+  String get accountNumber => 'رقم الحساب';
+
+  @override
+  String get bankName => 'اسم البنك';
+
+  @override
+  String get sociallyInsured => 'التأمين الاجتماعي';
+
+  @override
+  String get applyTaxes => 'تطبيق الضرائب';
+
+  @override
+  String get terminated => 'منتهي الخدمة';
+
+  @override
+  String get employmentDetails => 'بيانات العمل';
+
+  @override
+  String get salaryDetails => 'الراتب';
+
+  @override
+  String get leaveDetails => 'الإجازات';
+
+  @override
+  String get yes => 'نعم';
+
+  @override
+  String get no => 'لا';
+
+  @override
+  String get currentPassword => 'كلمة المرور الحالية';
+
+  @override
+  String get newPassword => 'كلمة المرور الجديدة';
+
+  @override
+  String get confirmPassword => 'تأكيد كلمة المرور';
+
+  @override
+  String get changePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get passwordsDoNotMatch => 'كلمتا المرور غير متطابقتين';
+
+  @override
+  String get passwordChanged => 'تم تغيير كلمة المرور';
+
+  @override
+  String get profileUpdated => 'تم تحديث الملف الشخصي';
 
   @override
   String archiveTaskConfirm(String title) {

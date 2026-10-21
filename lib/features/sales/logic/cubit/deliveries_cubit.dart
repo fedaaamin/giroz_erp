@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
 import 'package:giroz_erp/features/sales/data/models/delivery.dart';
+import 'package:giroz_erp/features/sales/data/models/delivery_create_request.dart';
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
 
 class DeliveriesCubit extends Cubit<ListViewState<Delivery>> {
@@ -29,6 +30,44 @@ class DeliveriesCubit extends Cubit<ListViewState<Delivery>> {
   List<String> get customerOptions {
     final fromItems = state.items.map((e) => e.customerName);
     return {...customers, ...fromItems}.toList()..sort();
+  }
+
+  Future<Delivery> fetchDetail(String id) {
+    return _repository.getDeliveryById(id);
+  }
+
+  Future<String> downloadPdf(Delivery delivery) {
+    return _repository.downloadDeliveryPdf(
+      id: delivery.id,
+      fileName: delivery.number,
+    );
+  }
+
+  Future<Delivery> updateShipDate(String id, DateTime shipDate) async {
+    final updated = await _repository.updateDeliveryShipDate(
+      id: id,
+      shipDate: shipDate,
+    );
+    _replaceDelivery(updated);
+    return updated;
+  }
+
+  Future<DeliveryCreateResult> markDelivered(String id) async {
+    final result = await _repository.markDeliveryDelivered(id);
+    _replaceDelivery(result.delivery);
+    return result;
+  }
+
+  Future<String> cancelDelivery(String id) async {
+    final message = await _repository.cancelDelivery(id);
+    await load();
+    return message;
+  }
+
+  Future<String> deleteDelivery(String id) async {
+    final message = await _repository.deleteDelivery(id);
+    await load();
+    return message;
   }
 
   Future<void> load() async {
@@ -116,6 +155,23 @@ class DeliveriesCubit extends Cubit<ListViewState<Delivery>> {
   Future<void> add(Delivery delivery) async {
     final created = await _repository.addDelivery(delivery);
     final items = [created, ...state.items];
+    emit(
+      state.copyWith(
+        items: items,
+        visibleItems: _applyFilters(
+          items,
+          state.query,
+          state.statusFilter,
+          customerFilter,
+        ),
+      ),
+    );
+  }
+
+  void _replaceDelivery(Delivery updated) {
+    final items = state.items
+        .map((item) => item.id == updated.id ? updated : item)
+        .toList(growable: false);
     emit(
       state.copyWith(
         items: items,

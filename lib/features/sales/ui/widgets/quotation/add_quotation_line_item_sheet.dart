@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cubit.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation_catalog_item.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation_item_prices.dart';
@@ -19,6 +21,11 @@ Future<SalesOrderLineItem?> showAddQuotationLineItemSheet({
   required bool hasNextPage,
   SalesOrderLineItem? initial,
   String currencyLabel = 'EGP',
+  Future<QuotationItemsPage> Function({
+    required String customerId,
+    required int pageNumber,
+    int pageSize,
+  })? loadItems,
 }) {
   return showDialog<SalesOrderLineItem>(
     context: context,
@@ -31,6 +38,7 @@ Future<SalesOrderLineItem?> showAddQuotationLineItemSheet({
       hasNextPage: hasNextPage,
       initial: initial,
       currencyLabel: currencyLabel,
+      loadItems: loadItems,
     ),
   );
 }
@@ -45,6 +53,7 @@ class AddQuotationLineItemSheet extends StatefulWidget {
     required this.hasNextPage,
     this.initial,
     this.currencyLabel = 'EGP',
+    this.loadItems,
   });
 
   final List<QuotationCatalogItem> catalogItems;
@@ -54,6 +63,11 @@ class AddQuotationLineItemSheet extends StatefulWidget {
   final bool hasNextPage;
   final SalesOrderLineItem? initial;
   final String currencyLabel;
+  final Future<QuotationItemsPage> Function({
+    required String customerId,
+    required int pageNumber,
+    int pageSize,
+  })? loadItems;
 
   @override
   State<AddQuotationLineItemSheet> createState() =>
@@ -67,7 +81,9 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
   String? _itemId;
   String? _unitMeasureId;
   String? _taxId;
+  bool _userChoseTax = false;
   double _taxPercentage = 0;
+  double _deductionPercentage = 0;
   String? _priceKey;
   QuotationCatalogItem? _selectedItem;
   QuotationItemPrices? _itemPrices;
@@ -88,10 +104,21 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
     _unitMeasureId = initial?.unitMeasureId.isNotEmpty == true
         ? initial!.unitMeasureId
         : null;
-    _taxId = initial?.taxId.isNotEmpty == true
-        ? initial!.taxId
-        : (widget.taxes.isEmpty ? null : widget.taxes.first.id);
-    _taxPercentage = initial?.taxPercentage ?? _percentageForTaxId(_taxId) ?? 0;
+    final savedTaxId = initial?.taxId.trim() ?? '';
+    final configuredTaxId = _configuredTaxId();
+    _taxId = savedTaxId.isNotEmpty
+        ? savedTaxId
+        : (configuredTaxId ??
+            (initial == null && widget.taxes.isNotEmpty
+                ? widget.taxes.first.id
+                : null));
+    final usingSavedTax = savedTaxId.isNotEmpty;
+    _taxPercentage = usingSavedTax
+        ? (initial?.taxPercentage ?? 0)
+        : (_percentageForTaxId(_taxId) ?? 0);
+    _deductionPercentage = usingSavedTax
+        ? (initial?.deductionPercentage ?? 0)
+        : _deductionForTaxId(_taxId);
     _qtyCtrl = TextEditingController(text: (initial?.quantity ?? 1).toString());
     _customPriceCtrl = TextEditingController(
       text: initial == null ? '' : initial.unitPrice.toStringAsFixed(2),
@@ -134,16 +161,31 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
     return null;
   }
 
+  String? _configuredTaxId() {
+    return context.read<CompanyConfigCubit>().state.modules.matchingDefaultTaxId(
+      [for (final tax in widget.taxes) tax.id],
+    );
+  }
+
   double? _percentageForTaxId(String? taxId) {
     if (taxId == null || taxId.trim().isEmpty) return null;
     for (final tax in widget.taxes) {
-      if (tax.id == taxId && tax.percentage > 0) return tax.percentage;
+      if (tax.id == taxId) return tax.percentage;
     }
     return null;
   }
 
+  double _deductionForTaxId(String? taxId) {
+    if (taxId == null || taxId.trim().isEmpty) return 0;
+    for (final tax in widget.taxes) {
+      if (tax.id == taxId) return tax.deductionPercentage;
+    }
+    return 0;
+  }
+
   void _applyTaxSelection(String? taxId, {double? catalogPercentage}) {
     _taxId = taxId;
+    _deductionPercentage = _deductionForTaxId(taxId);
     final fromTaxes = _percentageForTaxId(taxId);
     if (fromTaxes != null) {
       _taxPercentage = fromTaxes;
@@ -154,6 +196,39 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
       return;
     }
     _taxPercentage = 0;
+  }
+
+  /// Same line keeps its saved tax until the user picks another one.
+  String? _taxIdForItem(
+    QuotationCatalogItem catalogItem, {
+    required bool sameItem,
+  }) {
+    if (_userChoseTax) return _taxId;
+    if (sameItem) {
+      final previous = widget.initial?.taxId.trim() ?? '';
+      if (previous.isNotEmpty) return previous;
+    }
+    if (catalogItem.taxId.trim().isNotEmpty) return catalogItem.taxId;
+    final current = _taxId?.trim() ?? '';
+    if (current.isNotEmpty) return current;
+    if (widget.taxes.isEmpty) return null;
+    return widget.taxes.first.id;
+  }
+
+  String _savedTaxId() {
+    if (_userChoseTax) return (_taxId ?? '').trim();
+    final previous = widget.initial?.taxId.trim() ?? '';
+    if (previous.isNotEmpty) return previous;
+    return (_taxId ?? '').trim();
+  }
+
+  String? _dropdownTaxId() {
+    final id = _taxId?.trim() ?? '';
+    if (id.isEmpty) return null;
+    for (final tax in widget.taxes) {
+      if (tax.id == id) return id;
+    }
+    return null;
   }
 
   double get _unitPrice => _resolvedPrice() ?? 0;
@@ -248,9 +323,7 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
       _customPriceCtrl.clear();
     }
 
-    final taxId = catalogItem.taxId.trim().isNotEmpty
-        ? catalogItem.taxId
-        : (_taxId ?? (widget.taxes.isEmpty ? null : widget.taxes.first.id));
+    final taxId = _taxIdForItem(catalogItem, sameItem: sameItem);
 
     setState(() {
       _selectedItem = catalogItem;
@@ -369,6 +442,7 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
     Navigator.pop(
       context,
       SalesOrderLineItem(
+        id: widget.initial?.id ?? '',
         name: _selectedItem!.displayName,
         sku: _selectedItem!.itemNumber,
         quantity: qty,
@@ -377,8 +451,9 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
         unit: unitName,
         itemId: itemId,
         unitMeasureId: unitId,
-        taxId: _taxId ?? '',
+        taxId: _savedTaxId(),
         taxPercentage: _taxPercentage,
+        deductionPercentage: _deductionPercentage,
         discountPercent: percent.toDouble(),
         discountValue: discountPerUnit,
         lessPrice: _priceKey == _customPriceKey,
@@ -396,7 +471,11 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
     final units = prices?.unitsForSales ?? const <QuotationItemUnitOption>[];
     final priceOptions =
         prices?.priceOptions ?? const <QuotationItemPriceOption>[];
-    final dimensions = _selectedItem?.dimensionsText.trim() ?? '';
+    final showDimensions =
+        context.read<CompanyConfigCubit>().state.modules.itemDimensions;
+    final dimensions = showDimensions
+        ? (_selectedItem?.dimensionsText.trim() ?? '')
+        : '';
 
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -426,6 +505,7 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
                   hasNextPage: _hasNextPage,
                   selectedItemId: _itemId,
                   valueLabel: _selectedItem?.displayName,
+                  loadItems: widget.loadItems,
                   onSelected: _onCatalogSelected,
                 ),
                 if (dimensions.isNotEmpty) ...[
@@ -494,7 +574,7 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
                       ),
                       decoration: InputDecoration(
                         labelText:
-                            '${l10n.unitPrice} (${widget.currencyLabel})',
+                            '${l10n.unitPrice} ',
                       ),
                     ),
                   ],
@@ -524,12 +604,13 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
                   const SizedBox(height: 12),
                   SalesDropdownField<String>(
                     label: l10n.taxes,
-                    value: _taxId,
+                    value: _dropdownTaxId(),
                     hint: l10n.taxes,
                     enabled: widget.taxes.isNotEmpty,
                     items: [
                       for (final tax in widget.taxes)
-                        DropdownMenuItem(
+                        if (tax.id.trim().isNotEmpty)
+                          DropdownMenuItem(
                           value: tax.id,
                           child: Text(
                             tax.percentage > 0 ? '${tax.name} ' : tax.name,
@@ -537,12 +618,10 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
                           ),
                         ),
                     ],
-                    onChanged: (value) => setState(
-                      () => _applyTaxSelection(
-                        value,
-                        catalogPercentage: _selectedItem?.taxPercentage,
-                      ),
-                    ),
+                    onChanged: (value) => setState(() {
+                      _userChoseTax = true;
+                      _applyTaxSelection(value);
+                    }),
                   ),
                 ],
                 const SizedBox(height: 20),

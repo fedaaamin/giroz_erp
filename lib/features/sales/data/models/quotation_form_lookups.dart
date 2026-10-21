@@ -11,6 +11,8 @@ class QuotationFormLookups extends Equatable {
     required this.salesPersons,
     required this.currencies,
     required this.taxes,
+    required this.leads,
+    required this.isLeadRequired,
     required this.baseCurrencyId,
     required this.permissions,
   });
@@ -20,6 +22,8 @@ class QuotationFormLookups extends Equatable {
   final List<QuotationLookupOption> salesPersons;
   final List<QuotationLookupOption> currencies;
   final List<QuotationLookupOption> taxes;
+  final List<QuotationLookupOption> leads;
+  final bool isLeadRequired;
   final String baseCurrencyId;
   final QuotationPricePermissions permissions;
 
@@ -29,11 +33,32 @@ class QuotationFormLookups extends Equatable {
       paymentTerms: _optionsAt(json, 'PaymentTerms'),
       salesPersons: _optionsAt(json, 'SalesPersons'),
       currencies: _optionsAt(json, 'Currencies'),
-      taxes: _optionsAt(json, 'Taxes'),
+      taxes: _taxOptionsAt(json, 'Taxes'),
+      leads: _optionsAt(json, 'Leads'),
+      isLeadRequired: jsonFlag(jsonAt(json, 'IsLeadRequired')),
       baseCurrencyId: jsonText(jsonAt(json, 'BaseCurrencyId')),
       permissions: QuotationPricePermissions.fromJson(
         jsonMap(jsonAt(json, 'Permissions')) ?? const {},
       ),
+    );
+  }
+
+  QuotationFormLookups includingPaymentTerm(QuotationLookupOption term) {
+    final id = term.id.trim();
+    if (id.isEmpty) return this;
+    for (final item in paymentTerms) {
+      if (item.id == id) return this;
+    }
+    return QuotationFormLookups(
+      customers: customers,
+      paymentTerms: [term, ...paymentTerms],
+      salesPersons: salesPersons,
+      currencies: currencies,
+      taxes: taxes,
+      leads: leads,
+      isLeadRequired: isLeadRequired,
+      baseCurrencyId: baseCurrencyId,
+      permissions: permissions,
     );
   }
 
@@ -55,6 +80,8 @@ class QuotationFormLookups extends Equatable {
         salesPersons,
         currencies,
         taxes,
+        leads,
+        isLeadRequired,
         baseCurrencyId,
         permissions,
       ];
@@ -64,5 +91,12 @@ List<QuotationLookupOption> _optionsAt(Map<String, dynamic> json, String key) {
   return [
     for (final item in jsonMaps(jsonAt(json, key)))
       QuotationLookupOption.fromJson(item),
+  ];
+}
+
+List<QuotationLookupOption> _taxOptionsAt(Map<String, dynamic> json, String key) {
+  return [
+    for (final item in jsonMaps(jsonAt(json, key)))
+      QuotationLookupOption.fromTaxJson(item),
   ];
 }

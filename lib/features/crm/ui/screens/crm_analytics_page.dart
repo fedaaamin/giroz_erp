@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
+import 'package:giroz_erp/core/routing/app_tab_switcher.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/features/claims/crm_nav_access.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
@@ -69,44 +70,51 @@ class _CrmAnalyticsView extends StatelessWidget {
               return AppScaffoldBackground(
                 child: Scaffold(
                   backgroundColor: Colors.transparent,
-                  body: switch (index) {
-                    CrmNavAccess.leadsTab => CrmLeadsPage(
-                        key: const ValueKey('crm-leads'),
-                        onHome: onBack,
-                      ),
-                    CrmNavAccess.deletedLeadsTab => CrmDeletedLeadsPage(
-                        key: const ValueKey('crm-deleted-leads'),
-                        onHome: onBack,
-                        onBackToCrm: () => context
-                            .read<CrmCubit>()
-                            .setBottomNavIndex(
-                              CrmNavAccess.resolveTab(
-                                claims,
-                                CrmNavAccess.leadsTab,
-                              ),
-                            ),
-                      ),
-                    _ => Column(
-                        children: [
-                          CrmAnalyticsTopBar(
+                  body: AppTabSwitcher(
+                    child: KeyedSubtree(
+                      key: ValueKey<int>(index),
+                      child: switch (index) {
+                        CrmNavAccess.leadsTab => CrmLeadsPage(
                             onHome: onBack,
-                            onNotifications: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(l10n.notifications)),
-                              );
-                            },
-                            onAvatar: () {
-                              Navigator.of(context).push(
-                                AppPageRoute<void>(
-                                  builder: (_) => const ProfilePage(),
-                                ),
-                              );
-                            },
                           ),
-                          Expanded(child: CrmAnalyticsBody(state: state)),
-                        ],
-                      ),
-                  },
+                        CrmNavAccess.deletedLeadsTab => CrmDeletedLeadsPage(
+                            onHome: onBack,
+                            onBackToCrm: () => context
+                                .read<CrmCubit>()
+                                .setBottomNavIndex(
+                                  CrmNavAccess.resolveTab(
+                                    claims,
+                                    CrmNavAccess.leadsTab,
+                                  ),
+                                ),
+                          ),
+                        _ => Column(
+                            children: [
+                              CrmAnalyticsTopBar(
+                                onHome: onBack,
+                                onNotifications: () {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(l10n.notifications),
+                                    ),
+                                  );
+                                },
+                                onAvatar: () {
+                                  Navigator.of(context).push(
+                                    AppPageRoute<void>(
+                                      builder: (_) => const ProfilePage(),
+                                    ),
+                                  );
+                                },
+                              ),
+                              Expanded(
+                                child: CrmAnalyticsBody(state: state),
+                              ),
+                            ],
+                          ),
+                      },
+                    ),
+                  ),
                   bottomNavigationBar: CrmBottomNav(
                     index: index,
                     visibleTabs: visibleTabs,

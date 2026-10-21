@@ -1,85 +1,78 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/sales/data/models/sales_return.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/returns/return_details/return_line_item_details.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/returns/return_details/return_line_item_header.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/returns/return_details/return_line_item_summary.dart';
+import 'package:intl/intl.dart';
 
-class ReturnLineItemCard extends StatelessWidget {
+class ReturnLineItemCard extends StatefulWidget {
   const ReturnLineItemCard({
     super.key,
     required this.index,
-    required this.title,
-    required this.subtitle,
-    required this.amount,
+    required this.item,
+    this.onEdit,
+    this.onDelete,
   });
 
   final int index;
-  final String title;
-  final String subtitle;
-  final String amount;
+  final ReturnLineItem item;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
+
+  @override
+  State<ReturnLineItemCard> createState() => _ReturnLineItemCardState();
+}
+
+class _ReturnLineItemCardState extends State<ReturnLineItemCard> {
+  bool _expanded = false;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final money = NumberFormat('#,##0.00');
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: isDark ? scheme.surfaceContainerLow : Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.45),
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 32,
-            height: 32,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.secondary.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
+    return Material(
+      color: isDark ? scheme.surfaceContainerLow : Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => setState(() => _expanded = !_expanded),
+        borderRadius: BorderRadius.circular(16),
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: scheme.outlineVariant.withValues(alpha: 0.28),
             ),
-            child: Text(
-              '$index',
-              style: const TextStyle(
-                fontWeight: FontWeight.w800,
-                color: AppColors.secondary,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.16 : 0.04),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
               ),
-            ),
+            ],
           ),
-          const SizedBox(width: 12),
-          Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: isDark ? scheme.onSurface : AppColors.onSurface,
-                  ),
+                ReturnLineItemHeader(
+                  index: widget.index,
+                  item: widget.item,
+                  expanded: _expanded,
+                  onEdit: widget.onEdit,
+                  onDelete: widget.onDelete,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
+                const SizedBox(height: 10),
+                ReturnLineItemSummary(item: widget.item, money: money),
+                if (_expanded)
+                  ReturnLineItemDetails(item: widget.item, money: money),
               ],
             ),
           ),
-          Text(
-            amount,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-              color: AppColors.secondary,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

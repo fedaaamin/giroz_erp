@@ -31,36 +31,24 @@ class QuotationCardHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      '#${quotation.number}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: AppColors.secondary,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  SalesDocumentStatusBadge(
-                    label: quotation.status,
-                    style: status,
-                    glowShadow: true,
-                  ),
-                ],
+              Text(
+                '#${quotation.number}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                  color: AppColors.secondary,
+                ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 20),
               Text(
                 quotation.customerName,
-                maxLines: 2,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 18,
-                  height: 1.3,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
                   color: isDark ? scheme.onSurface : AppColors.onSurface,
                 ),
               ),
@@ -69,14 +57,19 @@ class QuotationCardHeader extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            SalesDocumentStatusBadge(
+              label: quotation.status,
+              style: status,
+              glowShadow: true,
+            ),
+            const SizedBox(height: 20),
             Text(
               l10n.totalAmount.toUpperCase(),
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
-                letterSpacing: 0.8,
                 color: scheme.onSurfaceVariant,
               ),
             ),
@@ -87,7 +80,7 @@ class QuotationCardHeader extends StatelessWidget {
                   TextSpan(
                     text: money.format(quotation.amount),
                     style: TextStyle(
-                      fontSize: 22,
+                      fontSize: 16,
                       fontWeight: FontWeight.w800,
                       color: isDark ? scheme.onSurface : AppColors.onSurface,
                     ),

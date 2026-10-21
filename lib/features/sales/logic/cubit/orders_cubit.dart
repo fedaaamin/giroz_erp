@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order.dart';
+import 'package:giroz_erp/features/sales/data/models/sales_paged_list.dart';
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/orders_state.dart';
 
@@ -10,19 +11,6 @@ class OrdersCubit extends Cubit<OrdersListState> {
         super(const OrdersListState());
 
   final SalesRepository _repository;
-
-  static const statuses = [
-    'Draft',
-    'Pending',
-    'Confirmed',
-    'Processing',
-  ];
-
-  static const salesReps = [
-    'John Smith',
-    'Sarah Johnson',
-    'Michael Chen',
-  ];
 
   static const customers = [
     'Global Logistics Inc.',
@@ -42,29 +30,71 @@ class OrdersCubit extends Cubit<OrdersListState> {
   ];
 
   Future<void> load() async {
-    emit(state.copyWith(status: ListStatus.loading, clearError: true));
+    emit(
+      state.copyWith(
+        status: ListStatus.loading,
+        clearError: true,
+        pageNumber: 1,
+        hasNextPage: false,
+        loadingMore: false,
+      ),
+    );
     try {
-      final items = await _repository.getOrders();
-      emit(
-        state.copyWith(
-          status: ListStatus.success,
-          items: items,
-          visibleItems: _applyFilters(
-            items,
-            state.query,
-            state.statusFilter,
-            state.salesRepFilter,
-          ),
-        ),
-      );
+      final page = await _repository.getOrders(pageNumber: 1);
+      _emitPage(page, replace: true);
     } catch (_) {
       emit(
         state.copyWith(
           status: ListStatus.failure,
           errorMessage: 'Failed to load orders',
+          loadingMore: false,
         ),
       );
     }
+  }
+
+  Future<void> loadMore() async {
+    if (state.loadingMore || !state.hasNextPage || state.isLoading) return;
+    emit(state.copyWith(loadingMore: true));
+    try {
+      final page = await _repository.getOrders(
+        pageNumber: state.pageNumber + 1,
+      );
+      _emitPage(page, replace: false);
+    } catch (_) {
+      emit(state.copyWith(loadingMore: false));
+    }
+  }
+
+  void _emitPage(SalesPagedList<SalesOrder> page, {required bool replace}) {
+    final items = replace ? page.items : _appendOrders(page.items);
+    final added = items.length - state.items.length;
+    emit(
+      state.copyWith(
+        status: ListStatus.success,
+        items: items,
+        visibleItems: _applyFilters(
+          items,
+          state.query,
+          state.statusFilter,
+          state.salesRepFilter,
+        ),
+        pageNumber: page.pageNumber,
+        hasNextPage: replace ? page.hasNextPage : added > 0 && page.hasNextPage,
+        loadingMore: false,
+        clearError: true,
+      ),
+    );
+  }
+
+  List<SalesOrder> _appendOrders(List<SalesOrder> incoming) {
+    final ids = {for (final item in state.items) item.id};
+    final next = List<SalesOrder>.of(state.items);
+    for (final item in incoming) {
+      if (item.id.isNotEmpty && !ids.add(item.id)) continue;
+      next.add(item);
+    }
+    return next;
   }
 
   void applyFilters({
@@ -119,9 +149,65 @@ class OrdersCubit extends Cubit<OrdersListState> {
 
   Future<void> update(SalesOrder order) async {
     final updated = await _repository.updateOrder(order);
-    final items = state.items
-        .map((e) => e.id == updated.id ? updated : e)
-        .toList(growable: false);
+    _replaceOrInsert(updated);
+  }
+
+  Future<void> delete(String id) async {
+    await _repository.deleteOrder(id);
+    final items =
+        state.items.where((item) => item.id != id).toList(growable: false);
+    emit(
+      state.copyWith(
+        items: items,
+        visibleItems: _applyFilters(
+          items,
+          state.query,
+          state.statusFilter,
+          state.salesRepFilter,
+        ),
+      ),
+    );
+  }
+
+  Future<String> downloadPdf(SalesOrder order) {
+    return _repository.downloadOrderPdf(
+      id: order.id,
+      fileName: order.number,
+    );
+  }
+
+  Future<void> confirm(String id) async {
+    await _repository.confirmOrder(id);
+    await load();
+  }
+
+  Future<SalesOrder?> cancel(String id) async {
+    final updated = await _repository.cancelOrder(id);
+    if (updated != null) {
+      _replaceOrInsert(updated);
+      return updated;
+    }
+    return fetchDetail(id);
+  }
+
+  Future<SalesOrder> fetchDetail(
+    String id, {
+    bool updateList = true,
+  }) async {
+    final detail = await _repository.getOrderById(id);
+    if (updateList) _replaceOrInsert(detail);
+    return detail;
+  }
+
+  void applyUpdated(SalesOrder updated) => _replaceOrInsert(updated);
+
+  void _replaceOrInsert(SalesOrder updated) {
+    final hasItem = state.items.any((item) => item.id == updated.id);
+    final items = hasItem
+        ? state.items
+            .map((item) => item.id == updated.id ? updated : item)
+            .toList(growable: false)
+        : [updated, ...state.items];
     emit(
       state.copyWith(
         items: items,

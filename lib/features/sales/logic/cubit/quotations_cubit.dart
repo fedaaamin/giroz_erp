@@ -1,8 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
+import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation.dart';
+import 'package:giroz_erp/features/sales/data/models/sales_paged_list.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation_convert_result.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation_create_request.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation_form_lookups.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation_update_request.dart';
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
 
 class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
@@ -14,14 +18,7 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
 
   String? associatedByFilter;
 
-  static const statuses = ['Draft', 'Sent', 'Expired'];
   static const currencies = ['EGP', 'USD', 'EUR'];
-  static const users = [
-    'Sarah Jenkins',
-    'Ahmed Hassan',
-    'Omar Farouk',
-    'Layla Mansour',
-  ];
   static const customers = [
     'Global Logistics Inc.',
     'Starlight Retail Group',
@@ -42,19 +39,24 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
       associatedByFilter != null;
 
   Future<void> load() async {
-    emit(state.copyWith(status: ListStatus.loading, clearError: true));
+    emit(
+      state.copyWith(
+        status: ListStatus.loading,
+        clearError: true,
+        pageNumber: 1,
+        hasNextPage: false,
+        loadingMore: false,
+      ),
+    );
     try {
-      final items = await _repository.getQuotations();
+      final page = await _repository.getQuotations(pageNumber: 1);
+      _emitPage(page, replace: true);
+    } on ApiException catch (error) {
       emit(
         state.copyWith(
-          status: ListStatus.success,
-          items: items,
-          visibleItems: _applyFilters(
-            items,
-            state.query,
-            state.statusFilter,
-            associatedByFilter,
-          ),
+          status: ListStatus.failure,
+          errorMessage: error.message,
+          loadingMore: false,
         ),
       );
     } catch (_) {
@@ -62,9 +64,54 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
         state.copyWith(
           status: ListStatus.failure,
           errorMessage: 'Failed to load quotations',
+          loadingMore: false,
         ),
       );
     }
+  }
+
+  Future<void> loadMore() async {
+    if (state.loadingMore || !state.hasNextPage || state.isLoading) return;
+    emit(state.copyWith(loadingMore: true));
+    try {
+      final page = await _repository.getQuotations(
+        pageNumber: state.pageNumber + 1,
+      );
+      _emitPage(page, replace: false);
+    } catch (_) {
+      emit(state.copyWith(loadingMore: false));
+    }
+  }
+
+  void _emitPage(SalesPagedList<Quotation> page, {required bool replace}) {
+    final items = replace ? page.items : _appendQuotations(page.items);
+    final added = items.length - state.items.length;
+    emit(
+      state.copyWith(
+        status: ListStatus.success,
+        items: items,
+        visibleItems: _applyFilters(
+          items,
+          state.query,
+          state.statusFilter,
+          associatedByFilter,
+        ),
+        pageNumber: page.pageNumber,
+        hasNextPage: replace ? page.hasNextPage : added > 0 && page.hasNextPage,
+        loadingMore: false,
+        clearError: true,
+      ),
+    );
+  }
+
+  List<Quotation> _appendQuotations(List<Quotation> incoming) {
+    final ids = {for (final item in state.items) item.id};
+    final next = List<Quotation>.of(state.items);
+    for (final item in incoming) {
+      if (item.id.isNotEmpty && !ids.add(item.id)) continue;
+      next.add(item);
+    }
+    return next;
   }
 
   void search(String query) {
@@ -127,6 +174,35 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
     return _repository.getQuotationFormLookups(customerId: customerId);
   }
 
+  Future<Quotation> fetchDetail(String id) async {
+    final detail = await _repository.getQuotationById(id);
+    final hasItem = state.items.any((item) => item.id == detail.id);
+    final items = hasItem
+        ? state.items
+            .map((item) => item.id == detail.id ? detail : item)
+            .toList(growable: false)
+        : [detail, ...state.items];
+    emit(
+      state.copyWith(
+        items: items,
+        visibleItems: _applyFilters(
+          items,
+          state.query,
+          state.statusFilter,
+          associatedByFilter,
+        ),
+      ),
+    );
+    return detail;
+  }
+
+  Future<String> downloadPdf(Quotation quotation) {
+    return _repository.downloadQuotationPdf(
+      id: quotation.id,
+      fileName: quotation.number,
+    );
+  }
+
   Future<Quotation> create(QuotationCreateRequest request) async {
     final created = await _repository.createQuotation(request);
     final items = [created, ...state.items];
@@ -160,8 +236,49 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
     );
   }
 
-  Future<void> update(Quotation quotation) async {
-    final updated = await _repository.updateQuotation(quotation);
+  Future<Quotation> updateFromRequest(QuotationUpdateRequest request) async {
+    final updated = await _repository.updateQuotation(request);
+    _replaceOrReload(updated);
+    return updated;
+  }
+
+  /// Sync list after sheet already saved via repository.
+  void applyUpdated(Quotation updated) => _replaceOrReload(updated);
+
+  Future<void> delete(String id) async {
+    await _repository.deleteQuotation(id);
+    final items =
+        state.items.where((item) => item.id != id).toList(growable: false);
+    emit(
+      state.copyWith(
+        items: items,
+        visibleItems: _applyFilters(
+          items,
+          state.query,
+          state.statusFilter,
+          associatedByFilter,
+        ),
+      ),
+    );
+  }
+
+  Future<Quotation?> confirm(String id) async {
+    final updated = await _repository.confirmQuotation(id);
+    if (updated != null) {
+      _replaceOrReload(updated);
+      return updated;
+    }
+    await load();
+    return null;
+  }
+
+  Future<QuotationConvertResult> convertToOrder(Quotation quotation) async {
+    final result = await _repository.convertQuotationToOrder(quotation);
+    await load();
+    return result;
+  }
+
+  void _replaceOrReload(Quotation updated) {
     final items = state.items
         .map((e) => e.id == updated.id ? updated : e)
         .toList(growable: false);

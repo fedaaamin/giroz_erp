@@ -38,8 +38,13 @@ class AddQuotationTotalsSummary extends StatelessWidget {
     return total;
   }
 
-  /// Header deduction (separate from line discounts). Default 0.
-  double get _deductionAmount => 0;
+  double get _deductionAmount {
+    var total = 0.0;
+    for (final item in items) {
+      total += item.displayDeductionTax;
+    }
+    return total;
+  }
 
   double get _afterTax => _afterDiscount + _taxAmount - _deductionAmount;
 

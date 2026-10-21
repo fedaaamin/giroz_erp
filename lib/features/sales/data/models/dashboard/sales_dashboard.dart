@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:giroz_erp/core/networking/json_fields.dart';
 
 class SalesDashboard extends Equatable {
   const SalesDashboard({
@@ -19,16 +20,56 @@ class SalesDashboard extends Equatable {
     returnsAmount: 559232.5,
     netRevenue: 3138273.65,
     quotationBars: [
-      SalesStatusBar(id: 'confirmed', fraction: 0.50, colorValue: 0xFF004AC6),
-      SalesStatusBar(id: 'cancelled', fraction: 0.90, colorValue: 0xFFEF5350),
-      SalesStatusBar(id: 'draft', fraction: 0.35, colorValue: 0xFF90A4AE),
+      SalesStatusBar(
+        id: 'confirmed',
+        fraction: 0.50,
+        totalValue: 500000,
+        colorValue: 0xFF004AC6,
+      ),
+      SalesStatusBar(
+        id: 'cancelled',
+        fraction: 0.90,
+        totalValue: 900000,
+        colorValue: 0xFFEF5350,
+      ),
+      SalesStatusBar(
+        id: 'draft',
+        fraction: 0.35,
+        totalValue: 350000,
+        colorValue: 0xFF90A4AE,
+      ),
     ],
     orderBars: [
-      SalesStatusBar(id: 'partially', fraction: 0.15, colorValue: 0xFFFFB74D),
-      SalesStatusBar(id: 'fully', fraction: 0.55, colorValue: 0xFF66BB6A),
-      SalesStatusBar(id: 'draft', fraction: 0.15, colorValue: 0xFF90A4AE),
-      SalesStatusBar(id: 'confirmed', fraction: 1.0, colorValue: 0xFFFF8A80),
-      SalesStatusBar(id: 'cancelled', fraction: 0.10, colorValue: 0xFFEF5350),
+      SalesStatusBar(
+        id: 'partially',
+        fraction: 0.15,
+        totalValue: 150000,
+        colorValue: 0xFFFFB74D,
+      ),
+      SalesStatusBar(
+        id: 'fully',
+        fraction: 0.55,
+        totalValue: 550000,
+        colorValue: 0xFF66BB6A,
+      ),
+      SalesStatusBar(
+        id: 'draft',
+        fraction: 0.15,
+        totalValue: 150000,
+        colorValue: 0xFF90A4AE,
+      ),
+      SalesStatusBar(
+        id: 'confirmed',
+        fraction: 1.0,
+        totalValue: 1000000,
+        colorValue: 0xFFFF8A80,
+      ),
+      SalesStatusBar(
+        id: 'cancelled',
+        fraction: 0.10,
+        totalValue: 100000,
+        colorValue: 0xFFEF5350,
+      ),
     ],
     topCustomers: [
       SalesTopCustomer(
@@ -37,16 +78,8 @@ class SalesDashboard extends Equatable {
         tier: 'Enterprise',
         featured: true,
       ),
-      SalesTopCustomer(
-        name: 'TechNova',
-        amount: 450000,
-        tier: 'Growth',
-      ),
-      SalesTopCustomer(
-        name: 'Apex',
-        amount: 380000,
-        tier: 'Growth',
-      ),
+      SalesTopCustomer(name: 'TechNova', amount: 450000, tier: 'Growth'),
+      SalesTopCustomer(name: 'Apex', amount: 380000, tier: 'Growth'),
     ],
     salesPersons: [
       'Ahmed C',
@@ -90,18 +123,34 @@ class SalesDashboard extends Equatable {
   final List<SalesRankingEntry> customerRankings;
   final List<SalesRankingEntry> teamRankings;
 
+  factory SalesDashboard.fromJson(Map<String, dynamic> json) {
+    final ordersTotal = _metricTotal(json, 'OrdersMetric');
+    final returnsTotal = _metricTotal(json, 'ReturnsMetric');
+    return SalesDashboard(
+      totalSales: ordersTotal,
+      returnsAmount: returnsTotal,
+      netRevenue: _metricTotal(json, 'DeliveriesMetric'),
+      quotationBars: _statusBars(json, 'QuotationsByStatus'),
+      orderBars: _statusBars(json, 'SalesOrdersByStatus'),
+      topCustomers: _topCustomers(json),
+      salesPersons: const [],
+      customerRankings: _rankings(json, 'CustomerRankings'),
+      teamRankings: _rankings(json, 'SalesTeamRankings'),
+    );
+  }
+
   @override
   List<Object?> get props => [
-        totalSales,
-        returnsAmount,
-        netRevenue,
-        quotationBars,
-        orderBars,
-        topCustomers,
-        salesPersons,
-        customerRankings,
-        teamRankings,
-      ];
+    totalSales,
+    returnsAmount,
+    netRevenue,
+    quotationBars,
+    orderBars,
+    topCustomers,
+    salesPersons,
+    customerRankings,
+    teamRankings,
+  ];
 }
 
 class SalesStatusBar extends Equatable {
@@ -109,15 +158,19 @@ class SalesStatusBar extends Equatable {
     required this.id,
     required this.fraction,
     required this.colorValue,
+    this.label = '',
+    this.totalValue = 0,
   });
 
   /// confirmed | cancelled | draft | partially | fully
   final String id;
+  final String label;
   final double fraction;
+  final double totalValue;
   final int colorValue;
 
   @override
-  List<Object?> get props => [id, fraction, colorValue];
+  List<Object?> get props => [id, label, fraction, totalValue, colorValue];
 }
 
 class SalesTopCustomer extends Equatable {
@@ -150,4 +203,75 @@ class SalesRankingEntry extends Equatable {
 
   @override
   List<Object?> get props => [rank, name, amount];
+}
+
+double _metricTotal(Map<String, dynamic> json, String key) {
+  final metric = jsonMap(jsonAt(json, key));
+  if (metric == null) return 0;
+  return jsonNumber(jsonAt(metric, 'TotalValue'));
+}
+
+List<SalesStatusBar> _statusBars(Map<String, dynamic> json, String key) {
+  final rows = jsonMaps(jsonAt(json, key));
+  var maxValue = 0.0;
+  final values = <double>[];
+  for (final row in rows) {
+    final value = jsonNumber(jsonAt(row, 'TotalValue'));
+    values.add(value);
+    if (value > maxValue) maxValue = value;
+  }
+  return [
+    for (var index = 0; index < rows.length; index++)
+      _statusBar(rows[index], values[index], maxValue),
+  ];
+}
+
+SalesStatusBar _statusBar(
+  Map<String, dynamic> row,
+  double value,
+  double maxValue,
+) {
+  final name = jsonText(jsonAt(row, 'StatusName'));
+  return SalesStatusBar(
+    id: jsonText(jsonAt(row, 'StatusId')),
+    label: name,
+    totalValue: value,
+    fraction: maxValue <= 0 ? 0 : value / maxValue,
+    colorValue: _statusColor(name),
+  );
+}
+
+int _statusColor(String name) {
+  final status = name.toLowerCase();
+  if (status.contains('cancel')) return 0xFFEF5350;
+  if (status.contains('draft')) return 0xFF90A4AE;
+  if (status.contains('partial')) return 0xFFFFB74D;
+  if (status.contains('full')) return 0xFF66BB6A;
+  if (status.contains('confirm')) return 0xFF004AC6;
+  return 0xFF5C6BC0;
+}
+
+List<SalesTopCustomer> _topCustomers(Map<String, dynamic> json) {
+  final rows = jsonMaps(jsonAt(json, 'TopCustomers'));
+  return [
+    for (var index = 0; index < rows.length; index++)
+      SalesTopCustomer(
+        name: jsonText(jsonAt(rows[index], 'CustomerName')),
+        amount: jsonNumber(jsonAt(rows[index], 'TotalSpent')),
+        tier: '',
+        featured: index == 0,
+      ),
+  ];
+}
+
+List<SalesRankingEntry> _rankings(Map<String, dynamic> json, String key) {
+  return [
+    for (final row in jsonMaps(jsonAt(json, key)))
+      if (jsonText(jsonAt(row, 'Name')).isNotEmpty)
+        SalesRankingEntry(
+          rank: jsonInt(jsonAt(row, 'Rank')),
+          name: jsonText(jsonAt(row, 'Name')),
+          amount: jsonNumber(jsonAt(row, 'TotalAmount')),
+        ),
+  ];
 }

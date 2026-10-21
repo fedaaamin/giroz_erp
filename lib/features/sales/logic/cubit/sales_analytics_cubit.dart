@@ -5,29 +5,40 @@ import 'package:giroz_erp/features/sales/logic/cubit/sales_analytics_state.dart'
 
 class SalesAnalyticsCubit extends Cubit<SalesAnalyticsState> {
   SalesAnalyticsCubit({required SalesRepository repository})
-      : _repository = repository,
-        super(const SalesAnalyticsState());
+    : _repository = repository,
+      super(const SalesAnalyticsState());
 
   final SalesRepository _repository;
 
-  Future<void> load() async {
-    emit(state.copyWith(
-      status: SalesAnalyticsStatus.loading,
-      clearError: true,
-    ));
+  Future<void> load() => _load(state.filters);
+
+  Future<void> applyFilters(SalesDashboardFilters filters) => _load(filters);
+
+  Future<void> resetFilters() => _load(SalesDashboardFilters.empty);
+
+  Future<void> _load(SalesDashboardFilters filters) async {
+    emit(
+      state.copyWith(
+        status: SalesAnalyticsStatus.loading,
+        filters: filters,
+        clearError: true,
+      ),
+    );
     try {
-      final dashboard = await _repository.getDashboard();
+      final dashboard = await _repository.getDashboard(filters: filters);
       emit(
         state.copyWith(
           status: SalesAnalyticsStatus.success,
           dashboard: dashboard,
+          filters: filters,
         ),
       );
-    } catch (_) {
+    } catch (error) {
       emit(
         state.copyWith(
           status: SalesAnalyticsStatus.failure,
-          errorMessage: 'Failed to load sales dashboard',
+          errorMessage: '$error',
+          filters: filters,
         ),
       );
     }
@@ -45,14 +56,5 @@ class SalesAnalyticsCubit extends Cubit<SalesAnalyticsState> {
 
   void toggleRankingsExpanded() {
     emit(state.copyWith(rankingsExpanded: !state.rankingsExpanded));
-  }
-
-  void applyFilters(SalesDashboardFilters filters) {
-    emit(state.copyWith(filters: filters));
-  }
-
-  void resetFilters() {
-    if (state.filters.isEmpty) return;
-    emit(state.copyWith(filters: SalesDashboardFilters.empty));
   }
 }

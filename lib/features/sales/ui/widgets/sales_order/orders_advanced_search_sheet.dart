@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/sales/data/models/order_filter_lookups.dart';
+import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/orders_advanced_filters.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/orders_advanced_search_form.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
@@ -34,6 +37,8 @@ class _OrdersAdvancedSearchSheetState extends State<OrdersAdvancedSearchSheet> {
   String? _salesRep;
   String? _status;
   late final TextEditingController _queryCtrl;
+  OrderFilterLookups _lookups = const OrderFilterLookups();
+  bool _loading = true;
 
   @override
   void initState() {
@@ -41,6 +46,24 @@ class _OrdersAdvancedSearchSheetState extends State<OrdersAdvancedSearchSheet> {
     _salesRep = widget.initial.salesRep;
     _status = widget.initial.status;
     _queryCtrl = TextEditingController(text: widget.initial.query);
+    _loadLookups();
+  }
+
+  Future<void> _loadLookups() async {
+    try {
+      final lookups = await sl<SalesRepository>().getOrderFilterLookups();
+      if (!mounted) return;
+      setState(() {
+        _lookups = lookups;
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text('$error')));
+    }
   }
 
   @override
@@ -108,15 +131,23 @@ class _OrdersAdvancedSearchSheetState extends State<OrdersAdvancedSearchSheet> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  OrdersAdvancedSearchForm(
-                    salesRep: _salesRep,
-                    status: _status,
-                    queryCtrl: _queryCtrl,
-                    onSalesRep: (v) => setState(() => _salesRep = v),
-                    onStatus: (v) => setState(() => _status = v),
-                    onApply: _apply,
-                    onReset: _reset,
-                  ),
+                  if (_loading)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 24),
+                      child: CircularProgressIndicator(),
+                    )
+                  else
+                    OrdersAdvancedSearchForm(
+                      salesPersons: _lookups.salesPersons,
+                      statuses: _lookups.statuses,
+                      salesRep: _salesRep,
+                      status: _status,
+                      queryCtrl: _queryCtrl,
+                      onSalesRep: (v) => setState(() => _salesRep = v),
+                      onStatus: (v) => setState(() => _status = v),
+                      onApply: _apply,
+                      onReset: _reset,
+                    ),
                 ],
               ),
             ),

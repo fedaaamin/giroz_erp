@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/core/l10n/mock_entity_l10n.dart';
 import 'package:giroz_erp/features/profile/data/models/user_profile.dart';
 import 'package:giroz_erp/features/profile/ui/widgets/profile_header_section.dart';
+import 'package:giroz_erp/features/profile/ui/widgets/profile_job_section.dart';
+import 'package:giroz_erp/features/profile/ui/widgets/profile_leave_section.dart';
 import 'package:giroz_erp/features/profile/ui/widgets/profile_logout.dart';
+import 'package:giroz_erp/features/profile/ui/widgets/profile_pay_section.dart';
 import 'package:giroz_erp/features/profile/ui/widgets/profile_personal_section.dart';
 import 'package:giroz_erp/features/profile/ui/widgets/profile_security_section.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
@@ -14,7 +16,6 @@ class ProfileBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final profile = this.profile.localized(context);
     final l10n = AppLocalizations.of(context);
 
     return ListView(
@@ -23,6 +24,12 @@ class ProfileBody extends StatelessWidget {
         ProfileHeaderSection(profile: profile),
         const SizedBox(height: 24),
         ProfilePersonalSection(profile: profile),
+        const SizedBox(height: 20),
+        ProfileJobSection(profile: profile),
+        const SizedBox(height: 20),
+        ProfilePaySection(profile: profile),
+        const SizedBox(height: 20),
+        ProfileLeaveSection(profile: profile),
         const SizedBox(height: 20),
         ProfileSecuritySection(profile: profile),
         const SizedBox(height: 24),
