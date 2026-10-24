@@ -12,14 +12,11 @@ class SalesOrderUpdateRequest {
       'CustomerId': order.customerId ?? '',
       'QuotationNumber': order.quotationNumber ?? '',
       'OrderDate': order.orderDate.toUtc().toIso8601String(),
-      'ExpectedDeliveryDate':
-          order.expectedDelivery?.toUtc().toIso8601String(),
+      'ExpectedDeliveryDate': order.expectedDelivery?.toUtc().toIso8601String(),
       'CurrencyId': order.currencyId ?? '',
       'PaymentTermId': order.paymentTermId ?? '',
       'Notes': order.notes ?? '',
-      'Items': [
-        for (final item in order.lineItems) _itemJson(item),
-      ],
+      'Items': [for (final item in order.lineItems) _itemJson(item)],
     };
     final salesPersonId = order.salesPersonId?.trim() ?? '';
     if (salesPersonId.isNotEmpty) body['SalesPersonId'] = salesPersonId;
@@ -34,6 +31,8 @@ class SalesOrderUpdateRequest {
       'UnitPrice': item.unitPrice,
       'TaxId': item.taxId.trim(),
       'DiscountPercentage': item.discountPercent,
+      'DimensionsText': item.dimensionsText,
+      'AdditionalInfo': item.additionalInfo,
     };
   }
 }

@@ -11,6 +11,7 @@ import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_page.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_update_request.dart';
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
+import 'package:giroz_erp/features/sales/logic/catalog_line_ids.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/customer/create_customer_dialog.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation/line_item/add_quotation_line_item_sheet.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation/sheet/add_quotation_sheet_error.dart';
@@ -261,73 +262,16 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
     );
   }
 
-  /// Detail GET often omits UnitMeasureId / TaxId; fill from catalog.
   void _fillMissingItemIdsFromCatalog() {
-    if (_items.isEmpty || _catalogItems.isEmpty) return;
-    for (var index = 0; index < _items.length; index++) {
-      final item = _items[index];
-      if (item.itemId.trim().isEmpty) continue;
-      final needsUnit = item.unitMeasureId.trim().isEmpty;
-      final needsTax = item.taxId.trim().isEmpty;
-      if (!needsUnit && !needsTax) continue;
-      QuotationCatalogItem? catalog;
-      for (final row in _catalogItems) {
-        if (row.itemId == item.itemId) {
-          catalog = row;
-          break;
-        }
-      }
-      if (catalog == null) continue;
-      final unitId = needsUnit
-          ? _resolveUnitMeasureId(item, catalog)
-          : item.unitMeasureId;
-      _items[index] = item.copyWith(
-        unitMeasureId: unitId,
-        taxId: _taxIdToKeep(item, catalog),
-      );
-    }
-  }
-
-  /// Saved line keeps its tax. Catalog tax is only a fallback for a new line.
-  String _taxIdToKeep(SalesOrderLineItem item, QuotationCatalogItem catalog) {
-    final saved = item.taxId.trim();
-    if (saved.isNotEmpty) return saved;
-    if (item.id.trim().isNotEmpty) return _taxIdForSavedRates(item);
-    if (catalog.taxId.trim().isNotEmpty) return catalog.taxId;
-    return item.taxId;
-  }
-
-  String _taxIdForSavedRates(SalesOrderLineItem item) {
-    if (item.taxPercentage == 0 && item.deductionPercentage == 0) {
-      return item.taxId;
-    }
-    final taxes = _lookups?.taxes ?? const <QuotationLookupOption>[];
-    for (final tax in taxes) {
-      if (tax.id.trim().isEmpty) continue;
-      final sameRate = (tax.percentage - item.taxPercentage).abs() < 0.001;
-      final sameDeduction =
-          (tax.deductionPercentage - item.deductionPercentage).abs() < 0.001;
-      if (sameRate && sameDeduction) return tax.id;
-    }
-    return item.taxId;
-  }
-
-  String _resolveUnitMeasureId(
-    SalesOrderLineItem item,
-    QuotationCatalogItem catalog,
-  ) {
-    final unitName = item.unit.trim().toLowerCase();
-    if (unitName.isNotEmpty) {
-      for (final uom in catalog.itemUoms) {
-        if (uom.name.trim().toLowerCase() == unitName) return uom.id;
-      }
-      if (catalog.unitMeasureName.trim().toLowerCase() == unitName) {
-        return catalog.unitMeasureId;
-      }
-    }
-    if (catalog.unitMeasureId.trim().isNotEmpty) return catalog.unitMeasureId;
-    if (catalog.itemUoms.isNotEmpty) return catalog.itemUoms.first.id;
-    return '';
+    final filled = fillCatalogLineIds(
+      items: _items,
+      catalogItems: _catalogItems,
+      taxes: _lookups?.taxes ?? const [],
+      quotationRules: true,
+    );
+    _items
+      ..clear()
+      ..addAll(filled);
   }
 
   void _applyDefaults(QuotationFormLookups lookups) {

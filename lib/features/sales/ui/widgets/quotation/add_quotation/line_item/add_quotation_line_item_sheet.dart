@@ -95,6 +95,8 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
   late final TextEditingController _customPriceCtrl;
   late final TextEditingController _discountValueCtrl;
   late final TextEditingController _discountPercentCtrl;
+  late final TextEditingController _dimensionsCtrl;
+  late final TextEditingController _additionalInfoCtrl;
   bool _syncingDiscount = false;
 
   @override
@@ -135,6 +137,12 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
     _discountValueCtrl = TextEditingController(
       text: discountPerUnit == 0 ? '' : discountPerUnit.toStringAsFixed(2),
     );
+    _dimensionsCtrl = TextEditingController(
+      text: initial?.dimensionsText ?? '',
+    );
+    _additionalInfoCtrl = TextEditingController(
+      text: initial?.additionalInfo ?? '',
+    );
     if (initial?.lessPrice == true) {
       _priceKey = _customPriceKey;
     }
@@ -155,6 +163,8 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
       ..dispose();
     _discountValueCtrl.dispose();
     _discountPercentCtrl.dispose();
+    _dimensionsCtrl.dispose();
+    _additionalInfoCtrl.dispose();
     super.dispose();
   }
 
@@ -330,6 +340,7 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
     }
 
     final taxId = _taxIdForItem(catalogItem, sameItem: sameItem);
+    _setLineTexts(catalogItem, sameItem: sameItem);
 
     setState(() {
       _selectedItem = catalogItem;
@@ -340,6 +351,20 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
     });
     _clampQuantity();
     _syncDiscountFromPercent();
+  }
+
+  void _setLineTexts(
+    QuotationCatalogItem catalogItem, {
+    required bool sameItem,
+  }) {
+    final initial = widget.initial;
+    if (sameItem && initial != null) {
+      _dimensionsCtrl.text = initial.dimensionsText;
+      _additionalInfoCtrl.text = initial.additionalInfo;
+      return;
+    }
+    _dimensionsCtrl.text = catalogItem.dimensionsText;
+    _additionalInfoCtrl.clear();
   }
 
   String? _matchPriceKey(
@@ -463,19 +488,10 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
         discountPercent: percent.toDouble(),
         discountValue: discountPerUnit,
         lessPrice: _priceKey == _customPriceKey,
-        dimensionsText: _selectedItem!.dimensionsText,
+        dimensionsText: _dimensionsCtrl.text.trim(),
+        additionalInfo: _additionalInfoCtrl.text.trim(),
       ),
     );
-  }
-
-  String _visibleDimensions() {
-    final showDimensions = context
-        .read<CompanyConfigCubit>()
-        .state
-        .modules
-        .itemDimensions;
-    if (!showDimensions) return '';
-    return _selectedItem?.dimensionsText.trim() ?? '';
   }
 
   @override
@@ -490,7 +506,6 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
         valueLabel: _selectedItem?.displayName,
         loadItems: widget.loadItems,
         onCatalogSelected: _onCatalogSelected,
-        dimensions: _visibleDimensions(),
         prices: _itemPrices,
         currencyLabel: widget.currencyLabel,
         unitMeasureId: _unitMeasureId,
@@ -511,6 +526,8 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
           _userChoseTax = true;
           _applyTaxSelection(value);
         }),
+        dimensionsController: _dimensionsCtrl,
+        additionalInfoController: _additionalInfoCtrl,
         onCancel: () => Navigator.pop(context),
         onSave: _save,
       ),

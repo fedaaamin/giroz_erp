@@ -8,6 +8,7 @@ import 'package:giroz_erp/features/sales/data/models/quotation/quotation_form_lo
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_page.dart';
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
+import 'package:giroz_erp/features/sales/logic/catalog_line_ids.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_actions_row.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_sheet_handle.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation/add_quotation_items_section.dart';
@@ -336,55 +337,15 @@ class _AddSalesOrderSheetState extends State<AddSalesOrderSheet> {
   }
 
   void _fillMissingLineIds() {
-    if (_lineItems.isEmpty || _catalogItems.isEmpty) return;
-    for (var index = 0; index < _lineItems.length; index++) {
-      final item = _lineItems[index];
-      final catalog = _catalogFor(item.itemId);
-      if (catalog == null) continue;
-      final taxId = _lineTaxId(item, catalog);
-      final unitId = item.unitMeasureId.trim().isNotEmpty
-          ? item.unitMeasureId
-          : _unitIdFor(item, catalog);
-      if (taxId == item.taxId && unitId == item.unitMeasureId) continue;
-      _lineItems[index] = item.copyWith(taxId: taxId, unitMeasureId: unitId);
-    }
-  }
-
-  QuotationCatalogItem? _catalogFor(String itemId) {
-    for (final row in _catalogItems) {
-      if (row.itemId == itemId) return row;
-    }
-    return null;
-  }
-
-  String _lineTaxId(SalesOrderLineItem item, QuotationCatalogItem catalog) {
-    if (item.taxId.trim().isNotEmpty) return item.taxId;
-    if (catalog.taxId.trim().isNotEmpty) return catalog.taxId;
-    return _taxIdForSavedRates(_lookups?.taxes ?? const [], item);
-  }
-
-  String _unitIdFor(SalesOrderLineItem item, QuotationCatalogItem catalog) {
-    final unitName = item.unit.trim().toLowerCase();
-    for (final uom in catalog.itemUoms) {
-      if (uom.id.trim().isEmpty) continue;
-      if (uom.name.trim().toLowerCase() == unitName) return uom.id;
-    }
-    return catalog.unitMeasureId;
-  }
-
-  String _taxIdForSavedRates(
-    List<QuotationLookupOption> taxes,
-    SalesOrderLineItem item,
-  ) {
-    if (item.taxPercentage == 0 && item.deductionPercentage == 0) return '';
-    for (final tax in taxes) {
-      if (tax.id.trim().isEmpty) continue;
-      final sameRate = (tax.percentage - item.taxPercentage).abs() < 0.001;
-      final sameDeduction =
-          (tax.deductionPercentage - item.deductionPercentage).abs() < 0.001;
-      if (sameRate && sameDeduction) return tax.id;
-    }
-    return '';
+    final filled = fillCatalogLineIds(
+      items: _lineItems,
+      catalogItems: _catalogItems,
+      taxes: _lookups?.taxes ?? const [],
+      quotationRules: false,
+    );
+    _lineItems
+      ..clear()
+      ..addAll(filled);
   }
 
   SalesOrder _draftOrder() {

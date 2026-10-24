@@ -54,7 +54,9 @@ class QuotationCreateRequest {
   }
 
   Map<String, dynamic> _itemJson(SalesOrderLineItem item, int sortOrder) {
-    final original = item.originalPrice > 0 ? item.originalPrice : item.unitPrice;
+    final original = item.originalPrice > 0
+        ? item.originalPrice
+        : item.unitPrice;
     return {
       'Id': '',
       'ItemId': item.itemId,
@@ -68,7 +70,7 @@ class QuotationCreateRequest {
       'Description': item.description ?? item.name,
       'SortOrder': sortOrder,
       'DimensionsText': item.dimensionsText,
-      'AdditionalInfo': '',
+      'AdditionalInfo': item.additionalInfo,
       'RowStatus': 'Added',
     };
   }

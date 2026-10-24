@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order_line_item.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_details/quotation_details_field_cell.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/line_item/quotation_line_item_saved_fields.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/line_item/quotation_line_item_totals.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
@@ -153,6 +154,7 @@ class _QuotationLineItemCardState extends State<QuotationLineItemCard> {
                       ),
                     ],
                   ),
+                  QuotationLineItemSavedFields(item: item),
                   const SizedBox(height: 12),
                   QuotationLineItemTotals(
                     item: item,

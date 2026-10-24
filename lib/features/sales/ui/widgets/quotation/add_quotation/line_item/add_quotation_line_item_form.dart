@@ -4,7 +4,7 @@ import 'package:giroz_erp/features/sales/data/models/quotation/quotation_item_pr
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_items_page.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation/line_item/add_quotation_line_item_actions.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation/line_item/add_quotation_line_item_dimensions.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation/line_item/add_quotation_line_item_extra_fields.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation/line_item/add_quotation_line_item_fields.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation/line_item/add_quotation_line_item_title.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/catalog_item/quotation_catalog_item_dropdown.dart';
@@ -22,7 +22,6 @@ class AddQuotationLineItemForm extends StatelessWidget {
     required this.valueLabel,
     required this.loadItems,
     required this.onCatalogSelected,
-    required this.dimensions,
     required this.prices,
     required this.currencyLabel,
     required this.unitMeasureId,
@@ -40,6 +39,8 @@ class AddQuotationLineItemForm extends StatelessWidget {
     required this.taxes,
     required this.taxId,
     required this.onTaxChanged,
+    required this.dimensionsController,
+    required this.additionalInfoController,
     required this.onCancel,
     required this.onSave,
   });
@@ -57,7 +58,6 @@ class AddQuotationLineItemForm extends StatelessWidget {
   })?
   loadItems;
   final ValueChanged<QuotationCatalogItemDropdownResult> onCatalogSelected;
-  final String dimensions;
   final QuotationItemPrices? prices;
   final String currencyLabel;
   final String? unitMeasureId;
@@ -75,6 +75,8 @@ class AddQuotationLineItemForm extends StatelessWidget {
   final List<QuotationLookupOption> taxes;
   final String? taxId;
   final ValueChanged<String?> onTaxChanged;
+  final TextEditingController dimensionsController;
+  final TextEditingController additionalInfoController;
   final VoidCallback onCancel;
   final VoidCallback onSave;
 
@@ -102,8 +104,6 @@ class AddQuotationLineItemForm extends StatelessWidget {
           loadItems: loadItems,
           onSelected: onCatalogSelected,
         ),
-        if (dimensions.isNotEmpty)
-          AddQuotationLineItemDimensions(dimensions: dimensions),
         if (itemId != null && itemPrices != null)
           AddQuotationLineItemFields(
             itemId: itemId,
@@ -125,6 +125,11 @@ class AddQuotationLineItemForm extends StatelessWidget {
             taxes: taxes,
             taxId: taxId,
             onTaxChanged: onTaxChanged,
+          ),
+        if (itemId != null)
+          AddQuotationLineItemExtraFields(
+            dimensionsController: dimensionsController,
+            additionalInfoController: additionalInfoController,
           ),
         const SizedBox(height: 20),
         AddQuotationLineItemActions(
