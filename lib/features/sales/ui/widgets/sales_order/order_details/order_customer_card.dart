@@ -20,9 +20,7 @@ class OrderCustomerCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? scheme.surfaceContainerLow : Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.7),
-        ),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.7)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(

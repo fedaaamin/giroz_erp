@@ -10,10 +10,9 @@ class SalesSheetHandle extends StatelessWidget {
         width: 48,
         height: 5,
         decoration: BoxDecoration(
-          color: Theme.of(context)
-              .colorScheme
-              .outlineVariant
-              .withValues(alpha: 0.5),
+          color: Theme.of(
+            context,
+          ).colorScheme.outlineVariant.withValues(alpha: 0.5),
           borderRadius: BorderRadius.circular(99),
         ),
       ),

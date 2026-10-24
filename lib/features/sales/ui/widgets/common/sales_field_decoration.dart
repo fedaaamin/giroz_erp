@@ -10,9 +10,7 @@ InputDecoration salesFieldDecoration(
   final isDark = Theme.of(context).brightness == Brightness.dark;
   final border = OutlineInputBorder(
     borderRadius: BorderRadius.circular(radius),
-    borderSide: BorderSide(
-      color: scheme.outlineVariant.withValues(alpha: 0.5),
-    ),
+    borderSide: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5)),
   );
 
   return InputDecoration(

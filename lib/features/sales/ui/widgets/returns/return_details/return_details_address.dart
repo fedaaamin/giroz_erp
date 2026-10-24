@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/common/sales_details_field_deco.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/common/details/sales_details_field_deco.dart';
 
 class ReturnDetailsAddress extends StatelessWidget {
   const ReturnDetailsAddress({

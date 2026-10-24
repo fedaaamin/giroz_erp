@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_field_decoration.dart';
 
 class ReturnDateButton extends StatelessWidget {
-  const ReturnDateButton({
-    super.key,
-    required this.label,
-    required this.onTap,
-  });
+  const ReturnDateButton({super.key, required this.label, required this.onTap});
 
   final String label;
   final VoidCallback onTap;
@@ -24,11 +20,7 @@ class ReturnDateButton extends StatelessWidget {
             color: scheme.onSurfaceVariant,
           ),
         ),
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+        child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     );
   }

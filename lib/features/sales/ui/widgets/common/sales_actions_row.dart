@@ -39,10 +39,7 @@ class SalesActionsRow extends StatelessWidget {
         ),
         child: Text(
           uppercase ? primaryLabel.toUpperCase() : primaryLabel,
-          style: const TextStyle(
-            fontWeight: FontWeight.w800,
-
-          ),
+          style: const TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
     );

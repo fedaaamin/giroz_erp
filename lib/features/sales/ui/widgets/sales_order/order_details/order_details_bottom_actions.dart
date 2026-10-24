@@ -54,8 +54,9 @@ class OrderDetailsBottomActions extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.danger,
                       foregroundColor: Colors.white,
-                      disabledBackgroundColor:
-                          AppColors.danger.withValues(alpha: 0.4),
+                      disabledBackgroundColor: AppColors.danger.withValues(
+                        alpha: 0.4,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),

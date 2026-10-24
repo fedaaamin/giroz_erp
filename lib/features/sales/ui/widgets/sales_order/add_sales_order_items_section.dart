@@ -37,9 +37,7 @@ class AddSalesOrderItemsSection extends StatelessWidget {
               onPressed: onAdd,
               icon: const Icon(Icons.add_circle_outline, size: 18),
               label: Text(l10n.addItem),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.secondary,
-              ),
+              style: TextButton.styleFrom(foregroundColor: AppColors.secondary),
             ),
           ],
         ),
@@ -58,10 +56,7 @@ class AddSalesOrderItemsSection extends StatelessWidget {
             alignment: AlignmentDirectional.centerEnd,
             child: Text(
               '${l10n.totalAmount}: ${NumberFormat('#,##0.00').format(items.fold<double>(0, (s, e) => s + e.total))} $currency',
-              style: const TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 15,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
             ),
           ),
         ],

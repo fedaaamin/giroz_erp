@@ -37,30 +37,30 @@ class SalesOrderCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(radius),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: isDark
-                ? [scheme.surfaceContainerHigh, scheme.surface]
-                : [Colors.white, const Color(0xFFF7FAFF)],
-          ),
-          border: Border.all(
-            color: status.accent.withValues(alpha: isDark ? 0.35 : 0.18),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: status.accent.withValues(alpha: isDark ? 0.12 : 0.08),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
+        borderRadius: BorderRadius.circular(radius),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? [scheme.surfaceContainerHigh, scheme.surface]
+              : [Colors.white, const Color(0xFFF7FAFF)],
         ),
+        border: Border.all(
+          color: status.accent.withValues(alpha: isDark ? 0.35 : 0.18),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: status.accent.withValues(alpha: isDark ? 0.12 : 0.08),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(radius),
@@ -68,72 +68,66 @@ class SalesOrderCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: SalesOrderCardTitle(
-                      number: order.number,
-                      customerName: order.customerName,
-                      quotationNumber: order.quotationNumber,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  SalesOrderStatusPill(
-                    style: status,
-                    label: order.status,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? scheme.surfaceContainerHighest.withValues(alpha: 0.45)
-                      : const Color(0xFFF1F5FB),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: SalesOrderMetaCell(
-                        icon: Icons.calendar_today_outlined,
-                        label: l10n.orderDate,
-                        value: AppDateFormatter.short(
-                          order.orderDate,
-                          locale: locale,
-                        ),
+                      child: SalesOrderCardTitle(
+                        number: order.number,
+                        customerName: order.customerName,
+                        quotationNumber: order.quotationNumber,
                       ),
                     ),
-                    SalesOrderMetaDivider(isDark: isDark),
-                    Expanded(
-                      child: SalesOrderMetaCell(
-                        icon: Icons.payments_outlined,
-                        label: l10n.totalAmount,
-                        value: amount,
-                        trailing: order.currency,
-                        emphasize: true,
-                      ),
-                    ),
+                    const SizedBox(width: 8),
+                    SalesOrderStatusPill(style: status, label: order.status),
                   ],
                 ),
-              ),
-              if (showActions)
-                SalesOrderCardActions(
-                  order: order,
-                  onConfirm: onConfirm,
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? scheme.surfaceContainerHighest.withValues(alpha: 0.45)
+                        : const Color(0xFFF1F5FB),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: SalesOrderMetaCell(
+                          icon: Icons.calendar_today_outlined,
+                          label: l10n.orderDate,
+                          value: AppDateFormatter.short(
+                            order.orderDate,
+                            locale: locale,
+                          ),
+                        ),
+                      ),
+                      SalesOrderMetaDivider(isDark: isDark),
+                      Expanded(
+                        child: SalesOrderMetaCell(
+                          icon: Icons.payments_outlined,
+                          label: l10n.totalAmount,
+                          value: amount,
+                          trailing: order.currency,
+                          emphasize: true,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-            ],
+                if (showActions)
+                  SalesOrderCardActions(order: order, onConfirm: onConfirm),
+              ],
+            ),
           ),
-        ),
         ),
       ),
     );

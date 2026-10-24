@@ -7,10 +7,7 @@ import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_details/
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class QuotationDetailsCustomerSection extends StatelessWidget {
-  const QuotationDetailsCustomerSection({
-    super.key,
-    required this.quotation,
-  });
+  const QuotationDetailsCustomerSection({super.key, required this.quotation});
 
   final Quotation quotation;
 
@@ -21,8 +18,8 @@ class QuotationDetailsCustomerSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final hasSubtitle = _hasText(quotation.customerPhone) ||
-        _hasText(quotation.customerEmail);
+    final hasSubtitle =
+        _hasText(quotation.customerPhone) || _hasText(quotation.customerEmail);
     final addressRows = <Widget>[];
 
     if (_hasText(quotation.billingAddress)) {

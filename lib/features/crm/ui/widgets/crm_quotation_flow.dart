@@ -5,7 +5,7 @@ import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lead_prefill.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation/add_quotation_sheet.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation/sheet/add_quotation_sheet.dart';
 
 /// Opens create-quotation sheet. Returns created quotation, or null if cancelled.
 Future<Quotation?> createCrmQuotationForLead({

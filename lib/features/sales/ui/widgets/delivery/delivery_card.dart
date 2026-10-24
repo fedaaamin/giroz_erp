@@ -13,11 +13,7 @@ import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 class DeliveryCard extends StatelessWidget {
-  const DeliveryCard({
-    super.key,
-    required this.delivery,
-    this.onTap,
-  });
+  const DeliveryCard({super.key, required this.delivery, this.onTap});
 
   final Delivery delivery;
   final VoidCallback? onTap;
@@ -38,30 +34,30 @@ class DeliveryCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(radius),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: isDark
-                ? [scheme.surfaceContainerHigh, scheme.surface]
-                : [Colors.white, const Color(0xFFF7FAFF)],
-          ),
-          border: Border.all(
-            color: status.accent.withValues(alpha: isDark ? 0.35 : 0.18),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: status.accent.withValues(alpha: isDark ? 0.12 : 0.08),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
+        borderRadius: BorderRadius.circular(radius),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? [scheme.surfaceContainerHigh, scheme.surface]
+              : [Colors.white, const Color(0xFFF7FAFF)],
         ),
+        border: Border.all(
+          color: status.accent.withValues(alpha: isDark ? 0.35 : 0.18),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: status.accent.withValues(alpha: isDark ? 0.12 : 0.08),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(radius),
@@ -69,67 +65,62 @@ class DeliveryCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: DeliveryCardHeader(delivery: delivery),
-                  ),
-                  const SizedBox(width: 8),
-                  SalesOrderStatusPill(
-                    style: status,
-                    label: delivery.status,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? scheme.surfaceContainerHighest.withValues(alpha: 0.45)
-                      : const Color(0xFFF1F5FB),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: SalesOrderMetaCell(
-                        icon: Icons.calendar_today_outlined,
-                        label: l10n.deliveryDate,
-                        value: AppDateFormatter.short(
-                          delivery.deliveryDate,
-                          locale: locale,
-                        ),
-                      ),
-                    ),
-                    SalesOrderMetaDivider(isDark: isDark),
-                    Expanded(
-                      child: SalesOrderMetaCell(
-                        icon: Icons.payments_outlined,
-                        label: l10n.totalAmount,
-                        value: amount,
-                        emphasize: true,
-                      ),
-                    ),
+                    Expanded(child: DeliveryCardHeader(delivery: delivery)),
+                    const SizedBox(width: 8),
+                    SalesOrderStatusPill(style: status, label: delivery.status),
                   ],
                 ),
-              ),
-              DeliveryActionButtons(
-                delivery: delivery,
-                cubit: context.read<DeliveriesCubit>(),
-                markDeliveredOnly: true,
-              ),
-            ],
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? scheme.surfaceContainerHighest.withValues(alpha: 0.45)
+                        : const Color(0xFFF1F5FB),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: SalesOrderMetaCell(
+                          icon: Icons.calendar_today_outlined,
+                          label: l10n.deliveryDate,
+                          value: AppDateFormatter.short(
+                            delivery.deliveryDate,
+                            locale: locale,
+                          ),
+                        ),
+                      ),
+                      SalesOrderMetaDivider(isDark: isDark),
+                      Expanded(
+                        child: SalesOrderMetaCell(
+                          icon: Icons.payments_outlined,
+                          label: l10n.totalAmount,
+                          value: amount,
+                          emphasize: true,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                DeliveryActionButtons(
+                  delivery: delivery,
+                  cubit: context.read<DeliveriesCubit>(),
+                  markDeliveredOnly: true,
+                ),
+              ],
+            ),
           ),
-        ),
         ),
       ),
     );

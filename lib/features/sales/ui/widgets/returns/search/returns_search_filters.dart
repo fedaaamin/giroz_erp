@@ -1,8 +1,5 @@
 class ReturnsSearchFilters {
-  const ReturnsSearchFilters({
-    this.status,
-    this.query = '',
-  });
+  const ReturnsSearchFilters({this.status, this.query = ''});
 
   final String? status;
   final String query;

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/common/sales_document_status_badge.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/common/sales_document_status_style.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/common/document/sales_document_status_badge.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/common/document/sales_document_status_style.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 

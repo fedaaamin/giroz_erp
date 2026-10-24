@@ -18,7 +18,8 @@ class ReturnDetailsCustomer extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final hasSubtitle = _hasText(salesReturn.phone) || _hasText(salesReturn.email);
+    final hasSubtitle =
+        _hasText(salesReturn.phone) || _hasText(salesReturn.email);
     final hasBilling = _hasText(salesReturn.billingAddress);
     final hasShipping = _hasText(salesReturn.shippingAddress);
 

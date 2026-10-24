@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/orders_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/orders_state.dart';
-import 'package:giroz_erp/features/sales/ui/screens/orders_page.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_module_app_bar.dart';
+import 'package:giroz_erp/features/sales/ui/screens/order/orders_page.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/dashboard/design/sales_module_app_bar.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class SalesOrdersTab extends StatelessWidget {

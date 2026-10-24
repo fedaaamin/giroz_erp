@@ -26,17 +26,12 @@ class OrderDetailsMoneySection extends StatelessWidget {
     final shipping = order.shippingFee;
 
     final lines = <(String, String)>[
-      if (subtotal != 0)
-        (l10n.subtotal, '${money.format(subtotal)} $currency'),
+      if (subtotal != 0) (l10n.subtotal, '${money.format(subtotal)} $currency'),
       if (taxAmount != 0)
         (l10n.taxAmount, '${money.format(taxAmount)} $currency'),
       if (order.deductionTax != 0)
-        (
-          l10n.deductionAmount,
-          '${money.format(order.deductionTax)} $currency',
-        ),
-      if (shipping != 0)
-        (l10n.shipping, '${money.format(shipping)} $currency'),
+        (l10n.deductionAmount, '${money.format(order.deductionTax)} $currency'),
+      if (shipping != 0) (l10n.shipping, '${money.format(shipping)} $currency'),
     ];
 
     return Column(
@@ -68,7 +63,7 @@ class OrderDetailsMoneySection extends StatelessWidget {
                 currency,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                fontSize: 13,
+                  fontSize: 13,
                   fontWeight: FontWeight.w800,
                   color: AppColors.secondary,
                 ),

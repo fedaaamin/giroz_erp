@@ -21,15 +21,15 @@ class SalesOrderMetaCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final cross =
-        alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start;
+    final cross = alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start;
 
     return Column(
       crossAxisAlignment: cross,
       children: [
         Row(
-          mainAxisAlignment:
-              alignEnd ? MainAxisAlignment.end : MainAxisAlignment.start,
+          mainAxisAlignment: alignEnd
+              ? MainAxisAlignment.end
+              : MainAxisAlignment.start,
           children: [
             Icon(icon, size: 12, color: scheme.onSurfaceVariant),
             const SizedBox(width: 4),

@@ -69,10 +69,7 @@ class DeliveriesPageBody extends StatelessWidget {
       separatorBuilder: (_, _) => const SizedBox(height: 16),
       itemBuilder: (context, index) {
         final item = state.visibleItems[index];
-        return DeliveryCard(
-          delivery: item,
-          onTap: () => onOpen(item.id),
-        );
+        return DeliveryCard(delivery: item, onTap: () => onOpen(item.id));
       },
     );
   }

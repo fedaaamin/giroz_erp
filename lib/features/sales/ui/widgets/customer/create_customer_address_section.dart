@@ -54,7 +54,7 @@ class CreateCustomerAddressSection extends StatelessWidget {
             loadPage: loadCountriesPage,
             selectedId: countryId,
             searchable: true,
-            onSelected: onCountry
+            onSelected: onCountry,
           ),
           const SizedBox(height: 12),
           CreateCustomerLookupMenu(

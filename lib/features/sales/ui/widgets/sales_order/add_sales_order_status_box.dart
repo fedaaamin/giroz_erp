@@ -25,7 +25,9 @@ class AddSalesOrderStatusBox extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
           decoration: BoxDecoration(
-            color: isDark ? scheme.surfaceContainerLow : const Color(0xFFF4F3FA),
+            color: isDark
+                ? scheme.surfaceContainerLow
+                : const Color(0xFFF4F3FA),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: scheme.outlineVariant.withValues(alpha: 0.35),

@@ -5,7 +5,7 @@ import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/orders_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/orders_state.dart';
-import 'package:giroz_erp/features/sales/ui/screens/order_details_page.dart';
+import 'package:giroz_erp/features/sales/ui/screens/order/order_details_page.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_load_more_list.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/sales_order_card/sales_order_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';

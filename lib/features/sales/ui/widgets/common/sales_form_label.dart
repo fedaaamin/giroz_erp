@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 
 class SalesFormLabel extends StatelessWidget {
-  const SalesFormLabel(
-    this.text, {
-    super.key,
-    this.letterSpacing = 0.6,
-  });
+  const SalesFormLabel(this.text, {super.key, this.letterSpacing = 0.6});
 
   final String text;
   final double letterSpacing;

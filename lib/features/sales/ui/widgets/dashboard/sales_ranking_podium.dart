@@ -62,4 +62,3 @@ class SalesRankingPodium extends StatelessWidget {
     );
   }
 }
-

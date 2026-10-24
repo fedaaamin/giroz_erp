@@ -34,9 +34,7 @@ class OrderFinancialSummary extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? scheme.surfaceContainerLow : Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.5),
-        ),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
@@ -82,8 +80,9 @@ class OrderFinancialSummary extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color:
-                              isDark ? scheme.onSurface : AppColors.onSurface,
+                          color: isDark
+                              ? scheme.onSurface
+                              : AppColors.onSurface,
                         ),
                       ),
                     ),

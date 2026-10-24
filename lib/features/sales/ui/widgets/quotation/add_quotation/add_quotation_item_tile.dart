@@ -54,10 +54,7 @@ class AddQuotationItemTile extends StatelessWidget {
               IconButton(
                 tooltip: AppLocalizations.of(context).delete,
                 onPressed: onDelete,
-                icon: Icon(
-                  Icons.delete_outline_rounded,
-                  color: scheme.error,
-                ),
+                icon: Icon(Icons.delete_outline_rounded, color: scheme.error),
               ),
             ],
           ),

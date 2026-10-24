@@ -22,16 +22,16 @@ class DeliverableQuantityField extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? scheme.surfaceContainerLowest : Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AppColors.secondary.withValues(alpha: 0.45),
-        ),
+        border: Border.all(color: AppColors.secondary.withValues(alpha: 0.45)),
       ),
       child: Row(
         children: [
           Expanded(
             child: TextField(
               controller: controller,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
               ],
@@ -39,7 +39,10 @@ class DeliverableQuantityField extends StatelessWidget {
               decoration: const InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 14,
+                ),
               ),
             ),
           ),

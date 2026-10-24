@@ -15,18 +15,12 @@ class ReturnDetailsContact extends StatelessWidget {
 
     if (phone != null && phone.isNotEmpty) {
       chips.add(
-        QuotationDetailsContactChip(
-          icon: Icons.phone_outlined,
-          text: phone,
-        ),
+        QuotationDetailsContactChip(icon: Icons.phone_outlined, text: phone),
       );
     }
     if (email != null && email.isNotEmpty) {
       chips.add(
-        QuotationDetailsContactChip(
-          icon: Icons.mail_outline,
-          text: email,
-        ),
+        QuotationDetailsContactChip(icon: Icons.mail_outline, text: email),
       );
     }
     if (chips.isEmpty) return const SizedBox.shrink();

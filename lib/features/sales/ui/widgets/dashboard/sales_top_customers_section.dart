@@ -79,10 +79,7 @@ class SalesTopCustomersSection extends StatelessWidget {
                 type: DashboardWidgetType.salesTopCustomers,
               ),
             if (onViewAll != null)
-              TextButton(
-                onPressed: onViewAll,
-                child: Text(l10n.viewAll),
-              ),
+              TextButton(onPressed: onViewAll, child: Text(l10n.viewAll)),
           ],
         ),
         const SizedBox(height: 8),

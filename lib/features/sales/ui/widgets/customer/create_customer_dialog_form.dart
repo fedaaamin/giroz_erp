@@ -90,7 +90,9 @@ class CreateCustomerDialogForm extends StatelessWidget {
           countries: state.countries,
           countriesPage: state.countriesPage,
           countriesHasNext: state.countriesHasNext,
-          loadCountriesPage: context.read<CustomerCreateCubit>().loadCountriesPage,
+          loadCountriesPage: context
+              .read<CustomerCreateCubit>()
+              .loadCountriesPage,
           countryId: countryId,
           governmentId: governmentId,
           onCountry: onCountry,

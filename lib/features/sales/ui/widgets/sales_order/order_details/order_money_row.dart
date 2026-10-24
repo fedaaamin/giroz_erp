@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 
 class OrderMoneyRow extends StatelessWidget {
-  const OrderMoneyRow({
-    super.key,
-    required this.label,
-    required this.value,
-  });
+  const OrderMoneyRow({super.key, required this.label, required this.value});
 
   final String label;
   final String value;
@@ -18,18 +14,12 @@ class OrderMoneyRow extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: TextStyle(
-              fontSize: 14,
-              color: scheme.onSurfaceVariant,
-            ),
+            style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
           ),
         ),
         Text(
           value,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ],
     );

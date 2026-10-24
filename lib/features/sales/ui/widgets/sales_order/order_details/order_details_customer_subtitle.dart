@@ -14,29 +14,19 @@ class OrderDetailsCustomerSubtitle extends StatelessWidget {
     final phone = order.primaryContact?.trim();
     if (phone != null && phone.isNotEmpty) {
       chips.add(
-        QuotationDetailsContactChip(
-          icon: Icons.phone_outlined,
-          text: phone,
-        ),
+        QuotationDetailsContactChip(icon: Icons.phone_outlined, text: phone),
       );
     }
 
     final email = order.customerEmail?.trim();
     if (email != null && email.isNotEmpty) {
       chips.add(
-        QuotationDetailsContactChip(
-          icon: Icons.mail_outline,
-          text: email,
-        ),
+        QuotationDetailsContactChip(icon: Icons.mail_outline, text: email),
       );
     }
 
     if (chips.isEmpty) return const SizedBox.shrink();
 
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: chips,
-    );
+    return Wrap(spacing: 6, runSpacing: 6, children: chips);
   }
 }

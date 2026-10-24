@@ -61,34 +61,31 @@ class OrdersAdvancedSearchForm extends StatelessWidget {
             controller: queryCtrl,
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-            hintText: l10n.searchCustomerOrId,
-            filled: true,
-            fillColor: isDark ? scheme.surface : Colors.white,
-            isDense: true,
-            constraints: const BoxConstraints(minHeight: 56),
-            suffixIcon: Icon(
-              Icons.search_rounded,
-              color: scheme.outline,
-            ),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 16,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: scheme.outlineVariant),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: scheme.outlineVariant),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: AppColors.secondary,
-                width: 1.6,
+              hintText: l10n.searchCustomerOrId,
+              filled: true,
+              fillColor: isDark ? scheme.surface : Colors.white,
+              isDense: true,
+              constraints: const BoxConstraints(minHeight: 56),
+              suffixIcon: Icon(Icons.search_rounded, color: scheme.outline),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 16,
               ),
-            ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: scheme.outlineVariant),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: scheme.outlineVariant),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(
+                  color: AppColors.secondary,
+                  width: 1.6,
+                ),
+              ),
             ),
           ),
         ),
@@ -133,9 +130,7 @@ class OrdersAdvancedSearchForm extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(
-          height: MediaQuery.paddingOf(context).bottom > 0 ? 8 : 16,
-        ),
+        SizedBox(height: MediaQuery.paddingOf(context).bottom > 0 ? 8 : 16),
       ],
     );
   }
@@ -161,7 +156,6 @@ List<DropdownMenuItem<String?>> _nameItems(
 
   return [
     DropdownMenuItem(value: null, child: Text(allLabel)),
-    for (final name in names)
-      DropdownMenuItem(value: name, child: Text(name)),
+    for (final name in names) DropdownMenuItem(value: name, child: Text(name)),
   ];
 }

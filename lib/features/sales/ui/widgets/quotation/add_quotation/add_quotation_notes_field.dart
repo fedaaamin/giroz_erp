@@ -4,10 +4,7 @@ import 'package:giroz_erp/features/sales/ui/widgets/common/sales_form_label.dart
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class AddQuotationNotesField extends StatelessWidget {
-  const AddQuotationNotesField({
-    super.key,
-    required this.controller,
-  });
+  const AddQuotationNotesField({super.key, required this.controller});
 
   final TextEditingController controller;
 

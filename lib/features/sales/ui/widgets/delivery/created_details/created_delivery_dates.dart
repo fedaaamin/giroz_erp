@@ -18,7 +18,10 @@ class CreatedDeliveryDates extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
-    final shipDate = AppDateFormatter.short(delivery.deliveryDate, locale: locale);
+    final shipDate = AppDateFormatter.short(
+      delivery.deliveryDate,
+      locale: locale,
+    );
     final expected = delivery.expectedDate == null
         ? '—'
         : AppDateFormatter.short(delivery.expectedDate!, locale: locale);

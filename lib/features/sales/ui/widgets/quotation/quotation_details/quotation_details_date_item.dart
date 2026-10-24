@@ -74,7 +74,6 @@ class QuotationDetailsDateItem extends StatelessWidget {
                       alpha: isDark ? 0.18 : 0.1,
                     ),
                     borderRadius: BorderRadius.circular(15),
-
                   ),
                   child: IconButton(
                     tooltip: label,

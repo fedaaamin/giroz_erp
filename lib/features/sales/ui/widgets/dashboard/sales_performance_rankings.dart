@@ -66,10 +66,9 @@ class SalesPerformanceRankings extends StatelessWidget {
     final podium = entries.where((e) => e.rank <= 3).toList()
       ..sort((a, b) => a.rank.compareTo(b.rank));
     final listLimit = expanded ? entries.length : 7;
-    final list = entries
-        .where((e) => e.rank >= 4 && e.rank <= listLimit)
-        .toList()
-      ..sort((a, b) => a.rank.compareTo(b.rank));
+    final list =
+        entries.where((e) => e.rank >= 4 && e.rank <= listLimit).toList()
+          ..sort((a, b) => a.rank.compareTo(b.rank));
     final canShowMore = entries.any((e) => e.rank > 7);
 
     return Container(

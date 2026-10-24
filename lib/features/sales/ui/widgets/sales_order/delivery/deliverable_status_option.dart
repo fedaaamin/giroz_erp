@@ -25,9 +25,7 @@ class DeliverableStatusOption extends StatelessWidget {
         child: Row(
           children: [
             Icon(
-              selected
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_off,
+              selected ? Icons.radio_button_checked : Icons.radio_button_off,
               color: selected ? AppColors.secondary : scheme.outline,
               size: 22,
             ),

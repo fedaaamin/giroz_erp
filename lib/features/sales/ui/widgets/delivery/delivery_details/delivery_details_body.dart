@@ -4,11 +4,11 @@ import 'package:giroz_erp/core/helpers/date_formatter.dart';
 import 'package:giroz_erp/features/sales/data/models/delivery/delivery.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/deliveries_cubit.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_details_customer_card.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/common/sales_details_field_deco.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/common/sales_details_header.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/common/details/sales_details_field_deco.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/common/details/sales_details_header.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/delivery/delivery_details/delivery_date_card.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/delivery/delivery_details/delivery_info_row.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_line_item_card.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/line_item/quotation_line_item_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class DeliveryDetailsBody extends StatelessWidget {
@@ -83,7 +83,10 @@ class DeliveryDetailsBody extends StatelessWidget {
               ? null
               : Text(
                   delivery.phone!,
-                  style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
           children: [
             if (delivery.shippingAddress != null) ...[

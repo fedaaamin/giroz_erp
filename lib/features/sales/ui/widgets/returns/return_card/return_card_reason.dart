@@ -14,11 +14,7 @@ class ReturnCardReason extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          Icons.notes_outlined,
-          size: 14,
-          color: scheme.onSurfaceVariant,
-        ),
+        Icon(Icons.notes_outlined, size: 14, color: scheme.onSurfaceVariant),
         const SizedBox(width: 4),
         Expanded(
           child: Text(

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/helpers/date_formatter.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/common/sales_document_meta_cell.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/common/document/sales_document_meta_cell.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_card/quotation_card_actions.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_card/quotation_card_header.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_card/quotation_card_status.dart';
@@ -36,12 +36,12 @@ class QuotationCard extends StatelessWidget {
       label: quotation.status,
     );
     final isDraft = statusLabel == 'draft';
-    final expiryExpired = statusLabel == 'expired' ||
+    final expiryExpired =
+        statusLabel == 'expired' ||
         (quotation.expiryDate != null &&
             quotation.expiryDate!.isBefore(DateTime.now()) &&
             !isDraft);
-    final showActions =
-        quotation.canConfirm || quotation.canConvertToOrder;
+    final showActions = quotation.canConfirm || quotation.canConvertToOrder;
 
     return Ink(
       decoration: BoxDecoration(
@@ -59,7 +59,6 @@ class QuotationCard extends StatelessWidget {
         ],
       ),
       child: Column(
-
         children: [
           Material(
             color: Colors.transparent,
@@ -80,12 +79,11 @@ class QuotationCard extends StatelessWidget {
                     const SizedBox(height: 18),
                     Divider(
                       height: 1,
-                      color:
-                          scheme.outlineVariant.withValues(alpha: 0.25),
+                      color: scheme.outlineVariant.withValues(alpha: 0.25),
                     ),
                     const SizedBox(height: 14),
                     Row(
-                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         FittedBox(
                           child: SalesDocumentMetaCell(
@@ -102,8 +100,7 @@ class QuotationCard extends StatelessWidget {
                             label: l10n.expiry,
                             value: quotation.expiryDate == null
                                 ? '—'
-                                :
-                            AppDateFormatter.short(
+                                : AppDateFormatter.short(
                                     quotation.expiryDate!,
                                     locale: locale,
                                   ),

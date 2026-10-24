@@ -1,8 +1,5 @@
 class DeliveriesSearchFilters {
-  const DeliveriesSearchFilters({
-    this.status,
-    this.query = '',
-  });
+  const DeliveriesSearchFilters({this.status, this.query = ''});
 
   final String? status;
   final String query;

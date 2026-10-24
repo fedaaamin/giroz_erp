@@ -77,8 +77,9 @@ class SalesRankingPodiumColumn extends StatelessWidget {
               color: highlight
                   ? const Color(0xFF004AC6).withValues(alpha: 0.18)
                   : AppColors.secondary.withValues(alpha: 0.08),
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(10)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(10),
+              ),
               border: Border(top: BorderSide(color: medalColor, width: 3)),
             ),
             alignment: Alignment.topCenter,

@@ -5,8 +5,8 @@ import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/features/profile/ui/screens/profile_page.dart';
 import 'package:giroz_erp/features/sales/data/models/return/sales_return.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/returns_cubit.dart';
-import 'package:giroz_erp/features/sales/ui/screens/returns_page.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_module_app_bar.dart';
+import 'package:giroz_erp/features/sales/ui/screens/return/returns_page.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/dashboard/design/sales_module_app_bar.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class SalesReturnsTab extends StatelessWidget {

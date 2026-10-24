@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/claims/crm_claim_access.dart';
 import 'package:giroz_erp/features/claims/crm_claim_codes.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
@@ -113,13 +112,13 @@ class DashboardQuickActionsRow extends StatelessWidget {
     return switch (type) {
       QuickActionType.newLead => () => _openAddLead(context),
       QuickActionType.newSalesOrder => () {
-          ModuleDeepLink.openSalesOrderCreate = true;
-          onOpenModule(type.moduleIndex, tab: type.moduleTabIndex);
-        },
+        ModuleDeepLink.openSalesOrderCreate = true;
+        onOpenModule(type.moduleIndex, tab: type.moduleTabIndex);
+      },
       QuickActionType.newTask => () {
-          ModuleDeepLink.openTaskCreate = true;
-          onOpenModule(type.moduleIndex, tab: type.moduleTabIndex);
-        },
+        ModuleDeepLink.openTaskCreate = true;
+        onOpenModule(type.moduleIndex, tab: type.moduleTabIndex);
+      },
       _ => () => onOpenModule(type.moduleIndex, tab: type.moduleTabIndex),
     };
   }
@@ -131,19 +130,18 @@ class DashboardQuickActionsRow extends StatelessWidget {
   ) {
     final module = DashboardHomeModule.forNavIndex(type.moduleIndex);
     if (module != null && !module.isEnabled(config.modules)) return false;
-    if (type == QuickActionType.quotations) {
-      return CrmClaimAccess.canListQuotations(claims.state);
-    }
     if (type.category != QuickActionCategory.crm) return true;
     if (!claims.canAccessCrmModule) return false;
     if (claims.state.status != ClaimsStatus.success) return true;
     return switch (type) {
-      QuickActionType.crmDashboard =>
-        claims.hasClaim(CrmClaimCode.leadDashboard),
-      QuickActionType.crmLeads || QuickActionType.newLead =>
-        claims.hasClaim(CrmClaimCode.leadListMain),
-      QuickActionType.crmDeletedLeads =>
-        claims.hasClaim(CrmClaimCode.searchDeletedLeads),
+      QuickActionType.crmDashboard => claims.hasClaim(
+        CrmClaimCode.leadDashboard,
+      ),
+      QuickActionType.crmLeads ||
+      QuickActionType.newLead => claims.hasClaim(CrmClaimCode.leadListMain),
+      QuickActionType.crmDeletedLeads => claims.hasClaim(
+        CrmClaimCode.searchDeletedLeads,
+      ),
       _ => true,
     };
   }
@@ -156,41 +154,42 @@ class DashboardQuickActionsRow extends StatelessWidget {
       buildWhen: (prev, next) => prev.modules != next.modules,
       builder: (context, config) {
         return BlocBuilder<ClaimsCubit, ClaimsState>(
-      buildWhen: (prev, next) =>
-          prev.claimCodes != next.claimCodes || prev.status != next.status,
-      builder: (context, _) {
-        final claims = context.read<ClaimsCubit>();
-        final visible = [
-          for (final action in enabled)
-            if (_isAllowed(claims, config, action)) action,
-        ];
+          buildWhen: (prev, next) =>
+              prev.claimCodes != next.claimCodes || prev.status != next.status,
+          builder: (context, _) {
+            final claims = context.read<ClaimsCubit>();
+            final visible = [
+              for (final action in enabled)
+                if (_isAllowed(claims, config, action)) action,
+            ];
 
-        if (visible.isEmpty) {
-          return Text(l10n.quickActionsEmpty);
-        }
+            if (visible.isEmpty) {
+              return Text(l10n.quickActionsEmpty);
+            }
 
-        return SizedBox(
-          height: 96,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: visible.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 10),
-            itemBuilder: (context, index) {
-              final action = visible[index];
-              return DashboardQuickActionChip(
-                label: quickActionLabel(context, action),
-                icon: _iconFor(action),
-                color: _colorFor(action),
-                onTap: _onTap(context, action),
-                emphasized: action == QuickActionType.newLead ||
-                    action == QuickActionType.newSalesOrder ||
-                    action == QuickActionType.newTask,
-              );
-            },
-          ),
+            return SizedBox(
+              height: 96,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: visible.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (context, index) {
+                  final action = visible[index];
+                  return DashboardQuickActionChip(
+                    label: quickActionLabel(context, action),
+                    icon: _iconFor(action),
+                    color: _colorFor(action),
+                    onTap: _onTap(context, action),
+                    emphasized:
+                        action == QuickActionType.newLead ||
+                        action == QuickActionType.newSalesOrder ||
+                        action == QuickActionType.newTask,
+                  );
+                },
+              ),
+            );
+          },
         );
-      },
-    );
       },
     );
   }
@@ -241,10 +240,7 @@ class DashboardQuickActionChip extends StatelessWidget {
                       ]
                     : null,
               ),
-              child: Icon(
-                icon,
-                color: emphasized ? Colors.white : color,
-              ),
+              child: Icon(icon, color: emphasized ? Colors.white : color),
             ),
             const SizedBox(height: 6),
             Text(

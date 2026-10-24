@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/sales/data/models/return/sales_return.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/returns/return_card/design/card_decoration.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/returns/return_card/return_card_header.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/returns/return_card/return_card_meta_strip.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/returns/return_card/return_card_reason.dart';
@@ -8,11 +9,7 @@ import 'package:giroz_erp/features/sales/ui/widgets/sales_order/sales_order_card
 import 'package:intl/intl.dart';
 
 class ReturnCard extends StatelessWidget {
-  const ReturnCard({
-    super.key,
-    required this.salesReturn,
-    this.onTap,
-  });
+  const ReturnCard({super.key, required this.salesReturn, this.onTap});
 
   final SalesReturn salesReturn;
   final VoidCallback? onTap;
@@ -28,7 +25,7 @@ class ReturnCard extends StatelessWidget {
     final reason = salesReturn.reason?.trim() ?? '';
 
     return Container(
-      decoration: _cardDecoration(scheme, isDark, status, radius),
+      decoration: cardDecoration(scheme, isDark, status, radius),
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(radius),
@@ -36,76 +33,43 @@ class ReturnCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: ReturnCardHeader(
-                      number: salesReturn.number,
-                      customerName: salesReturn.customerName,
-                      reference: delivery.isEmpty ? order : delivery,
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: ReturnCardHeader(
+                        number: salesReturn.number,
+                        customerName: salesReturn.customerName,
+                        reference: delivery.isEmpty ? order : delivery,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  SalesOrderStatusPill(
-                    style: status,
-                    label: salesReturn.status,
-                  ),
-                ],
-              ),
-              if (reason.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                ReturnCardReason(reason: reason),
-              ],
-              const SizedBox(height: 14),
-              ReturnCardMetaStrip(
-                returnDate: salesReturn.returnDate,
-                amount: NumberFormat('#,##0.00').format(
-                  salesReturn.amount,
+                    const SizedBox(width: 8),
+                    SalesOrderStatusPill(
+                      style: status,
+                      label: salesReturn.status,
+                    ),
+                  ],
                 ),
-              ),
-            ],
+                if (reason.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  ReturnCardReason(reason: reason),
+                ],
+                const SizedBox(height: 14),
+                ReturnCardMetaStrip(
+                  returnDate: salesReturn.returnDate,
+                  amount: NumberFormat('#,##0.00').format(salesReturn.amount),
+                ),
+              ],
+            ),
           ),
-        ),
         ),
       ),
     );
   }
 }
 
-BoxDecoration _cardDecoration(
-  ColorScheme scheme,
-  bool isDark,
-  SalesOrderStatusStyle status,
-  double radius,
-) {
-  return BoxDecoration(
-    borderRadius: BorderRadius.circular(radius),
-    gradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: isDark
-          ? [scheme.surfaceContainerHigh, scheme.surface]
-          : [Colors.white, const Color(0xFFF7FAFF)],
-    ),
-    border: Border.all(
-      color: status.accent.withValues(alpha: isDark ? 0.35 : 0.18),
-    ),
-    boxShadow: [
-      BoxShadow(
-        color: status.accent.withValues(alpha: isDark ? 0.12 : 0.08),
-        blurRadius: 18,
-        offset: const Offset(0, 8),
-      ),
-      BoxShadow(
-        color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
-        blurRadius: 6,
-        offset: const Offset(0, 2),
-      ),
-    ],
-  );
-}
+

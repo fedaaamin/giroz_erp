@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 
 class QuotationDetailsPanelCard extends StatelessWidget {
-  const QuotationDetailsPanelCard({
-    super.key,
-    required this.child,
-    this.title,
-  });
+  const QuotationDetailsPanelCard({super.key, required this.child, this.title});
 
   final Widget child;
   final String? title;

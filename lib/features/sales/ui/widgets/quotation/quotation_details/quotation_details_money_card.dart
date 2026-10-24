@@ -14,10 +14,7 @@ class QuotationDetailsMoneyCard extends StatelessWidget {
     final money = NumberFormat('#,##0.00');
 
     return QuotationDetailsPanelCard(
-      child: QuotationDetailsMoneySection(
-        quotation: quotation,
-        money: money,
-      ),
+      child: QuotationDetailsMoneySection(quotation: quotation, money: money),
     );
   }
 }

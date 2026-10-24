@@ -5,7 +5,7 @@ import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/quotations_cubit.dart';
-import 'package:giroz_erp/features/sales/ui/screens/quotation_details_page.dart';
+import 'package:giroz_erp/features/sales/ui/screens/quotation/quotation_details_page.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_load_more_list.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_card/quotation_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
@@ -89,8 +89,9 @@ class QuotationsPageBody extends StatelessWidget {
             );
           },
           onConfirm: item.canConfirm ? () async => onConfirm(item) : null,
-          onConvertToOrder:
-              item.canConvertToOrder ? () async => onConvert(item) : null,
+          onConvertToOrder: item.canConvertToOrder
+              ? () async => onConvert(item)
+              : null,
         );
       },
     );

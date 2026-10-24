@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/common/sales_details_field_deco.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/common/details/sales_details_field_deco.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_details/quotation_details_notes_card.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/order_details/order_details_customer_section.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/order_details/order_details_dates_row.dart';
@@ -45,10 +45,7 @@ class OrderDetailsBody extends StatelessWidget {
         const SizedBox(height: 16),
         OrderDetailsCustomerSection(order: order),
         const SizedBox(height: 14),
-        OrderDetailsMetaSection(
-          order: order,
-          currencyLabel: order.currency,
-        ),
+        OrderDetailsMetaSection(order: order, currencyLabel: order.currency),
         const SizedBox(height: 22),
         Row(
           children: [
@@ -68,9 +65,7 @@ class OrderDetailsBody extends StatelessWidget {
                     letterSpacing: 0.4,
                   ),
                 ),
-                child: Text(
-                  showAllItems ? l10n.showLess : l10n.viewAll,
-                ),
+                child: Text(showAllItems ? l10n.showLess : l10n.viewAll),
               ),
           ],
         ),

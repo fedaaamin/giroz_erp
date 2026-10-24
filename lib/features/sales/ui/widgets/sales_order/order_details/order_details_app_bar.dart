@@ -24,8 +24,9 @@ class OrderDetailsAppBar extends StatelessWidget {
         height: 64,
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: BoxDecoration(
-          color: (isDark ? scheme.surface : const Color(0xFFF8F9FF))
-              .withValues(alpha: 0.85),
+          color: (isDark ? scheme.surface : const Color(0xFFF8F9FF)).withValues(
+            alpha: 0.85,
+          ),
           border: Border(
             bottom: BorderSide(
               color: scheme.outlineVariant.withValues(alpha: 0.5),
@@ -62,10 +63,7 @@ class OrderDetailsAppBar extends StatelessWidget {
                   Navigator.of(context).popUntil((route) => route.isFirst);
                 }
               },
-              icon: Icon(
-                Icons.home_outlined,
-                color: scheme.onSurfaceVariant,
-              ),
+              icon: Icon(Icons.home_outlined, color: scheme.onSurfaceVariant),
             ),
           ],
         ),

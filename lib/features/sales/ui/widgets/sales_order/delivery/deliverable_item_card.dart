@@ -34,10 +34,7 @@ class DeliverableItemCard extends StatelessWidget {
           style: TextStyle(color: scheme.onSurfaceVariant),
         ),
         const SizedBox(height: 12),
-        DeliverableQuantityField(
-          controller: controller,
-          unitName: unit,
-        ),
+        DeliverableQuantityField(controller: controller, unitName: unit),
       ],
     );
   }
