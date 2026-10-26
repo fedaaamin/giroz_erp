@@ -139,7 +139,10 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
       ),
     );
     try {
-      final page = await _repository.getReturns(pageNumber: 1);
+      final page = await _repository.getReturns(
+        pageNumber: 1,
+        searchTerm: state.query,
+      );
       _emitPage(page, replace: true);
     } catch (_) {
       emit(
@@ -157,7 +160,10 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
     final nextPage = state.pageNumber + 1;
     emit(state.copyWith(loadingMore: true));
     try {
-      final page = await _repository.getReturns(pageNumber: nextPage);
+      final page = await _repository.getReturns(
+        pageNumber: nextPage,
+        searchTerm: state.query,
+      );
       _emitPage(page, replace: false);
     } catch (_) {
       emit(state.copyWith(loadingMore: false));
@@ -221,6 +227,7 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
         visibleItems: _applyFilters(state.items, query, status),
       ),
     );
+    load();
   }
 
   void resetFilters() {
@@ -231,6 +238,7 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
         visibleItems: _applyFilters(state.items, '', null),
       ),
     );
+    load();
   }
 
   Future<void> add(CreateSalesReturnRequest request) async {

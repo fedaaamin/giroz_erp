@@ -1,6 +1,9 @@
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order_line_item.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cubit.dart';
+import 'package:giroz_erp/features/sales/logic/sales_line_quantity_text.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -22,6 +25,7 @@ class AddSalesOrderItemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final modules = context.watch<CompanyConfigCubit>().state.modules;
     final money = NumberFormat('#,##0.00');
 
     return Padding(
@@ -83,9 +87,31 @@ class AddSalesOrderItemTile extends StatelessWidget {
                             color: scheme.onSurfaceVariant,
                           ),
                         ),
+                      if (modules.itemDimensions &&
+                          item.dimensionsText.trim().isNotEmpty)
+                        Text(
+                          '${AppLocalizations.of(context).dimensions}: ${item.dimensionsText}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      if (modules.hasAdditionalColumn &&
+                          item.additionalInfo.trim().isNotEmpty)
+                        Text(
+                          '${AppLocalizations.of(context).additionalInfo}: ${item.additionalInfo}',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
                       const SizedBox(height: 4),
                       Text(
-                        '${item.quantity} ${item.unit} × ${money.format(item.unitPrice)}'
+                        '${salesOrderLineQuantityText(item).combined} × ${money.format(item.unitPrice)}'
                         '${item.discountPercent > 0 ? ' (−${item.discountPercent.toStringAsFixed(0)}%)' : ''}',
                         style: TextStyle(
                           fontSize: 12,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cubit.dart';
@@ -7,6 +9,8 @@ import 'package:giroz_erp/features/sales/data/models/quotation/quotation_item_pr
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_items_page.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order_line_item.dart';
+import 'package:giroz_erp/features/sales/logic/category_unit_equivalent.dart';
+import 'package:giroz_erp/features/sales/logic/sales_line_quantity_text.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation/line_item/add_quotation_line_item_form.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation/line_item/add_quotation_line_item_frame.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/catalog_item/quotation_catalog_item_dropdown_result.dart';
@@ -25,6 +29,7 @@ Future<SalesOrderLineItem?> showAddQuotationLineItemSheet({
     required String customerId,
     required int pageNumber,
     int pageSize,
+    String? searchTerm,
   })?
   loadItems,
 }) {
@@ -68,6 +73,7 @@ class AddQuotationLineItemSheet extends StatefulWidget {
     required String customerId,
     required int pageNumber,
     int pageSize,
+    String? searchTerm,
   })?
   loadItems;
 
@@ -77,6 +83,15 @@ class AddQuotationLineItemSheet extends StatefulWidget {
 }
 
 const String _customPriceKey = '__custom__';
+
+String? _savedUnitId(SalesOrderLineItem? item) {
+  if (item == null) return null;
+  if (item.enteredUnitMeasureId.trim().isNotEmpty) {
+    return item.enteredUnitMeasureId;
+  }
+  if (item.unitMeasureId.trim().isNotEmpty) return item.unitMeasureId;
+  return null;
+}
 
 class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
   late final List<QuotationCatalogItem> _catalogItems;
@@ -92,6 +107,10 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
   QuotationCatalogItem? _selectedItem;
   QuotationItemPrices? _itemPrices;
   late final TextEditingController _qtyCtrl;
+  Timer? _quantityAdjustTimer;
+  String? _quantityChangedFrom;
+  String? _quantityChangedTo;
+  bool _writingAdjustedQuantity = false;
   late final TextEditingController _customPriceCtrl;
   late final TextEditingController _discountValueCtrl;
   late final TextEditingController _discountPercentCtrl;
@@ -107,9 +126,8 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
     _hasNextPage = widget.hasNextPage;
     final initial = widget.initial;
     _itemId = initial?.itemId.isNotEmpty == true ? initial!.itemId : null;
-    _unitMeasureId = initial?.unitMeasureId.isNotEmpty == true
-        ? initial!.unitMeasureId
-        : null;
+    final savedUnitId = _savedUnitId(initial);
+    _unitMeasureId = savedUnitId;
     final savedTaxId = initial?.taxId.trim() ?? '';
     final configuredTaxId = _configuredTaxId();
     _taxId = savedTaxId.isNotEmpty
@@ -125,7 +143,9 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
     _deductionPercentage = usingSavedTax
         ? (initial?.deductionPercentage ?? 0)
         : _deductionForTaxId(_taxId);
-    _qtyCtrl = TextEditingController(text: (initial?.quantity ?? 1).toString());
+    _qtyCtrl = TextEditingController(
+      text: formatSalesQuantity(initial?.enteredQuantity ?? 1),
+    );
     _customPriceCtrl = TextEditingController(
       text: initial == null ? '' : initial.unitPrice.toStringAsFixed(2),
     );
@@ -155,6 +175,7 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
 
   @override
   void dispose() {
+    _quantityAdjustTimer?.cancel();
     _qtyCtrl
       ..removeListener(_onQtyOrPriceChanged)
       ..dispose();
@@ -251,7 +272,35 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
 
   void _onQtyOrPriceChanged() {
     if (_syncingDiscount) return;
+    if (!_writingAdjustedQuantity) _clearQuantityChangeIfUserEdited();
     _syncDiscountFromPercent();
+    if (_writingAdjustedQuantity) return;
+    _scheduleDecimalQuantityAdjust();
+  }
+
+  void _clearQuantityChangeIfUserEdited() {
+    if (_quantityChangedTo == null) return;
+    if (_qtyCtrl.text.trim() == _quantityChangedTo) return;
+    _quantityChangedFrom = null;
+    _quantityChangedTo = null;
+  }
+
+  void _scheduleDecimalQuantityAdjust() {
+    _quantityAdjustTimer?.cancel();
+    final text = _qtyCtrl.text.trim();
+    if (!text.contains('.') || text.endsWith('.')) return;
+    _quantityAdjustTimer = Timer(const Duration(milliseconds: 400), () {
+      if (!mounted) return;
+      _clampQuantity();
+    });
+  }
+
+  void _onQuantityEditingComplete() {
+    _quantityAdjustTimer?.cancel();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _clampQuantity();
+    });
   }
 
   /// Discount Value is **per unit**; % = value / unitPrice.
@@ -315,10 +364,11 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
     final sameItem = initial != null && initial.itemId == itemId;
 
     var unitId = prices.defaultUnitId;
+    final savedUnitId = _savedUnitId(initial);
     if (sameItem &&
-        initial.unitMeasureId.isNotEmpty &&
-        prices.unitsForSales.any((u) => u.id == initial.unitMeasureId)) {
-      unitId = initial.unitMeasureId;
+        savedUnitId != null &&
+        prices.unitsForSales.any((unit) => unit.id == savedUnitId)) {
+      unitId = savedUnitId;
     }
 
     String? priceKey;
@@ -357,14 +407,21 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
     QuotationCatalogItem catalogItem, {
     required bool sameItem,
   }) {
+    final modules = context.read<CompanyConfigCubit>().state.modules;
     final initial = widget.initial;
     if (sameItem && initial != null) {
-      _dimensionsCtrl.text = initial.dimensionsText;
-      _additionalInfoCtrl.text = initial.additionalInfo;
+      if (modules.itemDimensions) {
+        _dimensionsCtrl.text = initial.dimensionsText;
+      }
+      if (modules.hasAdditionalColumn) {
+        _additionalInfoCtrl.text = initial.additionalInfo;
+      }
       return;
     }
-    _dimensionsCtrl.text = catalogItem.dimensionsText;
-    _additionalInfoCtrl.clear();
+    if (modules.itemDimensions) {
+      _dimensionsCtrl.text = catalogItem.dimensionsText;
+    }
+    if (modules.hasAdditionalColumn) _additionalInfoCtrl.clear();
   }
 
   String? _matchPriceKey(
@@ -400,22 +457,40 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
   }
 
   void _clampQuantity() {
-    final prices = _itemPrices;
-    if (prices == null) return;
-    final parsed = int.tryParse(_qtyCtrl.text.trim());
+    _quantityAdjustTimer?.cancel();
+    final parsed = double.tryParse(_qtyCtrl.text.trim());
     if (parsed == null) return;
-    var qty = parsed;
-    final minLimit = prices.minSalesLimit;
-    final maxLimit = prices.maxSalesLimit;
-    if (minLimit != null && qty < minLimit.ceil()) {
-      qty = minLimit.ceil();
+    final catalog = _selectedItem;
+    var qty = adjustedSalesQuantity(
+      quantity: parsed,
+      isUnitUom: catalog?.isUnitUom ?? true,
+      isCategoryUnitDiscrete: catalog?.isCategoryUnitDiscrete ?? false,
+      hasCategoryBinding: catalog?.hasCategoryBinding ?? false,
+      selectedUnitId: _unitMeasureId ?? '',
+      categoryUnitId: catalog?.categoryUnitMeasureId ?? '',
+      unitRefRatio: _unitRefRatio(),
+      categoryRefRatio: catalog?.categoryRefRatio ?? 1,
+    );
+    final prices = _itemPrices;
+    final minLimit = prices?.minSalesLimit;
+    final maxLimit = prices?.maxSalesLimit;
+    if (minLimit != null && qty < minLimit) qty = minLimit;
+    if (maxLimit != null && qty > maxLimit) qty = maxLimit;
+    if (qty == parsed) return;
+    final next = formatSalesQuantity(qty);
+    _quantityChangedFrom = _qtyCtrl.text.trim();
+    _quantityChangedTo = next;
+    _writingAdjustedQuantity = true;
+    _qtyCtrl.text = next;
+    _writingAdjustedQuantity = false;
+  }
+
+  double _unitRefRatio() {
+    final unitId = _unitMeasureId;
+    for (final unit in _itemPrices?.unitsForSales ?? const []) {
+      if (unit.id == unitId) return unit.refRatio;
     }
-    if (maxLimit != null && qty > maxLimit.floor()) {
-      qty = maxLimit.floor();
-    }
-    if (qty != parsed) {
-      _qtyCtrl.text = qty.toString();
-    }
+    return 1;
   }
 
   double? _resolvedPrice() {
@@ -446,7 +521,7 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
       return;
     }
     _clampQuantity();
-    final qty = int.tryParse(_qtyCtrl.text.trim()) ?? 0;
+    final qty = double.tryParse(_qtyCtrl.text.trim()) ?? 0;
     final price = _resolvedPrice();
     if (qty <= 0 || price == null || price < 0) {
       ScaffoldMessenger.of(context)
@@ -456,13 +531,16 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
     }
 
     var unitName = 'pc';
+    var unitRatio = 1.0;
     final unitId = _unitMeasureId ?? '';
     for (final option in _itemPrices!.unitsForSales) {
       if (option.id == unitId) {
         unitName = option.name;
+        unitRatio = option.refRatio;
         break;
       }
     }
+    final catalog = _selectedItem!;
 
     final percent = (double.tryParse(_discountPercentCtrl.text.trim()) ?? 0)
         .clamp(0.0, 100.0);
@@ -478,10 +556,19 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
         sku: _selectedItem!.itemNumber,
         quantity: qty,
         unitPrice: price,
-        originalPrice: _selectedItem!.defaultPrice,
+        originalPrice: catalog.defaultPrice,
         unit: unitName,
         itemId: itemId,
         unitMeasureId: unitId,
+        enteredQuantity: qty,
+        enteredUnitMeasureId: unitId,
+        enteredUnitMeasureName: unitName,
+        hasCategoryBinding: catalog.hasCategoryBinding,
+        isUnitUom: catalog.isUnitUom,
+        categoryUnitMeasureId: catalog.categoryUnitMeasureId,
+        categoryUnitMeasureName: catalog.categoryUnitMeasureName,
+        categoryRefRatio: catalog.categoryRefRatio,
+        selectedUnitRefRatio: unitRatio,
         taxId: _savedTaxId(),
         taxPercentage: _taxPercentage,
         deductionPercentage: _deductionPercentage,
@@ -509,9 +596,15 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
         prices: _itemPrices,
         currencyLabel: widget.currencyLabel,
         unitMeasureId: _unitMeasureId,
-        onUnitChanged: (value) => setState(() => _unitMeasureId = value),
+        onUnitChanged: (value) {
+          _unitMeasureId = value;
+          _clampQuantity();
+          setState(() {});
+        },
         quantityController: _qtyCtrl,
-        onQuantityEditingComplete: _clampQuantity,
+        quantityChangedFrom: _quantityChangedFrom,
+        quantityChangedTo: _quantityChangedTo,
+        onQuantityEditingComplete: _onQuantityEditingComplete,
         priceKey: _priceKey,
         customPriceKey: _customPriceKey,
         onPriceKeyChanged: _onPriceKeyChanged,
@@ -530,6 +623,7 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
         additionalInfoController: _additionalInfoCtrl,
         onCancel: () => Navigator.pop(context),
         onSave: _save,
+        catalogItem: _selectedItem,
       ),
     );
   }

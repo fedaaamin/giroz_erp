@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_items_page.dart';
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_catalog_item.dart';
@@ -7,6 +9,8 @@ import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_field_decoration.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_form_label.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/catalog_item/quotation_catalog_item_dropdown_overlay.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/quotation/lookup/quotation_lookup_search_field.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class QuotationCatalogItemDropdown extends StatefulWidget {
   const QuotationCatalogItemDropdown({
@@ -36,6 +40,7 @@ class QuotationCatalogItemDropdown extends StatefulWidget {
     required String customerId,
     required int pageNumber,
     int pageSize,
+    String? searchTerm,
   })?
   loadItems;
 
@@ -49,6 +54,10 @@ class _QuotationCatalogItemDropdownState
   final LayerLink _layerLink = LayerLink();
   final GlobalKey _fieldKey = GlobalKey();
   final ScrollController _scrollController = ScrollController();
+  final TextEditingController _searchController = TextEditingController();
+  Timer? _searchTimer;
+  int _searchGeneration = 0;
+  String _searchTerm = '';
   OverlayEntry? _overlayEntry;
   late List<QuotationCatalogItem> _catalogItems;
   late int _pageNumber;
@@ -79,7 +88,9 @@ class _QuotationCatalogItemDropdownState
 
   @override
   void dispose() {
+    _searchTimer?.cancel();
     _removeOverlay();
+    _searchController.dispose();
     _scrollController
       ..removeListener(_onScroll)
       ..dispose();
@@ -103,6 +114,7 @@ class _QuotationCatalogItemDropdownState
             customerId: widget.customerId,
             pageNumber: _pageNumber + 1,
             pageSize: 20,
+            searchTerm: _searchTerm,
           );
       if (!mounted) return;
       _catalogItems.addAll(page.items);
@@ -141,6 +153,7 @@ class _QuotationCatalogItemDropdownState
         selectedItemId: widget.selectedItemId,
         loadingMore: _loadingMore,
         scrollController: _scrollController,
+        search: _searchField(),
         onSelect: _select,
         onDismiss: () {
           _removeOverlay();
@@ -153,9 +166,51 @@ class _QuotationCatalogItemDropdownState
   }
 
   void _removeOverlay() {
+    _searchTimer?.cancel();
+    _searchController.clear();
+    _searchTerm = '';
     _overlayEntry?.remove();
     _overlayEntry = null;
     _open = false;
+  }
+
+  Widget _searchField() {
+    return QuotationLookupSearchField(
+      controller: _searchController,
+      hint: AppLocalizations.of(context).search,
+      onChanged: _onSearchChanged,
+    );
+  }
+
+  void _onSearchChanged(String value) {
+    _searchTimer?.cancel();
+    _searchTimer = Timer(const Duration(milliseconds: 300), () {
+      _search(value);
+    });
+  }
+
+  Future<void> _search(String value) async {
+    final term = value.trim();
+    final generation = ++_searchGeneration;
+    try {
+      final page =
+          await (widget.loadItems ?? sl<SalesRepository>().getQuotationItems)(
+            customerId: widget.customerId,
+            pageNumber: 1,
+            pageSize: 20,
+            searchTerm: term,
+          );
+      if (!mounted || generation != _searchGeneration) return;
+      _catalogItems = List<QuotationCatalogItem>.from(page.items);
+      _pageNumber = page.pageNumber;
+      _hasNextPage = page.hasNextPage;
+      _searchTerm = term;
+      _overlayEntry?.markNeedsBuild();
+      setState(() {});
+    } catch (_) {
+      if (!mounted || generation != _searchGeneration) return;
+      _overlayEntry?.markNeedsBuild();
+    }
   }
 
   void _select(QuotationCatalogItem item) {

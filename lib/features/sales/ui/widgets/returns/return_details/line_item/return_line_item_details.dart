@@ -2,6 +2,7 @@ import 'package:giroz_erp/features/sales/data/models/return/return_line_item.dar
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/line_item/quotation_line_item_detail_row.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/returns/return_details/line_item/return_line_item_price_row.dart';
+import 'package:giroz_erp/features/sales/logic/sales_line_quantity_text.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/returns/return_quantity_text.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
@@ -20,8 +21,14 @@ class ReturnLineItemDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final note = item.issueNote?.trim();
-    final unit = item.unit.trim();
-    final quantity = _quantityLabel(item.quantity, unit);
+    final quantity = salesLineQuantityText(
+      enteredQuantity: item.enteredQuantity,
+      enteredUnitName: item.enteredUnitMeasureName,
+      enteredUnitId: item.enteredUnitMeasureId,
+      storedQuantity: item.quantity,
+      storedUnitName: item.unit,
+      storedUnitId: item.unitMeasureId,
+    ).combined;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -59,10 +66,4 @@ class ReturnLineItemDetails extends StatelessWidget {
       ],
     );
   }
-}
-
-String _quantityLabel(double quantity, String unit) {
-  final text = returnQuantityText(quantity);
-  if (unit.isEmpty) return text;
-  return '$text $unit';
 }

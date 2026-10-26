@@ -1,4 +1,5 @@
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order_line_item.dart';
+import 'package:giroz_erp/features/sales/logic/sales_line_payload.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order.dart';
 
 /// Body for `PUT /api/sales/orders/{id}`.
@@ -26,8 +27,7 @@ class SalesOrderUpdateRequest {
   Map<String, dynamic> _itemJson(SalesOrderLineItem item) {
     return {
       'ItemId': item.itemId,
-      'UnitMeasureId': item.unitMeasureId,
-      'Quantity': item.quantity,
+      ...salesLineQuantityJson(item),
       'UnitPrice': item.unitPrice,
       'TaxId': item.taxId.trim(),
       'DiscountPercentage': item.discountPercent,

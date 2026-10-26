@@ -49,7 +49,10 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
       ),
     );
     try {
-      final page = await _repository.getQuotations(pageNumber: 1);
+      final page = await _repository.getQuotations(
+        pageNumber: 1,
+        searchTerm: state.query,
+      );
       _emitPage(page, replace: true);
     } on ApiException catch (error) {
       emit(
@@ -76,6 +79,7 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
     try {
       final page = await _repository.getQuotations(
         pageNumber: state.pageNumber + 1,
+        searchTerm: state.query,
       );
       _emitPage(page, replace: false);
     } catch (_) {
@@ -157,6 +161,7 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
         visibleItems: _applyFilters(state.items, query, status, associatedBy),
       ),
     );
+    load();
   }
 
   void resetFilters() {
@@ -168,6 +173,7 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
         visibleItems: _applyFilters(state.items, '', null, null),
       ),
     );
+    load();
   }
 
   Future<QuotationFormLookups> loadFormLookups({required String customerId}) {

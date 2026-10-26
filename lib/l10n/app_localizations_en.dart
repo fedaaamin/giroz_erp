@@ -1872,6 +1872,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quantity => 'Quantity';
 
   @override
+  String quantityChangedFromTo(String from, String to) {
+    return 'Quantity changed from $from to $to';
+  }
+
+  @override
+  String categoryUnitEquivalent(String quantity, String unit) {
+    return 'Equals $quantity $unit';
+  }
+
+  @override
   String get itemQuantityRequired => 'Quantity must be greater than 0';
 
   @override

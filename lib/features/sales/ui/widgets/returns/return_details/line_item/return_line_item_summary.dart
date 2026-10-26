@@ -1,7 +1,7 @@
 import 'package:giroz_erp/features/sales/data/models/return/return_line_item.dart';
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/returns/return_quantity_text.dart';
+import 'package:giroz_erp/features/sales/logic/sales_line_quantity_text.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -19,9 +19,7 @@ class ReturnLineItemSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final unit = item.unit.trim();
-    final quantity = returnQuantityText(item.quantity);
-    final quantityText = unit.isEmpty ? quantity : '$quantity $unit';
+    final quantityText = _returnQuantityLabel(item);
 
     return Row(
       children: [
@@ -42,4 +40,15 @@ class ReturnLineItemSummary extends StatelessWidget {
       ],
     );
   }
+}
+
+String _returnQuantityLabel(ReturnLineItem item) {
+  return salesLineQuantityText(
+    enteredQuantity: item.enteredQuantity,
+    enteredUnitName: item.enteredUnitMeasureName,
+    enteredUnitId: item.enteredUnitMeasureId,
+    storedQuantity: item.quantity,
+    storedUnitName: item.unit,
+    storedUnitId: item.unitMeasureId,
+  ).combined;
 }

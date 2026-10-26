@@ -22,6 +22,11 @@ class QuotationCatalogItem extends Equatable {
     this.minSalesLimit,
     this.maxSalesLimit,
     this.isUnitUom = true,
+    this.hasCategoryBinding = false,
+    this.categoryUnitMeasureId = '',
+    this.categoryUnitMeasureName = '',
+    this.categoryRefRatio = 1,
+    this.isCategoryUnitDiscrete = false,
     this.dimensionsText = '',
     this.priceListPrice = 0,
     this.costPrice = 0,
@@ -41,6 +46,11 @@ class QuotationCatalogItem extends Equatable {
   final double? minSalesLimit;
   final double? maxSalesLimit;
   final bool isUnitUom;
+  final bool hasCategoryBinding;
+  final String categoryUnitMeasureId;
+  final String categoryUnitMeasureName;
+  final double categoryRefRatio;
+  final bool isCategoryUnitDiscrete;
   final List<QuotationLookupOption> itemUoms;
   final String dimensionsText;
   final double priceListPrice;
@@ -64,6 +74,7 @@ class QuotationCatalogItem extends Equatable {
             id: unit.id,
             name: unit.name,
             selected: unit.id == unitMeasureId,
+            refRatio: unit.refRatio,
           ),
       ],
       minSalesLimit: minSalesLimit,
@@ -124,6 +135,11 @@ class QuotationCatalogItem extends Equatable {
       minSalesLimit: _nullableNumber(jsonAt(json, 'MinSalesLimit')),
       maxSalesLimit: _nullableNumber(jsonAt(json, 'MaxSalesLimit')),
       isUnitUom: jsonFlag(jsonAt(json, 'IsUnitUOM')),
+      hasCategoryBinding: jsonFlag(jsonAt(json, 'HasCategoryBinding')),
+      categoryUnitMeasureId: jsonText(jsonAt(json, 'CategoryUnitMeasureId')),
+      categoryUnitMeasureName: jsonText(jsonAt(json, 'CategoryUnitMeasureName')),
+      categoryRefRatio: refRatioOrOne(jsonAt(json, 'CategoryRefRatio')),
+      isCategoryUnitDiscrete: jsonFlag(jsonAt(json, 'IsCategoryUnitDiscrete')),
       itemUoms: [
         for (final row in jsonMaps(jsonAt(json, 'ItemUOMs')))
           QuotationLookupOption.fromJson(row),
@@ -153,6 +169,11 @@ class QuotationCatalogItem extends Equatable {
         minSalesLimit,
         maxSalesLimit,
         isUnitUom,
+        hasCategoryBinding,
+        categoryUnitMeasureId,
+        categoryUnitMeasureName,
+        categoryRefRatio,
+        isCategoryUnitDiscrete,
         itemUoms,
         dimensionsText,
         priceListPrice,

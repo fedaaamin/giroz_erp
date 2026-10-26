@@ -9,10 +9,16 @@ class ReturnLineItem extends Equatable {
     this.itemId = '',
     this.sku,
     this.unit = '',
+    this.unitMeasureId = '',
     this.deliveredQuantity = 0,
     this.lineTotal,
     this.issueNote,
-  });
+    double? enteredQuantity,
+    String? enteredUnitMeasureId,
+    String? enteredUnitMeasureName,
+  })  : enteredQuantity = enteredQuantity ?? quantity,
+        enteredUnitMeasureId = enteredUnitMeasureId ?? unitMeasureId,
+        enteredUnitMeasureName = enteredUnitMeasureName ?? unit;
 
   final String id;
   final String itemId;
@@ -21,6 +27,10 @@ class ReturnLineItem extends Equatable {
   final double quantity;
   final double deliveredQuantity;
   final String unit;
+  final String unitMeasureId;
+  final double enteredQuantity;
+  final String enteredUnitMeasureId;
+  final String enteredUnitMeasureName;
   final double unitPrice;
   final double? lineTotal;
   final String? issueNote;
@@ -36,6 +46,10 @@ class ReturnLineItem extends Equatable {
     quantity,
     deliveredQuantity,
     unit,
+    unitMeasureId,
+    enteredQuantity,
+    enteredUnitMeasureId,
+    enteredUnitMeasureName,
     unitPrice,
     lineTotal,
     issueNote,

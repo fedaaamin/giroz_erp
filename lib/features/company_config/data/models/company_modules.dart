@@ -14,7 +14,8 @@ class CompanyModules extends Equatable {
     this.salesOrderPerItemDiscount = true,
     this.hasDefaultTaxForSales = false,
     this.defaultTaxForSalesId = '',
-    this.itemDimensions = true,
+    this.itemDimensions = false,
+    this.hasAdditionalColumn = false,
   });
 
   final bool haveCrm;
@@ -28,6 +29,7 @@ class CompanyModules extends Equatable {
   final bool hasDefaultTaxForSales;
   final String defaultTaxForSalesId;
   final bool itemDimensions;
+  final bool hasAdditionalColumn;
 
   factory CompanyModules.fromJson(Map<String, dynamic> json) {
     final raw = jsonAt(json, 'Modules');
@@ -50,6 +52,7 @@ class CompanyModules extends Equatable {
       hasDefaultTaxForSales: jsonFlag(jsonAt(modules, 'HasDefaultTaxForSales')),
       defaultTaxForSalesId: jsonText(jsonAt(modules, 'DefaultTaxForSalesId')),
       itemDimensions: jsonFlag(jsonAt(modules, 'HasItemDimensions')),
+      hasAdditionalColumn: jsonFlag(jsonAt(modules, 'HasAdditionalColumn')),
     );
   }
 
@@ -77,5 +80,6 @@ class CompanyModules extends Equatable {
     hasDefaultTaxForSales,
     defaultTaxForSalesId,
     itemDimensions,
+    hasAdditionalColumn,
   ];
 }

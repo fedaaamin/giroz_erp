@@ -1,4 +1,5 @@
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order_line_item.dart';
+import 'package:giroz_erp/features/sales/logic/sales_line_payload.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation.dart';
 
 /// Body for `PUT /api/sales/quotations/{id}` — same shape as create.
@@ -64,8 +65,7 @@ class QuotationUpdateRequest {
     return {
       'Id': null,
       'ItemId': item.itemId,
-      'UnitMeasureId': _emptyToNull(item.unitMeasureId),
-      'Quantity': item.quantity,
+      ...salesLineQuantityJson(item, emptyUnitAsNull: true),
       'UnitPrice': item.unitPrice,
       'OriginalPrice': original,
       'DiscountValue': item.discountValue,

@@ -9,6 +9,7 @@ class QuotationLookupOption extends Equatable {
     this.code = '',
     this.percentage = 0,
     this.deductionPercentage = 0,
+    this.refRatio = 1,
   });
 
   final String id;
@@ -21,6 +22,9 @@ class QuotationLookupOption extends Equatable {
   /// Deduction rate percent from `DeductionPercentage`.
   final double deductionPercentage;
 
+  /// Sales conversion ratio. Missing or zero counts as 1.
+  final double refRatio;
+
   factory QuotationLookupOption.fromJson(Map<String, dynamic> json) {
     return QuotationLookupOption(
       id: jsonText(jsonAt(json, 'Id') ?? jsonAt(json, 'Value')),
@@ -28,6 +32,7 @@ class QuotationLookupOption extends Equatable {
       code: jsonText(jsonAt(json, 'Code')),
       percentage: parseTaxPercentage(json),
       deductionPercentage: parseDeductionPercentage(json),
+      refRatio: refRatioOrOne(jsonAt(json, 'RefRatio')),
     );
   }
 
@@ -65,7 +70,22 @@ class QuotationLookupOption extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, name, code, percentage, deductionPercentage];
+  List<Object?> get props => [
+        id,
+        name,
+        code,
+        percentage,
+        deductionPercentage,
+        refRatio,
+      ];
+}
+
+/// Missing or zero `RefRatio` matches a ratio of 1.
+double refRatioOrOne(Object? raw) {
+  if (raw == null) return 1;
+  final value = jsonNumber(raw);
+  if (value == 0) return 1;
+  return value;
 }
 
 /// `Percentage` on a tax row, including 0. Other lookups keep the old keys.

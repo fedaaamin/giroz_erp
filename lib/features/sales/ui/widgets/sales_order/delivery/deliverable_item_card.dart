@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/sales/data/models/delivery/deliverable_order_item.dart';
+import 'package:giroz_erp/features/sales/logic/sales_line_quantity_text.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/delivery/deliverable_quantity_field.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
-import 'package:intl/intl.dart';
 
 class DeliverableItemCard extends StatelessWidget {
   const DeliverableItemCard({
@@ -18,8 +18,24 @@ class DeliverableItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final quantity = _quantityText(item.orderedQuantity);
-    final unit = item.unitMeasureName.isEmpty ? '' : item.unitMeasureName;
+    final ordered = salesLineQuantityText(
+      enteredQuantity: item.enteredQuantity,
+      enteredUnitName: item.enteredUnitMeasureName,
+      enteredUnitId: item.enteredUnitMeasureId,
+      storedQuantity: item.orderedQuantity,
+      storedUnitName: item.unitMeasureName,
+      storedUnitId: item.unitMeasureId,
+    );
+    final storedUnit = item.unitMeasureName.trim();
+    final enteredName = item.enteredUnitMeasureName.trim().isEmpty
+        ? storedUnit
+        : item.enteredUnitMeasureName.trim();
+    final orderedLabel = ordered.stored.isEmpty
+        ? l10n.orderedQuantityValue(
+            formatSalesQuantity(item.enteredQuantity),
+            enteredName,
+          )
+        : '${l10n.orderedQuantityValue(formatSalesQuantity(item.enteredQuantity), enteredName)} (${ordered.stored})';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -30,19 +46,12 @@ class DeliverableItemCard extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          l10n.orderedQuantityValue(quantity, unit),
+          orderedLabel,
           style: TextStyle(color: scheme.onSurfaceVariant),
         ),
         const SizedBox(height: 12),
-        DeliverableQuantityField(controller: controller, unitName: unit),
+        DeliverableQuantityField(controller: controller, unitName: storedUnit),
       ],
     );
   }
-}
-
-String _quantityText(double value) {
-  if (value == value.roundToDouble()) {
-    return NumberFormat('#,##0').format(value);
-  }
-  return NumberFormat('#,##0.###').format(value);
 }

@@ -239,14 +239,30 @@ bool _canEditItems(
 }
 
 ReturnLineItem returnLineItemFromJson(Map<String, dynamic> json) {
+  final quantity = jsonNumber(jsonAt(json, 'ReturnedQuantity'));
+  final unitId = jsonText(jsonAt(json, 'UnitMeasureId'));
+  final unitName = jsonText(jsonAt(json, 'UnitMeasureName'));
+  final enteredQuantityRaw = jsonAt(json, 'EnteredQuantity');
+  final enteredUnitIdRaw = jsonAt(json, 'EnteredUnitMeasureId');
+  final enteredUnitNameRaw = jsonAt(json, 'EnteredUnitMeasureName');
   return ReturnLineItem(
     id: jsonText(jsonAt(json, 'Id')),
     itemId: jsonText(jsonAt(json, 'ItemId')),
     name: jsonText(jsonAt(json, 'ItemDisplayName')),
     sku: _blankToNull(jsonText(jsonAt(json, 'ItemNumber'))),
-    quantity: jsonNumber(jsonAt(json, 'ReturnedQuantity')),
+    quantity: quantity,
     deliveredQuantity: jsonNumber(jsonAt(json, 'DeliveredQuantity')),
-    unit: jsonText(jsonAt(json, 'UnitMeasureName')),
+    unit: unitName,
+    unitMeasureId: unitId,
+    enteredQuantity: enteredQuantityRaw == null
+        ? quantity
+        : jsonNumber(enteredQuantityRaw),
+    enteredUnitMeasureId: enteredUnitIdRaw == null
+        ? unitId
+        : jsonText(enteredUnitIdRaw),
+    enteredUnitMeasureName: enteredUnitNameRaw == null
+        ? unitName
+        : jsonText(enteredUnitNameRaw),
     unitPrice: jsonNumber(jsonAt(json, 'UnitPrice')),
     lineTotal: jsonNumber(jsonAt(json, 'TotalAmount')),
     issueNote: _blankToNull(jsonText(jsonAt(json, 'IssueNote'))),

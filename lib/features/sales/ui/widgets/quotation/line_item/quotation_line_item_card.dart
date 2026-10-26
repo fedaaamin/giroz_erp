@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order_line_item.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/sales/logic/sales_line_quantity_text.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/line_item/sales_entered_quantity_text.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/quotation_details/quotation_details_field_cell.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/line_item/quotation_line_item_saved_fields.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/line_item/quotation_line_item_totals.dart';
@@ -34,7 +36,8 @@ class _QuotationLineItemCardState extends State<QuotationLineItemCard> {
     final money = NumberFormat('#,##0.00');
     final item = widget.item;
     final notes = item.description?.trim();
-    final total = item.apiTotalAmount;
+    final total = item.displayTotal;
+    final quantityText = salesOrderLineQuantityText(item);
 
     return Material(
       color: isDark ? scheme.surfaceContainerLow : Colors.white,
@@ -99,8 +102,8 @@ class _QuotationLineItemCardState extends State<QuotationLineItemCard> {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        '${l10n.quantity}: ${item.quantity} ${item.unit}',
+                      child: SalesEnteredQuantityText(
+                        item: item,
                         style: TextStyle(
                           fontSize: 13,
                           color: scheme.onSurfaceVariant,
@@ -135,7 +138,7 @@ class _QuotationLineItemCardState extends State<QuotationLineItemCard> {
                         child: QuotationDetailsFieldCell(
                           icon: Icons.inventory_2_outlined,
                           label: l10n.quantity,
-                          value: '${item.quantity} ${item.unit}',
+                          value: quantityText.combined,
                         ),
                       ),
                       Container(

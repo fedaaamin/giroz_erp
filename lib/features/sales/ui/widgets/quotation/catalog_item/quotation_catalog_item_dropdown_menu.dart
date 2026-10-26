@@ -9,6 +9,7 @@ class QuotationCatalogItemDropdownMenu extends StatelessWidget {
     required this.loadingMore,
     required this.scrollController,
     required this.onSelect,
+    this.search,
   });
 
   final List<QuotationCatalogItem> items;
@@ -16,6 +17,7 @@ class QuotationCatalogItemDropdownMenu extends StatelessWidget {
   final bool loadingMore;
   final ScrollController scrollController;
   final ValueChanged<QuotationCatalogItem> onSelect;
+  final Widget? search;
 
   @override
   Widget build(BuildContext context) {
@@ -26,40 +28,46 @@ class QuotationCatalogItemDropdownMenu extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       color: scheme.surface,
       clipBehavior: Clip.antiAlias,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxHeight: 240),
-        child: ListView.builder(
-          controller: scrollController,
-          padding: EdgeInsets.zero,
-          itemCount: items.length + (loadingMore ? 1 : 0),
-          itemBuilder: (context, index) {
-            if (index >= items.length) {
-              return const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Center(
-                  child: SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ?search,
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 240),
+            child: ListView.builder(
+              controller: scrollController,
+              padding: EdgeInsets.zero,
+              itemCount: items.length + (loadingMore ? 1 : 0),
+              itemBuilder: (context, index) {
+                if (index >= items.length) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: Center(
+                      child: SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                  );
+                }
+                final item = items[index];
+                final selected = item.itemId == selectedItemId;
+                return ListTile(
+                  dense: true,
+                  title: Text(
+                    item.displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-              );
-            }
-            final item = items[index];
-            final selected = item.itemId == selectedItemId;
-            return ListTile(
-              dense: true,
-              title: Text(
-                item.displayName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              selected: selected,
-              selectedColor: scheme.primary,
-              onTap: () => onSelect(item),
-            );
-          },
-        ),
+                  selected: selected,
+                  selectedColor: scheme.primary,
+                  onTap: () => onSelect(item),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

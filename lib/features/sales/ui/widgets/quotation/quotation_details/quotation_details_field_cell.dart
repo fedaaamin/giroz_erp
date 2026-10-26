@@ -7,11 +7,13 @@ class QuotationDetailsFieldCell extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.value,
+    this.maxLines = 2,
   });
 
   final IconData icon;
   final String label;
   final String value;
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +42,7 @@ class QuotationDetailsFieldCell extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 value,
-                maxLines: 2,
+                maxLines: maxLines,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 13,

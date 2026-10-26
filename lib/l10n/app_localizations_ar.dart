@@ -1870,6 +1870,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quantity => 'الكمية';
 
   @override
+  String quantityChangedFromTo(String from, String to) {
+    return 'الكمية تغيرت من $from إلى $to';
+  }
+
+  @override
+  String categoryUnitEquivalent(String quantity, String unit) {
+    return 'يعادل $quantity $unit';
+  }
+
+  @override
   String get itemQuantityRequired => 'يجب أن تكون الكمية أكبر من 0';
 
   @override

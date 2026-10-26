@@ -40,7 +40,10 @@ class OrdersCubit extends Cubit<OrdersListState> {
       ),
     );
     try {
-      final page = await _repository.getOrders(pageNumber: 1);
+      final page = await _repository.getOrders(
+        pageNumber: 1,
+        searchTerm: state.query,
+      );
       _emitPage(page, replace: true);
     } catch (_) {
       emit(
@@ -59,6 +62,7 @@ class OrdersCubit extends Cubit<OrdersListState> {
     try {
       final page = await _repository.getOrders(
         pageNumber: state.pageNumber + 1,
+        searchTerm: state.query,
       );
       _emitPage(page, replace: false);
     } catch (_) {
@@ -118,6 +122,7 @@ class OrdersCubit extends Cubit<OrdersListState> {
         ),
       ),
     );
+    load();
   }
 
   void resetFilters() {
@@ -129,6 +134,7 @@ class OrdersCubit extends Cubit<OrdersListState> {
         visibleItems: state.items,
       ),
     );
+    load();
   }
 
   Future<void> add(SalesOrder order) async {

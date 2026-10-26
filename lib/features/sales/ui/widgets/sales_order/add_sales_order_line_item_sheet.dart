@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order_line_item.dart';
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_catalog_item.dart';
@@ -5,7 +7,10 @@ import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_
 import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cubit.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_item_unit_option.dart';
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
+import 'package:giroz_erp/features/sales/logic/category_unit_equivalent.dart';
+import 'package:giroz_erp/features/sales/logic/sales_line_quantity_text.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_dropdown_field.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/catalog_item/quotation_catalog_item_dropdown.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/line_item/add_sales_order_line_item_form.dart';
@@ -63,16 +68,21 @@ class AddSalesOrderLineItemSheet extends StatefulWidget {
 
 class _AddSalesOrderLineItemSheetState
     extends State<AddSalesOrderLineItemSheet> {
-  static const _units = ['pcs', 'box', 'kg', 'm', 'set', 'hour'];
-
   late final TextEditingController _nameCtrl;
   late final TextEditingController _skuCtrl;
   late final TextEditingController _descCtrl;
   late final TextEditingController _qtyCtrl;
+  Timer? _quantityAdjustTimer;
+  String? _quantityChangedFrom;
+  String? _quantityChangedTo;
+  bool _writingAdjustedQuantity = false;
   late final TextEditingController _priceCtrl;
   late final TextEditingController _discountCtrl;
-  late String _unit;
+  late final TextEditingController _dimensionsCtrl;
+  late final TextEditingController _additionalInfoCtrl;
   late List<QuotationCatalogItem> _catalogItems;
+  QuotationCatalogItem? _catalogItem;
+  String? _unitMeasureId;
   late int _itemsPageNumber;
   late bool _itemsHasNextPage;
   String? _itemId;
@@ -87,15 +97,24 @@ class _AddSalesOrderLineItemSheetState
     _nameCtrl = TextEditingController(text: initial?.name ?? '');
     _skuCtrl = TextEditingController(text: initial?.sku ?? '');
     _descCtrl = TextEditingController(text: initial?.description ?? '');
-    _qtyCtrl = TextEditingController(text: (initial?.quantity ?? 1).toString());
+    _qtyCtrl = TextEditingController(
+      text: formatSalesQuantity(initial?.enteredQuantity ?? 1),
+    );
     _priceCtrl = TextEditingController(
       text: initial == null ? '' : initial.unitPrice.toStringAsFixed(2),
     );
     _discountCtrl = TextEditingController(
       text: (initial?.discountPercent ?? 0).toStringAsFixed(0),
     );
-    _unit = initial?.unit ?? 'pcs';
+    _dimensionsCtrl = TextEditingController(
+      text: initial?.dimensionsText ?? '',
+    );
+    _additionalInfoCtrl = TextEditingController(
+      text: initial?.additionalInfo ?? '',
+    );
     _catalogItems = List<QuotationCatalogItem>.from(widget.catalogItems);
+    _catalogItem = _catalogFor(initial?.itemId ?? '');
+    _unitMeasureId = _savedOrderUnitId(initial);
     _itemsPageNumber = widget.itemsPageNumber;
     _itemsHasNextPage = widget.itemsHasNextPage;
     _itemId = initial?.itemId;
@@ -103,16 +122,49 @@ class _AddSalesOrderLineItemSheetState
     _taxPercentage = initial?.taxPercentage ?? 0;
     _deductionPercentage = initial?.deductionPercentage ?? 0;
     _applyConfiguredTax();
+    _qtyCtrl.addListener(_onQuantityTextChanged);
+  }
+
+  String? _savedOrderUnitId(SalesOrderLineItem? item) {
+    if (item == null) return null;
+    if (item.enteredUnitMeasureId.trim().isNotEmpty) {
+      return item.enteredUnitMeasureId;
+    }
+    if (item.unitMeasureId.trim().isNotEmpty) return item.unitMeasureId;
+    return null;
+  }
+
+  QuotationCatalogItem? _catalogFor(String itemId) {
+    if (itemId.trim().isEmpty) return null;
+    for (final item in _catalogItems) {
+      if (item.itemId == itemId) return item;
+    }
+    return null;
+  }
+
+  List<QuotationItemUnitOption> _unitOptions() {
+    return _catalogItem?.toItemPrices().unitsForSales ?? const [];
+  }
+
+  QuotationItemUnitOption? _selectedUnit() {
+    for (final unit in _unitOptions()) {
+      if (unit.id == _unitMeasureId) return unit;
+    }
+    return null;
   }
 
   @override
   void dispose() {
+    _quantityAdjustTimer?.cancel();
+    _qtyCtrl.removeListener(_onQuantityTextChanged);
     _nameCtrl.dispose();
     _skuCtrl.dispose();
     _descCtrl.dispose();
     _qtyCtrl.dispose();
     _priceCtrl.dispose();
     _discountCtrl.dispose();
+    _dimensionsCtrl.dispose();
+    _additionalInfoCtrl.dispose();
     super.dispose();
   }
 
@@ -153,7 +205,68 @@ class _AddSalesOrderLineItemSheetState
     }
   }
 
+  void _onQuantityTextChanged() {
+    if (_writingAdjustedQuantity) return;
+    _clearQuantityChangeIfUserEdited();
+    _quantityAdjustTimer?.cancel();
+    final text = _qtyCtrl.text.trim();
+    if (!text.contains('.') || text.endsWith('.')) return;
+    _quantityAdjustTimer = Timer(const Duration(milliseconds: 400), () {
+      if (!mounted) return;
+      _adjustQuantity();
+      setState(() {});
+    });
+  }
+
+  void _clearQuantityChangeIfUserEdited() {
+    if (_quantityChangedTo == null) return;
+    if (_qtyCtrl.text.trim() == _quantityChangedTo) return;
+    _quantityChangedFrom = null;
+    _quantityChangedTo = null;
+  }
+
+  void _onQuantityEditingComplete() {
+    _quantityAdjustTimer?.cancel();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _adjustQuantity();
+      setState(() {});
+    });
+  }
+
+  void _adjustQuantity() {
+    _quantityAdjustTimer?.cancel();
+    final parsed = double.tryParse(_qtyCtrl.text.trim());
+    if (parsed == null) return;
+    final catalog = _catalogItem;
+    final qty = adjustedSalesQuantity(
+      quantity: parsed,
+      isUnitUom: catalog?.isUnitUom ?? widget.initial?.isUnitUom ?? true,
+      isCategoryUnitDiscrete: catalog?.isCategoryUnitDiscrete ?? false,
+      hasCategoryBinding:
+          catalog?.hasCategoryBinding ??
+          widget.initial?.hasCategoryBinding ??
+          false,
+      selectedUnitId: _unitMeasureId ?? '',
+      categoryUnitId:
+          catalog?.categoryUnitMeasureId ??
+          widget.initial?.categoryUnitMeasureId ??
+          '',
+      unitRefRatio: _selectedUnit()?.refRatio ?? 1,
+      categoryRefRatio:
+          catalog?.categoryRefRatio ?? widget.initial?.categoryRefRatio ?? 1,
+    );
+    if (qty == parsed) return;
+    final next = formatSalesQuantity(qty);
+    _quantityChangedFrom = _qtyCtrl.text.trim();
+    _quantityChangedTo = next;
+    _writingAdjustedQuantity = true;
+    _qtyCtrl.text = next;
+    _writingAdjustedQuantity = false;
+  }
+
   void _save() {
+    _adjustQuantity();
     final l10n = AppLocalizations.of(context);
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
@@ -162,7 +275,7 @@ class _AddSalesOrderLineItemSheetState
       ).showSnackBar(SnackBar(content: Text(l10n.itemNameRequired)));
       return;
     }
-    final qty = int.tryParse(_qtyCtrl.text.trim()) ?? 0;
+    final qty = double.tryParse(_qtyCtrl.text.trim()) ?? 0;
     if (qty <= 0) {
       ScaffoldMessenger.of(
         context,
@@ -176,22 +289,48 @@ class _AddSalesOrderLineItemSheetState
       return;
     }
 
+    final unit = _selectedUnit();
+    final catalog = _catalogItem;
+    final initial = widget.initial;
     Navigator.pop(
       context,
       SalesOrderLineItem(
+        id: initial?.id ?? '',
         name: name,
         sku: _skuCtrl.text.trim().isEmpty ? null : _skuCtrl.text.trim(),
         description: _descCtrl.text.trim().isEmpty
             ? null
             : _descCtrl.text.trim(),
         quantity: qty,
-        unit: _unit,
+        unit: unit?.name ?? initial?.enteredUnitMeasureName ?? '',
         unitPrice: _price,
         discountPercent: _allowItemDiscount ? _discount : 0,
+        discountValue: _allowItemDiscount ? _price * (_discount / 100) : 0,
         itemId: _itemId ?? '',
+        unitMeasureId: unit?.id ?? _unitMeasureId ?? '',
+        enteredQuantity: qty,
+        enteredUnitMeasureId: unit?.id ?? _unitMeasureId ?? '',
+        enteredUnitMeasureName:
+            unit?.name ?? initial?.enteredUnitMeasureName ?? '',
+        hasCategoryBinding:
+            catalog?.hasCategoryBinding ?? initial?.hasCategoryBinding ?? false,
+        isUnitUom: catalog?.isUnitUom ?? initial?.isUnitUom ?? true,
+        categoryUnitMeasureId:
+            catalog?.categoryUnitMeasureId ??
+            initial?.categoryUnitMeasureId ??
+            '',
+        categoryUnitMeasureName:
+            catalog?.categoryUnitMeasureName ??
+            initial?.categoryUnitMeasureName ??
+            '',
+        categoryRefRatio:
+            catalog?.categoryRefRatio ?? initial?.categoryRefRatio ?? 1,
+        selectedUnitRefRatio: unit?.refRatio ?? initial?.selectedUnitRefRatio ?? 1,
         taxId: _taxId ?? '',
         taxPercentage: _taxPercentage,
         deductionPercentage: _deductionPercentage,
+        dimensionsText: _dimensionsCtrl.text.trim(),
+        additionalInfo: _additionalInfoCtrl.text.trim(),
       ),
     );
   }
@@ -264,11 +403,25 @@ class _AddSalesOrderLineItemSheetState
                             _priceCtrl.text = item.defaultPrice.toStringAsFixed(
                               2,
                             );
-                            if (item.unitMeasureName.trim().isNotEmpty) {
-                              _unit = item.unitMeasureName;
-                            }
+                            _catalogItem = item;
+                            _unitMeasureId = item.toItemPrices().defaultUnitId;
                             _taxId = item.taxId;
                             _applyTax(item.taxId);
+                            final sameItem =
+                                item.itemId == widget.initial?.itemId &&
+                                (widget.initial?.itemId.trim().isNotEmpty ??
+                                    false);
+                            if (!sameItem) {
+                              final modules =
+                                  sl<CompanyConfigCubit>().state.modules;
+                              if (modules.itemDimensions) {
+                                _dimensionsCtrl.text = item.dimensionsText;
+                              }
+                              if (modules.hasAdditionalColumn) {
+                                _additionalInfoCtrl.clear();
+                              }
+                            }
+                            _adjustQuantity();
                           });
                         },
                       ),
@@ -299,14 +452,24 @@ class _AddSalesOrderLineItemSheetState
                       priceCtrl: _priceCtrl,
                       showDiscount: _allowItemDiscount,
                       discountCtrl: _discountCtrl,
-                      unit: _unit,
-                      units: _units,
+                      dimensionsCtrl: _dimensionsCtrl,
+                      additionalInfoCtrl: _additionalInfoCtrl,
+                      unitMeasureId: _unitMeasureId,
+                      units: _unitOptions(),
+                      catalogItem: _catalogItem,
+                      quantityChangedFrom: _quantityChangedFrom,
+                      quantityChangedTo: _quantityChangedTo,
                       currency: widget.currency,
                       subtotal: _subtotal,
                       discountAmount: _discountAmount,
                       total: _total,
-                      onUnit: (v) => setState(() => _unit = v),
+                      onUnit: (value) {
+                        _unitMeasureId = value;
+                        _adjustQuantity();
+                        setState(() {});
+                      },
                       onChanged: () => setState(() {}),
+                      onQuantityEditingComplete: _onQuantityEditingComplete,
                     ),
                   ],
                 ),

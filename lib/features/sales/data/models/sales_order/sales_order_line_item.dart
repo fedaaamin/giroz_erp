@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:giroz_erp/core/networking/json_fields.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
 
 class SalesOrderLineItem extends Equatable {
   const SalesOrderLineItem({
@@ -14,6 +15,15 @@ class SalesOrderLineItem extends Equatable {
     this.discountValue = 0,
     this.itemId = '',
     this.unitMeasureId = '',
+    double? enteredQuantity,
+    String? enteredUnitMeasureId,
+    String? enteredUnitMeasureName,
+    this.hasCategoryBinding = false,
+    this.isUnitUom = true,
+    this.categoryUnitMeasureId = '',
+    this.categoryUnitMeasureName = '',
+    this.categoryRefRatio = 1,
+    this.selectedUnitRefRatio = 1,
     this.taxId = '',
     this.lessPrice = false,
     this.originalPrice = 0,
@@ -28,14 +38,25 @@ class SalesOrderLineItem extends Equatable {
     this.apiTotalAmount = 0,
     this.sortOrder = 0,
     this.additionalInfo = '',
-  });
+  })  : enteredQuantity = enteredQuantity ?? quantity,
+        enteredUnitMeasureId = enteredUnitMeasureId ?? unitMeasureId,
+        enteredUnitMeasureName = enteredUnitMeasureName ?? unit;
 
   final String id;
   final String name;
   final String? sku;
   final String? description;
-  final int quantity;
+  final double quantity;
   final String unit;
+  final double enteredQuantity;
+  final String enteredUnitMeasureId;
+  final String enteredUnitMeasureName;
+  final bool hasCategoryBinding;
+  final bool isUnitUom;
+  final String categoryUnitMeasureId;
+  final String categoryUnitMeasureName;
+  final double categoryRefRatio;
+  final double selectedUnitRefRatio;
   final double unitPrice;
   /// Discount % of [unitPrice].
   final double discountPercent;
@@ -64,6 +85,17 @@ class SalesOrderLineItem extends Equatable {
     final displayName = jsonText(jsonAt(json, 'ItemDisplayName'));
     final itemNumber = jsonText(jsonAt(json, 'ItemNumber'));
     final unitName = jsonText(jsonAt(json, 'UnitMeasureName'));
+    final storedUnitId = _unitMeasureIdFrom(json);
+    final storedQuantity = jsonNumber(jsonAt(json, 'Quantity'));
+    final enteredQuantityRaw = jsonAt(json, 'EnteredQuantity');
+    final enteredUnitIdRaw = jsonAt(json, 'EnteredUnitMeasureId');
+    final enteredUnitNameRaw = jsonAt(json, 'EnteredUnitMeasureName');
+    final resolvedUnit = unitName.isEmpty ? 'pcs' : unitName;
+    final enteredUnitId = enteredUnitIdRaw == null
+        ? storedUnitId
+        : jsonText(enteredUnitIdRaw);
+    final bindingRaw = jsonAt(json, 'HasCategoryBinding');
+    final unitUomRaw = jsonAt(json, 'IsUnitUOM');
     final additionalInfo = jsonText(jsonAt(json, 'AdditionalInfo'));
     final resolvedDescription =
         notes.isNotEmpty ? notes : descriptionText;
@@ -80,13 +112,29 @@ class SalesOrderLineItem extends Equatable {
           : (descriptionText.isNotEmpty ? descriptionText : notes),
       sku: itemNumber.isEmpty ? null : itemNumber,
       description: resolvedDescription.isEmpty ? null : resolvedDescription,
-      quantity: jsonInt(jsonAt(json, 'Quantity')),
-      unit: unitName.isEmpty ? 'pcs' : unitName,
+      quantity: storedQuantity,
+      unit: resolvedUnit,
+      enteredQuantity: enteredQuantityRaw == null
+          ? storedQuantity
+          : jsonNumber(enteredQuantityRaw),
+      enteredUnitMeasureId: enteredUnitId,
+      enteredUnitMeasureName: enteredUnitNameRaw == null
+          ? resolvedUnit
+          : jsonText(enteredUnitNameRaw),
+      hasCategoryBinding: bindingRaw == null
+          ? _pairsDiffer(enteredUnitId, storedUnitId)
+          : jsonFlag(bindingRaw),
+      isUnitUom: unitUomRaw == null ? true : jsonFlag(unitUomRaw),
+      categoryUnitMeasureId: jsonText(jsonAt(json, 'CategoryUnitMeasureId')),
+      categoryUnitMeasureName: jsonText(
+        jsonAt(json, 'CategoryUnitMeasureName'),
+      ),
+      categoryRefRatio: refRatioOrOne(jsonAt(json, 'CategoryRefRatio')),
       unitPrice: jsonNumber(jsonAt(json, 'UnitPrice')),
       discountPercent: jsonNumber(jsonAt(json, 'DiscountPercentage')),
       discountValue: jsonNumber(jsonAt(json, 'DiscountValue')),
       itemId: jsonText(jsonAt(json, 'ItemId')),
-      unitMeasureId: _unitMeasureIdFrom(json),
+      unitMeasureId: storedUnitId,
       taxId: _taxIdFrom(json),
       lessPrice: jsonFlag(jsonAt(json, 'LessPrice')),
       originalPrice: jsonNumber(jsonAt(json, 'OriginalPrice')),
@@ -126,9 +174,16 @@ class SalesOrderLineItem extends Equatable {
     return jsonText(jsonAt(nested, 'Id'));
   }
 
-  double get lineSubtotal => quantity * unitPrice;
-  /// Line discount = per-unit discount × quantity.
-  double get discountAmount => discountValue * quantity;
+  static bool _pairsDiffer(String enteredUnitId, String storedUnitId) {
+    if (enteredUnitId.trim().isEmpty || storedUnitId.trim().isEmpty) {
+      return false;
+    }
+    return enteredUnitId.trim() != storedUnitId.trim();
+  }
+
+  double get lineSubtotal => enteredQuantity * unitPrice;
+  /// Line discount = per-unit discount × entered quantity.
+  double get discountAmount => discountValue * enteredQuantity;
   double get total => lineSubtotal - discountAmount;
   double get taxAmount => total * (taxPercentage / 100);
   double get calculatedDeductionTax => total * (deductionPercentage / 100);
@@ -149,8 +204,17 @@ class SalesOrderLineItem extends Equatable {
     String? name,
     String? sku,
     String? description,
-    int? quantity,
+    double? quantity,
     String? unit,
+    double? enteredQuantity,
+    String? enteredUnitMeasureId,
+    String? enteredUnitMeasureName,
+    bool? hasCategoryBinding,
+    bool? isUnitUom,
+    String? categoryUnitMeasureId,
+    String? categoryUnitMeasureName,
+    double? categoryRefRatio,
+    double? selectedUnitRefRatio,
     double? unitPrice,
     double? discountPercent,
     double? discountValue,
@@ -180,6 +244,20 @@ class SalesOrderLineItem extends Equatable {
       description: clearDescription ? null : (description ?? this.description),
       quantity: quantity ?? this.quantity,
       unit: unit ?? this.unit,
+      enteredQuantity: enteredQuantity ?? this.enteredQuantity,
+      enteredUnitMeasureId:
+          enteredUnitMeasureId ?? this.enteredUnitMeasureId,
+      enteredUnitMeasureName:
+          enteredUnitMeasureName ?? this.enteredUnitMeasureName,
+      hasCategoryBinding: hasCategoryBinding ?? this.hasCategoryBinding,
+      isUnitUom: isUnitUom ?? this.isUnitUom,
+      categoryUnitMeasureId:
+          categoryUnitMeasureId ?? this.categoryUnitMeasureId,
+      categoryUnitMeasureName:
+          categoryUnitMeasureName ?? this.categoryUnitMeasureName,
+      categoryRefRatio: categoryRefRatio ?? this.categoryRefRatio,
+      selectedUnitRefRatio:
+          selectedUnitRefRatio ?? this.selectedUnitRefRatio,
       unitPrice: unitPrice ?? this.unitPrice,
       discountPercent: discountPercent ?? this.discountPercent,
       discountValue: discountValue ?? this.discountValue,
@@ -212,6 +290,15 @@ class SalesOrderLineItem extends Equatable {
         description,
         quantity,
         unit,
+        enteredQuantity,
+        enteredUnitMeasureId,
+        enteredUnitMeasureName,
+        hasCategoryBinding,
+        isUnitUom,
+        categoryUnitMeasureId,
+        categoryUnitMeasureName,
+        categoryRefRatio,
+        selectedUnitRefRatio,
         unitPrice,
         discountPercent,
         discountValue,

@@ -813,6 +813,20 @@
   "itemDescription": "Description",
   "itemDescriptionHint": "Optional details...",
   "quantity": "Quantity",
+  "quantityChangedFromTo": "Quantity changed from {from} to {to}",
+  "@quantityChangedFromTo": {
+    "placeholders": {
+      "from": {"type": "String"},
+      "to": {"type": "String"}
+    }
+  },
+  "categoryUnitEquivalent": "Equals {quantity} {unit}",
+  "@categoryUnitEquivalent": {
+    "placeholders": {
+      "quantity": {"type": "String"},
+      "unit": {"type": "String"}
+    }
+  },
   "itemQuantityRequired": "Quantity must be greater than 0",
   "unit": "Unit",
   "unitPrice": "Unit Price",

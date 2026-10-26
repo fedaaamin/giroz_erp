@@ -25,6 +25,8 @@ import 'package:giroz_erp/features/sales/data/models/dashboard/dashboard_filter_
 import 'package:giroz_erp/features/sales/data/models/dashboard/sales_dashboard.dart';
 import 'package:giroz_erp/features/sales/data/models/dashboard/sales_dashboard_filters.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order.dart';
+import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order_line_item.dart';
+import 'package:giroz_erp/features/sales/logic/sales_line_payload.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_paged_list.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order_update_request.dart';
 import 'package:giroz_erp/features/sales/data/models/delivery/eligible_delivery.dart';
@@ -53,11 +55,16 @@ class SalesRepository {
   Future<SalesPagedList<Quotation>> getQuotations({
     int pageNumber = 1,
     int pageSize = SalesPagedList.pageSize,
+    String? searchTerm,
   }) async {
     final raw = await _readLookups(
       ApiConfig.quotations,
       emptyMessage: 'Empty quotations response',
-      queryParameters: _pageQuery(pageNumber, pageSize),
+      queryParameters: _pageQuery(
+        pageNumber,
+        pageSize,
+        searchTerm: searchTerm,
+      ),
     );
     return _pagedList(
       raw,
@@ -260,15 +267,17 @@ class SalesRepository {
     required String customerId,
     int pageNumber = 1,
     int pageSize = 20,
+    String? searchTerm,
   }) async {
     final raw = await _readLookups(
       ApiConfig.ordersItems,
       emptyMessage: 'Empty sales order items response',
-      queryParameters: {
-        'customerId': customerId,
-        'pageNumber': pageNumber,
-        'pageSize': pageSize,
-      },
+      queryParameters: _itemQuery(
+        customerId: customerId,
+        pageNumber: pageNumber,
+        pageSize: pageSize,
+        searchTerm: searchTerm,
+      ),
     );
     if (raw is! Map) {
       throw const ApiException(message: 'Empty sales order items response');
@@ -280,20 +289,47 @@ class SalesRepository {
     required String customerId,
     int pageNumber = 1,
     int pageSize = 20,
+    String? searchTerm,
   }) async {
     final raw = await _readLookups(
       ApiConfig.quotationsItems,
       emptyMessage: 'Empty quotation items response',
-      queryParameters: {
-        'customerId': customerId,
-        'pageNumber': pageNumber,
-        'pageSize': pageSize,
-      },
+      queryParameters: _itemQuery(
+        customerId: customerId,
+        pageNumber: pageNumber,
+        pageSize: pageSize,
+        searchTerm: searchTerm,
+      ),
     );
     if (raw is! Map) {
       throw const ApiException(message: 'Empty quotation items response');
     }
     return QuotationItemsPage.fromJson(Map<String, dynamic>.from(raw));
+  }
+
+  Future<List<SalesOrderLineItem>> getOrderQuotationItems(
+    String quotationId,
+  ) async {
+    final res = await _client.get<Map<String, dynamic>>(
+      ApiConfig.orderQuotationItems(quotationId),
+    );
+    final body = res.data;
+    if (body == null) {
+      throw const ApiException(message: 'Empty quotation items response');
+    }
+    final envelope = ApiEnvelope.unwrapResultWhenDataMissing(body);
+    if (!ApiEnvelope.isSuccess(envelope)) {
+      throw ApiException(
+        message: ApiEnvelope.messageOf(
+          envelope,
+          'Failed to load quotation items',
+        ),
+      );
+    }
+    return [
+      for (final row in jsonMaps(ApiEnvelope.payload(envelope)))
+        orderLineFromQuotationItem(row),
+    ];
   }
 
   Future<Quotation> createQuotation(QuotationCreateRequest request) async {
@@ -314,7 +350,8 @@ class SalesRepository {
     final payload = ApiEnvelope.payload(envelope);
     if (payload is Map) {
       final mapped = Quotation.fromJson(Map<String, dynamic>.from(payload));
-      if (mapped.id.isNotEmpty && mapped.number.isNotEmpty) return mapped;
+      if (mapped.lineItems.isNotEmpty) return mapped;
+      if (mapped.id.isNotEmpty) return getQuotationById(mapped.id);
     }
     return _quotationFromCreate(payload, request);
   }
@@ -392,7 +429,7 @@ class SalesRepository {
     final payload = ApiEnvelope.payload(envelope);
     if (payload is Map) {
       final mapped = Quotation.fromJson(Map<String, dynamic>.from(payload));
-      if (mapped.id.isNotEmpty) return mapped;
+      if (mapped.lineItems.isNotEmpty) return mapped;
     }
     return getQuotationById(request.quotation.id);
   }
@@ -596,11 +633,16 @@ class SalesRepository {
   Future<SalesPagedList<SalesOrder>> getOrders({
     int pageNumber = 1,
     int pageSize = SalesPagedList.pageSize,
+    String? searchTerm,
   }) async {
     final raw = await _readLookups(
       ApiConfig.salesOrders,
       emptyMessage: 'Empty sales orders response',
-      queryParameters: _pageQuery(pageNumber, pageSize),
+      queryParameters: _pageQuery(
+        pageNumber,
+        pageSize,
+        searchTerm: searchTerm,
+      ),
     );
     return _pagedList(
       raw,
@@ -679,7 +721,8 @@ class SalesRepository {
     final payload = ApiEnvelope.payload(envelope);
     if (payload is Map) {
       final mapped = SalesOrder.fromJson(Map<String, dynamic>.from(payload));
-      if (mapped.id.isNotEmpty) return mapped;
+      if (mapped.lineItems.isNotEmpty) return mapped;
+      if (mapped.id.isNotEmpty) return getOrderById(mapped.id);
     }
     return order;
   }
@@ -728,7 +771,7 @@ class SalesRepository {
     final payload = ApiEnvelope.payload(envelope);
     if (payload is Map) {
       final mapped = SalesOrder.fromJson(Map<String, dynamic>.from(payload));
-      if (mapped.id.isNotEmpty) return mapped;
+      if (mapped.lineItems.isNotEmpty) return mapped;
     }
     return getOrderById(order.id);
   }
@@ -736,11 +779,16 @@ class SalesRepository {
   Future<SalesPagedList<Delivery>> getDeliveries({
     int pageNumber = 1,
     int pageSize = SalesPagedList.pageSize,
+    String? searchTerm,
   }) async {
     final raw = await _readLookups(
       ApiConfig.salesDeliveries,
       emptyMessage: 'Empty deliveries response',
-      queryParameters: _pageQuery(pageNumber, pageSize),
+      queryParameters: _pageQuery(
+        pageNumber,
+        pageSize,
+        searchTerm: searchTerm,
+      ),
     );
     return _pagedList(
       raw,
@@ -854,11 +902,16 @@ class SalesRepository {
   Future<SalesPagedList<SalesReturn>> getReturns({
     int pageNumber = 1,
     int pageSize = SalesPagedList.pageSize,
+    String? searchTerm,
   }) async {
     final raw = await _readLookups(
       ApiConfig.salesReturns,
       emptyMessage: 'Empty returns response',
-      queryParameters: _pageQuery(pageNumber, pageSize),
+      queryParameters: _pageQuery(
+        pageNumber,
+        pageSize,
+        searchTerm: searchTerm,
+      ),
     );
     return _pagedList(
       raw,
@@ -1207,8 +1260,36 @@ SalesPagedList<T> _pagedList<T>(
   );
 }
 
-Map<String, dynamic> _pageQuery(int pageNumber, int pageSize) {
-  return {'pageNumber': pageNumber, 'pageSize': pageSize};
+Map<String, dynamic> _itemQuery({
+  required String customerId,
+  required int pageNumber,
+  required int pageSize,
+  String? searchTerm,
+}) {
+  final query = <String, dynamic>{
+    'customerId': customerId,
+    'pageNumber': pageNumber,
+    'pageSize': pageSize,
+  };
+  final term = searchTerm?.trim() ?? '';
+  if (term.isEmpty) return query;
+  query['Search'] = term;
+  return query;
+}
+
+Map<String, dynamic> _pageQuery(
+  int pageNumber,
+  int pageSize, {
+  String? searchTerm,
+}) {
+  final query = <String, dynamic>{
+    'pageNumber': pageNumber,
+    'pageSize': pageSize,
+  };
+  final term = searchTerm?.trim() ?? '';
+  if (term.isEmpty) return query;
+  query['SearchTerm'] = term;
+  return query;
 }
 
 QuotationLookupPage _lookupPage(

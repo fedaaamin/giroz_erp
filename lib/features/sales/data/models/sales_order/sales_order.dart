@@ -73,8 +73,8 @@ class SalesOrder extends Equatable {
   final bool canDelete;
   final bool canEdit;
 
-  int get purchasedUnits =>
-      lineItems.fold<int>(0, (sum, e) => sum + e.quantity);
+  double get purchasedUnits =>
+      lineItems.fold<double>(0, (sum, item) => sum + item.quantity);
 
   double get itemsSubtotal {
     if (subtotal > 0) return subtotal;

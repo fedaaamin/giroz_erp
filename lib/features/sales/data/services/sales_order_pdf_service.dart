@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order.dart';
+import 'package:giroz_erp/features/sales/logic/sales_line_quantity_text.dart';
 import 'package:intl/intl.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path/path.dart' as p;
@@ -144,9 +145,9 @@ class SalesOrderPdfService {
                   [
                     '${i + 1}',
                     order.lineItems[i].name,
-                    '${order.lineItems[i].quantity} ${order.lineItems[i].unit}',
+                    salesOrderLineQuantityText(order.lineItems[i]).combined,
                     money.format(order.lineItems[i].unitPrice),
-                    money.format(order.lineItems[i].total),
+                    money.format(order.lineItems[i].displayTotal),
                   ],
               ],
               headerStyle: const pw.TextStyle(

@@ -801,6 +801,20 @@
   "itemDescription": "الوصف",
   "itemDescriptionHint": "تفاصيل اختيارية...",
   "quantity": "الكمية",
+  "quantityChangedFromTo": "الكمية تغيرت من {from} إلى {to}",
+  "@quantityChangedFromTo": {
+    "placeholders": {
+      "from": {"type": "String"},
+      "to": {"type": "String"}
+    }
+  },
+  "categoryUnitEquivalent": "يعادل {quantity} {unit}",
+  "@categoryUnitEquivalent": {
+    "placeholders": {
+      "quantity": {"type": "String"},
+      "unit": {"type": "String"}
+    }
+  },
   "itemQuantityRequired": "يجب أن تكون الكمية أكبر من 0",
   "unit": "الوحدة",
   "unitPrice": "سعر الوحدة",

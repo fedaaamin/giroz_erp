@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class AddQuotationLineItemQuantityField extends StatelessWidget {
   const AddQuotationLineItemQuantityField({
@@ -16,7 +17,10 @@ class AddQuotationLineItemQuantityField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextField(
       controller: controller,
-      keyboardType: TextInputType.number,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: [
+        FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+      ],
       decoration: InputDecoration(labelText: label),
       onEditingComplete: onEditingComplete,
       onTapOutside: (_) => onEditingComplete(),

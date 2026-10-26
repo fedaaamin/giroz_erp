@@ -33,8 +33,6 @@ class QuotationCardHeader extends StatelessWidget {
             children: [
               Text(
                 '#${quotation.number}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -55,48 +53,52 @@ class QuotationCardHeader extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(width: 12),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SalesDocumentStatusBadge(
-              label: quotation.status,
-              style: status,
-              glowShadow: true,
-            ),
-            const SizedBox(height: 20),
-            Text(
-              l10n.totalAmount.toUpperCase(),
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: scheme.onSurfaceVariant,
+        const SizedBox(width: 28),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SalesDocumentStatusBadge(
+                label: quotation.status,
+                style: status,
+                glowShadow: true,
               ),
-            ),
-            const SizedBox(height: 4),
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: money.format(quotation.amount),
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: isDark ? scheme.onSurface : AppColors.onSurface,
-                    ),
-                  ),
-                  TextSpan(
-                    text: ' ${quotation.currency}',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 20),
+              Text(
+                l10n.totalAmount.toUpperCase(),
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 4),
+              Text.rich(
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: money.format(quotation.amount),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: isDark ? scheme.onSurface : AppColors.onSurface,
+                      ),
+                    ),
+                    TextSpan(
+                      text: ' ${quotation.currency}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );

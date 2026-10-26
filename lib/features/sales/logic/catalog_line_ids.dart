@@ -56,14 +56,15 @@ SalesOrderLineItem _quotationLine(
 ) {
   final needsUnit = item.unitMeasureId.trim().isEmpty;
   final needsTax = item.taxId.trim().isEmpty;
-  if (!needsUnit && !needsTax) return item;
-  final unitId = needsUnit
-      ? _quotationUnitId(item, catalog)
-      : item.unitMeasureId;
-  return item.copyWith(
-    unitMeasureId: unitId,
-    taxId: _quotationTaxId(item, catalog, taxes),
-  );
+  final filled = !needsUnit && !needsTax
+      ? item
+      : item.copyWith(
+          unitMeasureId: needsUnit
+              ? _quotationUnitId(item, catalog)
+              : item.unitMeasureId,
+          taxId: _quotationTaxId(item, catalog, taxes),
+        );
+  return _withCatalogBinding(filled, catalog);
 }
 
 SalesOrderLineItem _orderLine(
@@ -75,8 +76,34 @@ SalesOrderLineItem _orderLine(
   final unitId = item.unitMeasureId.trim().isNotEmpty
       ? item.unitMeasureId
       : _orderUnitId(item, catalog);
-  if (taxId == item.taxId && unitId == item.unitMeasureId) return item;
-  return item.copyWith(taxId: taxId, unitMeasureId: unitId);
+  final filled = taxId == item.taxId && unitId == item.unitMeasureId
+      ? item
+      : item.copyWith(taxId: taxId, unitMeasureId: unitId);
+  return _withCatalogBinding(filled, catalog);
+}
+
+SalesOrderLineItem _withCatalogBinding(
+  SalesOrderLineItem item,
+  QuotationCatalogItem catalog,
+) {
+  final unitId = item.enteredUnitMeasureId.trim().isNotEmpty
+      ? item.enteredUnitMeasureId
+      : item.unitMeasureId;
+  return item.copyWith(
+    hasCategoryBinding: catalog.hasCategoryBinding,
+    isUnitUom: catalog.isUnitUom,
+    categoryUnitMeasureId: catalog.categoryUnitMeasureId,
+    categoryUnitMeasureName: catalog.categoryUnitMeasureName,
+    categoryRefRatio: catalog.categoryRefRatio,
+    selectedUnitRefRatio: _refRatioFor(catalog, unitId),
+  );
+}
+
+double _refRatioFor(QuotationCatalogItem catalog, String unitId) {
+  for (final unit in catalog.itemUoms) {
+    if (unit.id == unitId) return unit.refRatio;
+  }
+  return 1;
 }
 
 String _quotationTaxId(

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_catalog_item.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_item_price_option.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_item_unit_option.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/line_item/category_unit_equivalent_hint.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/line_item/quantity_changed_hint.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation/line_item/add_quotation_line_item_custom_price_field.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation/line_item/add_quotation_line_item_discount_fields.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation/line_item/add_quotation_line_item_price_dropdown.dart';
@@ -19,6 +22,8 @@ class AddQuotationLineItemFields extends StatelessWidget {
     required this.unitMeasureId,
     required this.onUnitChanged,
     required this.quantityController,
+    this.quantityChangedFrom,
+    this.quantityChangedTo,
     required this.onQuantityEditingComplete,
     required this.priceKey,
     required this.priceOptions,
@@ -32,6 +37,7 @@ class AddQuotationLineItemFields extends StatelessWidget {
     required this.taxes,
     required this.taxId,
     required this.onTaxChanged,
+    this.catalogItem,
   });
 
   final String itemId;
@@ -40,6 +46,8 @@ class AddQuotationLineItemFields extends StatelessWidget {
   final String? unitMeasureId;
   final ValueChanged<String?> onUnitChanged;
   final TextEditingController quantityController;
+  final String? quantityChangedFrom;
+  final String? quantityChangedTo;
   final VoidCallback onQuantityEditingComplete;
   final String? priceKey;
   final List<QuotationItemPriceOption> priceOptions;
@@ -53,6 +61,7 @@ class AddQuotationLineItemFields extends StatelessWidget {
   final List<QuotationLookupOption> taxes;
   final String? taxId;
   final ValueChanged<String?> onTaxChanged;
+  final QuotationCatalogItem? catalogItem;
 
   @override
   Widget build(BuildContext context) {
@@ -71,10 +80,24 @@ class AddQuotationLineItemFields extends StatelessWidget {
           onChanged: onUnitChanged,
         ),
         const SizedBox(height: 12),
+        CategoryUnitEquivalentHint(
+          quantityController: quantityController,
+          hasCategoryBinding: catalogItem?.hasCategoryBinding ?? false,
+          selectedUnitId: unitMeasureId ?? '',
+          selectedRefRatio: _selectedRefRatio(units, unitMeasureId),
+          categoryUnitMeasureId: catalogItem?.categoryUnitMeasureId ?? '',
+          categoryUnitMeasureName: catalogItem?.categoryUnitMeasureName ?? '',
+          categoryRefRatio: catalogItem?.categoryRefRatio ?? 1,
+          isCategoryUnitDiscrete: catalogItem?.isCategoryUnitDiscrete ?? false,
+        ),
         AddQuotationLineItemQuantityField(
           label: l10n.quantity,
           controller: quantityController,
           onEditingComplete: onQuantityEditingComplete,
+        ),
+        QuantityChangedHint(
+          fromQuantity: quantityChangedFrom,
+          toQuantity: quantityChangedTo,
         ),
         const SizedBox(height: 12),
         AddQuotationLineItemPriceDropdown(
@@ -113,4 +136,14 @@ class AddQuotationLineItemFields extends StatelessWidget {
       ],
     );
   }
+}
+
+double _selectedRefRatio(
+  List<QuotationItemUnitOption> units,
+  String? unitMeasureId,
+) {
+  for (final unit in units) {
+    if (unit.id == unitMeasureId) return unit.refRatio;
+  }
+  return 1;
 }

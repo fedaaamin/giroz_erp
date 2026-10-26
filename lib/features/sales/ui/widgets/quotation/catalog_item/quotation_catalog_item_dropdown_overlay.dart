@@ -14,6 +14,7 @@ class QuotationCatalogItemDropdownOverlay extends StatelessWidget {
     required this.scrollController,
     required this.onSelect,
     required this.onDismiss,
+    this.search,
   });
 
   final LayerLink layerLink;
@@ -25,6 +26,7 @@ class QuotationCatalogItemDropdownOverlay extends StatelessWidget {
   final ScrollController scrollController;
   final ValueChanged<QuotationCatalogItem> onSelect;
   final VoidCallback onDismiss;
+  final Widget? search;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +50,7 @@ class QuotationCatalogItemDropdownOverlay extends StatelessWidget {
               loadingMore: loadingMore,
               scrollController: scrollController,
               onSelect: onSelect,
+              search: search,
             ),
           ),
         ),

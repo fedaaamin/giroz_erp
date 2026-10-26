@@ -27,6 +27,8 @@ class AddQuotationLineItemForm extends StatelessWidget {
     required this.unitMeasureId,
     required this.onUnitChanged,
     required this.quantityController,
+    this.quantityChangedFrom,
+    this.quantityChangedTo,
     required this.onQuantityEditingComplete,
     required this.priceKey,
     required this.customPriceKey,
@@ -43,6 +45,7 @@ class AddQuotationLineItemForm extends StatelessWidget {
     required this.additionalInfoController,
     required this.onCancel,
     required this.onSave,
+    this.catalogItem,
   });
 
   final List<QuotationCatalogItem> catalogItems;
@@ -55,6 +58,7 @@ class AddQuotationLineItemForm extends StatelessWidget {
     required String customerId,
     required int pageNumber,
     int pageSize,
+    String? searchTerm,
   })?
   loadItems;
   final ValueChanged<QuotationCatalogItemDropdownResult> onCatalogSelected;
@@ -63,6 +67,8 @@ class AddQuotationLineItemForm extends StatelessWidget {
   final String? unitMeasureId;
   final ValueChanged<String?> onUnitChanged;
   final TextEditingController quantityController;
+  final String? quantityChangedFrom;
+  final String? quantityChangedTo;
   final VoidCallback onQuantityEditingComplete;
   final String? priceKey;
   final String customPriceKey;
@@ -79,6 +85,7 @@ class AddQuotationLineItemForm extends StatelessWidget {
   final TextEditingController additionalInfoController;
   final VoidCallback onCancel;
   final VoidCallback onSave;
+  final QuotationCatalogItem? catalogItem;
 
   @override
   Widget build(BuildContext context) {
@@ -112,6 +119,8 @@ class AddQuotationLineItemForm extends StatelessWidget {
             unitMeasureId: unitMeasureId,
             onUnitChanged: onUnitChanged,
             quantityController: quantityController,
+            quantityChangedFrom: quantityChangedFrom,
+            quantityChangedTo: quantityChangedTo,
             onQuantityEditingComplete: onQuantityEditingComplete,
             priceKey: priceKey,
             priceOptions: itemPrices.priceOptions,
@@ -125,6 +134,7 @@ class AddQuotationLineItemForm extends StatelessWidget {
             taxes: taxes,
             taxId: taxId,
             onTaxChanged: onTaxChanged,
+            catalogItem: catalogItem,
           ),
         if (itemId != null)
           AddQuotationLineItemExtraFields(

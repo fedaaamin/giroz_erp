@@ -36,7 +36,7 @@ Future<SalesOrder> createSalesOrderFromClosedWonLead(LeadCard card) async {
     lineItems: [
       SalesOrderLineItem(
         name: 'Closed Won Deal',
-        quantity: 1,
+        quantity: 1.0,
         unit: 'EA',
         unitPrice: amount,
       ),

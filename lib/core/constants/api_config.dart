@@ -95,6 +95,8 @@ abstract final class ApiConfig {
   static String orderPdf(String id) => '/api/sales/orders/$id/pdf';
   static String orderDeliverableItems(String id) =>
       '/api/sales/orders/$id/deliverable-items';
+  static String orderQuotationItems(String quotationId) =>
+      '/api/sales/orders/quotation-items/$quotationId';
 
   static const String salesDashboard = '/api/sales/dashboard';
   static const String dashboardFiltersLookup =

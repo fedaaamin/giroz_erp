@@ -3650,6 +3650,18 @@ abstract class AppLocalizations {
   /// **'Quantity'**
   String get quantity;
 
+  /// No description provided for @quantityChangedFromTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity changed from {from} to {to}'**
+  String quantityChangedFromTo(String from, String to);
+
+  /// No description provided for @categoryUnitEquivalent.
+  ///
+  /// In en, this message translates to:
+  /// **'Equals {quantity} {unit}'**
+  String categoryUnitEquivalent(String quantity, String unit);
+
   /// No description provided for @itemQuantityRequired.
   ///
   /// In en, this message translates to:

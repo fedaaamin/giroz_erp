@@ -32,7 +32,6 @@ class QuotationDetailsMoneySection extends StatelessWidget {
     ];
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
@@ -44,13 +43,19 @@ class QuotationDetailsMoneySection extends StatelessWidget {
                 color: scheme.onSurfaceVariant,
               ),
             ),
-            const Spacer(),
-            Text(
-              '${money.format(quotation.amount)} $currency',
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: AppColors.secondary,
+          const SizedBox(
+            width: 10,
+          ),
+            Expanded(
+              child: Text(
+                '${money.format(quotation.amount)} $currency',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.secondary,
+                ),
               ),
             ),
           ],

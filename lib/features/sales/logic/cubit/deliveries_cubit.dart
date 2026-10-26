@@ -66,7 +66,10 @@ class DeliveriesCubit extends Cubit<ListViewState<Delivery>> {
       ),
     );
     try {
-      final page = await _repository.getDeliveries(pageNumber: 1);
+      final page = await _repository.getDeliveries(
+        pageNumber: 1,
+        searchTerm: state.query,
+      );
       _emitPage(page, replace: true);
     } catch (_) {
       emit(
@@ -85,6 +88,7 @@ class DeliveriesCubit extends Cubit<ListViewState<Delivery>> {
     try {
       final page = await _repository.getDeliveries(
         pageNumber: state.pageNumber + 1,
+        searchTerm: state.query,
       );
       _emitPage(page, replace: false);
     } catch (_) {
@@ -149,6 +153,7 @@ class DeliveriesCubit extends Cubit<ListViewState<Delivery>> {
         visibleItems: _applyFilters(state.items, query, status),
       ),
     );
+    load();
   }
 
   void resetFilters() {
@@ -159,6 +164,7 @@ class DeliveriesCubit extends Cubit<ListViewState<Delivery>> {
         visibleItems: _applyFilters(state.items, '', null),
       ),
     );
+    load();
   }
 
   Future<void> add(Delivery delivery) async {
