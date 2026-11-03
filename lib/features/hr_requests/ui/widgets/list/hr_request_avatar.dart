@@ -20,8 +20,8 @@ class HrRequestAvatar extends StatelessWidget {
             .toUpperCase();
 
     return Container(
-      width: 40,
-      height: 40,
+      width: 32,
+      height: 32,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: scheme.surfaceContainerHigh,
@@ -38,7 +38,7 @@ class HrRequestAvatar extends StatelessWidget {
       child: Text(
         label,
         style: const TextStyle(
-          fontSize: 13,
+          fontSize: 11,
           fontWeight: FontWeight.w800,
           color: AppColors.secondary,
         ),

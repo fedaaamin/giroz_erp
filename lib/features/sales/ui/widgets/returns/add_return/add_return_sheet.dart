@@ -56,7 +56,8 @@ class _AddReturnSheetState extends State<AddReturnSheet> {
   String? _customerId;
   String _customerName = '';
   EligibleDelivery? _delivery;
-  bool _loading = true;
+  bool _loadingDeliveries = true;
+  bool _loadingItems = false;
   bool _saving = false;
   String? _error;
   bool _lastQuantityRejected = false;
@@ -99,7 +100,7 @@ class _AddReturnSheetState extends State<AddReturnSheet> {
 
   Future<void> _loadDeliveries() async {
     setState(() {
-      _loading = true;
+      _loadingDeliveries = true;
       _error = null;
     });
     try {
@@ -109,13 +110,13 @@ class _AddReturnSheetState extends State<AddReturnSheet> {
         _deliveryOptions = page.items;
         _deliveriesPage = page.pageNumber;
         _deliveriesHasNext = page.hasNextPage;
-        _loading = false;
+        _loadingDeliveries = false;
       });
     } catch (error) {
       if (!mounted) return;
       setState(() {
         _error = _message(error);
-        _loading = false;
+        _loadingDeliveries = false;
       });
     }
   }
@@ -226,7 +227,7 @@ class _AddReturnSheetState extends State<AddReturnSheet> {
 
   Future<void> _loadItems(EligibleDelivery delivery) async {
     setState(() {
-      _loading = true;
+      _loadingItems = true;
       _error = null;
       _items = const [];
     });
@@ -238,13 +239,13 @@ class _AddReturnSheetState extends State<AddReturnSheet> {
       _bindItemControllers(rows);
       setState(() {
         _items = rows;
-        _loading = false;
+        _loadingItems = false;
       });
     } catch (error) {
       if (!mounted) return;
       setState(() {
         _error = _message(error);
-        _loading = false;
+        _loadingItems = false;
       });
     }
   }
@@ -399,7 +400,7 @@ class _AddReturnSheetState extends State<AddReturnSheet> {
                       closeIcon: Icons.close_rounded,
                     ),
                     const SizedBox(height: 12),
-                    if (_loading) const LinearProgressIndicator(),
+                    if (_loadingDeliveries) const LinearProgressIndicator(),
                     if (_error != null)
                       Text(_error!, style: TextStyle(color: scheme.error)),
                     AddReturnFields(
@@ -429,7 +430,7 @@ class _AddReturnSheetState extends State<AddReturnSheet> {
                       items: _items,
                       quantityControllers: _quantityControllers,
                       noteControllers: _noteControllers,
-                      loading: false,
+                      loading: _loadingItems,
                       error: null,
                     ),
                     const SizedBox(height: 24),

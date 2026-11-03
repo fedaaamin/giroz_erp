@@ -115,6 +115,6 @@ class HrMyAttendanceView extends StatelessWidget {
     final fmt = DateFormat('yyyy-MM-dd');
     final from = start == null ? '—' : fmt.format(start);
     final to = end == null ? '—' : fmt.format(end);
-    return '${l10n.startDate}: $from  ·  ${l10n.endDate}: $to';
+    return '${l10n.startDate}: $from \n${l10n.endDate}: $to';
   }
 }

@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
+import 'package:giroz_erp/features/claims/sales_claim_access.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/orders_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/quotations_cubit.dart';
@@ -96,38 +99,56 @@ class QuotationsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return BlocBuilder<QuotationsCubit, ListViewState<Quotation>>(
-      builder: (context, state) {
-        final cubit = context.read<QuotationsCubit>();
+    return BlocBuilder<ClaimsCubit, ClaimsState>(
+      builder: (context, claims) {
+        return BlocBuilder<QuotationsCubit, ListViewState<Quotation>>(
+          builder: (context, state) {
+            final cubit = context.read<QuotationsCubit>();
+            final canCreate = SalesClaimAccess.canOpenQuotationForm(claims);
+            final canConfirm = SalesClaimAccess.canConfirmQuotation(claims);
+            final canConvert =
+                SalesClaimAccess.canConvertQuotationToOrder(claims);
 
-        return Scaffold(
-          backgroundColor: Colors.transparent,
-          floatingActionButton: FloatingActionButton(
-            heroTag: null,
-            onPressed: () async {
-              final quotation = await showAddQuotationSheet(context);
-              if (quotation == null || !context.mounted) return;
-              await cubit.add(quotation);
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(SnackBar(content: Text(l10n.quotationCreated)));
-            },
-            backgroundColor: AppColors.secondary,
-            foregroundColor: Colors.white,
-            elevation: 8,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Icon(Icons.add, size: 28),
-          ),
-          body: QuotationsPageBody(
-            state: state,
-            onRefresh: cubit.load,
-            onLoadMore: cubit.loadMore,
-            onConfirm: (item) => _confirmQuotation(context, cubit, item, l10n),
-            onConvert: (item) => _convertQuotation(context, cubit, item, l10n),
-          ),
+            return Scaffold(
+              backgroundColor: Colors.transparent,
+              floatingActionButton: canCreate
+                  ? FloatingActionButton(
+                      heroTag: null,
+                      onPressed: () async {
+                        final quotation = await showAddQuotationSheet(context);
+                        if (quotation == null || !context.mounted) return;
+                        await cubit.add(quotation);
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(content: Text(l10n.quotationCreated)),
+                          );
+                      },
+                      backgroundColor: AppColors.secondary,
+                      foregroundColor: Colors.white,
+                      elevation: 8,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(Icons.add, size: 28),
+                    )
+                  : null,
+              body: QuotationsPageBody(
+                state: state,
+                onRefresh: cubit.load,
+                onLoadMore: cubit.loadMore,
+                onConfirm: canConfirm
+                    ? (item) =>
+                        _confirmQuotation(context, cubit, item, l10n)
+                    : null,
+                onConvert: canConvert
+                    ? (item) =>
+                        _convertQuotation(context, cubit, item, l10n)
+                    : null,
+              ),
+            );
+          },
         );
       },
     );

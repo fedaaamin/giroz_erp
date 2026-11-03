@@ -51,33 +51,31 @@ class SalesFilterSheetContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (loading) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(32),
-          child: CircularProgressIndicator(),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (loading) const LinearProgressIndicator(),
+        SalesFilterSheetBody(
+          lookups: lookups,
+          customers: customers,
+          customersPageNumber: customersPageNumber,
+          customersHasNextPage: customersHasNextPage,
+          loadCustomersPage: loadCustomersPage,
+          customerName: customerName,
+          datePresetKey: datePresetKey,
+          userId: userId,
+          customerId: customerId,
+          fromDate: fromDate,
+          toDate: toDate,
+          softFill: softFill,
+          onDatePresetChanged: onDatePresetChanged,
+          onUserChanged: onUserChanged,
+          onCustomerChanged: onCustomerChanged,
+          onCustomersPageLoaded: onCustomersPageLoaded,
+          onFromDateChanged: onFromDateChanged,
+          onToDateChanged: onToDateChanged,
         ),
-      );
-    }
-    return SalesFilterSheetBody(
-      lookups: lookups,
-      customers: customers,
-      customersPageNumber: customersPageNumber,
-      customersHasNextPage: customersHasNextPage,
-      loadCustomersPage: loadCustomersPage,
-      customerName: customerName,
-      datePresetKey: datePresetKey,
-      userId: userId,
-      customerId: customerId,
-      fromDate: fromDate,
-      toDate: toDate,
-      softFill: softFill,
-      onDatePresetChanged: onDatePresetChanged,
-      onUserChanged: onUserChanged,
-      onCustomerChanged: onCustomerChanged,
-      onCustomersPageLoaded: onCustomersPageLoaded,
-      onFromDateChanged: onFromDateChanged,
-      onToDateChanged: onToDateChanged,
+      ],
     );
   }
 }

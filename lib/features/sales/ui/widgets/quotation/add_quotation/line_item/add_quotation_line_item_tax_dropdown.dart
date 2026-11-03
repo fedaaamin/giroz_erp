@@ -9,12 +9,14 @@ class AddQuotationLineItemTaxDropdown extends StatelessWidget {
     required this.taxes,
     required this.taxId,
     required this.onChanged,
+    this.isTaxLocked = false,
   });
 
   final String label;
   final List<QuotationLookupOption> taxes;
   final String? taxId;
   final ValueChanged<String?> onChanged;
+  final bool isTaxLocked;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +24,7 @@ class AddQuotationLineItemTaxDropdown extends StatelessWidget {
       label: label,
       value: taxId,
       hint: label,
-      enabled: taxes.isNotEmpty,
+      enabled: taxes.isNotEmpty && !isTaxLocked,
       items: [
         for (final tax in taxes)
           if (tax.id.trim().isNotEmpty)

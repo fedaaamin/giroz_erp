@@ -1,52 +1,51 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:giroz_erp/features/hr/data/models/employee.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/details/hr_profile_avatar_section.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/details/hr_profile_employee_badges.dart';
-import 'package:giroz_erp/features/hr/ui/widgets/details/hr_profile_header_actions.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/details/hr_profile_meta_cell.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/details/hr_profile_status_cell.dart';
+import 'package:giroz_erp/features/profile/data/models/user_profile.dart';
+import 'package:giroz_erp/features/profile/ui/widgets/profile_format.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class HrProfileHeaderCard extends StatelessWidget {
   const HrProfileHeaderCard({
     super.key,
-    required this.employee,
-    required this.location,
+    required this.profile,
     required this.joinLabel,
     required this.isDark,
     required this.scheme,
-    required this.onEditPhoto,
-    required this.onMessage,
-    required this.onExportCv,
-    this.avatarBytes,
   });
 
-  final Employee employee;
-  final String location;
+  final UserProfile profile;
   final String joinLabel;
   final bool isDark;
   final ColorScheme scheme;
-  final Uint8List? avatarBytes;
-  final VoidCallback onEditPhoto;
-  final VoidCallback onMessage;
-  final VoidCallback? onExportCv;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final initials = employee.name
+    final initials = profile.name
         .split(RegExp(r'\s+'))
         .where((p) => p.isNotEmpty)
         .take(2)
         .map((p) => p[0].toUpperCase())
         .join();
-    final active = employee.status.toLowerCase() == 'active';
+    final title = profile.jobTitle.trim().isNotEmpty
+        ? profile.jobTitle
+        : profile.position;
+    final active = profile.isActive && !profile.isTerminated;
 
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: isDark ? scheme.surfaceContainerHigh : Colors.white,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? [scheme.surfaceContainerHigh, scheme.surface]
+              : [Colors.white, const Color(0xFFF7FAFF)],
+        ),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: scheme.outlineVariant.withValues(alpha: 0.55),
@@ -63,12 +62,11 @@ class HrProfileHeaderCard extends StatelessWidget {
         children: [
           HrProfileAvatarSection(
             initials: initials,
-            avatarBytes: avatarBytes,
-            onEditPhoto: onEditPhoto,
+            imageUrl: profile.imageUrl,
           ),
           const SizedBox(height: 20),
           Text(
-            employee.name,
+            profileText(profile.name),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 28,
@@ -79,14 +77,8 @@ class HrProfileHeaderCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           HrProfileEmployeeBadges(
-            employeeId: employee.id,
-            position: employee.position,
-            scheme: scheme,
-          ),
-          const SizedBox(height: 16),
-          HrProfileHeaderActions(
-            onMessage: onMessage,
-            onExportCv: onExportCv,
+            employeeId: profile.id,
+            position: title,
             scheme: scheme,
           ),
           const SizedBox(height: 20),
@@ -97,7 +89,7 @@ class HrProfileHeaderCard extends StatelessWidget {
               Expanded(
                 child: HrProfileMetaCell(
                   label: l10n.department,
-                  value: employee.departmentLabel,
+                  value: profileText(profile.department),
                   scheme: scheme,
                   isDark: isDark,
                 ),
@@ -105,7 +97,7 @@ class HrProfileHeaderCard extends StatelessWidget {
               Expanded(
                 child: HrProfileMetaCell(
                   label: l10n.location,
-                  value: location,
+                  value: profileText(profile.address),
                   scheme: scheme,
                   isDark: isDark,
                 ),

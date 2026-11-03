@@ -58,6 +58,7 @@ class AddQuotationSheetForm extends StatelessWidget {
     required this.isEdit,
     required this.onSave,
     required this.onDiscard,
+    this.refreshing = false,
   });
 
   final String title;
@@ -65,6 +66,7 @@ class AddQuotationSheetForm extends StatelessWidget {
   final bool needsCustomer;
   final String customerHint;
   final QuotationFormLookups? lookups;
+  final bool refreshing;
   final DateTime startDate;
   final DateTime expiryDate;
   final String? currencyId;
@@ -115,6 +117,10 @@ class AddQuotationSheetForm extends StatelessWidget {
         const SalesSheetHandle(),
         const SizedBox(height: 14),
         AddQuotationSheetTitle(title: title, onClose: onClose),
+        if (refreshing) ...[
+          const SizedBox(height: 8),
+          const LinearProgressIndicator(),
+        ],
         const SizedBox(height: 12),
         if (needsCustomer && lookups == null)
           AddQuotationSheetCustomerHint(message: customerHint),

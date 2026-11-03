@@ -10,6 +10,7 @@ class QuotationLookupOption extends Equatable {
     this.percentage = 0,
     this.deductionPercentage = 0,
     this.refRatio = 1,
+    this.leads = const [],
   });
 
   final String id;
@@ -24,6 +25,9 @@ class QuotationLookupOption extends Equatable {
 
   /// Sales conversion ratio. Missing or zero counts as 1.
   final double refRatio;
+
+  /// Nested leads on a customer row from `quotations/customers`.
+  final List<QuotationLookupOption> leads;
 
   factory QuotationLookupOption.fromJson(Map<String, dynamic> json) {
     return QuotationLookupOption(
@@ -66,6 +70,10 @@ class QuotationLookupOption extends Equatable {
       id: jsonText(jsonAt(json, 'Id')),
       name: displayName.isEmpty ? name : displayName,
       code: jsonText(jsonAt(json, 'Number')),
+      leads: [
+        for (final lead in jsonMaps(jsonAt(json, 'Leads')))
+          QuotationLookupOption.fromJson(lead),
+      ],
     );
   }
 
@@ -77,6 +85,7 @@ class QuotationLookupOption extends Equatable {
         percentage,
         deductionPercentage,
         refRatio,
+        leads,
       ];
 }
 

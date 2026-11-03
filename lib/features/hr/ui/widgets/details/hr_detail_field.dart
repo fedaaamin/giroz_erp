@@ -35,6 +35,7 @@ class HrDetailField extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.only(bottom: 8),
             decoration: BoxDecoration(
+
               border: Border(
                 bottom: BorderSide(
                   color: scheme.outlineVariant.withValues(alpha: 0.55),

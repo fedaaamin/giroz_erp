@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/delivery/deliveries_search_filters.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/delivery/delivery_search/deliveries_search_filters.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 

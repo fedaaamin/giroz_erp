@@ -4,7 +4,6 @@ import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/employee_dashboard_cubit.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/dashboard/hr_employee_dashboard_view.dart';
 
-
 /// Employee HR dashboard — check-in/out + summary (API-backed).
 class EmployeeHrDashboardPage extends StatelessWidget {
   const EmployeeHrDashboardPage({super.key});

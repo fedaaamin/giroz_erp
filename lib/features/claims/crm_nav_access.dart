@@ -1,4 +1,4 @@
-import 'package:giroz_erp/features/claims/crm_claim_codes.dart';
+import 'package:giroz_erp/core/constants/app_claims.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
 
 /// CRM shell tab indices allowed for the current user's claims.
@@ -8,15 +8,11 @@ abstract final class CrmNavAccess {
   static const int deletedLeadsTab = 2;
 
   static List<int> visibleTabs(ClaimsState claims) {
-    if (claims.status == ClaimsStatus.failure) return const [];
-    if (claims.status != ClaimsStatus.success) {
-      return const [analyticsTab, leadsTab, deletedLeadsTab];
-    }
-    if (!claims.canAccessCrmModule) return const [];
+    if (!claims.isReady || !claims.canAccessCrmModule) return const [];
     return [
-      if (claims.hasClaim(CrmClaimCode.leadDashboard)) analyticsTab,
-      if (claims.hasClaim(CrmClaimCode.leadListMain)) leadsTab,
-      if (claims.hasClaim(CrmClaimCode.searchDeletedLeads)) deletedLeadsTab,
+      if (claims.hasClaim(GirozClaim.customerleaddashboard)) analyticsTab,
+      if (claims.hasClaim(GirozClaim.customerlead)) leadsTab,
+      if (claims.hasClaim(GirozClaim.canSeeDeletedLeads)) deletedLeadsTab,
     ];
   }
 

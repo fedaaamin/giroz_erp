@@ -6,6 +6,7 @@ class UserProfile extends Equatable {
     required this.id,
     required this.name,
     required this.address,
+    required this.imageUrl,
     required this.email,
     required this.phoneNumber,
     required this.nationalId,
@@ -34,6 +35,7 @@ class UserProfile extends Equatable {
   final String id;
   final String name;
   final String address;
+  final String imageUrl;
   final String email;
   final String phoneNumber;
   final String nationalId;
@@ -60,15 +62,21 @@ class UserProfile extends Equatable {
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     return UserProfile(
-      id: jsonText(jsonAt(json, 'Id')),
+      id: _firstText(json, const ['Id', 'id', 'EmployeeId', 'employeeId']),
       name: jsonText(jsonAt(json, 'Name')),
       address: jsonText(jsonAt(json, 'Address')),
+      imageUrl: jsonText(jsonAt(json, 'ImageUrl')),
       email: jsonText(jsonAt(json, 'Email')),
       phoneNumber: jsonText(jsonAt(json, 'PhoneNumber')),
       nationalId: jsonText(jsonAt(json, 'NationalId')),
-      jobTitle: jsonText(jsonAt(json, 'JobTitle')),
-      department: jsonText(jsonAt(json, 'Department')),
-      position: jsonText(jsonAt(json, 'Position')),
+      jobTitle: _firstText(json, const ['JobTitle', 'jobTitle']),
+      department: _firstText(json, const [
+        'Department',
+        'DepartmentName',
+        'department',
+        'departmentName',
+      ]),
+      position: _firstText(json, const ['Position', 'position', 'JobTitle']),
       managerName: jsonText(jsonAt(json, 'ManagerName')),
       contractType: jsonText(jsonAt(json, 'ContractType')),
       hiringDate: jsonDate(jsonAt(json, 'HiringDate')),
@@ -98,6 +106,7 @@ class UserProfile extends Equatable {
       id: id,
       name: name,
       address: address,
+      imageUrl: imageUrl,
       email: email,
       phoneNumber: phoneNumber,
       nationalId: nationalId,
@@ -129,6 +138,7 @@ class UserProfile extends Equatable {
         id,
         name,
         address,
+        imageUrl,
         email,
         phoneNumber,
         nationalId,
@@ -158,4 +168,12 @@ class UserProfile extends Equatable {
 int? _optionalInt(Object? raw) {
   if (raw == null) return null;
   return jsonInt(raw);
+}
+
+String _firstText(Map<String, dynamic> json, List<String> keys) {
+  for (final key in keys) {
+    final value = jsonText(jsonAt(json, key));
+    if (value.isNotEmpty) return value;
+  }
+  return '';
 }

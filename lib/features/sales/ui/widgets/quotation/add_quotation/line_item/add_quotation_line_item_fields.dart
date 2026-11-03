@@ -37,6 +37,7 @@ class AddQuotationLineItemFields extends StatelessWidget {
     required this.taxes,
     required this.taxId,
     required this.onTaxChanged,
+    this.isTaxLocked = false,
     this.catalogItem,
   });
 
@@ -61,6 +62,7 @@ class AddQuotationLineItemFields extends StatelessWidget {
   final List<QuotationLookupOption> taxes;
   final String? taxId;
   final ValueChanged<String?> onTaxChanged;
+  final bool isTaxLocked;
   final QuotationCatalogItem? catalogItem;
 
   @override
@@ -132,6 +134,7 @@ class AddQuotationLineItemFields extends StatelessWidget {
           taxes: taxes,
           taxId: taxId,
           onChanged: onTaxChanged,
+          isTaxLocked: isTaxLocked,
         ),
       ],
     );

@@ -118,7 +118,7 @@ mixin CrmCubitStage on Cubit<CrmState>, CrmCubitLookups, CrmCubitLeads {
           (column?.confirmQuotation ?? false) &&
           payload.freezeConfirmed,
     );
-    await reloadLeads();
+    await reloadLeads(soft: true);
     if (!isClosed) {
       emit(
         state.copyWith(

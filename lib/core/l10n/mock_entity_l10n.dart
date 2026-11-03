@@ -40,12 +40,18 @@ extension LocalizedHrRequestX on HrRequest {
         department: department.mock(context),
         type: type.mock(context),
         status: status,
+        statusName: statusName,
         description: description.mock(context),
         metaKind: metaKind,
         metaLabel: metaLabel.mock(context),
         requestedOn: requestedOn.mock(context),
         italicNote: italicNote,
         initials: initials,
+        managerName: managerName,
+        hrName: hrName,
+        daysRequested: daysRequested,
+        hasAttachment: hasAttachment,
+        rejectionReason: rejectionReason,
       );
 }
 

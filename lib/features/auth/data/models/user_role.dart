@@ -1,3 +1,5 @@
+import 'package:giroz_erp/core/constants/app_claims.dart';
+
 enum UserRole {
   manager,
   employee;
@@ -13,7 +15,14 @@ enum UserRole {
   static UserRole? fromPersisted(String? raw) {
     final key = raw?.trim().toLowerCase();
     return switch (key) {
-      'manager' || 'admin' || 'administrator' || 'hr manager' || 'supervisor' =>
+      'manager' ||
+      'admin' ||
+      'administrator' ||
+      'superadmin' ||
+      'super admin' ||
+      'system admin' ||
+      'hr manager' ||
+      'supervisor' =>
         UserRole.manager,
       'employee' || 'staff' || 'user' => UserRole.employee,
       _ => null,
@@ -32,4 +41,20 @@ enum UserRole {
     }
     return UserRole.employee;
   }
+
+  /// Login claims that unlock manager HR hub (interim until User/Claims fetch).
+  static UserRole fromApiRolesAndClaims(
+    List<String> roles,
+    List<String> claims,
+  ) {
+    final fromRoles = fromApiRoles(roles);
+    if (fromRoles.isManager) return UserRole.manager;
+    if (claims.hasAnyClaim(_managerHrClaims)) return UserRole.manager;
+    return fromRoles;
+  }
+
+  static const _managerHrClaims = [
+    GirozClaim.hrDashboard,
+    GirozClaim.generalattendance,
+  ];
 }

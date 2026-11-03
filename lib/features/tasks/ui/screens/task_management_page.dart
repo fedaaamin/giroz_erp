@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/core/constants/app_claims.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/routing/app_tab_switcher.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/calendar/ui/screens/calendar_screen.dart';
 import 'package:giroz_erp/features/dashboard/data/models/module_deep_link.dart';
 import 'package:giroz_erp/features/dashboard/ui/screens/dashboard_screen.dart';
@@ -266,7 +269,10 @@ class _TaskManagementPageState extends State<TaskManagementPage> {
             ),
           ],
         ),
-        floatingActionButton: _tab == 2
+        floatingActionButton: _tab == 2 &&
+                context.watch<ClaimsCubit>().allows(
+                      GirozClaim.taskmanagementprojectcreate,
+                    )
             ? Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: FloatingActionButton(

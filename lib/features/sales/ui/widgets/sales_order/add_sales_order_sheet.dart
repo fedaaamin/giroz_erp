@@ -5,6 +5,7 @@ import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/sales/data/models/create_customer/created_customer.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_catalog_item.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_form_lookups.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_items_page.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_page.dart';
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
@@ -59,6 +60,7 @@ class _AddSalesOrderSheetState extends State<AddSalesOrderSheet> {
   late final List<SalesOrderLineItem> _lineItems;
   double _shippingFee = 250;
   bool _loadingLookups = true;
+  bool _refreshingLookups = false;
   bool _saving = false;
   QuotationFormLookups? _lookups;
   List<QuotationLookupOption> _customers = const [];
@@ -102,23 +104,45 @@ class _AddSalesOrderSheetState extends State<AddSalesOrderSheet> {
 
   Future<void> _loadLookups({String? customerId}) async {
     final id = customerId ?? _customerId ?? '';
-    setState(() => _loadingLookups = true);
+    final hasForm = _lookups != null;
+    setState(() {
+      if (hasForm) {
+        _refreshingLookups = true;
+      } else {
+        _loadingLookups = true;
+      }
+    });
     try {
       final repo = sl<SalesRepository>();
-      final customersPage = await repo.getOrderCustomers();
-      final lookups = await repo.getOrderFormLookups(customerId: id);
-      final salesPage = await repo.getOrderSalesPersons(customerId: id);
-      final itemsPage = id.trim().isEmpty
-          ? null
-          : await repo.getOrderItems(
+      final needCustomers = _customers.isEmpty;
+      final customersFuture = needCustomers
+          ? repo.getOrderCustomers()
+          : Future<QuotationLookupPage?>.value(null);
+      final lookupsFuture = repo.getOrderFormLookups(customerId: id);
+      final salesFuture = repo.getOrderSalesPersons(customerId: id);
+      final itemsFuture = id.trim().isEmpty
+          ? Future<QuotationItemsPage?>.value(null)
+          : repo.getOrderItems(
               customerId: id,
               pageSize: widget.initial == null ? 20 : 100,
             );
+      final results = await Future.wait<Object?>([
+        customersFuture,
+        lookupsFuture,
+        salesFuture,
+        itemsFuture,
+      ]);
       if (!mounted) return;
+      final customersPage = results[0] as QuotationLookupPage?;
+      final lookups = results[1] as QuotationFormLookups;
+      final salesPage = results[2] as QuotationLookupPage;
+      final itemsPage = results[3] as QuotationItemsPage?;
       setState(() {
-        _customers = List<QuotationLookupOption>.from(customersPage.items);
-        _customersPageNumber = customersPage.pageNumber;
-        _customersHasNextPage = customersPage.hasNextPage;
+        if (customersPage != null) {
+          _customers = List<QuotationLookupOption>.from(customersPage.items);
+          _customersPageNumber = customersPage.pageNumber;
+          _customersHasNextPage = customersPage.hasNextPage;
+        }
         _lookups = lookups;
         _salesUsers = [
           for (final user in salesPage.items)
@@ -148,10 +172,14 @@ class _AddSalesOrderSheetState extends State<AddSalesOrderSheet> {
         _keepCurrentSalesPerson();
         _fillMissingLineIds();
         _loadingLookups = false;
+        _refreshingLookups = false;
       });
     } catch (_) {
       if (!mounted) return;
-      setState(() => _loadingLookups = false);
+      setState(() {
+        _loadingLookups = false;
+        _refreshingLookups = false;
+      });
     }
   }
 
@@ -270,6 +298,8 @@ class _AddSalesOrderSheetState extends State<AddSalesOrderSheet> {
       taxes: lookups?.taxes ?? const [],
       pageNumber: _itemsPageNumber,
       hasNextPage: _itemsHasNextPage,
+      defaultTaxId: lookups?.defaultTaxId ?? '',
+      isTaxLocked: lookups?.isTaxLocked ?? false,
       loadItems: sl<SalesRepository>().getOrderItems,
     );
     if (result == null || !mounted) return;
@@ -337,11 +367,14 @@ class _AddSalesOrderSheetState extends State<AddSalesOrderSheet> {
   }
 
   void _fillMissingLineIds() {
+    final lookups = _lookups;
     final filled = fillCatalogLineIds(
       items: _lineItems,
       catalogItems: _catalogItems,
-      taxes: _lookups?.taxes ?? const [],
+      taxes: lookups?.taxes ?? const [],
       quotationRules: false,
+      defaultTaxId: lookups?.defaultTaxId ?? '',
+      isTaxLocked: lookups?.isTaxLocked ?? false,
     );
     _lineItems
       ..clear()
@@ -421,7 +454,7 @@ class _AddSalesOrderSheetState extends State<AddSalesOrderSheet> {
             clipBehavior: Clip.antiAlias,
             child: Scaffold(
               backgroundColor: Colors.transparent,
-              body: _loadingLookups
+              body: _loadingLookups && _lookups == null
                   ? const Center(child: CircularProgressIndicator())
                   : ListView(
                       padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
@@ -448,6 +481,11 @@ class _AddSalesOrderSheetState extends State<AddSalesOrderSheet> {
                             ),
                           ],
                         ),
+                        if (_refreshingLookups) ...[
+                          const SizedBox(height: 8),
+                          const LinearProgressIndicator(),
+                          const SizedBox(height: 8),
+                        ],
                         const SizedBox(height: 12),
                         AddSalesOrderFields(
                           customerId: _customerId,

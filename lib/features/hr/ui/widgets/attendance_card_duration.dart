@@ -14,15 +14,24 @@ abstract final class HrAttendanceCardDuration {
   const HrAttendanceCardDuration._();
 
   static String formatClock(String raw) {
-    final parts = raw.split(':');
+    final clean = raw.split('.').first.trim();
+    final parts = clean.split(':');
     if (parts.length == 2) return '${parts[0]}:${parts[1]}:00';
     if (parts.length >= 3) {
       return '${parts[0]}:${parts[1]}:${parts[2].padLeft(2, '0')}';
     }
-    return raw;
+    return clean;
   }
 
   static HrAttendanceDurationInfo of(Attendance record) {
+    final apiHours = (record.workingHours ?? '').trim();
+    if (apiHours.isNotEmpty && apiHours != '-') {
+      final label = formatClock(apiHours);
+      final secs = _toSeconds(label);
+      final flagged = secs != null && secs > 0 && secs < 300;
+      return HrAttendanceDurationInfo(label: label, flagged: flagged);
+    }
+
     if (!record.hasCheckedOut) {
       return const HrAttendanceDurationInfo(label: '00:00:00', flagged: false);
     }
@@ -42,7 +51,8 @@ abstract final class HrAttendanceCardDuration {
 
   static int? _toSeconds(String raw) {
     if (raw.trim().isEmpty || raw == '-') return null;
-    final parts = raw.split(':');
+    final clean = raw.split('.').first.trim();
+    final parts = clean.split(':');
     if (parts.length < 2) return null;
     final h = int.tryParse(parts[0]) ?? 0;
     final m = int.tryParse(parts[1]) ?? 0;

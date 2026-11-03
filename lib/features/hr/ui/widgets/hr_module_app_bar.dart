@@ -11,6 +11,7 @@ class HrModuleAppBar extends StatelessWidget {
     this.onHome,
     this.title,
     this.onAvatar,
+    this.onDashboard,
     this.onSearch,
     this.searchActive = false,
     this.onFilter,
@@ -21,6 +22,7 @@ class HrModuleAppBar extends StatelessWidget {
   final VoidCallback? onHome;
   final String? title;
   final VoidCallback? onAvatar;
+  final VoidCallback? onDashboard;
   final VoidCallback? onSearch;
   final bool searchActive;
   final VoidCallback? onFilter;
@@ -102,6 +104,13 @@ class HrModuleAppBar extends StatelessWidget {
                   onTap: onFilter!,
                   icon: Icons.search_rounded,
                   showBadge: filterActive,
+                ),
+              if (onDashboard != null)
+                _BarAction(
+                  active: false,
+                  tooltip: l10n.dashboard,
+                  onTap: onDashboard!,
+                  icon: Icons.dashboard_customize_rounded,
                 ),
               InkWell(
                 onTap: onAvatar ??

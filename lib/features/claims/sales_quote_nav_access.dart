@@ -1,4 +1,7 @@
-/// Sales shell tab indices. Quotations stay visible without CRM claims.
+import 'package:giroz_erp/core/constants/app_claims.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
+
+/// Sales shell tab indices gated by user claims.
 abstract final class SalesQuoteNavAccess {
   static const int dashboardTab = 0;
   static const int quotationsTab = 1;
@@ -14,10 +17,32 @@ abstract final class SalesQuoteNavAccess {
     returnsTab,
   ];
 
-  static List<int> visibleTabs() => allTabs;
+  static List<int> visibleTabs([ClaimsState? claims]) {
+    if (claims == null) return allTabs;
+    if (!claims.isReady || !claims.canAccessSalesModule) return const [];
+    return [
+      if (claims.hasClaim(GirozClaim.salesDashboard)) dashboardTab,
+      if (claims.hasAll(const [GirozClaim.quotation, GirozClaim.quotationlist]))
+        quotationsTab,
+      if (claims.hasAll(const [
+        GirozClaim.salesorder,
+        GirozClaim.salesorderlist,
+      ]))
+        ordersTab,
+      if (claims.hasAll(const [GirozClaim.delivery, GirozClaim.deliverylist]))
+        deliveriesTab,
+      if (claims.hasAll(const [
+        GirozClaim.salesreturn,
+        GirozClaim.salesreturnlist,
+      ]))
+        returnsTab,
+    ];
+  }
 
-  static int resolveTab(int requested) {
-    if (allTabs.contains(requested)) return requested;
-    return dashboardTab;
+  static int resolveTab(int requested, [ClaimsState? claims]) {
+    final allowed = visibleTabs(claims);
+    if (allowed.isEmpty) return dashboardTab;
+    if (allowed.contains(requested)) return requested;
+    return allowed.first;
   }
 }

@@ -20,18 +20,25 @@ abstract final class ApiConfig {
   static const String profile = '/api/profile';
   static const String profileDashboard = '/api/profile/dashboard';
   static const String changePassword = '/api/profile/change-password';
+  static const String profileTeam = '/api/profile/team';
+  static String profileTeamById(String employeeId) =>
+      '/api/profile/team/$employeeId';
 
   // Attendance
   static const String attendanceCheckIn = '/api/attendance/check-in';
   static const String attendanceCheckOut = '/api/attendance/check-out';
   static const String attendanceToday = '/api/attendance/today';
   static const String attendanceHistory = '/api/attendance/history';
+  static const String attendanceTeamHistory = '/api/attendance/team/history';
   static const String attendanceSummary = '/api/attendance/summary';
   static const String attendanceValidateLocation =
       '/api/attendance/validate-location';
 
   // Requests
   static const String requests = '/api/requests';
+  static const String requestsTeam = '/api/requests/team';
+  static const String requestsTeamPendingCount =
+      '/api/requests/team/pending-count';
   static const String requestTypes = '/api/requests/types';
   static String requestById(int id) => '/api/requests/$id';
   static String requestCancel(int id) => '/api/requests/$id/cancel';
@@ -48,7 +55,7 @@ abstract final class ApiConfig {
   static String kpiScoreFeedback(String id) => '/api/kpi-scores/$id/feedback';
 
   // Claims
-  static const String claimsCrm = '/api/claims/crm';
+  static const String claimsUserClaims = '/api/claims/User/Claims';
 
   // CRM
   static const String leadDashboardAll = '/api/lead-dashboard/all';

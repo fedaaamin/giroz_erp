@@ -5,7 +5,7 @@ import 'package:giroz_erp/features/auth/logic/cubit/auth_state.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cubit.dart';
 
-/// Loads CRM claims and company modules on auth/company change; clears on logout.
+/// Loads user claims and company modules on auth/company change; clears on logout.
 class ClaimsSessionListener extends StatefulWidget {
   const ClaimsSessionListener({super.key, required this.child});
 

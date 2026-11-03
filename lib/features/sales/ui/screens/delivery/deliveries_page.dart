@@ -6,8 +6,8 @@ import 'package:giroz_erp/features/sales/data/models/delivery/delivery.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/deliveries_cubit.dart';
 import 'package:giroz_erp/features/sales/ui/screens/delivery/created_delivery_details_page.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/delivery/deliveries_page_body.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/delivery/deliveries_search_filters.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/delivery/deliveries_search_sheet.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/delivery/delivery_search/deliveries_search_filters.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/delivery/delivery_search/deliveries_search_sheet.dart';
 
 class DeliveriesPage extends StatelessWidget {
   const DeliveriesPage({super.key});

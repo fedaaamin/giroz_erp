@@ -6,9 +6,11 @@ import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/features/auth/data/models/user_role.dart';
 import 'package:giroz_erp/features/auth/logic/cubit/auth_cubit.dart';
 import 'package:giroz_erp/features/auth/logic/cubit/auth_state.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/dashboard/data/models/module_deep_link.dart';
 import 'package:giroz_erp/features/hr/ui/config/hr_module_config.dart';
 import 'package:giroz_erp/features/hr/ui/screens/hr_dashboard_page.dart';
+import 'package:giroz_erp/features/hr/ui/screens/my_profile_dashboard_page.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/hr_bottom_nav.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/hr_module_app_bar.dart';
 import 'package:giroz_erp/features/profile/ui/screens/profile_page.dart';
@@ -45,6 +47,14 @@ class _HrHubPageState extends State<HrHubPage> {
     );
   }
 
+  void _openProfileDashboard() {
+    Navigator.of(context).push(
+      AppPageRoute<void>(
+        builder: (_) => const MyProfileDashboardPage(),
+      ),
+    );
+  }
+
   UserRole _roleOf(AuthState state) {
     if (state is AuthSuccess) return state.user.role;
     return UserRole.employee;
@@ -54,8 +64,17 @@ class _HrHubPageState extends State<HrHubPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final authState = context.watch<AuthCubit>().state;
+    final claims = context.watch<ClaimsCubit>().state;
     final role = _roleOf(authState);
-    final tabs = HrModuleConfig.tabsFor(role, l10n);
+    final tabs = HrModuleConfig.tabsFor(role, l10n, claims);
+    if (tabs.isEmpty) {
+      return AppScaffoldBackground(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: Center(child: Text(l10n.noResults)),
+        ),
+      );
+    }
     final index = _index.clamp(0, tabs.length - 1);
     if (index != _index) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -87,7 +106,8 @@ class _HrHubPageState extends State<HrHubPage> {
         tab.id == HrTabId.payroll ||
         tab.id == HrTabId.kpi ||
         tab.id == HrTabId.payslips ||
-        tab.id == HrTabId.myRequests) {
+        tab.id == HrTabId.myRequests ||
+        tab.id == HrTabId.leaveRequests) {
       body = tab.builder(
         onHome: widget.onBack,
         onAvatar: _openAvatar,
@@ -97,6 +117,7 @@ class _HrHubPageState extends State<HrHubPage> {
         onHome: widget.onBack,
         title: tab.label,
         onAvatar: _openAvatar,
+        onDashboard: tab.id == HrTabId.employees ? _openProfileDashboard : null,
         child: tab.builder(
           onHome: widget.onBack,
           onAvatar: _openAvatar,
@@ -134,12 +155,14 @@ class _HrTabShell extends StatelessWidget {
     required this.child,
     this.onHome,
     this.onAvatar,
+    this.onDashboard,
   });
 
   final String title;
   final Widget child;
   final VoidCallback? onHome;
   final VoidCallback? onAvatar;
+  final VoidCallback? onDashboard;
 
   @override
   Widget build(BuildContext context) {
@@ -149,6 +172,7 @@ class _HrTabShell extends StatelessWidget {
           onHome: onHome,
           title: title,
           onAvatar: onAvatar,
+          onDashboard: onDashboard,
         ),
         Expanded(child: child),
       ],

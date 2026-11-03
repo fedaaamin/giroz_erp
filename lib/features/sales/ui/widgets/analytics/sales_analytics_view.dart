@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/routing/app_tab_switcher.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
 import 'package:giroz_erp/features/claims/sales_quote_nav_access.dart';
 import 'package:giroz_erp/features/dashboard/data/models/module_deep_link.dart';
 import 'package:giroz_erp/features/profile/ui/screens/profile_page.dart';
@@ -49,61 +51,76 @@ class _SalesAnalyticsViewState extends State<SalesAnalyticsView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return BlocBuilder<SalesAnalyticsCubit, SalesAnalyticsState>(
-      builder: (context, state) {
-        final index = SalesQuoteNavAccess.resolveTab(
-          state.bottomNavIndex.clamp(0, 4),
-        );
+    return BlocBuilder<ClaimsCubit, ClaimsState>(
+      builder: (context, claims) {
+        return BlocBuilder<SalesAnalyticsCubit, SalesAnalyticsState>(
+          builder: (context, state) {
+            final visibleTabs = SalesQuoteNavAccess.visibleTabs(claims);
+            if (visibleTabs.isEmpty) {
+              return AppScaffoldBackground(
+                child: Scaffold(
+                  backgroundColor: Colors.transparent,
+                  body: Center(child: Text(l10n.noResults)),
+                ),
+              );
+            }
+            final index = SalesQuoteNavAccess.resolveTab(
+              state.bottomNavIndex.clamp(0, 4),
+              claims,
+            );
 
-        return AppScaffoldBackground(
-          child: Scaffold(
-            backgroundColor: Colors.transparent,
-            body: AppTabSwitcher(
-              child: KeyedSubtree(
-                key: ValueKey<int>(index),
-                child: switch (index) {
-                  1 => SalesQuotationsTab(onHome: widget.onBack),
-                  2 => SalesOrdersTab(onHome: widget.onBack),
-                  3 => SalesDeliveriesTab(onHome: widget.onBack),
-                  4 => SalesReturnsTab(onHome: widget.onBack),
-                  _ => Column(
-                    children: [
-                      SalesModuleAppBar(
-                        onHome: widget.onBack,
-                        title: l10n.salesDashboard,
-                        searchActive: state.filters.isActive,
-                        onSearch: () async {
-                          final result = await showSalesFilterDialog(
-                            context: context,
-                            initial: state.filters,
-                          );
-                          if (result == null || !context.mounted) {
-                            return;
-                          }
-                          context.read<SalesAnalyticsCubit>().applyFilters(
-                            result,
-                          );
-                        },
-                        onAvatar: () {
-                          Navigator.of(context).push(
-                            AppPageRoute<void>(
-                              builder: (_) => const ProfilePage(),
-                            ),
-                          );
-                        },
+            return AppScaffoldBackground(
+              child: Scaffold(
+                backgroundColor: Colors.transparent,
+                body: AppTabSwitcher(
+                  child: KeyedSubtree(
+                    key: ValueKey<int>(index),
+                    child: switch (index) {
+                      1 => SalesQuotationsTab(onHome: widget.onBack),
+                      2 => SalesOrdersTab(onHome: widget.onBack),
+                      3 => SalesDeliveriesTab(onHome: widget.onBack),
+                      4 => SalesReturnsTab(onHome: widget.onBack),
+                      _ => Column(
+                        children: [
+                          SalesModuleAppBar(
+                            onHome: widget.onBack,
+                            title: l10n.salesDashboard,
+                            searchActive: state.filters.isActive,
+                            onSearch: () async {
+                              final result = await showSalesFilterDialog(
+                                context: context,
+                                initial: state.filters,
+                              );
+                              if (result == null || !context.mounted) {
+                                return;
+                              }
+                              context.read<SalesAnalyticsCubit>().applyFilters(
+                                result,
+                              );
+                            },
+                            onAvatar: () {
+                              Navigator.of(context).push(
+                                AppPageRoute<void>(
+                                  builder: (_) => const ProfilePage(),
+                                ),
+                              );
+                            },
+                          ),
+                          Expanded(child: SalesDashboardBody(state: state)),
+                        ],
                       ),
-                      Expanded(child: SalesDashboardBody(state: state)),
-                    ],
+                    },
                   ),
-                },
+                ),
+                bottomNavigationBar: SalesBottomNav(
+                  index: index,
+                  visibleTabs: visibleTabs,
+                  onChanged:
+                      context.read<SalesAnalyticsCubit>().setBottomNavIndex,
+                ),
               ),
-            ),
-            bottomNavigationBar: SalesBottomNav(
-              index: index,
-              visibleTabs: SalesQuoteNavAccess.allTabs,
-              onChanged: context.read<SalesAnalyticsCubit>().setBottomNavIndex,
-            ),
-          ),
+            );
+          },
         );
       },
     );

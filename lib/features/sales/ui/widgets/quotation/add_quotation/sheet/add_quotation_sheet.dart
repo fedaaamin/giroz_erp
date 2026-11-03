@@ -7,6 +7,7 @@ import 'package:giroz_erp/features/sales/data/models/create_customer/created_cus
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_catalog_item.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_create_request.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_form_lookups.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation_items_page.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_page.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_update_request.dart';
@@ -72,6 +73,7 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
   int _salesUsersPageNumber = 0;
   bool _salesUsersHasNextPage = false;
   bool _loadingLookups = true;
+  bool _refreshingLookups = false;
   bool _saving = false;
   String? _loadError;
   int _itemsPageNumber = 0;
@@ -149,10 +151,15 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
     });
     try {
       final repo = sl<SalesRepository>();
-      final customersPage = await repo.getQuotationCustomers();
-      final lookups = await repo.getQuotationFormLookups(customerId: '');
-      final salesPage = await repo.getQuotationSalesPersons(customerId: '');
+      final results = await Future.wait([
+        repo.getQuotationCustomers(),
+        repo.getQuotationFormLookups(customerId: ''),
+        repo.getQuotationSalesPersons(customerId: ''),
+      ]);
       if (!mounted) return;
+      final customersPage = results[0] as QuotationLookupPage;
+      final lookups = results[1] as QuotationFormLookups;
+      final salesPage = results[2] as QuotationLookupPage;
       setState(() {
         _applyCustomersPage(customersPage, replace: true);
         _lookups = lookups;
@@ -173,8 +180,13 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
   }
 
   Future<void> _loadForCustomer(String customerId) async {
+    final hasForm = _lookups != null;
     setState(() {
-      _loadingLookups = true;
+      if (hasForm) {
+        _refreshingLookups = true;
+      } else {
+        _loadingLookups = true;
+      }
       _loadError = null;
     });
     try {
@@ -191,11 +203,17 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
         pageNumber: 1,
         pageSize: _isEdit ? 100 : 20,
       );
-      final customersPage = await customersFuture;
-      final lookups = await lookupsFuture;
-      final salesPage = await salesFuture;
-      final page = await itemsFuture;
+      final results = await Future.wait<Object?>([
+        customersFuture,
+        lookupsFuture,
+        salesFuture,
+        itemsFuture,
+      ]);
       if (!mounted) return;
+      final customersPage = results[0] as QuotationLookupPage?;
+      final lookups = results[1] as QuotationFormLookups;
+      final salesPage = results[2] as QuotationLookupPage;
+      final page = results[3] as QuotationItemsPage;
       setState(() {
         if (customersPage != null) {
           _applyCustomersPage(customersPage, replace: true);
@@ -208,6 +226,7 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
         _itemsPageNumber = page.pageNumber;
         _hasNextItemsPage = page.hasNextPage;
         _loadingLookups = false;
+        _refreshingLookups = false;
         _applyDefaults(lookups);
         _applyPendingPaymentTerm();
         _fillMissingItemIdsFromCatalog();
@@ -216,6 +235,7 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
       if (!mounted) return;
       setState(() {
         _loadingLookups = false;
+        _refreshingLookups = false;
         _loadError = AppLocalizations.of(context).errorGeneric;
       });
     }
@@ -263,11 +283,14 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
   }
 
   void _fillMissingItemIdsFromCatalog() {
+    final lookups = _lookups;
     final filled = fillCatalogLineIds(
       items: _items,
       catalogItems: _catalogItems,
-      taxes: _lookups?.taxes ?? const [],
+      taxes: lookups?.taxes ?? const [],
       quotationRules: true,
+      defaultTaxId: lookups?.defaultTaxId ?? '',
+      isTaxLocked: lookups?.isTaxLocked ?? false,
     );
     _items
       ..clear()
@@ -311,10 +334,16 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
       if (widget.leadPrefill == null) _leadId = null;
       return;
     }
+    _syncLeadWithCustomerLeads();
+  }
+
+  void _syncLeadWithCustomerLeads() {
     if (widget.leadPrefill != null) return;
     final current = _leadId?.trim() ?? '';
     if (current.isEmpty) return;
-    final stillThere = lookups.leads.any((lead) => lead.id == current);
+    final stillThere = _leadsForSelectedCustomer().any(
+      (lead) => lead.id == current,
+    );
     if (!stillThere) _leadId = null;
   }
 
@@ -385,12 +414,12 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
       _customersPageNumber = result.pageNumber;
       _customersHasNextPage = result.hasNextPage;
       _customerId = result.selected.id;
+      _syncLeadWithCustomerLeads();
       if (!_isEdit) {
         _items.clear();
         _deletedLineItemIds.clear();
       }
       _catalogItems.clear();
-      _lookups = null;
       _hasNextItemsPage = false;
       _itemsPageNumber = 0;
     });
@@ -479,6 +508,8 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
       hasNextPage: _hasNextItemsPage,
       currencyLabel: currencyName,
       initial: index == null ? null : _items[index],
+      defaultTaxId: lookups.defaultTaxId,
+      isTaxLocked: lookups.isTaxLocked,
     );
     if (item == null || !mounted) return;
     setState(() {
@@ -612,9 +643,9 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
     final error = _loadError;
 
     return AddQuotationSheetFrame(
-      child: _loadingLookups
+      child: _loadingLookups && lookups == null
           ? const AddQuotationSheetLoading()
-          : error != null
+          : error != null && lookups == null
           ? AddQuotationSheetError(
               message: error,
               retryLabel: l10n.retry,
@@ -626,6 +657,7 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
               needsCustomer: (_customerId?.trim() ?? '').isEmpty,
               customerHint: l10n.selectCustomerHint,
               lookups: lookups,
+              refreshing: _refreshingLookups,
               startDate: _startDate,
               expiryDate: _expiryDate,
               currencyId: _currencyId,
@@ -637,7 +669,9 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
               customersPageNumber: _customersPageNumber,
               customersHasNextPage: _customersHasNextPage,
               loadCustomersPage: _loadCustomersPage,
-              leads: lookups == null ? const [] : _leadOptions(lookups),
+              leads: lookups == null
+                  ? const []
+                  : _leadOptionsForSelectedCustomer(),
               salesUsers: _salesUsers,
               salesUsersPageNumber: _salesUsersPageNumber,
               salesUsersHasNextPage: _salesUsersHasNextPage,
@@ -706,8 +740,23 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
     return _leadId ?? '';
   }
 
-  List<QuotationLookupOption> _leadOptions(QuotationFormLookups lookups) {
-    final options = List<QuotationLookupOption>.from(lookups.leads);
+  QuotationLookupOption? _customerById(String customerId) {
+    if (customerId.isEmpty) return null;
+    for (final customer in _customers) {
+      if (customer.id == customerId) return customer;
+    }
+    return null;
+  }
+
+  List<QuotationLookupOption> _leadsForSelectedCustomer() {
+    final customerId = _customerId?.trim() ?? '';
+    return _customerById(customerId)?.leads ?? const [];
+  }
+
+  List<QuotationLookupOption> _leadOptionsForSelectedCustomer() {
+    final options = List<QuotationLookupOption>.from(
+      _leadsForSelectedCustomer(),
+    );
     final extra = _selectedLeadOption();
     if (extra == null) return options;
     final alreadyListed = options.any((lead) => lead.id == extra.id);

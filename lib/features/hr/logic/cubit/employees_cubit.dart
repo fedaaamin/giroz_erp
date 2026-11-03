@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
+import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/features/hr/data/models/employee.dart';
 import 'package:giroz_erp/features/hr/data/repos/hr_repository.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/employees_state.dart';
@@ -11,6 +12,7 @@ class EmployeesCubit extends Cubit<EmployeesState> {
 
   final HrRepository _repository;
 
+  /// Fallback for add/filter forms when team list empty.
   static const departments = [
     'Engineering',
     'Sales',
@@ -22,6 +24,17 @@ class EmployeesCubit extends Cubit<EmployeesState> {
   static const contractTypes = ['Full-time', 'Contract', 'Part-time'];
   static const statuses = ['Active', 'On Leave', 'Inactive'];
 
+  /// Unique departments from loaded team list (chips).
+  List<String> get departmentOptions {
+    final set = <String>{};
+    for (final e in state.items) {
+      final d = e.department.trim();
+      if (d.isNotEmpty) set.add(d);
+    }
+    final list = set.toList()..sort();
+    return list.isEmpty ? departments : list;
+  }
+
   Future<void> load() async {
     emit(state.copyWith(status: ListStatus.loading, clearError: true));
     try {
@@ -31,6 +44,14 @@ class EmployeesCubit extends Cubit<EmployeesState> {
           status: ListStatus.success,
           items: items,
           visibleItems: _apply(items, state),
+          clearError: true,
+        ),
+      );
+    } on ApiException catch (e) {
+      emit(
+        state.copyWith(
+          status: ListStatus.failure,
+          errorMessage: e.message,
         ),
       );
     } catch (_) {

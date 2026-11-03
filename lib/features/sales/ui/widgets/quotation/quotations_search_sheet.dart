@@ -144,13 +144,9 @@ class _QuotationsSearchSheetState extends State<QuotationsSearchSheet> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  if (_loading)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 24),
-                      child: CircularProgressIndicator(),
-                    )
-                  else ...[
-                    OrdersAdvancedSearchDropdown<String?>(
+                  if (_loading) const LinearProgressIndicator(),
+                  if (_loading) const SizedBox(height: 12),
+                  OrdersAdvancedSearchDropdown<String?>(
                       value: _user,
                       hint: l10n.selectAllUsers,
                       decoration: fieldDeco(l10n.selectAllUsers),
@@ -173,7 +169,6 @@ class _QuotationsSearchSheetState extends State<QuotationsSearchSheet> {
                       ),
                       onChanged: (v) => setState(() => _status = v),
                     ),
-                  ],
                   const SizedBox(height: 12),
                   SizedBox(
                     height: 56,

@@ -12,6 +12,9 @@ class AttendanceState extends Equatable {
     this.fromDate,
     this.toDate,
     this.errorMessage,
+    this.pageNumber = 1,
+    this.hasNextPage = false,
+    this.loadingMore = false,
   });
 
   final ListStatus status;
@@ -22,6 +25,9 @@ class AttendanceState extends Equatable {
   final DateTime? fromDate;
   final DateTime? toDate;
   final String? errorMessage;
+  final int pageNumber;
+  final bool hasNextPage;
+  final bool loadingMore;
 
   bool get isLoading => status == ListStatus.loading;
   bool get hasError => status == ListStatus.failure;
@@ -44,6 +50,9 @@ class AttendanceState extends Equatable {
     bool clearToDate = false,
     String? errorMessage,
     bool clearError = false,
+    int? pageNumber,
+    bool? hasNextPage,
+    bool? loadingMore,
   }) {
     return AttendanceState(
       status: status ?? this.status,
@@ -54,6 +63,9 @@ class AttendanceState extends Equatable {
       fromDate: clearFromDate ? null : (fromDate ?? this.fromDate),
       toDate: clearToDate ? null : (toDate ?? this.toDate),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      pageNumber: pageNumber ?? this.pageNumber,
+      hasNextPage: hasNextPage ?? this.hasNextPage,
+      loadingMore: loadingMore ?? this.loadingMore,
     );
   }
 
@@ -67,5 +79,8 @@ class AttendanceState extends Equatable {
         fromDate,
         toDate,
         errorMessage,
+        pageNumber,
+        hasNextPage,
+        loadingMore,
       ];
 }

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/sales_claim_access.dart';
 import 'package:giroz_erp/features/sales/data/models/delivery/delivery.dart';
 import 'package:giroz_erp/features/sales/data/models/delivery/delivery_create_result.dart';
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
@@ -212,11 +215,20 @@ class _CreatedDeliveryDetailsPageState extends State<CreatedDeliveryDetailsPage>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final claims = context.watch<ClaimsCubit>().state;
+    final canConfirm = _delivery.canMarkDelivered &&
+        SalesClaimAccess.canChangeDeliveryStatus(claims);
+    final canDelete =
+        _delivery.canDelete && SalesClaimAccess.canDeleteDelivery(claims);
+    final canUpdateDate = SalesClaimAccess.canUpdateDeliveryDate(claims);
+    final canDownloadPdf = SalesClaimAccess.canDownloadDeliveryPdf(claims);
+    final canCancel = _delivery.canCancel &&
+        SalesClaimAccess.canChangeDeliveryStatus(claims);
 
     return AppScaffoldBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        floatingActionButton: _delivery.canMarkDelivered
+        floatingActionButton: canConfirm
             ? CreatedDeliveryConfirmButton(
                 loading: _confirming,
                 onPressed: _confirm,
@@ -228,7 +240,7 @@ class _CreatedDeliveryDetailsPageState extends State<CreatedDeliveryDetailsPage>
               title: l10n.deliveryDetails,
               showHome: false,
               actions: [
-                if (_delivery.canDelete)
+                if (canDelete)
                   IconButton(
                     tooltip: l10n.delete,
                     onPressed: _deleting ? null : _delete,
@@ -239,20 +251,19 @@ class _CreatedDeliveryDetailsPageState extends State<CreatedDeliveryDetailsPage>
             Expanded(
               child: CreatedDeliveryDetailsBody(
                 delivery: _delivery,
-                onEditDeliveryDate: _savingDate ? null : _editShipDate,
+                onEditDeliveryDate:
+                    _savingDate || !canUpdateDate ? null : _editShipDate,
               ),
             ),
           ],
         ),
         bottomNavigationBar: OrderDetailsBottomActions(
-          onDownloadPdf: _downloadPdf,
+          onDownloadPdf: canDownloadPdf ? _downloadPdf : null,
           pdfEnabled: !_downloadingPdf,
-          onCancel: _delivery.canCancel ? _cancel : null,
+          onCancel: canCancel ? _cancel : null,
           cancelLoading: _cancelling,
         ),
       ),
     );
   }
-
-
 }

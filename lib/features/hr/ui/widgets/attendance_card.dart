@@ -33,7 +33,12 @@ class AttendanceCard extends StatelessWidget {
     final duration = HrAttendanceCardDuration.of(record);
     final flagged = duration.flagged;
     final pendingExit = !record.hasCheckedOut;
-    final dateLabel = DateFormat('MMMM d, yyyy').format(record.date);
+    final dateLabel = DateFormat('d/M/ yyyy').format(record.date);
+    final expected = (record.expectedHours ?? '').trim();
+    final late = record.lateMinutes ?? 0;
+    final statusLabel = record.isOnLeave
+        ? 'On Leave'
+        : (record.status.trim().isEmpty ? '—' : record.status.trim());
 
     return Material(
       color: Colors.transparent,
@@ -66,6 +71,7 @@ class AttendanceCard extends StatelessWidget {
             children: [
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
                     child: Column(
@@ -110,9 +116,19 @@ class AttendanceCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   Flexible(
-                    child: HrAttendanceDurationBadge(
-                      duration: duration.label,
-                      flagged: flagged,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        HrAttendanceDurationBadge(
+                          duration: duration.label,
+                          flagged: flagged,
+                        ),
+                        const SizedBox(height: 6),
+                        _StatusChip(
+                          label: statusLabel,
+                          onLeave: record.isOnLeave,
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -124,6 +140,7 @@ class AttendanceCard extends StatelessWidget {
                     child: HrAttendanceTimeBox(
                       label: 'ENTRY',
                       time: HrAttendanceCardDuration.formatClock(record.checkIn),
+                      status: record.signInStatus,
                       background: _entryBg,
                       border: _entryBorder,
                       labelColor: _entryLabel,
@@ -136,7 +153,10 @@ class AttendanceCard extends StatelessWidget {
                       label: 'EXIT',
                       time: pendingExit
                           ? '--:--:--'
-                          : HrAttendanceCardDuration.formatClock(record.checkOut!),
+                          : HrAttendanceCardDuration.formatClock(
+                              record.checkOut!,
+                            ),
+                      status: pendingExit ? null : record.signOutStatus,
                       background: pendingExit ? _exitBg : _entryBg,
                       border: pendingExit ? _exitBorder : _entryBorder,
                       labelColor: pendingExit ? _exitLabel : _entryLabel,
@@ -149,9 +169,108 @@ class AttendanceCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (expected.isNotEmpty || late > 0) ...[
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 30,
+                  runSpacing:30,
+                  children: [
+                    if (expected.isNotEmpty)
+                      _MetaChip(
+                        icon: Icons.schedule_rounded,
+                        label:
+                            'Expected: ${HrAttendanceCardDuration.formatClock(expected)}',
+                      ),
+                      _MetaChip(
+                        icon: Icons.timelapse_rounded,
+                        label: 'Late: ${late}m',
+                        danger: true,
+                      ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({required this.label, required this.onLeave});
+
+  final String label;
+  final bool onLeave;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = onLeave
+        ? const Color(0xFFFFF7ED)
+        : const Color(0xFFEEF2FF);
+    final fg = onLeave
+        ? const Color(0xFFC2410C)
+        : AppColors.secondary;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: fg,
+        ),
+      ),
+    );
+  }
+}
+
+class _MetaChip extends StatelessWidget {
+  const _MetaChip({
+    required this.icon,
+    required this.label,
+    this.danger = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final fg = danger ? AppColors.danger : scheme.onSurfaceVariant;
+    final bg = danger
+        ? AppColors.danger.withValues(alpha: 0.1)
+        : scheme.surfaceContainerHighest.withValues(alpha: 0.55);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: fg),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: fg,
+            ),
+          ),
+        ],
       ),
     );
   }

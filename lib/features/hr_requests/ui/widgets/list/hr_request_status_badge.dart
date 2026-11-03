@@ -4,33 +4,39 @@ import 'package:giroz_erp/features/hr_requests/data/models/hr_request.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class HrRequestStatusBadge extends StatelessWidget {
-  const HrRequestStatusBadge({super.key, required this.status});
+  const HrRequestStatusBadge({
+    super.key,
+    required this.status,
+    this.statusName,
+  });
 
   final HrRequestStatus status;
+  final String? statusName;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final (bg, fg, border, label) = switch (status) {
+    final (bg, fg, border, fallback) = switch (status) {
       HrRequestStatus.pending => (
-          const Color(0xFFFEF3C7),
+          AppColors.accentAmber.withValues(alpha: 0.18),
           const Color(0xFF92400E),
-          const Color(0xFFF59E0B).withValues(alpha: 0.2),
+          AppColors.accentAmber.withValues(alpha: 0.35),
           l10n.pending,
         ),
       HrRequestStatus.approved => (
-          const Color(0xFFDCFCE7),
+          AppColors.accentGreen.withValues(alpha: 0.16),
           const Color(0xFF166534),
-          const Color(0xFF22C55E).withValues(alpha: 0.2),
+          AppColors.accentGreen.withValues(alpha: 0.35),
           l10n.approved,
         ),
       HrRequestStatus.rejected => (
-          const Color(0xFFFFDAD6),
+          AppColors.danger.withValues(alpha: 0.14),
           const Color(0xFF93000A),
-          AppColors.danger.withValues(alpha: 0.2),
+          AppColors.danger.withValues(alpha: 0.28),
           l10n.rejected,
         ),
     };
+    final label = (statusName ?? '').trim().isEmpty ? fallback : statusName!;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -41,10 +47,12 @@ class HrRequestStatusBadge extends StatelessWidget {
       ),
       child: Text(
         label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.05,
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.15,
           color: fg,
         ),
       ),

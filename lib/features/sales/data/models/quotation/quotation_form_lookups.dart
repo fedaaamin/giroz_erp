@@ -15,6 +15,8 @@ class QuotationFormLookups extends Equatable {
     required this.isLeadRequired,
     required this.baseCurrencyId,
     required this.permissions,
+    this.defaultTaxId = '',
+    this.isTaxLocked = false,
   });
 
   final List<QuotationLookupOption> customers;
@@ -26,6 +28,8 @@ class QuotationFormLookups extends Equatable {
   final bool isLeadRequired;
   final String baseCurrencyId;
   final QuotationPricePermissions permissions;
+  final String defaultTaxId;
+  final bool isTaxLocked;
 
   factory QuotationFormLookups.fromJson(Map<String, dynamic> json) {
     return QuotationFormLookups(
@@ -40,6 +44,8 @@ class QuotationFormLookups extends Equatable {
       permissions: QuotationPricePermissions.fromJson(
         jsonMap(jsonAt(json, 'Permissions')) ?? const {},
       ),
+      defaultTaxId: jsonText(jsonAt(json, 'DefaultTaxId')),
+      isTaxLocked: jsonFlag(jsonAt(json, 'IsTaxLocked')),
     );
   }
 
@@ -59,6 +65,8 @@ class QuotationFormLookups extends Equatable {
       isLeadRequired: isLeadRequired,
       baseCurrencyId: baseCurrencyId,
       permissions: permissions,
+      defaultTaxId: defaultTaxId,
+      isTaxLocked: isTaxLocked,
     );
   }
 
@@ -84,6 +92,8 @@ class QuotationFormLookups extends Equatable {
         isLeadRequired,
         baseCurrencyId,
         permissions,
+        defaultTaxId,
+        isTaxLocked,
       ];
 }
 

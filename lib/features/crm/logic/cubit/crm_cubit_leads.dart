@@ -18,10 +18,16 @@ mixin CrmCubitLeads on Cubit<CrmState>, CrmCubitLookups {
 
   Future<void> loadLeads() => reloadLeads();
 
-  Future<void> reloadLeads() async {
+  Future<void> reloadLeads({bool soft = false}) async {
     if (isClosed) return;
     final requestId = ++_leadsRequestId;
-    emit(state.copyWith(leadsLoading: true, clearError: true));
+    final keepBoard = soft && state.leads.isNotEmpty;
+    emit(
+      state.copyWith(
+        leadsLoading: keepBoard ? false : true,
+        clearError: true,
+      ),
+    );
     try {
       await _ensureBoardStages();
       if (isClosed || requestId != _leadsRequestId) return;
@@ -89,6 +95,6 @@ mixin CrmCubitLeads on Cubit<CrmState>, CrmCubitLookups {
 
   Future<void> saveLead(LeadWriteRequest request) async {
     await _repository.updateLead(request);
-    await reloadLeads();
+    await reloadLeads(soft: true);
   }
 }

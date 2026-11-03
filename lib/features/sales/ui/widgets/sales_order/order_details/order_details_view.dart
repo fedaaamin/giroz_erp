@@ -3,6 +3,8 @@ import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order.dar
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/sales_claim_access.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/orders_cubit.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/details/sales_details_app_bar.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/add_sales_order_sheet.dart';
@@ -180,11 +182,16 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final canEdit = _order.canEdit;
-    final canDelete = _order.canDelete;
-    final canConfirm = _order.canConfirm;
-    final canCancel = _order.canCancel;
-    final canDownloadPdf = _order.canDownloadPdf;
+    final claims = context.watch<ClaimsCubit>().state;
+    final canEdit = _order.canEdit && SalesClaimAccess.canEditOrder(claims);
+    final canDelete =
+        _order.canDelete && SalesClaimAccess.canDeleteOrder(claims);
+    final canConfirm =
+        _order.canConfirm && SalesClaimAccess.canConfirmOrder(claims);
+    final canCancel =
+        _order.canCancel && SalesClaimAccess.canCancelOrder(claims);
+    final canDownloadPdf = _order.canDownloadPdf &&
+        SalesClaimAccess.canDownloadOrderPdf(claims);
     final showBottomBar = canDownloadPdf || canCancel;
 
     return AppScaffoldBackground(

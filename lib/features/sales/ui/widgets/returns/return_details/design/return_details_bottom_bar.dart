@@ -15,7 +15,7 @@ class ReturnDetailsBottomBar extends StatelessWidget {
     this.cancelLoading = false,
   });
 
-  final VoidCallback onDownloadPdf;
+  final VoidCallback? onDownloadPdf;
   final bool pdfEnabled;
   final bool showReceive;
   final VoidCallback? onReceive;
@@ -27,6 +27,7 @@ class ReturnDetailsBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final showCancel = onCancel != null;
+    final showPdf = onDownloadPdf != null;
 
     return SafeArea(
       top: false,
@@ -34,19 +35,20 @@ class ReturnDetailsBottomBar extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
         child: Row(
           children: [
-            Expanded(
-              child: Opacity(
-                opacity: pdfEnabled ? 1 : 0.5,
-                child: IgnorePointer(
-                  ignoring: !pdfEnabled,
-                  child: OrderSecondaryAction(
-                    icon: Icons.picture_as_pdf_outlined,
-                    label: l10n.downloadPdf,
-                    onTap: onDownloadPdf,
+            if (showPdf)
+              Expanded(
+                child: Opacity(
+                  opacity: pdfEnabled ? 1 : 0.5,
+                  child: IgnorePointer(
+                    ignoring: !pdfEnabled,
+                    child: OrderSecondaryAction(
+                      icon: Icons.picture_as_pdf_outlined,
+                      label: l10n.downloadPdf,
+                      onTap: onDownloadPdf!,
+                    ),
                   ),
                 ),
               ),
-            ),
             if (showReceive && onReceive != null) ...[
               const SizedBox(width: 10),
               Expanded(

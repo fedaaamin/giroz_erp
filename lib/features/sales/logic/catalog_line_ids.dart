@@ -11,18 +11,39 @@ List<SalesOrderLineItem> fillCatalogLineIds({
   required List<QuotationCatalogItem> catalogItems,
   required List<QuotationLookupOption> taxes,
   required bool quotationRules,
+  String defaultTaxId = '',
+  bool isTaxLocked = false,
 }) {
-  if (items.isEmpty || catalogItems.isEmpty) {
-    return List<SalesOrderLineItem>.from(items);
+  final lockedItems = _withLockedTax(
+    items,
+    defaultTaxId: defaultTaxId,
+    isTaxLocked: isTaxLocked,
+  );
+  if (lockedItems.isEmpty || catalogItems.isEmpty) {
+    return List<SalesOrderLineItem>.from(lockedItems);
   }
   return [
-    for (final item in items)
+    for (final item in lockedItems)
       _filledLine(
         item: item,
         catalogItems: catalogItems,
         taxes: taxes,
         quotationRules: quotationRules,
       ),
+  ];
+}
+
+List<SalesOrderLineItem> _withLockedTax(
+  List<SalesOrderLineItem> items, {
+  required String defaultTaxId,
+  required bool isTaxLocked,
+}) {
+  if (!isTaxLocked) return items;
+  final lockedId = defaultTaxId.trim();
+  if (lockedId.isEmpty) return items;
+  return [
+    for (final item in items)
+      item.taxId == lockedId ? item : item.copyWith(taxId: lockedId),
   ];
 }
 

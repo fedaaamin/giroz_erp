@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/sales_claim_access.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/quotations_cubit.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/details/sales_details_app_bar.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation/sheet/add_quotation_sheet.dart';
@@ -161,10 +163,15 @@ class _QuotationDetailsViewState extends State<QuotationDetailsView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    final canEdit = _quotation.canEdit;
-    final canDelete = _quotation.canDelete;
-    final canConfirm = _quotation.canConfirm;
-    final canDownloadPdf = _quotation.canDownloadPdf;
+    final claims = context.watch<ClaimsCubit>().state;
+    final canEdit =
+        _quotation.canEdit && SalesClaimAccess.canEditQuotation(claims);
+    final canDelete =
+        _quotation.canDelete && SalesClaimAccess.canDeleteQuotation(claims);
+    final canConfirm =
+        _quotation.canConfirm && SalesClaimAccess.canConfirmQuotation(claims);
+    final canDownloadPdf = _quotation.canDownloadPdf &&
+        SalesClaimAccess.canDownloadQuotationPdf(claims);
     final showBottomBar = canDownloadPdf || canConfirm;
 
     return AppScaffoldBackground(

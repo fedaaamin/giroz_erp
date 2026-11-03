@@ -3,7 +3,7 @@ import 'package:giroz_erp/core/helpers/list_view_state.dart';
 import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:giroz_erp/features/sales/data/models/delivery/delivery.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_load_more_list.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/delivery/delivery_card.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/delivery/delivery_card/delivery_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class DeliveriesPageBody extends StatelessWidget {

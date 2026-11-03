@@ -21,6 +21,8 @@ class RequestResponseModel {
     this.rejectedBy,
     this.attachmentUrl,
     this.attachmentFileName,
+    this.employeeId,
+    this.employeeName,
   });
 
   final int? id;
@@ -44,6 +46,8 @@ class RequestResponseModel {
   final String? rejectedBy;
   final String? attachmentUrl;
   final String? attachmentFileName;
+  final String? employeeId;
+  final String? employeeName;
 
   factory RequestResponseModel.fromJson(Map<String, dynamic> json) {
     int? asInt(Object? v) {
@@ -99,6 +103,8 @@ class RequestResponseModel {
       attachmentFileName: (json['AttachmentFileName'] ??
               json['attachmentFileName'])
           ?.toString(),
+      employeeId: json['EmployeeId']?.toString(),
+      employeeName: json['EmployeeName']?.toString(),
     );
   }
 }

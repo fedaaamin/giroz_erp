@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_tab_switcher.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cubit.dart';
 import 'package:giroz_erp/features/dashboard/data/models/dashboard_home_module.dart';
 import 'package:giroz_erp/features/crm/ui/screens/crm_analytics_page.dart';
@@ -33,7 +34,8 @@ class _HomeShellPageState extends State<HomeShellPage> {
   void _openModule(int index, {int tab = 0}) {
     final module = DashboardHomeModule.forNavIndex(index);
     final companyModules = context.read<CompanyConfigCubit>().state.modules;
-    if (module != null && !module.isEnabled(companyModules)) return;
+    final claims = context.read<ClaimsCubit>().state;
+    if (module != null && !module.isEnabled(companyModules, claims)) return;
     if (index >= 1 && index <= 4) {
       ModuleDeepLink.setForModule(index, tab);
     }

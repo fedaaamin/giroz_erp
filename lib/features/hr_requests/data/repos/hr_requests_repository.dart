@@ -10,6 +10,7 @@ import 'package:giroz_erp/features/hr/data/models/request_type_models.dart';
 import 'package:giroz_erp/features/hr_requests/data/mappers/employee_request_mapper.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/employee_request.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/request_type_info.dart';
+import 'package:giroz_erp/features/hr_requests/data/models/team_pending_count.dart';
 
 class HrRequestsRepository {
   HrRequestsRepository(this._client);
@@ -24,6 +25,7 @@ class HrRequestsRepository {
     DateTime? fromDate,
   }) async {
     final page = await _loadRequests(
+      path: ApiConfig.requests,
       pageNumber: pageNumber,
       pageSize: pageSize,
       requestType: requestType,
@@ -31,6 +33,35 @@ class HrRequestsRepository {
       fromDate: fromDate,
     );
     return EmployeeRequestMapper.fromPaged(page);
+  }
+
+  Future<PagedEmployeeRequests> getTeamRequests({
+    int pageNumber = 1,
+    int pageSize = 100,
+    int? requestType,
+    int? status,
+    DateTime? fromDate,
+  }) async {
+    final page = await _loadRequests(
+      path: ApiConfig.requestsTeam,
+      pageNumber: pageNumber,
+      pageSize: pageSize,
+      requestType: requestType,
+      status: status,
+      fromDate: fromDate,
+    );
+    return EmployeeRequestMapper.fromPaged(page);
+  }
+
+  Future<TeamPendingCount> getTeamPendingCount() async {
+    final res = await _client.get<Map<String, dynamic>>(
+      ApiConfig.requestsTeamPendingCount,
+    );
+    return _requireData(
+      res.data,
+      TeamPendingCount.fromJson,
+      empty: const TeamPendingCount(),
+    );
   }
 
   Future<EmployeeRequest> getRequestById(int id) async {
@@ -75,6 +106,7 @@ class HrRequestsRepository {
   }
 
   Future<PagedRequestsModel> _loadRequests({
+    required String path,
     int pageNumber = 1,
     int pageSize = 50,
     int? requestType,
@@ -83,7 +115,7 @@ class HrRequestsRepository {
     DateTime? toDate,
   }) async {
     final res = await _client.get<Map<String, dynamic>>(
-      ApiConfig.requests,
+      path,
       queryParameters: {
         'PageNumber': pageNumber,
         'PageSize': pageSize,

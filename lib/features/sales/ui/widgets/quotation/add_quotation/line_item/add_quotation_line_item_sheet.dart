@@ -25,6 +25,8 @@ Future<SalesOrderLineItem?> showAddQuotationLineItemSheet({
   required bool hasNextPage,
   SalesOrderLineItem? initial,
   String currencyLabel = 'EGP',
+  String defaultTaxId = '',
+  bool isTaxLocked = false,
   Future<QuotationItemsPage> Function({
     required String customerId,
     required int pageNumber,
@@ -44,6 +46,8 @@ Future<SalesOrderLineItem?> showAddQuotationLineItemSheet({
       hasNextPage: hasNextPage,
       initial: initial,
       currencyLabel: currencyLabel,
+      defaultTaxId: defaultTaxId,
+      isTaxLocked: isTaxLocked,
       loadItems: loadItems,
     ),
   );
@@ -59,6 +63,8 @@ class AddQuotationLineItemSheet extends StatefulWidget {
     required this.hasNextPage,
     this.initial,
     this.currencyLabel = 'EGP',
+    this.defaultTaxId = '',
+    this.isTaxLocked = false,
     this.loadItems,
   });
 
@@ -69,6 +75,8 @@ class AddQuotationLineItemSheet extends StatefulWidget {
   final bool hasNextPage;
   final SalesOrderLineItem? initial;
   final String currencyLabel;
+  final String defaultTaxId;
+  final bool isTaxLocked;
   final Future<QuotationItemsPage> Function({
     required String customerId,
     required int pageNumber,
@@ -128,15 +136,20 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
     _itemId = initial?.itemId.isNotEmpty == true ? initial!.itemId : null;
     final savedUnitId = _savedUnitId(initial);
     _unitMeasureId = savedUnitId;
+    final lockedTaxId = _lockedTaxId();
     final savedTaxId = initial?.taxId.trim() ?? '';
     final configuredTaxId = _configuredTaxId();
-    _taxId = savedTaxId.isNotEmpty
-        ? savedTaxId
-        : (configuredTaxId ??
-              (initial == null && widget.taxes.isNotEmpty
-                  ? widget.taxes.first.id
-                  : null));
-    final usingSavedTax = savedTaxId.isNotEmpty;
+    if (lockedTaxId != null) {
+      _taxId = lockedTaxId;
+    } else {
+      _taxId = savedTaxId.isNotEmpty
+          ? savedTaxId
+          : (configuredTaxId ??
+                (initial == null && widget.taxes.isNotEmpty
+                    ? widget.taxes.first.id
+                    : null));
+    }
+    final usingSavedTax = lockedTaxId == null && savedTaxId.isNotEmpty;
     _taxPercentage = usingSavedTax
         ? (initial?.taxPercentage ?? 0)
         : (_percentageForTaxId(_taxId) ?? 0);
@@ -196,7 +209,20 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
     return null;
   }
 
+  String? _lockedTaxId() {
+    if (!widget.isTaxLocked) return null;
+    final id = widget.defaultTaxId.trim();
+    if (id.isEmpty) return null;
+    return id;
+  }
+
   String? _configuredTaxId() {
+    final formDefault = widget.defaultTaxId.trim();
+    if (formDefault.isNotEmpty) {
+      for (final tax in widget.taxes) {
+        if (tax.id == formDefault) return formDefault;
+      }
+    }
     return context
         .read<CompanyConfigCubit>()
         .state
@@ -240,6 +266,8 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
     QuotationCatalogItem catalogItem, {
     required bool sameItem,
   }) {
+    final lockedTaxId = _lockedTaxId();
+    if (lockedTaxId != null) return lockedTaxId;
     if (_userChoseTax) return _taxId;
     if (sameItem) {
       final previous = widget.initial?.taxId.trim() ?? '';
@@ -253,6 +281,8 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
   }
 
   String _savedTaxId() {
+    final lockedTaxId = _lockedTaxId();
+    if (lockedTaxId != null) return lockedTaxId;
     if (_userChoseTax) return (_taxId ?? '').trim();
     final previous = widget.initial?.taxId.trim() ?? '';
     if (previous.isNotEmpty) return previous;
@@ -616,9 +646,11 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
         taxes: widget.taxes,
         taxId: _dropdownTaxId(),
         onTaxChanged: (value) => setState(() {
+          if (widget.isTaxLocked) return;
           _userChoseTax = true;
           _applyTaxSelection(value);
         }),
+        isTaxLocked: widget.isTaxLocked,
         dimensionsController: _dimensionsCtrl,
         additionalInfoController: _additionalInfoCtrl,
         onCancel: () => Navigator.pop(context),

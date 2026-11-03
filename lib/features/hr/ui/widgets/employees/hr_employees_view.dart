@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/claims/hr_claim_access.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/hr/data/models/employee.dart';
+import 'package:giroz_erp/features/hr/logic/cubit/employee_details_cubit.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/employees_cubit.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/employees_state.dart';
 import 'package:giroz_erp/features/hr/ui/screens/employee_details_page.dart';
@@ -13,6 +16,7 @@ import 'package:giroz_erp/features/hr/ui/widgets/employees/hr_employee_card.dart
 import 'package:giroz_erp/features/hr/ui/widgets/employees/hr_employees_chips.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/employees/hr_employee_filter_sheet.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/employees/hr_new_employee_sheet.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 
 class HrEmployeesView extends StatelessWidget {
@@ -121,7 +125,7 @@ class HrEmployeesView extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        ...EmployeesCubit.departments.map((dept) {
+                        ...cubit.departmentOptions.map((dept) {
                           final selected = state.departmentChip == dept;
                           return Padding(
                             padding: const EdgeInsetsDirectional.only(end: 8),
@@ -154,30 +158,35 @@ class HrEmployeesView extends StatelessWidget {
                           employee: e,
                           isDark: isDark,
                           scheme: scheme,
-                          onCall: () {
+                          onCall: () async {
                             final phone = e.phone;
                             if (phone == null || phone.isEmpty) {
                               _snack(context, l10n.crmNoPhone);
                               return;
                             }
-                            Clipboard.setData(ClipboardData(text: phone));
-                            _snack(context, phone);
+                            final dialNumber =
+                                phone.replaceAll(RegExp(r'[^\d+]'), '');
+                            if (dialNumber.isEmpty) {
+                              _snack(context, l10n.crmNoPhone);
+                              return;
+                            }
+                            await launchUrl(Uri.parse('tel:$dialNumber'));
                           },
-                          onMail: () {
-                            Clipboard.setData(ClipboardData(text: e.email));
-                            _snack(context, e.email);
+                          onMail: () async {
+                            final email = e.email.trim();
+                            if (email.isEmpty) return;
+                            await launchUrl(Uri(scheme: 'mailto', path: email));
                           },
-                          onTap: () async {
-                            final updated =
-                                await Navigator.of(context).push<Employee>(
-                              AppPageRoute<Employee>(
-                                builder: (_) =>
-                                    EmployeeDetailsPage(employee: e),
+                          onTap: () {
+                            Navigator.of(context).push<void>(
+                              AppPageRoute<void>(
+                                builder: (_) => BlocProvider(
+                                  create: (_) =>
+                                      sl<EmployeeDetailsCubit>()..load(e.id),
+                                  child: EmployeeDetailsPage(employee: e),
+                                ),
                               ),
                             );
-                            if (updated != null && context.mounted) {
-                              await cubit.update(updated);
-                            }
                           },
                         ),
                       ),
@@ -185,39 +194,41 @@ class HrEmployeesView extends StatelessWidget {
                 ],
               ),
             ),
-            Positioned(
-              right: 16,
-              bottom: 16,
-              child: Material(
-                color: AppColors.secondary,
-                borderRadius: BorderRadius.circular(18),
-                elevation: 0,
-                child: InkWell(
-                  onTap: () => _openAdd(context),
+            if (HrClaimAccess.canAddEmployee(
+              context.watch<ClaimsCubit>().state,
+            ))
+              Positioned(
+                right: 16,
+                bottom: 16,
+                child: Material(
+                  color: AppColors.secondary,
                   borderRadius: BorderRadius.circular(18),
-                  child: Container(
-                    width: 58,
-                    height: 58,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
-                      boxShadow: [
-                        BoxShadow(
-                          color:
-                              AppColors.secondary.withValues(alpha: 0.35),
-                          blurRadius: 18,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.add_rounded,
-                      color: Colors.white,
-                      size: 28,
+                  elevation: 0,
+                  child: InkWell(
+                    onTap: () => _openAdd(context),
+                    borderRadius: BorderRadius.circular(18),
+                    child: Container(
+                      width: 58,
+                      height: 58,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.secondary.withValues(alpha: 0.35),
+                            blurRadius: 18,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.add_rounded,
+                        color: Colors.white,
+                        size: 28,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
           ],
         );
       },

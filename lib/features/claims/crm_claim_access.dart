@@ -1,4 +1,4 @@
-import 'package:giroz_erp/features/claims/crm_claim_codes.dart';
+import 'package:giroz_erp/core/constants/app_claims.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
 import 'package:giroz_erp/features/crm/data/models/lookups/crm_pipeline_stageLookup.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
@@ -7,23 +7,21 @@ import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
 /// Claim checks for CRM actions that already exist in the mobile app.
 abstract final class CrmClaimAccess {
   static bool canOpenLeadDetails(ClaimsState claims) =>
-      claims.status != ClaimsStatus.success ||
-      claims.hasClaim(CrmClaimCode.leadDetailsHistory);
+      claims.allows(GirozClaim.addCommentToLead);
 
   static bool canDeleteLead(ClaimsState claims) =>
-      claims.status != ClaimsStatus.success ||
-      claims.hasClaim(CrmClaimCode.deleteLead);
+      claims.allows(GirozClaim.deleteLead);
 
   static bool canEditLeadCard(
     ClaimsState claims,
     LeadCard card, {
     required LeadStage stage,
   }) {
-    if (claims.status != ClaimsStatus.success) return true;
+    if (!claims.isReady) return false;
     if (stage.isClosed) {
-      return claims.hasClaim(CrmClaimCode.editClosedStage);
+      return claims.hasClaim(GirozClaim.canUseOutChannel);
     }
-    return claims.hasClaim(CrmClaimCode.editOpenStage);
+    return claims.hasClaim(GirozClaim.canUseOtherFrom);
   }
 
   static bool canMoveLeadCard(
@@ -31,55 +29,53 @@ abstract final class CrmClaimAccess {
     LeadStage fromStage,
     CrmPipelineStageLookUp column,
   ) {
-    if (claims.status != ClaimsStatus.success) return true;
+    if (!claims.isReady) return false;
     final target = column.stage;
     if (target.isClosed) {
-      return claims.hasClaim(CrmClaimCode.closeLeadWonLost);
+      return claims.hasClaim(GirozClaim.cancelQuotation);
     }
     if (fromStage.isClosed) {
-      return claims.hasClaim(CrmClaimCode.editClosedStage);
+      return claims.hasClaim(GirozClaim.canUseOutChannel);
     }
-    return claims.hasClaim(CrmClaimCode.editOpenStage);
+    return claims.hasClaim(GirozClaim.canUseOtherFrom);
   }
 
-  static bool canCreateQuotation(ClaimsState claims) =>
-      claims.status != ClaimsStatus.success ||
-      (claims.hasClaim(CrmClaimCode.quotationAccess) &&
-          claims.hasClaim(CrmClaimCode.createQuotation));
+  static bool canCreateQuotation(ClaimsState claims) => claims.allowsAll(const [
+        GirozClaim.quotation,
+        GirozClaim.quotationform,
+      ]);
 
   static bool canLinkLeadQuotation(ClaimsState claims) =>
-      claims.status != ClaimsStatus.success ||
-      claims.hasClaim(CrmClaimCode.editLeadQuotationLink);
+      claims.allows(GirozClaim.editQuotationFromLeadPage);
 
-  static bool canListQuotations(ClaimsState claims) =>
-      claims.status != ClaimsStatus.success ||
-      (claims.hasClaim(CrmClaimCode.quotationAccess) &&
-          claims.hasClaim(CrmClaimCode.quotationsList));
+  static bool canPrintLeadQuotationPdf(ClaimsState claims) =>
+      claims.allows(GirozClaim.createPdfQuotationFromLeadPage);
 
-  static bool canEditQuotation(ClaimsState claims) =>
-      claims.status != ClaimsStatus.success ||
-      (claims.hasClaim(CrmClaimCode.quotationAccess) &&
-          claims.hasClaim(CrmClaimCode.editQuotation));
+  static bool canListQuotations(ClaimsState claims) => claims.allowsAll(const [
+        GirozClaim.quotation,
+        GirozClaim.quotationlist,
+      ]);
 
-  static bool canDeleteQuotation(ClaimsState claims) =>
-      claims.status != ClaimsStatus.success ||
-      (claims.hasClaim(CrmClaimCode.quotationAccess) &&
-          claims.hasClaim(CrmClaimCode.deleteQuotation));
+  static bool canEditQuotation(ClaimsState claims) => claims.allowsAll(const [
+        GirozClaim.quotation,
+        GirozClaim.quotationEdit,
+      ]);
+
+  static bool canDeleteQuotation(ClaimsState claims) => claims.allowsAll(const [
+        GirozClaim.quotation,
+        GirozClaim.quotationDelete,
+      ]);
 
   static bool canChangeAssignedUser(ClaimsState claims) =>
-      claims.status != ClaimsStatus.success ||
-      claims.hasClaim(CrmClaimCode.changeAssignedUser);
+      claims.allows(GirozClaim.changeAssignedUser);
 
   static bool canSeeUnassignedLeads(ClaimsState claims) =>
-      claims.status != ClaimsStatus.success ||
-      claims.hasClaim(CrmClaimCode.seeUnassignedLeads);
+      claims.allows(GirozClaim.seeUnassignedLead);
 
   static bool canCreateSalesOrder(ClaimsState claims) =>
-      claims.status != ClaimsStatus.success ||
-      claims.hasClaim(CrmClaimCode.editLeadSalesOrder);
+      claims.allows(GirozClaim.salesorderEdit);
 
   /// Drop unassigned leads when the user lacks `SUL`.
-  /// Cards expose assignee name only (no user id).
   static List<LeadCard> filterLeadsByAssigneeClaim(
     ClaimsState claims,
     List<LeadCard> leads,

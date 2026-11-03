@@ -41,6 +41,7 @@ class AddQuotationLineItemForm extends StatelessWidget {
     required this.taxes,
     required this.taxId,
     required this.onTaxChanged,
+    this.isTaxLocked = false,
     required this.dimensionsController,
     required this.additionalInfoController,
     required this.onCancel,
@@ -81,6 +82,7 @@ class AddQuotationLineItemForm extends StatelessWidget {
   final List<QuotationLookupOption> taxes;
   final String? taxId;
   final ValueChanged<String?> onTaxChanged;
+  final bool isTaxLocked;
   final TextEditingController dimensionsController;
   final TextEditingController additionalInfoController;
   final VoidCallback onCancel;
@@ -134,6 +136,7 @@ class AddQuotationLineItemForm extends StatelessWidget {
             taxes: taxes,
             taxId: taxId,
             onTaxChanged: onTaxChanged,
+            isTaxLocked: isTaxLocked,
             catalogItem: catalogItem,
           ),
         if (itemId != null)

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/di/injection_container.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/claims/sales_quote_nav_access.dart';
 import 'package:giroz_erp/features/dashboard/data/models/module_deep_link.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/deliveries_cubit.dart';
@@ -22,8 +23,10 @@ class SalesAnalyticsPage extends StatelessWidget {
         BlocProvider(
           create: (_) {
             final cubit = sl<SalesAnalyticsCubit>()..load();
+            final claims = sl<ClaimsCubit>().state;
             final tab = SalesQuoteNavAccess.resolveTab(
               ModuleDeepLink.consumeSales(),
+              claims,
             );
             if (tab != 0) cubit.setBottomNavIndex(tab);
             return cubit;

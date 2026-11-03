@@ -4,7 +4,7 @@ import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/features/auth/logic/cubit/auth_cubit.dart';
 import 'package:giroz_erp/features/auth/logic/cubit/auth_state.dart';
-import 'package:giroz_erp/features/claims/crm_claim_codes.dart';
+import 'package:giroz_erp/core/constants/app_claims.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
 import 'package:giroz_erp/features/crm/data/models/dashboard_crm/crm_analytics.dart';
@@ -61,7 +61,7 @@ class _FavoriteDashboardPageState extends State<FavoriteDashboardPage> {
     if (!mounted) return;
     final selected = context.read<PreferencesCubit>().state.favoriteWidgets;
     final needsCrm =
-        context.read<ClaimsCubit>().hasClaim(CrmClaimCode.leadDashboard) &&
+        context.read<ClaimsCubit>().allows(GirozClaim.customerleaddashboard) &&
             selected.any((e) => e.needsCrmAnalytics);
     if (!needsCrm) {
       if (!_crmSyncDone || _crmAnalytics != null || _loadingCrm) {
@@ -147,8 +147,8 @@ class _FavoriteDashboardPageState extends State<FavoriteDashboardPage> {
               buildWhen: (prev, next) =>
                   prev.favoriteWidgets != next.favoriteWidgets,
               builder: (context, prefs) {
-                final canCrmDashboard = claims.status != ClaimsStatus.success ||
-                    claims.hasClaim(CrmClaimCode.leadDashboard);
+                final canCrmDashboard =
+                    claims.allows(GirozClaim.customerleaddashboard);
                 final selected = [
                   for (final widgetType in prefs.favoriteWidgets)
                     if (!widgetType.needsCrmAnalytics || canCrmDashboard)

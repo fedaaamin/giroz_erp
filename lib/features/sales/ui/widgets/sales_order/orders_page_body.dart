@@ -22,7 +22,7 @@ class OrdersPageBody extends StatelessWidget {
   final OrdersListState state;
   final Future<void> Function() onRefresh;
   final VoidCallback onLoadMore;
-  final void Function(SalesOrder order) onConfirm;
+  final void Function(SalesOrder order)? onConfirm;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +75,9 @@ class OrdersPageBody extends StatelessWidget {
         final order = state.visibleItems[index];
         return SalesOrderCard(
           order: order,
-          onConfirm: order.canConfirm ? () async => onConfirm(order) : null,
+          onConfirm: order.canConfirm && onConfirm != null
+              ? () async => onConfirm!(order)
+              : null,
           onTap: () {
             Navigator.of(context).push(
               AppPageRoute<void>(

@@ -32,6 +32,14 @@ class AuthRepository {
 
   static const mockAccounts = <_MockAccount>[
     _MockAccount(
+      id: 'u-admin',
+      email: 'admin@gmail.com',
+      password: '123456',
+      companyId: 'GIROZ',
+      displayName: 'Admin',
+      role: UserRole.manager,
+    ),
+    _MockAccount(
       id: 'u-manager',
       email: 'manager@giroz.com',
       password: '123456',
@@ -140,7 +148,7 @@ class AuthRepository {
       LoginResponseModel login,
       AuthParams params,
       ) async {
-    final companyId = _defaultCompanyId(login, params.companyId);
+    final companyId = _defaultCompanyId(login);
 
     final baseUrl = login.baseUrl.trim();
 
@@ -157,17 +165,23 @@ class AuthRepository {
       _client.updateBaseUrl(baseUrl);
     }
 
+    final email = login.email.isEmpty ? params.identifier.trim() : login.email;
+    final role = _isAdminManagerEmail(email) ||
+            _isAdminManagerEmail(params.identifier)
+        ? UserRole.manager
+        : UserRole.fromApiRolesAndClaims(login.roles, login.claims);
+
     final user = User(
       id: login.employeeId.isEmpty
           ? 'emp_${login.email.hashCode.abs()}'
           : login.employeeId,
-      identifier: login.email.isEmpty ? params.identifier.trim() : login.email,
+      identifier: email,
       companyId: companyId,
       displayName: login.name.isEmpty
           ? params.identifier.trim().split('@').first
           : login.name,
-      role: login.primaryRole,
-      email: login.email.isEmpty ? params.identifier.trim() : login.email,
+      role: role,
+      email: email,
     );
 
     if (params.rememberMe) {
@@ -184,17 +198,25 @@ class AuthRepository {
     );
   }
 
-  String _defaultCompanyId(LoginResponseModel login, String formCompanyId) {
-    if (login.primaryCompanyId.trim().isNotEmpty) {
-      return login.primaryCompanyId.trim();
-    }
+  /// Interim: hard-map known admin login to manager HR hub.
+  static bool _isAdminManagerEmail(String raw) {
+    return raw.trim().toLowerCase() == 'admin@gmail.com';
+  }
+
+  /// Header `CompanyId` after login — never the login-form company name.
+  /// 1) auth `PrimaryCompanyId`  2) selected company  3) first company  4) default.
+  String _defaultCompanyId(LoginResponseModel login) {
+    final primary = login.primaryCompanyId.trim();
+    if (primary.isNotEmpty) return primary;
+
     for (final CompanyOption company in login.companies) {
       if (company.selected && company.value.trim().isNotEmpty) {
         return company.value.trim();
       }
     }
-    final typed = formCompanyId.trim();
-    if (typed.isNotEmpty) return typed;
+    for (final CompanyOption company in login.companies) {
+      if (company.value.trim().isNotEmpty) return company.value.trim();
+    }
     return ApiConfig.defaultCompanyId;
   }
 
@@ -223,23 +245,22 @@ class AuthRepository {
       throw const AuthFailureException(AuthFailureCode.emptyFields);
     }
 
-    final companyId = params.companyId.trim();
+    final companyName = params.companyId.trim();
     try {
       final response = await _client.post<Map<String, dynamic>>(
         ApiConfig.login,
         data: <String, dynamic>{
           'Username': username,
           'Password': password,
-          'CompanyName':companyId,
+          if (companyName.isNotEmpty) 'CompanyName': companyName,
           if (params.deviceId != null && params.deviceId!.isNotEmpty)
             'DeviceId': params.deviceId,
           if (params.deviceToken != null && params.deviceToken!.isNotEmpty)
             'DeviceToken': params.deviceToken,
         },
         options: Options(
-          headers: {
-            if (companyId.isNotEmpty) 'CompanyId': companyId,
-          },
+          // Login-form company name is body `CompanyName` only — not `CompanyId` header.
+          extra: const {'skipAuth': true},
         ),
       );
 

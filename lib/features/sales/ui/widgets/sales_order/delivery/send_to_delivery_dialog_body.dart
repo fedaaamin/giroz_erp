@@ -28,8 +28,8 @@ class SendToDeliveryDialogBody extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     if (loading) {
       return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 36),
-        child: Center(child: CircularProgressIndicator()),
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: LinearProgressIndicator(),
       );
     }
     if (error != null) {

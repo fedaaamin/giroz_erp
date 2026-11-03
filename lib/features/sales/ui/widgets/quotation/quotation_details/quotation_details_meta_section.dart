@@ -43,6 +43,11 @@ class QuotationDetailsMetaSection extends StatelessWidget {
         label: l10n.associatedBy,
         value: quotation.associatedBy ?? '—',
       ),
+      (
+        icon: Icons.play_lesson_outlined,
+        label: l10n.lead,
+        value: quotation.leadId.toString(),
+      )
     ];
 
     final rows = <Widget>[];

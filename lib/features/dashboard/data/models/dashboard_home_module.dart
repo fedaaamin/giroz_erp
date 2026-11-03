@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
 import 'package:giroz_erp/features/company_config/data/models/company_modules.dart';
 import 'package:giroz_erp/features/settings/data/models/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
@@ -11,11 +12,14 @@ enum DashboardHomeModule {
   hr,
   taskManager;
 
-  bool isEnabled(CompanyModules modules) => switch (this) {
-        DashboardHomeModule.crm => modules.haveCrm,
-        DashboardHomeModule.sales => modules.hasSales,
-        DashboardHomeModule.hr => modules.hasHr,
-        DashboardHomeModule.taskManager => modules.hasTasks,
+  bool isEnabled(CompanyModules modules, ClaimsState claims) => switch (this) {
+        DashboardHomeModule.crm =>
+          modules.haveCrm && claims.canAccessCrmModule,
+        DashboardHomeModule.sales =>
+          modules.hasSales && claims.canAccessSalesModule,
+        DashboardHomeModule.hr => modules.hasHr && claims.canAccessHrModule,
+        DashboardHomeModule.taskManager =>
+          modules.hasTasks && claims.canAccessTaskModule,
       };
 
   static DashboardHomeModule? forNavIndex(int index) => switch (index) {

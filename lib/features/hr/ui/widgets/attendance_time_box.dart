@@ -9,6 +9,7 @@ class HrAttendanceTimeBox extends StatelessWidget {
     required this.border,
     required this.labelColor,
     required this.timeColor,
+    this.status,
     this.dashed = false,
     this.muted = false,
   });
@@ -19,13 +20,16 @@ class HrAttendanceTimeBox extends StatelessWidget {
   final Color border;
   final Color labelColor;
   final Color timeColor;
+  final String? status;
   final bool dashed;
   final bool muted;
 
   @override
   Widget build(BuildContext context) {
+    final statusText = (status ?? '').trim();
+
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(12),
@@ -58,6 +62,19 @@ class HrAttendanceTimeBox extends StatelessWidget {
               ),
             ),
           ),
+          if (statusText.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              statusText,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: muted ? labelColor.withValues(alpha: 0.55) : labelColor,
+              ),
+            ),
+          ],
         ],
       ),
     );

@@ -9,6 +9,13 @@ class Attendance extends Equatable {
     required this.checkIn,
     required this.status,
     this.checkOut,
+    this.employeeId,
+    this.signInStatus,
+    this.signOutStatus,
+    this.workingHours,
+    this.expectedHours,
+    this.lateMinutes,
+    this.isOnLeave = false,
   });
 
   final String id;
@@ -18,6 +25,13 @@ class Attendance extends Equatable {
   final String checkIn;
   final String? checkOut;
   final String status;
+  final String? employeeId;
+  final String? signInStatus;
+  final String? signOutStatus;
+  final String? workingHours;
+  final String? expectedHours;
+  final int? lateMinutes;
+  final bool isOnLeave;
 
   bool get hasCheckedOut =>
       checkOut != null && checkOut!.trim().isNotEmpty && checkOut != '-';
@@ -30,6 +44,13 @@ class Attendance extends Equatable {
     String? checkIn,
     String? checkOut,
     String? status,
+    String? employeeId,
+    String? signInStatus,
+    String? signOutStatus,
+    String? workingHours,
+    String? expectedHours,
+    int? lateMinutes,
+    bool? isOnLeave,
   }) {
     return Attendance(
       id: id ?? this.id,
@@ -39,10 +60,31 @@ class Attendance extends Equatable {
       checkIn: checkIn ?? this.checkIn,
       checkOut: checkOut ?? this.checkOut,
       status: status ?? this.status,
+      employeeId: employeeId ?? this.employeeId,
+      signInStatus: signInStatus ?? this.signInStatus,
+      signOutStatus: signOutStatus ?? this.signOutStatus,
+      workingHours: workingHours ?? this.workingHours,
+      expectedHours: expectedHours ?? this.expectedHours,
+      lateMinutes: lateMinutes ?? this.lateMinutes,
+      isOnLeave: isOnLeave ?? this.isOnLeave,
     );
   }
 
   @override
-  List<Object?> get props =>
-      [id, employeeName, department, date, checkIn, checkOut, status];
+  List<Object?> get props => [
+        id,
+        employeeName,
+        department,
+        date,
+        checkIn,
+        checkOut,
+        status,
+        employeeId,
+        signInStatus,
+        signOutStatus,
+        workingHours,
+        expectedHours,
+        lateMinutes,
+        isOnLeave,
+      ];
 }

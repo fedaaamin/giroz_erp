@@ -13,14 +13,14 @@ class AttendancePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      key: const ValueKey('hr-attendance-cubit'),
+      key: const ValueKey('hr-attendance-cubit-paged'),
       create: (_) => sl<AttendanceCubit>()..load(),
       child: const HrAttendanceView(),
     );
   }
 }
 
-/// Hub tab shell: app bar filter + my check-in + team list (local mock, no API).
+/// Hub tab shell: app bar filter + my check-in + team list (`/attendance/team/history`).
 class AttendanceTabView extends StatelessWidget {
   const AttendanceTabView({
     super.key,
@@ -34,7 +34,7 @@ class AttendanceTabView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      key: const ValueKey('hr-attendance-cubit'),
+      key: const ValueKey('hr-attendance-cubit-paged'),
       create: (_) => sl<AttendanceCubit>()..load(),
       child: Column(
         children: [

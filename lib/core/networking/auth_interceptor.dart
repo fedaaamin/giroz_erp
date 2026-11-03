@@ -39,7 +39,7 @@ class AuthInterceptor extends Interceptor {
     options.headers.putIfAbsent('Accept', () => 'application/json');
 
     final path = options.uri.path.toLowerCase();
-    final currentCompany = options.headers['CompanyId']?.toString() ?? '';
+    final currentCompany = options.headers['CompanyId']?.toString().trim() ?? '';
     if (!path.contains('/api/auth/login') && currentCompany.isEmpty) {
       final savedCompany = _tokenStorage.companyId;
       options.headers['CompanyId'] =

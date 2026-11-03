@@ -19,9 +19,12 @@ import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
 import 'package:giroz_erp/features/hr/data/repos/hr_repository.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/attendance_cubit.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/employee_dashboard_cubit.dart';
+import 'package:giroz_erp/features/hr/logic/cubit/employee_details_cubit.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/employees_cubit.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/my_attendance_cubit.dart';
+import 'package:giroz_erp/features/hr/logic/cubit/profile_dashboard_cubit.dart';
 import 'package:giroz_erp/features/hr_requests/logic/cubit/my_requests_cubit.dart';
+import 'package:giroz_erp/features/hr_requests/logic/cubit/team_requests_cubit.dart';
 import 'package:giroz_erp/features/hr_requests/data/repos/hr_requests_repository.dart';
 import 'package:giroz_erp/features/kpi/data/repos/employee_kpi_repository.dart';
 import 'package:giroz_erp/features/kpi/data/repos/manager_kpi_repository.dart';
@@ -115,12 +118,15 @@ void _registerHr() {
   sl.registerLazySingleton(() => HrRequestsRepository(sl()));
 
   sl.registerFactory(() => EmployeesCubit(repository: sl()));
+  sl.registerFactory(() => EmployeeDetailsCubit(repository: sl()));
   sl.registerFactory(() => AttendanceCubit(repository: sl()));
   sl.registerFactory(
     () => EmployeeDashboardCubit(remote: sl(), biometric: sl()),
   );
+  sl.registerFactory(() => ProfileDashboardCubit(repository: sl()));
   sl.registerFactory(() => MyAttendanceCubit(remote: sl()));
   sl.registerFactory(() => MyRequestsCubit(repository: sl()));
+  sl.registerFactory(() => TeamRequestsCubit(repository: sl()));
   sl.registerLazySingleton(() => ManagerKpiRepository());
   sl.registerFactory(() => ManagerKpiListCubit(repository: sl()));
   sl.registerFactory(() => ManagerKpiDetailCubit(repository: sl()));

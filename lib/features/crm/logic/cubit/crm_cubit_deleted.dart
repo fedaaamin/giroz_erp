@@ -45,8 +45,10 @@ mixin CrmCubitDeleted on Cubit<CrmState>, CrmCubitLookups, CrmCubitLeads {
       deleteLeadReasonId: deleteReasonIdOf(reason),
       deleteDescription: reason,
     );
-    await reloadLeads();
-    await loadDeletedLeads();
+    await Future.wait([
+      reloadLeads(soft: true),
+      loadDeletedLeads(),
+    ]);
     if (!isClosed) {
       emit(state.copyWith(lastMoveMessage: 'Lead deleted'));
     }

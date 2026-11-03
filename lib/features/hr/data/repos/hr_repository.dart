@@ -10,6 +10,7 @@ import 'package:giroz_erp/features/hr/data/models/payslip_models.dart';
 import 'package:giroz_erp/features/hr/data/models/attendance.dart';
 import 'package:giroz_erp/features/hr/data/models/employee.dart';
 import 'package:giroz_erp/features/hr/data/models/payroll.dart';
+import 'package:giroz_erp/features/profile/data/models/user_profile.dart';
 
 class HrRepository {
   HrRepository(this._client) {
@@ -453,8 +454,23 @@ class HrRepository {
   Future<void> _delay() => Future<void>.delayed(AppConstants.mockLatency);
 
   Future<List<Employee>> getEmployees() async {
-    await _delay();
-    return List.unmodifiable(_employees);
+    final res = await _client.get<Map<String, dynamic>>(ApiConfig.profileTeam);
+    final body = res.data;
+    if (body == null) return const [];
+
+    final envelope = ApiEnvelope.unwrapNestedResult(body);
+    final parsed = ApiResponse.fromJson(envelope, (raw) {
+      if (raw is! List) return const <Employee>[];
+      return [
+        for (final item in raw)
+          if (item is Map)
+            Employee.fromTeamJson(Map<String, dynamic>.from(item)),
+      ];
+    });
+    if (!parsed.success) {
+      throw ApiException(message: parsed.message, errors: parsed.errors);
+    }
+    return List.unmodifiable(parsed.data ?? const <Employee>[]);
   }
 
   Future<Employee> addEmployee(Employee employee) async {
@@ -647,6 +663,43 @@ class HrRepository {
     );
   }
 
+  Future<PagedTeamAttendanceHistory> getTeamAttendanceHistory({
+    DateTime? startDate,
+    DateTime? endDate,
+    String? employeeId,
+    int? departmentId,
+    String? status,
+    int pageNumber = 1,
+    int pageSize = 100,
+  }) async {
+    String? ymd(DateTime? d) {
+      if (d == null) return null;
+      final y = d.year.toString().padLeft(4, '0');
+      final m = d.month.toString().padLeft(2, '0');
+      final day = d.day.toString().padLeft(2, '0');
+      return '$y-$m-$day';
+    }
+
+    final res = await _client.get<Map<String, dynamic>>(
+      ApiConfig.attendanceTeamHistory,
+      queryParameters: {
+        if (startDate != null) 'startDate': ymd(startDate),
+        if (endDate != null) 'endDate': ymd(endDate),
+        if (employeeId != null && employeeId.trim().isNotEmpty)
+          'employeeId': employeeId.trim(),
+        if (departmentId != null) 'departmentId': departmentId,
+        if (status != null && status.trim().isNotEmpty) 'status': status.trim(),
+        'pageNumber': pageNumber,
+        'pageSize': pageSize,
+      },
+    );
+    return _requireData(
+      res.data,
+      PagedTeamAttendanceHistory.fromJson,
+      empty: const PagedTeamAttendanceHistory(),
+    );
+  }
+
   Future<GeofenceStatusModel> validateLocation({
     required double latitude,
     required double longitude,
@@ -717,6 +770,21 @@ class HrRepository {
       (raw) => Map<String, dynamic>.from(raw as Map),
     );
     return parsed.data;
+  }
+
+  Future<UserProfile> getTeamEmployeeProfile(String employeeId) async {
+    final id = employeeId.trim();
+    if (id.isEmpty) {
+      throw const ApiException(message: 'Employee id is required');
+    }
+    final res = await _client.get<Map<String, dynamic>>(
+      ApiConfig.profileTeamById(id),
+    );
+    return _requireData(
+      res.data,
+      UserProfile.fromJson,
+      empty: UserProfile.fromJson(const {}),
+    );
   }
 
   Future<PagedPayslipsModel> getPayslips({

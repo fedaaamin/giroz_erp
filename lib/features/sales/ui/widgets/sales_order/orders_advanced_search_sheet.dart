@@ -129,23 +129,21 @@ class _OrdersAdvancedSearchSheetState extends State<OrdersAdvancedSearchSheet> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  if (_loading)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 24),
-                      child: CircularProgressIndicator(),
-                    )
-                  else
-                    OrdersAdvancedSearchForm(
-                      salesPersons: _lookups.salesPersons,
-                      statuses: _lookups.statuses,
-                      salesRep: _salesRep,
-                      status: _status,
-                      queryCtrl: _queryCtrl,
-                      onSalesRep: (v) => setState(() => _salesRep = v),
-                      onStatus: (v) => setState(() => _status = v),
-                      onApply: _apply,
-                      onReset: _reset,
-                    ),
+                  if (_loading) ...[
+                    const LinearProgressIndicator(),
+                    const SizedBox(height: 12),
+                  ],
+                  OrdersAdvancedSearchForm(
+                    salesPersons: _lookups.salesPersons,
+                    statuses: _lookups.statuses,
+                    salesRep: _salesRep,
+                    status: _status,
+                    queryCtrl: _queryCtrl,
+                    onSalesRep: (v) => setState(() => _salesRep = v),
+                    onStatus: (v) => setState(() => _status = v),
+                    onApply: _apply,
+                    onReset: _reset,
+                  ),
                 ],
               ),
             ),

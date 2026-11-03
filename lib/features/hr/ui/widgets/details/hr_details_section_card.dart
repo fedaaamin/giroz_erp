@@ -21,6 +21,13 @@ class HrDetailsSectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? [scheme.surfaceContainerHigh, scheme.surface]
+              : [Colors.white, const Color(0xFFF7FAFF)],
+        ),
         color: isDark ? scheme.surfaceContainerHigh : Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(

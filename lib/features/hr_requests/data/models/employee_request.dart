@@ -23,6 +23,8 @@ class EmployeeRequest extends Equatable {
     this.rejectedBy,
     this.attachmentUrl,
     this.attachmentFileName,
+    this.employeeId,
+    this.employeeName,
   });
 
   final int? id;
@@ -46,6 +48,8 @@ class EmployeeRequest extends Equatable {
   final String? rejectedBy;
   final String? attachmentUrl;
   final String? attachmentFileName;
+  final String? employeeId;
+  final String? employeeName;
 
   /// Pending / pending manager / pending HR — editable & cancellable.
   bool get canEditOrCancel {
@@ -78,6 +82,8 @@ class EmployeeRequest extends Equatable {
         rejectedBy,
         attachmentUrl,
         attachmentFileName,
+        employeeId,
+        employeeName,
       ];
 }
 

@@ -14,14 +14,14 @@ abstract final class RequestMapper {
     }
     final code = m.status;
     if (code == 1 || code == 5) return HrRequestStatus.pending;
-    if (code == 2) return HrRequestStatus.approved;
-    if (code == 3 || code == 4) return HrRequestStatus.rejected;
+    if (code == 2 || code == 3) return HrRequestStatus.approved;
+    if (code == 4) return HrRequestStatus.rejected;
     return HrRequestStatus.pending;
   }
 
   static HrRequest toCard({
     required EmployeeRequest m,
-    required String employeeName,
+    String? employeeName,
   }) {
     final status = statusOf(m);
     final type = (m.requestTypeName ?? 'Request').trim();
@@ -30,21 +30,37 @@ abstract final class RequestMapper {
     final created = m.createdAt;
     final requestedOn = created == null
         ? null
-        : 'Requested on ${DateFormat('MMM d, yyyy').format(created)}';
+        : 'Created ${DateFormat('MMM d, yyyy · HH:mm').format(created.toLocal())}';
+    final name = (employeeName ?? m.employeeName)?.trim();
+    final resolvedName = (name == null || name.isEmpty) ? '—' : name;
+    final manager = (m.approvingManagerName ?? '').trim();
+    final hr = (m.approvingHrName ?? '').trim();
+    final rejection = (m.rejectionReason ?? '').trim();
+    final hasAttachment =
+        (m.attachmentUrl ?? '').trim().isNotEmpty ||
+        (m.attachmentFileName ?? '').trim().isNotEmpty;
 
     return HrRequest(
       id: '${m.id ?? ''}',
       code: '#RQ-${m.id ?? '—'}',
-      employeeName: employeeName,
-      department: '',
+      employeeName: resolvedName,
+      department: manager.isEmpty ? '—' : 'Manager: $manager',
       type: type,
       status: status,
+      statusName: (m.statusName ?? '').trim().isEmpty
+          ? null
+          : m.statusName!.trim(),
       description: desc.isEmpty ? type : desc,
-      italicNote: true,
+      italicNote: desc.isNotEmpty,
       metaKind: meta.$1,
       metaLabel: meta.$2,
       requestedOn: requestedOn,
-      initials: _initials(employeeName),
+      initials: _initials(resolvedName),
+      managerName: manager.isEmpty ? null : manager,
+      hrName: hr.isEmpty ? null : hr,
+      daysRequested: m.daysRequested,
+      hasAttachment: hasAttachment,
+      rejectionReason: rejection.isEmpty ? null : rejection,
     );
   }
 
@@ -60,14 +76,17 @@ abstract final class RequestMapper {
       final from = m.startDate == null ? '—' : fmt.format(m.startDate!);
       final to = m.endDate == null ? '—' : fmt.format(m.endDate!);
       final days = m.daysRequested;
-      final label = days == null ? '$from - $to' : '$from - $to ($days days)';
+      final label = days == null ? '$from – $to' : '$from – $to · $days days';
       return (HrRequestMetaKind.dateRange, label);
     }
+    if (m.daysRequested != null) {
+      return (HrRequestMetaKind.days, '${m.daysRequested} days requested');
+    }
     if (m.minutes != null) {
-      return (HrRequestMetaKind.none, '${m.minutes} minutes');
+      return (HrRequestMetaKind.time, '${m.minutes} minutes');
     }
     if ((m.requestedTime ?? '').trim().isNotEmpty) {
-      return (HrRequestMetaKind.none, m.requestedTime!.trim());
+      return (HrRequestMetaKind.time, m.requestedTime!.trim());
     }
     return (HrRequestMetaKind.none, null);
   }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/sales/data/models/return/sales_return.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/sales_claim_access.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/returns_cubit.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/details/sales_details_app_bar.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/returns/return_details/design/return_details_body.dart';
@@ -245,11 +247,22 @@ class _ReturnDetailsViewState extends State<ReturnDetailsView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final salesReturn = _salesReturn;
+    final claims = context.watch<ClaimsCubit>().state;
+    final canConfirm = salesReturn.canConfirm &&
+        SalesClaimAccess.canChangeReturnStatus(claims);
+    final canDelete = salesReturn.canDelete &&
+        SalesClaimAccess.canDeleteReturn(claims);
+    final canEditItems = SalesClaimAccess.canEditReturn(claims);
+    final canDownloadPdf = SalesClaimAccess.canDownloadReturnPdf(claims);
+    final canReceive = salesReturn.canReceive &&
+        SalesClaimAccess.canChangeReturnStatus(claims);
+    final canCancel = salesReturn.canCancel &&
+        SalesClaimAccess.canChangeReturnStatus(claims);
 
     return AppScaffoldBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        floatingActionButton: salesReturn.canConfirm
+        floatingActionButton: canConfirm
             ? ReturnDetailsConfirmButton(
                 label: l10n.confirm,
                 loading: _confirming,
@@ -264,7 +277,7 @@ class _ReturnDetailsViewState extends State<ReturnDetailsView> {
               onHome: widget.onHome,
               homeTooltip: l10n.home,
               actions: [
-                if (salesReturn.canDelete)
+                if (canDelete)
                   IconButton(
                     tooltip: l10n.deleteReturn,
                     onPressed: _deleting ? null : _delete,
@@ -278,19 +291,19 @@ class _ReturnDetailsViewState extends State<ReturnDetailsView> {
                 showAllItems: _showAllItems,
                 onToggleItems: () =>
                     setState(() => _showAllItems = !_showAllItems),
-                onEditItem: _editItem,
-                onDeleteItem: _deleteItem,
+                onEditItem: canEditItems ? _editItem : null,
+                onDeleteItem: canEditItems ? _deleteItem : null,
               ),
             ),
           ],
         ),
         bottomNavigationBar: ReturnDetailsBottomBar(
-          onDownloadPdf: _downloadPdf,
+          onDownloadPdf: canDownloadPdf ? _downloadPdf : null,
           pdfEnabled: !_downloadingPdf,
-          showReceive: salesReturn.canReceive,
+          showReceive: canReceive,
           onReceive: _receive,
           receiveEnabled: !_receiving,
-          onCancel: salesReturn.canCancel ? _cancel : null,
+          onCancel: canCancel ? _cancel : null,
           cancelLoading: _cancelling,
         ),
       ),

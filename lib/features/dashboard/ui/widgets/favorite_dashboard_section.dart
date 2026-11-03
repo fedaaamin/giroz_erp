@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/claims/crm_claim_codes.dart';
+import 'package:giroz_erp/core/constants/app_claims.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
 import 'package:giroz_erp/features/crm/data/models/dashboard_crm/crm_analytics.dart';
@@ -64,7 +64,7 @@ class _FavoriteDashboardSectionState extends State<FavoriteDashboardSection> {
     if (!mounted) return;
     final selected = context.read<PreferencesCubit>().state.favoriteWidgets;
     final needsCrm =
-        context.read<ClaimsCubit>().hasClaim(CrmClaimCode.leadDashboard) &&
+        context.read<ClaimsCubit>().allows(GirozClaim.customerleaddashboard) &&
             selected.any((e) => e.needsCrmAnalytics);
     if (!needsCrm) {
       if (!_crmSyncDone || _crmAnalytics != null || _loadingCrm) {
@@ -137,8 +137,8 @@ class _FavoriteDashboardSectionState extends State<FavoriteDashboardSection> {
           return BlocBuilder<PreferencesCubit, PreferencesState>(
         buildWhen: (prev, next) => prev.favoriteWidgets != next.favoriteWidgets,
         builder: (context, prefs) {
-          final canCrmDashboard = claims.status != ClaimsStatus.success ||
-              claims.hasClaim(CrmClaimCode.leadDashboard);
+          final canCrmDashboard =
+              claims.allows(GirozClaim.customerleaddashboard);
           final selected = [
             for (final widgetType in prefs.favoriteWidgets)
               if (!widgetType.needsCrmAnalytics || canCrmDashboard) widgetType,

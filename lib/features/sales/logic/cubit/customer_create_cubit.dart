@@ -17,9 +17,10 @@ class CustomerCreateCubit extends Cubit<CustomerCreateState> {
 
   Future<void> loadLookups() async {
     emit(state.copyWith(loadingLookups: true));
-    await loadPaymentTermsPage(1);
-    if (isClosed) return;
-    await loadCountriesPage(1);
+    await Future.wait([
+      loadPaymentTermsPage(1),
+      loadCountriesPage(1),
+    ]);
     if (isClosed) return;
     emit(state.copyWith(loadingLookups: false));
   }

@@ -23,8 +23,8 @@ class QuotationsPageBody extends StatelessWidget {
   final ListViewState<Quotation> state;
   final Future<void> Function() onRefresh;
   final VoidCallback onLoadMore;
-  final void Function(Quotation item) onConfirm;
-  final void Function(Quotation item) onConvert;
+  final void Function(Quotation item)? onConfirm;
+  final void Function(Quotation item)? onConvert;
 
   @override
   Widget build(BuildContext context) {
@@ -88,9 +88,11 @@ class QuotationsPageBody extends StatelessWidget {
               ),
             );
           },
-          onConfirm: item.canConfirm ? () async => onConfirm(item) : null,
-          onConvertToOrder: item.canConvertToOrder
-              ? () async => onConvert(item)
+          onConfirm: item.canConfirm && onConfirm != null
+              ? () async => onConfirm!(item)
+              : null,
+          onConvertToOrder: item.canConvertToOrder && onConvert != null
+              ? () async => onConvert!(item)
               : null,
         );
       },

@@ -28,6 +28,8 @@ abstract final class EmployeeRequestMapper {
       rejectedBy: m.rejectedBy,
       attachmentUrl: m.attachmentUrl,
       attachmentFileName: m.attachmentFileName,
+      employeeId: m.employeeId,
+      employeeName: m.employeeName,
     );
   }
 

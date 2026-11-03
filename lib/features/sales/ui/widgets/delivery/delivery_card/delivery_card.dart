@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/helpers/date_formatter.dart';
 import 'package:giroz_erp/features/sales/data/models/delivery/delivery.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/delivery/delivery_action_buttons.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/delivery/delivery_card_header.dart';
-import 'package:giroz_erp/features/sales/ui/widgets/delivery/delivery_card_status.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/delivery/delivery_card/delivery_action_buttons.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/delivery/delivery_card/delivery_card_header.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/delivery/delivery_card/delivery_card_status.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/deliveries_cubit.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/sales_order_card/sales_order_card_meta.dart';

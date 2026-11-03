@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/core/l10n/mock_l10n.dart';
-import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/hr/ui/widgets/details/hr_detail_field.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/details/hr_details_section_card.dart';
-import 'package:giroz_erp/features/hr/ui/widgets/details/hr_employee_profile_models.dart';
-import 'package:giroz_erp/features/hr/ui/widgets/details/hr_info_mini_card.dart';
-import 'package:giroz_erp/features/hr/ui/widgets/details/hr_role_history_table.dart';
+import 'package:giroz_erp/features/profile/data/models/user_profile.dart';
+import 'package:giroz_erp/features/profile/ui/widgets/profile_format.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class HrEmployeeDetailsEmploymentSection extends StatelessWidget {
@@ -16,93 +14,79 @@ class HrEmployeeDetailsEmploymentSection extends StatelessWidget {
     required this.scheme,
   });
 
-  final HrEmployeeProfileView profile;
+  final UserProfile profile;
   final AppLocalizations l10n;
   final bool isDark;
   final ColorScheme scheme;
 
   @override
   Widget build(BuildContext context) {
+    final status = profile.isTerminated
+        ? l10n.terminated
+        : (profile.isActive ? l10n.active : l10n.inactive);
+
     return HrDetailsSectionCard(
       title: l10n.employmentInfo,
       isDark: isDark,
       scheme: scheme,
       child: Column(
         children: [
-          HrInfoMiniCard(
-            icon: Icons.work_outline_rounded,
-            label: l10n.employmentType,
-            isDark: isDark,
+          HrDetailField(
+            label: l10n.jobTitle,
+            value: profileText(profile.jobTitle),
             scheme: scheme,
-            child: Text(
-              profile.employmentType.mock(context),
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: isDark ? scheme.onSurface : AppColors.onSurface,
-              ),
-            ),
           ),
-          const SizedBox(height: 12),
-          HrInfoMiniCard(
-            icon: Icons.event_available_outlined,
-            label: l10n.probationStatus,
-            isDark: isDark,
+          HrDetailField(
+            label: l10n.department,
+            value: profileText(profile.department),
             scheme: scheme,
-            child: Text(
-              profile.probationStatus.mock(context),
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: isDark ? scheme.onSurface : AppColors.onSurface,
-              ),
-            ),
           ),
-          const SizedBox(height: 12),
-          HrInfoMiniCard(
-            icon: Icons.supervisor_account_outlined,
+          HrDetailField(
+            label: l10n.position,
+            value: profileText(profile.position),
+            scheme: scheme,
+          ),
+          HrDetailField(
             label: l10n.reportingManager,
-            isDark: isDark,
-            scheme: scheme,
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 12,
-                  backgroundColor:
-                      AppColors.secondary.withValues(alpha: 0.15),
-                  child: Text(
-                    profile.managerName
-                        .split(' ')
-                        .take(2)
-                        .map((e) => e.isEmpty ? '' : e[0])
-                        .join(),
-                    style: const TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.secondary,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    profile.managerName.mock(context),
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: isDark ? scheme.onSurface : AppColors.onSurface,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          HrRoleHistoryTable(
-            rows: profile.roleHistory,
-            isDark: isDark,
+            value: profileText(profile.managerName),
             scheme: scheme,
           ),
+          HrDetailField(
+            label: l10n.contractType,
+            value: profileText(profile.contractType),
+            scheme: scheme,
+          ),
+          HrDetailField(
+            label: l10n.hiringDate,
+            value: profileDate(profile.hiringDate),
+            scheme: scheme,
+          ),
+          HrDetailField(
+            label: l10n.startingDate,
+            value: profileDate(profile.startingDate),
+            scheme: scheme,
+          ),
+          HrDetailField(
+            label: l10n.contractExpiryDate,
+            value: profileDate(profile.contractExpiryDate),
+            scheme: scheme,
+          ),
+          HrDetailField(
+            label: l10n.status,
+            value: status,
+            scheme: scheme,
+          ),
+          // HrDetailField(
+          //   label: l10n.sociallyInsured,
+          //   value: profileFlag(profile.isSociallyInsured, l10n),
+          //   scheme: scheme,
+          // ),
+          // HrDetailField(
+          //   label: l10n.applyTaxes,
+          //   value: profileFlag(profile.applyTaxes, l10n),
+          //   scheme: scheme,
+          //   isLast: true,
+          // ),
         ],
       ),
     );

@@ -10,7 +10,6 @@ class MyAttendanceCubit extends Cubit<MyAttendanceState> {
       : _remote = remote,
         super(
           MyAttendanceState(
-            startDate: DateTime(DateTime.now().year, DateTime.now().month, 1),
             endDate: DateTime.now(),
           ),
         );
@@ -151,6 +150,8 @@ class MyAttendanceCubit extends Cubit<MyAttendanceState> {
     final date = _parseDate(m.date) ?? DateTime.now();
     final checkIn = (m.signIn ?? '').trim();
     final checkOut = (m.signOut ?? '').trim();
+    final working = (m.workingHours ?? '').trim();
+    final status = (m.workingHoursStatus ?? m.signInStatus ?? working).trim();
     return Attendance(
       id: '${m.id ?? date.toIso8601String()}',
       employeeName: name,
@@ -158,7 +159,14 @@ class MyAttendanceCubit extends Cubit<MyAttendanceState> {
       date: date,
       checkIn: checkIn.isEmpty ? '-' : _normalizeTime(checkIn),
       checkOut: checkOut.isEmpty ? null : _normalizeTime(checkOut),
-      status: (m.signInStatus ?? m.workingHours ?? '').trim(),
+      signInStatus: (m.signInStatus ?? '').trim().isEmpty
+          ? null
+          : m.signInStatus!.trim(),
+      signOutStatus: (m.signOutStatus ?? '').trim().isEmpty
+          ? null
+          : m.signOutStatus!.trim(),
+      workingHours: working.isEmpty ? null : _normalizeTime(working),
+      status: status,
     );
   }
 

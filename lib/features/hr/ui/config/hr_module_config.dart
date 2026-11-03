@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/auth/data/models/user_role.dart';
+import 'package:giroz_erp/features/claims/hr_claim_access.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
 import 'package:giroz_erp/features/hr/ui/screens/attendance_page.dart';
 import 'package:giroz_erp/features/hr/ui/screens/employee_hr_dashboard_page.dart';
 import 'package:giroz_erp/features/hr/ui/screens/employees_page.dart';
@@ -45,68 +47,81 @@ class HrTabSpec {
 
 /// Role-based HR module tabs — same hub shell, different options.
 abstract final class HrModuleConfig {
-  static List<HrTabSpec> tabsFor(UserRole role, AppLocalizations l10n) {
-    if (role.isManager) {
-      // Same icons/names as before + attendance.
-      return [
-        HrTabSpec(
-          id: HrTabId.overview,
-          label: l10n.dashboard,
-          icon: Icons.home_outlined,
-          selectedIcon: Icons.home_rounded,
-          builder: ({onHome, onAvatar}) => const HrDashboardPage(),
-        ),
-        HrTabSpec(
-          id: HrTabId.employees,
-          label: l10n.employees,
-          icon: Icons.badge_outlined,
-          selectedIcon: Icons.badge_rounded,
-          builder: ({onHome, onAvatar}) => const EmployeesPage(),
-        ),
-        HrTabSpec(
-          id: HrTabId.attendance,
-          label: l10n.attendance,
-          icon: Icons.access_time_rounded,
-          selectedIcon: Icons.access_time_filled_rounded,
-          builder: ({onHome, onAvatar}) => AttendanceTabView(
-            onHome: onHome,
-            onAvatar: onAvatar,
-          ),
-        ),
-        HrTabSpec(
-          id: HrTabId.payroll,
-          label: l10n.payroll,
-          icon: Icons.payments_rounded,
-          selectedIcon: Icons.payments_rounded,
-          builder: ({onHome, onAvatar}) => PayrollPage(
-            onHome: onHome,
-            onAvatar: onAvatar,
-          ),
-        ),
-        HrTabSpec(
-          id: HrTabId.kpi,
-          label: l10n.hrKpi,
-          icon: Icons.bar_chart_rounded,
-          selectedIcon: Icons.bar_chart_rounded,
-          builder: ({onHome, onAvatar}) => ManagerKpiPage(
-            onHome: onHome,
-            onAvatar: onAvatar,
-          ),
-        ),
-        HrTabSpec(
-          id: HrTabId.leaveRequests,
-          label: l10n.leaveRequests,
-          icon: Icons.pending_actions_outlined,
-          selectedIcon: Icons.pending_actions_rounded,
-          builder: ({onHome, onAvatar}) => HrRequestsPage(
-            onHome: onHome,
-            onAvatar: onAvatar,
-          ),
-        ),
-      ];
-    }
+  static List<HrTabSpec> tabsFor(
+    UserRole role,
+    AppLocalizations l10n, [
+    ClaimsState? claims,
+  ]) {
+    final base = role.isManager
+        ? _managerTabs(l10n)
+        : _employeeTabs(l10n);
+    if (claims == null) return base;
+    return [
+      for (final tab in base)
+        if (HrClaimAccess.canSeeTab(claims, tab.id)) tab,
+    ];
+  }
 
-    // Employee — self-service; middle = raised attendance FAB icon
+  static List<HrTabSpec> _managerTabs(AppLocalizations l10n) {
+    return [
+      HrTabSpec(
+        id: HrTabId.overview,
+        label: l10n.dashboard,
+        icon: Icons.home_outlined,
+        selectedIcon: Icons.home_rounded,
+        builder: ({onHome, onAvatar}) => const HrDashboardPage(),
+      ),
+      HrTabSpec(
+        id: HrTabId.employees,
+        label: l10n.employees,
+        icon: Icons.badge_outlined,
+        selectedIcon: Icons.badge_rounded,
+        builder: ({onHome, onAvatar}) => const EmployeesPage(),
+      ),
+      HrTabSpec(
+        id: HrTabId.attendance,
+        label: l10n.attendance,
+        icon: Icons.access_time_rounded,
+        selectedIcon: Icons.access_time_filled_rounded,
+        builder: ({onHome, onAvatar}) => AttendanceTabView(
+          onHome: onHome,
+          onAvatar: onAvatar,
+        ),
+      ),
+      HrTabSpec(
+        id: HrTabId.payroll,
+        label: l10n.payroll,
+        icon: Icons.payments_rounded,
+        selectedIcon: Icons.payments_rounded,
+        builder: ({onHome, onAvatar}) => PayrollPage(
+          onHome: onHome,
+          onAvatar: onAvatar,
+        ),
+      ),
+      HrTabSpec(
+        id: HrTabId.kpi,
+        label: l10n.hrKpi,
+        icon: Icons.bar_chart_rounded,
+        selectedIcon: Icons.bar_chart_rounded,
+        builder: ({onHome, onAvatar}) => ManagerKpiPage(
+          onHome: onHome,
+          onAvatar: onAvatar,
+        ),
+      ),
+      HrTabSpec(
+        id: HrTabId.leaveRequests,
+        label: l10n.leaveRequests,
+        icon: Icons.pending_actions_outlined,
+        selectedIcon: Icons.pending_actions_rounded,
+        builder: ({onHome, onAvatar}) => HrRequestsPage(
+          onHome: onHome,
+          onAvatar: onAvatar,
+        ),
+      ),
+    ];
+  }
+
+  static List<HrTabSpec> _employeeTabs(AppLocalizations l10n) {
     return [
       HrTabSpec(
         id: HrTabId.overview,

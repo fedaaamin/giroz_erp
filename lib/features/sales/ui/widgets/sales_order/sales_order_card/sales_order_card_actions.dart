@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/sales_claim_access.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/orders_cubit.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/delivery/send_to_delivery_dialog.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
@@ -32,8 +34,12 @@ class _SalesOrderCardActionsState extends State<SalesOrderCardActions> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final canConfirm = widget.order.canConfirm && widget.onConfirm != null;
-    final canDeliver = widget.order.canCreateDelivery;
+    final claims = context.watch<ClaimsCubit>().state;
+    final canConfirm = widget.order.canConfirm &&
+        widget.onConfirm != null &&
+        SalesClaimAccess.canConfirmOrder(claims);
+    final canDeliver = widget.order.canCreateDelivery &&
+        SalesClaimAccess.canCreateDeliveryFromOrder(claims);
     if (!canConfirm && !canDeliver) return const SizedBox.shrink();
 
     const buttonShape = RoundedRectangleBorder(
