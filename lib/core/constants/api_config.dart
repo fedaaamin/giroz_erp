@@ -42,6 +42,9 @@ abstract final class ApiConfig {
   static const String requestTypes = '/api/requests/types';
   static String requestById(int id) => '/api/requests/$id';
   static String requestCancel(int id) => '/api/requests/$id/cancel';
+  static String requestApprove(int id) => '/api/requests/$id/approve';
+  static String requestReject(int id) => '/api/requests/$id/reject';
+  static const String requestRejectReasons = '/api/requests/reject-reasons';
 
   // Payslips
   static const String payslips = '/api/payslips';
@@ -51,7 +54,9 @@ abstract final class ApiConfig {
 
   // KPI
   static const String kpiScores = '/api/kpi-scores';
+  static const String kpiScoresTeam = '/api/kpi-scores/team';
   static String kpiScoreById(String id) => '/api/kpi-scores/$id';
+  static String kpiScoreTeamById(String id) => '/api/kpi-scores/team/$id';
   static String kpiScoreFeedback(String id) => '/api/kpi-scores/$id/feedback';
 
   // Claims

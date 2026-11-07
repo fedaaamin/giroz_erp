@@ -1,25 +1,144 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/kpi/data/models/kpi_score_models.dart';
+import 'package:giroz_erp/features/kpi/ui/widgets/employee/kpi_detail_input_field.dart';
+import 'package:giroz_erp/features/kpi/ui/widgets/employee/kpi_detail_meta_pill.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
-class EmployeeKpiAttributeBlock extends StatelessWidget {
+class EmployeeKpiAttributeBlock extends StatefulWidget {
   const EmployeeKpiAttributeBlock({
     super.key,
     required this.attribute,
     required this.isAr,
     required this.scheme,
     required this.l10n,
+    this.canEditManagerScores = false,
+    this.onManagerScoreChanged,
+    this.onManagerCommentChanged,
   });
 
   final KpiScoreAttributeModel attribute;
   final bool isAr;
   final ColorScheme scheme;
   final AppLocalizations l10n;
+  final bool canEditManagerScores;
+  final ValueChanged<String>? onManagerScoreChanged;
+  final ValueChanged<String>? onManagerCommentChanged;
+
+  @override
+  State<EmployeeKpiAttributeBlock> createState() =>
+      _EmployeeKpiAttributeBlockState();
+}
+
+class _EmployeeKpiAttributeBlockState extends State<EmployeeKpiAttributeBlock> {
+  late final TextEditingController _employeeScore;
+  late final TextEditingController _employeePercent;
+  late final TextEditingController _employeeComment;
+  late final TextEditingController _managerScore;
+  late final TextEditingController _managerPercent;
+  late final TextEditingController _managerComment;
+  bool _isUpdatingScore = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _employeeScore = TextEditingController();
+    _employeePercent = TextEditingController();
+    _employeeComment = TextEditingController();
+    _managerScore = TextEditingController();
+    _managerPercent = TextEditingController();
+    _managerComment = TextEditingController();
+    _fillControllers(widget.attribute);
+    _managerScore.addListener(_emitManagerScore);
+    _managerComment.addListener(_emitManagerComment);
+  }
+
+  @override
+  void didUpdateWidget(covariant EmployeeKpiAttributeBlock oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.attribute != widget.attribute) {
+      _fillControllers(widget.attribute);
+    }
+  }
+
+  @override
+  void dispose() {
+    _managerScore.removeListener(_emitManagerScore);
+    _managerComment.removeListener(_emitManagerComment);
+    _employeeScore.dispose();
+    _employeePercent.dispose();
+    _employeeComment.dispose();
+    _managerScore.dispose();
+    _managerPercent.dispose();
+    _managerComment.dispose();
+    super.dispose();
+  }
+
+  void _fillControllers(KpiScoreAttributeModel attribute) {
+    _employeeScore.text = attribute.employeeScore?.toString() ?? '';
+    _employeePercent.text = _formatPercentLabel(attribute.employeeScorePercent);
+    _employeeComment.text = attribute.employeeComment ?? '';
+    _managerScore.text = attribute.managerScore?.toString() ?? '';
+    _managerPercent.text = _formatPercentLabel(attribute.managerScorePercent);
+    _managerComment.text = attribute.managerComment ?? '';
+  }
+
+  String _formatPercentLabel(double? value) {
+    final text = _percentText(value);
+    if (text.isEmpty) return '';
+    return '$text%';
+  }
+
+  void _emitManagerScore() {
+    if (_isUpdatingScore) return;
+    _isUpdatingScore = true;
+    _clampScoreToWeightAndSyncPercent();
+    _isUpdatingScore = false;
+    widget.onManagerScoreChanged?.call(_managerScore.text);
+  }
+
+  void _emitManagerComment() {
+    widget.onManagerCommentChanged?.call(_managerComment.text);
+  }
+
+  void _clampScoreToWeightAndSyncPercent() {
+    final weight = widget.attribute.weight;
+    final score = int.tryParse(_managerScore.text.trim());
+    if (weight == null || weight <= 0 || score == null) {
+      if (_managerPercent.text.isNotEmpty) {
+        _managerPercent.value = const TextEditingValue(text: '');
+      }
+      return;
+    }
+
+    final cappedScore = score > weight ? weight : score;
+    if (cappedScore != score) {
+      final cappedText = '$cappedScore';
+      _managerScore.value = TextEditingValue(
+        text: cappedText,
+        selection: TextSelection.collapsed(offset: cappedText.length),
+      );
+    }
+
+    final percent = (cappedScore / weight) * 100;
+    final next = '${_percentText(percent)}%';
+    if (_managerPercent.text != next) {
+      _managerPercent.value = TextEditingValue(
+        text: next,
+        selection: TextSelection.collapsed(offset: next.length),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final readOnly = !attribute.isEditable;
+    final attribute = widget.attribute;
+    final l10n = widget.l10n;
+    final scheme = widget.scheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canEditManager = widget.canEditManagerScores;
+    final empty = l10n.notAvailable;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -28,174 +147,84 @@ class EmployeeKpiAttributeBlock extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                attribute.displayName(isAr),
+                attribute.displayName(widget.isAr),
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: 14,
                   fontWeight: FontWeight.w800,
-                  color: scheme.onSurface,
+                  color: isDark ? scheme.onSurface : AppColors.onSurface,
                 ),
               ),
             ),
-            if (readOnly)
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF3CD),
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Text(
-                  l10n.readOnly,
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFFB45309),
-                  ),
+            if (!canEditManager)
+              Text(
+                l10n.readOnly,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
           ],
         ),
         const SizedBox(height: 8),
         Wrap(
-          spacing: 8,
+          spacing: 6,
           runSpacing: 6,
           children: [
-            _Pill(text: '${l10n.weight}: ${attribute.weight ?? '—'}'),
-            _Pill(
+            KpiDetailMetaPill(
+              text: '${l10n.weight}: ${attribute.weight ?? empty}',
+              isDark: isDark,
+              scheme: scheme,
+            ),
+            KpiDetailMetaPill(
               text:
-                  '${l10n.minLabel}: ${attribute.minAcceptedScore ?? '—'}',
+                  '${l10n.minLabel}: ${attribute.minAcceptedScore ?? empty}',
+              isDark: isDark,
+              scheme: scheme,
             ),
           ],
         ),
-        const SizedBox(height: 12),
-        _ReadonlyField(
+        KpiDetailInputField(
           label: l10n.employeeScore,
-          value: attribute.employeeScore?.toString() ?? '',
+          controller: _employeeScore,
+          readOnly: true,
         ),
-        const SizedBox(height: 10),
-        _ReadonlyField(
+        KpiDetailInputField(
           label: l10n.employeeScorePercent,
-          value: attribute.employeeScorePercent == null
-              ? ''
-              : attribute.employeeScorePercent!.toStringAsFixed(
-                  attribute.employeeScorePercent! % 1 == 0 ? 0 : 1,
-                ),
+          controller: _employeePercent,
+          readOnly: true,
         ),
-        const SizedBox(height: 10),
-        _ReadonlyField(
+        KpiDetailInputField(
           label: l10n.employeeComment,
-          value: attribute.employeeComment ?? '',
+          controller: _employeeComment,
+          readOnly: true,
           maxLines: 3,
         ),
-        const SizedBox(height: 10),
-        _ReadonlyField(
+        KpiDetailInputField(
           label: l10n.managerScore,
-          value: attribute.managerScore?.toString() ?? '',
+          controller: _managerScore,
+          readOnly: !canEditManager,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         ),
-        const SizedBox(height: 10),
-        _ReadonlyField(
+        KpiDetailInputField(
           label: l10n.managerScorePercent,
-          value: attribute.managerScorePercent == null
-              ? ''
-              : attribute.managerScorePercent!.toStringAsFixed(
-                  attribute.managerScorePercent! % 1 == 0 ? 0 : 1,
-                ),
+          controller: _managerPercent,
+          readOnly: true,
         ),
-        const SizedBox(height: 10),
-        _ReadonlyField(
+        KpiDetailInputField(
           label: l10n.managerComment,
-          value: attribute.managerComment ?? '',
+          controller: _managerComment,
+          readOnly: !canEditManager,
           maxLines: 3,
         ),
       ],
     );
   }
-}
 
-class _Pill extends StatelessWidget {
-  const _Pill({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: const Color(0xFFEEF2F7),
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: Color(0xFF5B6472),
-        ),
-      ),
-    );
-  }
-}
-
-class _ReadonlyField extends StatelessWidget {
-  const _ReadonlyField({
-    required this.label,
-    required this.value,
-    this.maxLines = 1,
-  });
-
-  final String label;
-  final String value;
-  final int maxLines;
-
-  @override
-  Widget build(BuildContext context) {
-    return InputDecorator(
-      decoration: InputDecoration(
-        prefixText: label,
-        // labelText: label,
-        // labelStyle: TextStyle(
-        //   color: Colors.white.withValues(alpha: 0.85),
-        //   fontWeight: FontWeight.w600,
-        // ),
-        prefixStyle: TextStyle(
-            color: Colors.white.withValues(alpha: 0.85),
-            fontWeight: FontWeight.w600,
-          ),
-        suffix:  Text(
-          value.isEmpty ? '—' : value,
-          maxLines: maxLines,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
-          ),
-        ),
-        filled: true,
-        fillColor: AppColors.secondary,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.25)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.25)),
-        ),
-      ),
-      // child: Padding(
-      //   padding: const EdgeInsets.only(left: 80),
-      //   child: Text(
-      //     value.isEmpty ? '—' : value,
-      //     maxLines: maxLines,
-      //     style: const TextStyle(
-      //       fontSize: 14,
-      //       fontWeight: FontWeight.w600,
-      //       color: Colors.white,
-      //     ),
-      //   ),
-      // ),
-    );
+  String _percentText(double? value) {
+    if (value == null) return '';
+    final decimals = value % 1 == 0 ? 0 : 1;
+    return value.toStringAsFixed(decimals);
   }
 }

@@ -878,6 +878,24 @@ abstract class AppLocalizations {
   /// **'KPI'**
   String get hrKpi;
 
+  /// No description provided for @cycles.
+  ///
+  /// In en, this message translates to:
+  /// **'cycles'**
+  String get cycles;
+
+  /// No description provided for @kpiCycleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} cycles'**
+  String kpiCycleCount(int count);
+
+  /// No description provided for @notAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get notAvailable;
+
   /// No description provided for @hrMore.
   ///
   /// In en, this message translates to:
@@ -1069,6 +1087,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Request Details'**
   String get requestDetails;
+
+  /// No description provided for @loanAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan amount'**
+  String get loanAmount;
+
+  /// No description provided for @monthlyRepayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly repayment'**
+  String get monthlyRepayment;
+
+  /// No description provided for @requestedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested time'**
+  String get requestedTime;
+
+  /// No description provided for @minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get minutes;
+
+  /// No description provided for @updated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get updated;
+
+  /// No description provided for @approvingManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Approving manager'**
+  String get approvingManager;
+
+  /// No description provided for @approvingHr.
+  ///
+  /// In en, this message translates to:
+  /// **'Approving HR'**
+  String get approvingHr;
+
+  /// No description provided for @rejectionReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejection reason'**
+  String get rejectionReason;
+
+  /// No description provided for @rejectedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected by'**
+  String get rejectedBy;
+
+  /// No description provided for @request.
+  ///
+  /// In en, this message translates to:
+  /// **'Request'**
+  String get request;
+
+  /// No description provided for @activity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get activity;
 
   /// No description provided for @myRequestsTitle.
   ///
@@ -5000,6 +5084,18 @@ abstract class AppLocalizations {
   /// **'HR Requests'**
   String get hrRequestsTitle;
 
+  /// No description provided for @hrRequestCategoryLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get hrRequestCategoryLeave;
+
+  /// No description provided for @hrRequestCategoryGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get hrRequestCategoryGeneral;
+
   /// No description provided for @searchRequests.
   ///
   /// In en, this message translates to:
@@ -5341,6 +5437,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Request cancelled'**
   String get requestCancelled;
+
+  /// No description provided for @approveRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get approveRequest;
+
+  /// No description provided for @rejectRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get rejectRequest;
+
+  /// No description provided for @selectRejectReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Select reject reason'**
+  String get selectRejectReason;
+
+  /// No description provided for @requestApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Request approved'**
+  String get requestApproved;
+
+  /// No description provided for @requestRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Request rejected'**
+  String get requestRejected;
 
   /// No description provided for @duplicate.
   ///
@@ -5989,6 +6115,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Archive \"{title}\"?'**
   String archiveTaskConfirm(String title);
+
+  /// No description provided for @totalPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Pending'**
+  String get totalPending;
+
+  /// No description provided for @totalPendingDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'All requests waiting for any approval'**
+  String get totalPendingDetail;
+
+  /// No description provided for @waitingManagerApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for manager approval'**
+  String get waitingManagerApproval;
+
+  /// No description provided for @waitingHrApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for HR approval'**
+  String get waitingHrApproval;
+
+  /// No description provided for @annualLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual Leave'**
+  String get annualLeave;
+
+  /// No description provided for @generalDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get generalDepartment;
+
+  /// No description provided for @daysRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Days requested'**
+  String get daysRequested;
+
+  /// No description provided for @daysRequestedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days requested'**
+  String daysRequestedCount(int count);
 }
 
 class _AppLocalizationsDelegate

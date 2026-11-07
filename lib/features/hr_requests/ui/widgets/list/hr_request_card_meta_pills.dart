@@ -2,32 +2,48 @@ import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/hr_request.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/hr_request_meta_pill.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
 
 class HrRequestCardMetaPills extends StatelessWidget {
-  const HrRequestCardMetaPills({
-    super.key,
-    required this.request,
-  });
+  const HrRequestCardMetaPills({super.key, required this.request});
 
   final HrRequest request;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final dateFmt = DateFormat('d MMM yyyy');
     final pills = <(IconData, String, Color)>[];
 
-    if (request.metaLabel != null) {
-      final icon = switch (request.metaKind) {
-        HrRequestMetaKind.amount => Icons.payments_outlined,
-        HrRequestMetaKind.dateRange => Icons.date_range_rounded,
-        HrRequestMetaKind.days => Icons.event_available_rounded,
-        HrRequestMetaKind.time => Icons.schedule_rounded,
-        HrRequestMetaKind.none => Icons.info_outline_rounded,
-      };
-      pills.add((icon, request.metaLabel!, AppColors.secondary));
-    } else if (request.daysRequested != null) {
+    if (request.metaKind == HrRequestMetaKind.amount &&
+        request.metaLabel != null) {
+      pills.add((
+        Icons.payments_outlined,
+        request.metaLabel!,
+        AppColors.secondary,
+      ));
+    }
+
+    if (request.startDate != null) {
       pills.add((
         Icons.event_available_rounded,
-        '${request.daysRequested} days',
+        '${l10n.startDate}: ${dateFmt.format(request.startDate!)}',
+        AppColors.secondary,
+      ));
+    }
+    if (request.endDate != null) {
+      pills.add((
+        Icons.event_rounded,
+        '${l10n.endDate}: ${dateFmt.format(request.endDate!)}',
+        AppColors.secondary,
+      ));
+    }
+
+    if (request.daysRequested != null) {
+      pills.add((
+        Icons.schedule_rounded,
+        l10n.daysRequestedCount(request.daysRequested!),
         AppColors.secondary,
       ));
     }
@@ -35,21 +51,21 @@ class HrRequestCardMetaPills extends StatelessWidget {
     if ((request.managerName ?? '').isNotEmpty) {
       pills.add((
         Icons.badge_outlined,
-        'Manager: ${request.managerName}',
+        '${l10n.manager}: ${request.managerName}',
         AppColors.secondaryBright,
       ));
     }
     if ((request.hrName ?? '').isNotEmpty) {
       pills.add((
         Icons.support_agent_rounded,
-        'HR: ${request.hrName}',
+        '${l10n.hr}: ${request.hrName}',
         AppColors.accentGreen,
       ));
     }
     if (request.hasAttachment) {
       pills.add((
         Icons.attach_file_rounded,
-        'Attachment',
+        l10n.attachments,
         AppColors.accentAmber,
       ));
     }
@@ -61,11 +77,7 @@ class HrRequestCardMetaPills extends StatelessWidget {
       runSpacing: 8,
       children: [
         for (final pill in pills)
-          HrRequestMetaPill(
-            icon: pill.$1,
-            label: pill.$2,
-            accent: pill.$3,
-          ),
+          HrRequestMetaPill(icon: pill.$1, label: pill.$2, accent: pill.$3),
       ],
     );
   }

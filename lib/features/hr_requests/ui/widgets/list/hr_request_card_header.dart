@@ -34,15 +34,6 @@ class HrRequestCardHeader extends StatelessWidget {
                   color: isDark ? scheme.onSurface : AppColors.onSurface,
                 ),
               ),
-              Text(
-                request.code,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  fontFamily: 'monospace',
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
             ],
           ),
         ),

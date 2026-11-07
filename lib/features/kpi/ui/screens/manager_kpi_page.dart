@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/hr_module_app_bar.dart';
 import 'package:giroz_erp/features/kpi/data/models/manager_kpi.dart';
 import 'package:giroz_erp/features/kpi/logic/cubit/manager_kpi_cubit.dart';
@@ -36,15 +36,21 @@ class _ListView extends StatelessWidget {
   final VoidCallback? onHome;
   final VoidCallback? onAvatar;
 
-  void _openEmployee(BuildContext context, ManagerKpiEmployee emp) {
-    Navigator.of(context).push(
+  Future<void> _openEmployee(
+    BuildContext context,
+    ManagerKpiEmployee emp,
+  ) async {
+    await Navigator.of(context).push(
       AppPageRoute<void>(
         builder: (_) => ManagerEmployeeKpisPage(
           employeeId: emp.id,
           employeeName: emp.name,
+          scores: emp.scores,
         ),
       ),
     );
+    if (!context.mounted) return;
+    await context.read<ManagerKpiListCubit>().load();
   }
 
   @override
@@ -118,20 +124,22 @@ class _ListView extends StatelessWidget {
                               ],
                             )
                           : ListView.separated(
-                              padding:
-                                  const EdgeInsets.fromLTRB(16, 12, 16, 100),
+                              padding: const EdgeInsets.fromLTRB(
+                                16,
+                                12,
+                                16,
+                                100,
+                              ),
                               itemCount: visible.length,
                               separatorBuilder: (_, _) =>
-                                  const SizedBox(height: 10),
+                                  const SizedBox(height: 12),
                               itemBuilder: (context, i) {
                                 final emp = visible[i];
                                 return ManagerKpiEmployeeCard(
                                   employee: emp,
                                   isDark: isDark,
                                   scheme: scheme,
-                                  addLabel: l10n.showAll,
                                   onTap: () => _openEmployee(context, emp),
-                                  onAdd: () => _openEmployee(context, emp),
                                 );
                               },
                             ),

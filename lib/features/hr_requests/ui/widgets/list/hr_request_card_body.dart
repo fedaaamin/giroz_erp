@@ -47,17 +47,15 @@ class HrRequestCardBody extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            request.italicNote
-                ? '"${request.description}"'
-                : request.description,
+            request.italicNote ? request.description : request.description,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 12,
               height: 1.3,
-              fontStyle: request.italicNote
-                  ? FontStyle.italic
-                  : FontStyle.normal,
+              // fontStyle: request.italicNote
+              //     ? FontStyle.italic
+              //     : FontStyle.normal,
               fontWeight: FontWeight.w500,
               color: isDark ? scheme.onSurface : AppColors.onSurface,
             ),

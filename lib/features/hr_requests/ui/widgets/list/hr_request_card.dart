@@ -3,9 +3,9 @@ import 'package:giroz_erp/core/l10n/mock_entity_l10n.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/hr_request.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/hr_request_card_body.dart';
-import 'package:giroz_erp/features/hr_requests/ui/widgets/list/hr_request_card_footer.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/hr_request_card_header.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/hr_ui.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class HrRequestCard extends StatelessWidget {
   const HrRequestCard({
@@ -31,6 +31,7 @@ class HrRequestCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final faded = request.status == HrRequestStatus.rejected;
+    final l10n = AppLocalizations.of(context);
     final accent = switch (request.status) {
       HrRequestStatus.pending => AppColors.accentAmber,
       HrRequestStatus.approved => AppColors.accentGreen,
@@ -64,7 +65,7 @@ class HrRequestCard extends StatelessWidget {
                   if (request.requestedOn != null) ...[
                     const SizedBox(height: 6),
                     Text(
-                      request.requestedOn!,
+                      "  ${l10n.createdOn} :${request.requestedOn!}",
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
@@ -73,14 +74,7 @@ class HrRequestCard extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: 2),
-                  HrRequestCardFooter(
-                    request: request,
-                    onReview: onReview,
-                    onViewReceipt: onViewReceipt,
-                    onArchive: onArchive,
-                    onMail: onMail,
-                    onCall: onCall,
-                  ),
+
                 ],
               ),
             ),

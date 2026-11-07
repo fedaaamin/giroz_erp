@@ -18,23 +18,23 @@ class HrRequestStatusBadge extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final (bg, fg, border, fallback) = switch (status) {
       HrRequestStatus.pending => (
-          AppColors.accentAmber.withValues(alpha: 0.18),
-          const Color(0xFF92400E),
-          AppColors.accentAmber.withValues(alpha: 0.35),
-          l10n.pending,
-        ),
+        AppColors.accentAmber.withValues(alpha: 0.18),
+        const Color(0xFF92400E),
+        AppColors.accentAmber.withValues(alpha: 0.35),
+        l10n.pending,
+      ),
       HrRequestStatus.approved => (
-          AppColors.accentGreen.withValues(alpha: 0.16),
-          const Color(0xFF166534),
-          AppColors.accentGreen.withValues(alpha: 0.35),
-          l10n.approved,
-        ),
+        AppColors.accentGreen.withValues(alpha: 0.16),
+        const Color(0xFF166534),
+        AppColors.accentGreen.withValues(alpha: 0.35),
+        l10n.approved,
+      ),
       HrRequestStatus.rejected => (
-          AppColors.danger.withValues(alpha: 0.14),
-          const Color(0xFF93000A),
-          AppColors.danger.withValues(alpha: 0.28),
-          l10n.rejected,
-        ),
+        AppColors.danger.withValues(alpha: 0.14),
+        const Color(0xFF93000A),
+        AppColors.danger.withValues(alpha: 0.28),
+        l10n.rejected,
+      ),
     };
     final label = (statusName ?? '').trim().isEmpty ? fallback : statusName!;
 

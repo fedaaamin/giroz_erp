@@ -16,6 +16,9 @@ class MyRequestsState extends Equatable {
     this.fromDate,
     this.filterStatusId,
     this.filterRequestTypeId,
+    this.pageNumber = 1,
+    this.hasNextPage = false,
+    this.loadingMore = false,
     this.errorMessage,
   });
 
@@ -28,6 +31,9 @@ class MyRequestsState extends Equatable {
   final DateTime? fromDate;
   final int? filterStatusId;
   final int? filterRequestTypeId;
+  final int pageNumber;
+  final bool hasNextPage;
+  final bool loadingMore;
   final String? errorMessage;
 
   bool get isLoading => status == MyRequestsStatus.loading;
@@ -70,6 +76,9 @@ class MyRequestsState extends Equatable {
     DateTime? fromDate,
     int? filterStatusId,
     int? filterRequestTypeId,
+    int? pageNumber,
+    bool? hasNextPage,
+    bool? loadingMore,
     String? errorMessage,
     bool clearError = false,
     bool clearFromDate = false,
@@ -89,6 +98,9 @@ class MyRequestsState extends Equatable {
       filterRequestTypeId: clearRequestType
           ? null
           : (filterRequestTypeId ?? this.filterRequestTypeId),
+      pageNumber: pageNumber ?? this.pageNumber,
+      hasNextPage: hasNextPage ?? this.hasNextPage,
+      loadingMore: loadingMore ?? this.loadingMore,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
@@ -104,6 +116,9 @@ class MyRequestsState extends Equatable {
         fromDate,
         filterStatusId,
         filterRequestTypeId,
+        pageNumber,
+        hasNextPage,
+        loadingMore,
         errorMessage,
       ];
 }

@@ -1,10 +1,12 @@
 import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/core/networking/api_response.dart';
 
-/// List item from `GET /api/kpi-scores`.
+/// List item from `GET /api/kpi-scores` or team scores.
 class KpiScoreListItemModel {
   const KpiScoreListItemModel({
     required this.id,
+    this.employeeId,
+    this.employeeName,
     this.statusName,
     this.cycleStartDate,
     this.cycleEndDate,
@@ -14,6 +16,8 @@ class KpiScoreListItemModel {
   });
 
   final String id;
+  final String? employeeId;
+  final String? employeeName;
   final String? statusName;
   final DateTime? cycleStartDate;
   final DateTime? cycleEndDate;
@@ -24,6 +28,8 @@ class KpiScoreListItemModel {
   factory KpiScoreListItemModel.fromJson(Map<String, dynamic> json) {
     return KpiScoreListItemModel(
       id: (json['Id'] ?? json['id'] ?? '').toString(),
+      employeeId: json['EmployeeId']?.toString(),
+      employeeName: json['EmployeeName']?.toString(),
       statusName: (json['StatusName'] ?? json['statusName'])?.toString(),
       cycleStartDate: _asDate(json['CycleStartDate'] ?? json['cycleStartDate']),
       cycleEndDate: _asDate(json['CycleEndDate'] ?? json['cycleEndDate']),

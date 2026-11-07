@@ -127,13 +127,15 @@ void _registerHr() {
   sl.registerFactory(() => MyAttendanceCubit(remote: sl()));
   sl.registerFactory(() => MyRequestsCubit(repository: sl()));
   sl.registerFactory(() => TeamRequestsCubit(repository: sl()));
-  sl.registerLazySingleton(() => ManagerKpiRepository());
+  sl.registerLazySingleton(() => ManagerKpiRepository(sl()));
   sl.registerFactory(() => ManagerKpiListCubit(repository: sl()));
   sl.registerFactory(() => ManagerKpiDetailCubit(repository: sl()));
 
   sl.registerLazySingleton(() => EmployeeKpiRepository(sl()));
   sl.registerFactory(() => KpiScoresCubit(repository: sl()));
-  sl.registerFactory(() => KpiScoreDetailCubit(repository: sl()));
+  sl.registerFactory(
+    () => KpiScoreDetailCubit(fetchDetail: sl<EmployeeKpiRepository>().getById),
+  );
   sl.registerFactory(() => PayslipsCubit(remote: sl()));
   sl.registerFactory(() => PayslipDetailCubit(remote: sl()));
   sl.registerFactory(() => PayrollPeriodsCubit(repository: sl()));

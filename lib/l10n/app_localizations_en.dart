@@ -414,6 +414,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hrKpi => 'KPI';
 
   @override
+  String get cycles => 'cycles';
+
+  @override
+  String kpiCycleCount(int count) {
+    return '$count cycles';
+  }
+
+  @override
+  String get notAvailable => '—';
+
+  @override
   String get hrMore => 'More';
 
   @override
@@ -508,6 +519,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get requestDetails => 'Request Details';
+
+  @override
+  String get loanAmount => 'Loan amount';
+
+  @override
+  String get monthlyRepayment => 'Monthly repayment';
+
+  @override
+  String get requestedTime => 'Requested time';
+
+  @override
+  String get minutes => 'Minutes';
+
+  @override
+  String get updated => 'Updated';
+
+  @override
+  String get approvingManager => 'Approving manager';
+
+  @override
+  String get approvingHr => 'Approving HR';
+
+  @override
+  String get rejectionReason => 'Rejection reason';
+
+  @override
+  String get rejectedBy => 'Rejected by';
+
+  @override
+  String get request => 'Request';
+
+  @override
+  String get activity => 'Activity';
 
   @override
   String get myRequestsTitle => 'My Requests';
@@ -2580,6 +2624,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hrRequestsTitle => 'HR Requests';
 
   @override
+  String get hrRequestCategoryLeave => 'Leave';
+
+  @override
+  String get hrRequestCategoryGeneral => 'General';
+
+  @override
   String get searchRequests => 'Search Requests';
 
   @override
@@ -2750,6 +2800,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get requestCancelled => 'Request cancelled';
+
+  @override
+  String get approveRequest => 'Approve';
+
+  @override
+  String get rejectRequest => 'Reject';
+
+  @override
+  String get selectRejectReason => 'Select reject reason';
+
+  @override
+  String get requestApproved => 'Request approved';
+
+  @override
+  String get requestRejected => 'Request rejected';
 
   @override
   String get duplicate => 'Duplicate';
@@ -3113,5 +3178,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String archiveTaskConfirm(String title) {
     return 'Archive \"$title\"?';
+  }
+
+  @override
+  String get totalPending => 'Total Pending';
+
+  @override
+  String get totalPendingDetail => 'All requests waiting for any approval';
+
+  @override
+  String get waitingManagerApproval => 'Waiting for manager approval';
+
+  @override
+  String get waitingHrApproval => 'Waiting for HR approval';
+
+  @override
+  String get annualLeave => 'Annual Leave';
+
+  @override
+  String get generalDepartment => 'General';
+
+  @override
+  String get daysRequested => 'Days requested';
+
+  @override
+  String daysRequestedCount(int count) {
+    return '$count days requested';
   }
 }

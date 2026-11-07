@@ -3,6 +3,7 @@ import 'package:giroz_erp/features/hr_requests/data/models/hr_request.dart';
 import 'package:intl/intl.dart';
 
 abstract final class RequestMapper {
+
   static HrRequestStatus statusOf(EmployeeRequest m) {
     final name = (m.statusName ?? '').toLowerCase();
     if (name.contains('pending')) return HrRequestStatus.pending;
@@ -30,7 +31,7 @@ abstract final class RequestMapper {
     final created = m.createdAt;
     final requestedOn = created == null
         ? null
-        : 'Created ${DateFormat('MMM d, yyyy · HH:mm').format(created.toLocal())}';
+        : ' ${DateFormat('d -M- yyyy ').format(created.toLocal())}';
     final name = (employeeName ?? m.employeeName)?.trim();
     final resolvedName = (name == null || name.isEmpty) ? '—' : name;
     final manager = (m.approvingManagerName ?? '').trim();
@@ -59,6 +60,8 @@ abstract final class RequestMapper {
       managerName: manager.isEmpty ? null : manager,
       hrName: hr.isEmpty ? null : hr,
       daysRequested: m.daysRequested,
+      startDate: m.startDate,
+      endDate: m.endDate,
       hasAttachment: hasAttachment,
       rejectionReason: rejection.isEmpty ? null : rejection,
     );
@@ -72,22 +75,12 @@ abstract final class RequestMapper {
       );
     }
     if (m.startDate != null || m.endDate != null) {
-      final fmt = DateFormat('MMM d, yyyy');
-      final from = m.startDate == null ? '—' : fmt.format(m.startDate!);
-      final to = m.endDate == null ? '—' : fmt.format(m.endDate!);
-      final days = m.daysRequested;
-      final label = days == null ? '$from – $to' : '$from – $to · $days days';
-      return (HrRequestMetaKind.dateRange, label);
+      return (HrRequestMetaKind.dateRange, null);
     }
     if (m.daysRequested != null) {
-      return (HrRequestMetaKind.days, '${m.daysRequested} days requested');
+      return (HrRequestMetaKind.days, null);
     }
-    if (m.minutes != null) {
-      return (HrRequestMetaKind.time, '${m.minutes} minutes');
-    }
-    if ((m.requestedTime ?? '').trim().isNotEmpty) {
-      return (HrRequestMetaKind.time, m.requestedTime!.trim());
-    }
+
     return (HrRequestMetaKind.none, null);
   }
 

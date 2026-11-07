@@ -58,6 +58,18 @@ abstract final class HrClaimAccess {
   static bool canRejectLeaveRequest(ClaimsState claims) =>
       claims.allows(GirozClaim.rejectLeaveRequest);
 
+  static bool canApproveRequest(ClaimsState claims) =>
+      claims.allows(GirozClaim.requestapprove);
+
+  static bool canRejectRequest(ClaimsState claims) =>
+      claims.allows(GirozClaim.requestreject);
+
+  static bool canApproveThisRequest(ClaimsState claims, {required bool isLeave}) =>
+      isLeave ? canApproveLeaveRequest(claims) : canApproveRequest(claims);
+
+  static bool canRejectThisRequest(ClaimsState claims, {required bool isLeave}) =>
+      isLeave ? canRejectLeaveRequest(claims) : canRejectRequest(claims);
+
   static bool canEditKpiScore(ClaimsState claims) =>
       claims.allows(GirozClaim.kpiScoreForm);
 
@@ -71,7 +83,8 @@ abstract final class HrClaimAccess {
           canSeeManagerAttendance(claims) || canSeeMyAttendance(claims),
         HrTabId.payroll => canSeePayroll(claims),
         HrTabId.payslips => canSeePayslips(claims),
-        HrTabId.leaveRequests => canSeeLeaveRequests(claims),
+        HrTabId.leaveRequests =>
+          canSeeLeaveRequests(claims) || canSeeMyRequests(claims),
         HrTabId.myRequests => canSeeMyRequests(claims),
         HrTabId.kpi => canSeeKpi(claims),
       };

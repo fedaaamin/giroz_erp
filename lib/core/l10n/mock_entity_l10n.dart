@@ -50,6 +50,8 @@ extension LocalizedHrRequestX on HrRequest {
         managerName: managerName,
         hrName: hrName,
         daysRequested: daysRequested,
+        startDate: startDate,
+        endDate: endDate,
         hasAttachment: hasAttachment,
         rejectionReason: rejectionReason,
       );

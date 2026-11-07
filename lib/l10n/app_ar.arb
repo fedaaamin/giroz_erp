@@ -152,6 +152,14 @@
   "hrBiometricUnavailable": "فعّل البصمة أو Face ID على هذا الجهاز",
   "hrBiometricCanceled": "تم إلغاء التحقق البيومتري",
   "hrKpi": "مؤشرات الأداء",
+  "cycles": "دورات",
+  "kpiCycleCount": "{count} دورات",
+  "@kpiCycleCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "notAvailable": "—",
   "hrMore": "المزيد",
   "payslips": "قسائم الرواتب",
   "payslipDetails": "تفاصيل القسيمة",
@@ -184,6 +192,17 @@
   "overtimeHours": "ساعات إضافية",
   "myAttendance": "حضوري",
   "requestDetails": "تفاصيل الطلب",
+  "loanAmount": "مبلغ القرض",
+  "monthlyRepayment": "القسط الشهري",
+  "requestedTime": "الوقت المطلوب",
+  "minutes": "دقائق",
+  "updated": "آخر تحديث",
+  "approvingManager": "المدير المعتمد",
+  "approvingHr": "الموارد البشرية المعتمدة",
+  "rejectionReason": "سبب الرفض",
+  "rejectedBy": "رفض بواسطة",
+  "request": "طلب",
+  "activity": "النشاط",
   "myRequestsTitle": "طلباتي",
   "details": "التفاصيل",
   "showAll": "عرض الكل",
@@ -1110,6 +1129,8 @@
   "archive": "أرشفة",
   "rejected": "مرفوض",
   "hrRequestsTitle": "طلبات الموارد البشرية",
+  "hrRequestCategoryLeave": "إجازة",
+  "hrRequestCategoryGeneral": "عام",
   "searchRequests": "بحث في الطلبات",
   "searchRequestsHint": "الاسم أو النوع أو الكود…",
   "newRequest": "طلب جديد",
@@ -1167,6 +1188,11 @@
   "editRequest": "تعديل الطلب",
   "cancelRequestConfirm": "إلغاء هذا الطلب المعلّق؟",
   "requestCancelled": "تم إلغاء الطلب",
+  "approveRequest": "موافقة",
+  "rejectRequest": "رفض",
+  "selectRejectReason": "اختر سبب الرفض",
+  "requestApproved": "تمت الموافقة على الطلب",
+  "requestRejected": "تم رفض الطلب",
   "duplicate": "نسخ",
   "commentSubmitted": "تم إرسال التعليق",
   "taskCreatedLogSuffix": "أنشأ هذه المهمة",
@@ -1377,6 +1403,19 @@
   "@archiveTaskConfirm": {
     "placeholders": {
       "title": {"type": "String"}
+    }
+  },
+  "totalPending": "إجمالي المعلق",
+  "totalPendingDetail": "كل الطلبات بانتظار أي موافقة",
+  "waitingManagerApproval": "بانتظار موافقة المدير",
+  "waitingHrApproval": "بانتظار موافقة الموارد البشرية",
+  "annualLeave": "إجازة سنوية",
+  "generalDepartment": "عام",
+  "daysRequested": "الأيام المطلوبة",
+  "daysRequestedCount": "{count} أيام مطلوبة",
+  "@daysRequestedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
     }
   }
 }

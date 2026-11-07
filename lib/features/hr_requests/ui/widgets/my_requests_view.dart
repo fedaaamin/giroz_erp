@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/employee_request.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/request_type_info.dart';
+import 'package:giroz_erp/features/hr_requests/data/request_category.dart';
 import 'package:giroz_erp/features/hr_requests/logic/cubit/my_requests_cubit.dart';
 import 'package:giroz_erp/features/hr_requests/ui/screens/hr_request_details_page.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/create/create_request_sheet.dart';
@@ -15,13 +16,17 @@ class MyRequestsView extends StatefulWidget {
   const MyRequestsView({
     super.key,
     required this.employeeName,
+    this.category = HrRequestCategory.leave,
     this.onHome,
     this.onAvatar,
+    this.showAppBar = true,
   });
 
   final String employeeName;
+  final HrRequestCategory category;
   final VoidCallback? onHome;
   final VoidCallback? onAvatar;
+  final bool showAppBar;
 
   @override
   State<MyRequestsView> createState() => _MyRequestsViewState();
@@ -29,6 +34,41 @@ class MyRequestsView extends StatefulWidget {
 
 class _MyRequestsViewState extends State<MyRequestsView> {
   final _searchCtrl = TextEditingController();
+
+  @override
+  void didUpdateWidget(covariant MyRequestsView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.category == widget.category) return;
+    _clearStaleTypeFilter();
+  }
+
+  void _clearStaleTypeFilter() {
+    final cubit = context.read<MyRequestsCubit>();
+    final selectedId = cubit.state.filterRequestTypeId;
+    if (selectedId == null) return;
+    final leaveIds = leaveTypeIdsFrom(cubit.state.requestTypes);
+    final allowed = typesForCategory(
+      types: cubit.state.requestTypes,
+      category: widget.category,
+      leaveTypeIds: leaveIds,
+    ).any((type) => type.id == selectedId);
+    if (allowed) return;
+    cubit.applyFilters(
+      fromDate: cubit.state.fromDate,
+      statusId: cubit.state.filterStatusId,
+      clearRequestType: true,
+    );
+  }
+
+  List<RequestTypeInfo> _typesForCurrentCategory(
+    List<RequestTypeInfo> allTypes,
+  ) {
+    return typesForCategory(
+      types: allTypes,
+      category: widget.category,
+      leaveTypeIds: leaveTypeIdsFrom(allTypes),
+    );
+  }
 
   @override
   void dispose() {
@@ -68,7 +108,7 @@ class _MyRequestsViewState extends State<MyRequestsView> {
     }
     if (!mounted) return;
 
-    final types = List<RequestTypeInfo>.from(cubit.state.requestTypes);
+    final types = _typesForCurrentCategory(cubit.state.requestTypes);
     if (types.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -106,8 +146,9 @@ class _MyRequestsViewState extends State<MyRequestsView> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(err ?? 'Request submitted'),
-        backgroundColor:
-            err == null ? null : Theme.of(context).colorScheme.error,
+        backgroundColor: err == null
+            ? null
+            : Theme.of(context).colorScheme.error,
       ),
     );
   }
@@ -156,18 +197,22 @@ class _MyRequestsViewState extends State<MyRequestsView> {
     if (mounted) Navigator.of(context).pop();
     if (!mounted) return;
 
-    final types = List<RequestTypeInfo>.from(cubit.state.requestTypes);
+    final allTypes = List<RequestTypeInfo>.from(cubit.state.requestTypes);
     final typeId = detail.requestType;
-    if (types.isEmpty || typeId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Request type missing')),
-      );
+    if (allTypes.isEmpty || typeId == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Request type missing')));
       return;
     }
+    final types = _typesForCurrentCategory(allTypes);
+    final editTypes = types.any((type) => type.id == typeId)
+        ? types
+        : allTypes.where((type) => type.id == typeId).toList();
 
     final draft = await showCreateRequestSheet(
       context: context,
-      types: types,
+      types: editTypes,
       fieldDeco: _fieldDeco,
       initialTypeId: typeId,
       initialValues: _initialFieldsFrom(detail),
@@ -187,8 +232,9 @@ class _MyRequestsViewState extends State<MyRequestsView> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(err ?? AppLocalizations.of(context).changesSaved),
-        backgroundColor:
-            err == null ? null : Theme.of(context).colorScheme.error,
+        backgroundColor: err == null
+            ? null
+            : Theme.of(context).colorScheme.error,
       ),
     );
   }
@@ -228,8 +274,9 @@ class _MyRequestsViewState extends State<MyRequestsView> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(err ?? l10n.requestCancelled),
-        backgroundColor:
-            err == null ? null : Theme.of(context).colorScheme.error,
+        backgroundColor: err == null
+            ? null
+            : Theme.of(context).colorScheme.error,
       ),
     );
   }
@@ -262,15 +309,17 @@ class _MyRequestsViewState extends State<MyRequestsView> {
 
     return Column(
       children: [
-        MyRequestsViewAppBar(
-          title: l10n.myRequestsTitle,
-          onHome: widget.onHome,
-          onAvatar: widget.onAvatar,
-          onAdd: _openAdd,
-        ),
+        if (widget.showAppBar)
+          MyRequestsViewAppBar(
+            title: l10n.myRequestsTitle,
+            onHome: widget.onHome,
+            onAvatar: widget.onAvatar,
+            onAdd: _openAdd,
+          ),
         MyRequestsViewListStack(
           searchCtrl: _searchCtrl,
           fieldDeco: _fieldDeco,
+          category: widget.category,
           onOpenAdd: _openAdd,
           onOpenDetails: _openDetails,
           onOpenEdit: _openEdit,

@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 
 enum HrRequestStatus { pending, approved, rejected }
 
-enum HrRequestMetaKind { dateRange, amount, days, time, none }
+enum HrRequestMetaKind { dateRange, amount, days, none }
 
 class HrRequest extends Equatable {
   const HrRequest({
@@ -22,6 +22,8 @@ class HrRequest extends Equatable {
     this.managerName,
     this.hrName,
     this.daysRequested,
+    this.startDate,
+    this.endDate,
     this.hasAttachment = false,
     this.rejectionReason,
   });
@@ -42,6 +44,8 @@ class HrRequest extends Equatable {
   final String? managerName;
   final String? hrName;
   final int? daysRequested;
+  final DateTime? startDate;
+  final DateTime? endDate;
   final bool hasAttachment;
   final String? rejectionReason;
 
@@ -63,6 +67,8 @@ class HrRequest extends Equatable {
         managerName,
         hrName,
         daysRequested,
+        startDate,
+        endDate,
         hasAttachment,
         rejectionReason,
       ];

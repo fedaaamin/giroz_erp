@@ -133,6 +133,13 @@ class PagedRequestsModel {
       return int.tryParse(v?.toString() ?? '') ?? 0;
     }
 
+    bool asBool(Object? v) {
+      if (v is bool) return v;
+      if (v is num) return v != 0;
+      final text = v?.toString().trim().toLowerCase();
+      return text == 'true' || text == '1';
+    }
+
     final raw = json['Items'] ?? json['items'];
     final items = <RequestResponseModel>[];
     if (raw is List) {
@@ -145,14 +152,23 @@ class PagedRequestsModel {
       }
     }
 
+    final pageNumber = asInt(json['PageNumber'] ?? json['pageNumber'] ?? 1);
+    final pageSize = asInt(json['PageSize'] ?? json['pageSize'] ?? 20);
+    final totalCount = asInt(json['TotalCount'] ?? json['totalCount']);
+    final totalPages = asInt(json['TotalPages'] ?? json['totalPages']);
+    final flagged = asBool(json['HasNextPage'] ?? json['hasNextPage']);
+    final hasNext = flagged ||
+        (totalPages > 0 && pageNumber < totalPages) ||
+        (totalCount > 0 && pageNumber * pageSize < totalCount) ||
+        items.length >= pageSize;
+
     return PagedRequestsModel(
       items: items,
-      pageNumber: asInt(json['PageNumber'] ?? json['pageNumber'] ?? 1),
-      pageSize: asInt(json['PageSize'] ?? json['pageSize'] ?? 20),
-      totalCount: asInt(json['TotalCount'] ?? json['totalCount']),
-      totalPages: asInt(json['TotalPages'] ?? json['totalPages']),
-      hasNextPage:
-          (json['HasNextPage'] ?? json['hasNextPage'] ?? false) as bool,
+      pageNumber: pageNumber,
+      pageSize: pageSize,
+      totalCount: totalCount,
+      totalPages: totalPages,
+      hasNextPage: hasNext && items.isNotEmpty,
     );
   }
 }

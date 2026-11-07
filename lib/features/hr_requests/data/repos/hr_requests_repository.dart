@@ -9,6 +9,7 @@ import 'package:giroz_erp/features/hr/data/models/request_models.dart';
 import 'package:giroz_erp/features/hr/data/models/request_type_models.dart';
 import 'package:giroz_erp/features/hr_requests/data/mappers/employee_request_mapper.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/employee_request.dart';
+import 'package:giroz_erp/features/hr_requests/data/models/request_reject_reason.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/request_type_info.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/team_pending_count.dart';
 
@@ -96,6 +97,59 @@ class HrRequestsRepository {
   Future<void> cancelRequest(int id) async {
     final res = await _client.post<Map<String, dynamic>>(
       ApiConfig.requestCancel(id),
+    );
+    final body = res.data;
+    if (body == null) return;
+    final parsed = ApiResponse.fromJson(body, (_) => true);
+    if (!parsed.success) {
+      throw ApiException(message: parsed.message, errors: parsed.errors);
+    }
+  }
+
+  Future<List<RequestRejectReason>> getRejectReasons() async {
+    final res = await _client.get<Map<String, dynamic>>(
+      ApiConfig.requestRejectReasons,
+    );
+    final body = res.data;
+    if (body == null) return const [];
+    final parsed = ApiResponse.fromJson(body, (raw) {
+      if (raw is! List) return const <RequestRejectReason>[];
+      return [
+        for (final item in raw)
+          if (item is Map)
+            RequestRejectReason.fromJson(Map<String, dynamic>.from(item)),
+      ];
+    });
+    if (!parsed.success) {
+      throw ApiException(message: parsed.message, errors: parsed.errors);
+    }
+    return parsed.data ?? const [];
+  }
+
+  Future<void> approveRequest(int id, {String notes = ''}) async {
+    final res = await _client.post<Map<String, dynamic>>(
+      ApiConfig.requestApprove(id),
+      data: {'Notes': notes},
+    );
+    final body = res.data;
+    if (body == null) return;
+    final parsed = ApiResponse.fromJson(body, (_) => true);
+    if (!parsed.success) {
+      throw ApiException(message: parsed.message, errors: parsed.errors);
+    }
+  }
+
+  Future<void> rejectRequest(
+    int id, {
+    required int rejectReasonId,
+    String rejectReasonNotes = '',
+  }) async {
+    final res = await _client.post<Map<String, dynamic>>(
+      ApiConfig.requestReject(id),
+      data: {
+        'RejectReasonId': rejectReasonId,
+        'RejectReasonNotes': rejectReasonNotes,
+      },
     );
     final body = res.data;
     if (body == null) return;

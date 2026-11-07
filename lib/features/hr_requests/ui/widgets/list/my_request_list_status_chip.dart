@@ -32,22 +32,20 @@ class MyRequestListStatusChip extends StatelessWidget {
     }
 
     return Container(
-      constraints: const BoxConstraints(maxWidth: 140),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical:10),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(99),
       ),
       child: Text(
         label,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.center,
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w700,
           color: fg,
-          height: 1.2,
+
         ),
       ),
     );

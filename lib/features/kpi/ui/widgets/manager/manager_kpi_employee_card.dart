@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/kpi/data/models/manager_kpi.dart';
+import 'package:giroz_erp/features/kpi/ui/widgets/manager/manager_kpi_status_chip.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class ManagerKpiEmployeeCard extends StatelessWidget {
   const ManagerKpiEmployeeCard({
@@ -8,88 +10,93 @@ class ManagerKpiEmployeeCard extends StatelessWidget {
     required this.employee,
     required this.isDark,
     required this.scheme,
-    required this.addLabel,
     required this.onTap,
-    required this.onAdd,
   });
 
   final ManagerKpiEmployee employee;
   final bool isDark;
   final ColorScheme scheme;
-  final String addLabel;
   final VoidCallback onTap;
-  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final name = employee.name.trim();
+    final cycleCount = employee.scores.length;
+    final latest = employee.scoresNewestFirst;
+    final latestStatus = latest.isEmpty ? '' : latest.first.statusName;
+
     return Material(
       color: Colors.transparent,
+      borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: isDark
-                ? scheme.surfaceContainerHigh
-                : AppColors.backgroundDeep,
-            borderRadius: BorderRadius.circular(16),
+                ? scheme.surfaceContainerHigh.withValues(alpha: 0.75)
+                : Colors.white.withValues(alpha: 0.92),
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: scheme.outlineVariant.withValues(alpha: 0.5),
+              color: isDark
+                  ? scheme.outlineVariant.withValues(alpha: 0.28)
+                  : Colors.white,
             ),
-          ),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundColor: AppColors.secondary.withValues(alpha: 0.12),
-                child: Text(
-                  employee.name.isEmpty
-                      ? '?'
-                      : employee.name.trim()[0].toUpperCase(),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.secondary,
-                  ),
-                ),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF004AC6).withValues(alpha: 0.07),
+                blurRadius: 22,
+                offset: const Offset(0, 8),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      employee.name,
-                      style: TextStyle(
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      name.isEmpty ? l10n.notAvailable : name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        height: 26 / 18,
+                        letterSpacing: -0.3,
                         fontWeight: FontWeight.w800,
-                        fontSize: 15,
-                        color: isDark ? scheme.onSurface : AppColors.secondary,
+                        color: AppColors.secondary,
                       ),
                     ),
-                    if (employee.department.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        employee.department,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: scheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+                  ),
+                  if (latestStatus.isNotEmpty)
+                    ManagerKpiStatusChip(statusName: latestStatus),
+                ],
               ),
-              FilledButton(
-                onPressed: onAdd,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.secondary,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                child: Text(addLabel),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Icon(
+                    Icons.insights_rounded,
+                    size: 16,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    l10n.kpiCycleCount(cycleCount),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const Spacer(),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ],
               ),
             ],
           ),

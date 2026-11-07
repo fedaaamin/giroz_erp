@@ -150,6 +150,14 @@
   "hrBiometricUnavailable": "Set up fingerprint or Face ID on this device",
   "hrBiometricCanceled": "Biometric verification canceled",
   "hrKpi": "KPI",
+  "cycles": "cycles",
+  "kpiCycleCount": "{count} cycles",
+  "@kpiCycleCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "notAvailable": "—",
   "hrMore": "More",
   "payslips": "Payslips",
   "payslipDetails": "Payslip Details",
@@ -182,6 +190,17 @@
   "overtimeHours": "Overtime hours",
   "myAttendance": "My Attendance",
   "requestDetails": "Request Details",
+  "loanAmount": "Loan amount",
+  "monthlyRepayment": "Monthly repayment",
+  "requestedTime": "Requested time",
+  "minutes": "Minutes",
+  "updated": "Updated",
+  "approvingManager": "Approving manager",
+  "approvingHr": "Approving HR",
+  "rejectionReason": "Rejection reason",
+  "rejectedBy": "Rejected by",
+  "request": "Request",
+  "activity": "Activity",
   "myRequestsTitle": "My Requests",
   "details": "Details",
   "showAll": "Show all",
@@ -1123,6 +1142,8 @@
   "archive": "ARCHIVE",
   "rejected": "Rejected",
   "hrRequestsTitle": "HR Requests",
+  "hrRequestCategoryLeave": "Leave",
+  "hrRequestCategoryGeneral": "General",
   "searchRequests": "Search Requests",
   "searchRequestsHint": "Name, type, or code…",
   "newRequest": "New Request",
@@ -1180,6 +1201,11 @@
   "editRequest": "Edit request",
   "cancelRequestConfirm": "Cancel this pending request?",
   "requestCancelled": "Request cancelled",
+  "approveRequest": "Approve",
+  "rejectRequest": "Reject",
+  "selectRejectReason": "Select reject reason",
+  "requestApproved": "Request approved",
+  "requestRejected": "Request rejected",
   "duplicate": "Duplicate",
   "commentSubmitted": "Comment submitted",
   "taskCreatedLogSuffix": "created this task",
@@ -1390,6 +1416,19 @@
   "@archiveTaskConfirm": {
     "placeholders": {
       "title": {"type": "String"}
+    }
+  },
+  "totalPending": "Total Pending",
+  "totalPendingDetail": "All requests waiting for any approval",
+  "waitingManagerApproval": "Waiting for manager approval",
+  "waitingHrApproval": "Waiting for HR approval",
+  "annualLeave": "Annual Leave",
+  "generalDepartment": "General",
+  "daysRequested": "Days requested",
+  "daysRequestedCount": "{count} days requested",
+  "@daysRequestedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
     }
   }
 }

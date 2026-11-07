@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/kpi/ui/widgets/employee/kpi_detail_score_metric.dart';
+import 'package:giroz_erp/features/kpi/ui/widgets/manager/manager_kpi_status_chip.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class EmployeeKpiSummaryHeader extends StatelessWidget {
@@ -23,114 +26,116 @@ class EmployeeKpiSummaryHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF1E4B9C), Color(0xFF163A7A)],
+        color: isDark ? scheme.surfaceContainerHigh : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: scheme.outlineVariant.withValues(alpha: 0.4),
         ),
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF1E4B9C).withValues(alpha: 0.28),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
-          ),
-        ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  dateRange,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                  ),
+      clipBehavior: Clip.antiAlias,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(width: 5, color: AppColors.secondary),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            dateRange,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: isDark
+                                  ? scheme.onSurface
+                                  : AppColors.onSurface,
+                            ),
+                          ),
+                        ),
+                        ManagerKpiStatusChip(statusName: statusName),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '${l10n.manager}: $managerName',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Container(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? scheme.surface.withValues(alpha: 0.4)
+                            : AppColors.background,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: KpiDetailScoreMetric(
+                              label: l10n.total,
+                              value: total,
+                              accent: AppColors.onSurfaceVariant,
+                              emptyLabel: l10n.notAvailable,
+                              isDark: isDark,
+                              scheme: scheme,
+                            ),
+                          ),
+                          Container(
+                            width: 1,
+                            height: 28,
+                            color: scheme.outlineVariant.withValues(alpha: 0.5),
+                          ),
+                          Expanded(
+                            child: KpiDetailScoreMetric(
+                              label: l10n.employee,
+                              value: employee,
+                              accent: AppColors.accentGreen,
+                              emptyLabel: l10n.notAvailable,
+                              isDark: isDark,
+                              scheme: scheme,
+                            ),
+                          ),
+                          Container(
+                            width: 1,
+                            height: 28,
+                            color: scheme.outlineVariant.withValues(alpha: 0.5),
+                          ),
+                          Expanded(
+                            child: KpiDetailScoreMetric(
+                              label: l10n.manager,
+                              value: manager,
+                              accent: AppColors.secondary,
+                              emptyLabel: l10n.notAvailable,
+                              isDark: isDark,
+                              scheme: scheme,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF3CD),
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Text(
-                  statusName,
-                  style: const TextStyle(
-                    color: Color(0xFFB45309),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '${l10n.manager}: $managerName',
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.85),
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
             ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: _ScoreCol(label: l10n.total, value: total),
-              ),
-              Expanded(
-                child: _ScoreCol(label: l10n.employee, value: employee),
-              ),
-              Expanded(
-                child: _ScoreCol(label: l10n.manager, value: manager),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
-    );
-  }
-}
-
-class _ScoreCol extends StatelessWidget {
-  const _ScoreCol({required this.label, required this.value});
-
-  final String label;
-  final int? value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.75),
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value == null ? '—' : '$value',
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ],
     );
   }
 }

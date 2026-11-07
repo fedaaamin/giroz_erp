@@ -86,6 +86,7 @@ class EmployeeKpiListCard extends StatelessWidget {
                       label: l10n.total,
                       value: item.totalScore,
                       scheme: scheme,
+                      emptyLabel: l10n.notAvailable,
                     ),
                   ),
                   Expanded(
@@ -93,6 +94,7 @@ class EmployeeKpiListCard extends StatelessWidget {
                       label: l10n.employee,
                       value: item.employeeScore,
                       scheme: scheme,
+                      emptyLabel: l10n.notAvailable,
                     ),
                   ),
                   Expanded(
@@ -100,6 +102,7 @@ class EmployeeKpiListCard extends StatelessWidget {
                       label: l10n.manager,
                       value: item.managerScore,
                       scheme: scheme,
+                      emptyLabel: l10n.notAvailable,
                     ),
                   ),
                 ],
@@ -112,7 +115,7 @@ class EmployeeKpiListCard extends StatelessWidget {
   }
 
   String _range(DateTime? start, DateTime? end) {
-    if (start == null && end == null) return '—';
+    if (start == null && end == null) return l10n.notAvailable;
     if (start == null) return dateFmt.format(end!);
     if (end == null) return dateFmt.format(start);
     return '${dateFmt.format(start)} - ${dateFmt.format(end)}';
@@ -124,11 +127,13 @@ class _Metric extends StatelessWidget {
     required this.label,
     required this.value,
     required this.scheme,
+    required this.emptyLabel,
   });
 
   final String label;
   final int? value;
   final ColorScheme scheme;
+  final String emptyLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +151,7 @@ class _Metric extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          value == null ? '—' : '$value',
+          value == null ? emptyLabel : '$value',
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
         ),
       ],

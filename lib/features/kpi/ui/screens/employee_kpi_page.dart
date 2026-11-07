@@ -90,13 +90,15 @@ class _EmployeeKpiView extends StatelessWidget {
                       scheme: scheme,
                       isDark: isDark,
                       l10n: l10n,
-                      onTap: () {
-                        Navigator.of(context).push(
+                      onTap: () async {
+                        await Navigator.of(context).push(
                           AppPageRoute<void>(
                             builder: (_) =>
                                 EmployeeKpiDetailsPage(scoreId: item.id),
                           ),
                         );
+                        if (!context.mounted) return;
+                        await context.read<KpiScoresCubit>().load();
                       },
                     );
                   },

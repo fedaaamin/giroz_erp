@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/hr_requests/ui/widgets/list/hr_req_text.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
 
 Future<String?> showHrRequestsSearchSheet({
   required BuildContext context,
   required String initialQuery,
+  String? hintText,
 }) async {
   final ctrl = TextEditingController(text: initialQuery);
   final applied = await showModalBottomSheet<String>(
@@ -15,6 +16,7 @@ Future<String?> showHrRequestsSearchSheet({
     builder: (ctx) {
       final scheme = Theme.of(ctx).colorScheme;
       final isDark = Theme.of(ctx).brightness == Brightness.dark;
+      final l10n = AppLocalizations.of(ctx);
       final inset = MediaQuery.viewInsetsOf(ctx).bottom;
       return Padding(
         padding: EdgeInsets.only(bottom: inset),
@@ -33,7 +35,7 @@ Future<String?> showHrRequestsSearchSheet({
                 children: [
                   Expanded(
                     child: Text(
-                      hrReqText(context, 'Search Requests'),
+                      l10n.searchRequests,
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
@@ -51,7 +53,7 @@ Future<String?> showHrRequestsSearchSheet({
                 autofocus: true,
                 decoration: InputDecoration(
                   isDense: true,
-                  hintText: hrReqText(context, 'Name, type, or code…'),
+                  hintText: hintText ?? l10n.searchRequestsHint,
                   hintStyle: const TextStyle(overflow: TextOverflow.ellipsis),
                   prefixIcon: const Icon(Icons.search_rounded),
                   border: OutlineInputBorder(
@@ -66,7 +68,7 @@ Future<String?> showHrRequestsSearchSheet({
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.secondary,
                 ),
-                child: Text(hrReqText(context, 'Apply')),
+                child: Text(l10n.apply),
               ),
             ],
           ),

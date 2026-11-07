@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/employee_request.dart';
+import 'package:giroz_erp/features/hr_requests/data/request_category.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/my_requests_list_body.dart';
 
 class MyRequestsViewListStack extends StatelessWidget {
@@ -7,6 +8,7 @@ class MyRequestsViewListStack extends StatelessWidget {
     super.key,
     required this.searchCtrl,
     required this.fieldDeco,
+    required this.category,
     required this.onOpenAdd,
     required this.onOpenDetails,
     required this.onOpenEdit,
@@ -15,6 +17,7 @@ class MyRequestsViewListStack extends StatelessWidget {
 
   final TextEditingController searchCtrl;
   final InputDecoration Function(ColorScheme scheme, bool isDark) fieldDeco;
+  final HrRequestCategory category;
   final VoidCallback onOpenAdd;
   final void Function(EmployeeRequest item) onOpenDetails;
   final void Function(EmployeeRequest item) onOpenEdit;
@@ -28,6 +31,7 @@ class MyRequestsViewListStack extends StatelessWidget {
           MyRequestsListBody(
             searchCtrl: searchCtrl,
             fieldDeco: fieldDeco,
+            category: category,
             onOpenDetails: onOpenDetails,
             onOpenEdit: onOpenEdit,
             onConfirmDelete: onConfirmDelete,

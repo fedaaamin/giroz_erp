@@ -413,6 +413,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hrKpi => 'مؤشرات الأداء';
 
   @override
+  String get cycles => 'دورات';
+
+  @override
+  String kpiCycleCount(int count) {
+    return '$count دورات';
+  }
+
+  @override
+  String get notAvailable => '—';
+
+  @override
   String get hrMore => 'المزيد';
 
   @override
@@ -507,6 +518,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get requestDetails => 'تفاصيل الطلب';
+
+  @override
+  String get loanAmount => 'مبلغ القرض';
+
+  @override
+  String get monthlyRepayment => 'القسط الشهري';
+
+  @override
+  String get requestedTime => 'الوقت المطلوب';
+
+  @override
+  String get minutes => 'دقائق';
+
+  @override
+  String get updated => 'آخر تحديث';
+
+  @override
+  String get approvingManager => 'المدير المعتمد';
+
+  @override
+  String get approvingHr => 'الموارد البشرية المعتمدة';
+
+  @override
+  String get rejectionReason => 'سبب الرفض';
+
+  @override
+  String get rejectedBy => 'رفض بواسطة';
+
+  @override
+  String get request => 'طلب';
+
+  @override
+  String get activity => 'النشاط';
 
   @override
   String get myRequestsTitle => 'طلباتي';
@@ -2575,6 +2619,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hrRequestsTitle => 'طلبات الموارد البشرية';
 
   @override
+  String get hrRequestCategoryLeave => 'إجازة';
+
+  @override
+  String get hrRequestCategoryGeneral => 'عام';
+
+  @override
   String get searchRequests => 'بحث في الطلبات';
 
   @override
@@ -2744,6 +2794,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get requestCancelled => 'تم إلغاء الطلب';
+
+  @override
+  String get approveRequest => 'موافقة';
+
+  @override
+  String get rejectRequest => 'رفض';
+
+  @override
+  String get selectRejectReason => 'اختر سبب الرفض';
+
+  @override
+  String get requestApproved => 'تمت الموافقة على الطلب';
+
+  @override
+  String get requestRejected => 'تم رفض الطلب';
 
   @override
   String get duplicate => 'نسخ';
@@ -3107,5 +3172,31 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String archiveTaskConfirm(String title) {
     return 'أرشفة \"$title\"؟';
+  }
+
+  @override
+  String get totalPending => 'إجمالي المعلق';
+
+  @override
+  String get totalPendingDetail => 'كل الطلبات بانتظار أي موافقة';
+
+  @override
+  String get waitingManagerApproval => 'بانتظار موافقة المدير';
+
+  @override
+  String get waitingHrApproval => 'بانتظار موافقة الموارد البشرية';
+
+  @override
+  String get annualLeave => 'إجازة سنوية';
+
+  @override
+  String get generalDepartment => 'عام';
+
+  @override
+  String get daysRequested => 'الأيام المطلوبة';
+
+  @override
+  String daysRequestedCount(int count) {
+    return '$count أيام مطلوبة';
   }
 }

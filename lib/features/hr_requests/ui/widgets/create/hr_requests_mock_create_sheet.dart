@@ -1,18 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/hr_request.dart';
-import 'package:giroz_erp/features/hr_requests/ui/widgets/list/hr_req_text.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 Future<HrRequest?> showHrRequestsMockCreateSheet({
   required BuildContext context,
 }) async {
+  final l10n = AppLocalizations.of(context);
   final name = TextEditingController();
-  final type = TextEditingController(
-    text: Localizations.localeOf(context).languageCode == 'ar'
-        ? 'إجازة سنوية'
-        : 'Annual Leave',
-  );
+  final type = TextEditingController(text: l10n.annualLeave);
   final note = TextEditingController();
   final created = await showModalBottomSheet<HrRequest>(
     context: context,
@@ -22,6 +18,7 @@ Future<HrRequest?> showHrRequestsMockCreateSheet({
     builder: (ctx) {
       final scheme = Theme.of(ctx).colorScheme;
       final isDark = Theme.of(ctx).brightness == Brightness.dark;
+      final sheetL10n = AppLocalizations.of(ctx);
       final inset = MediaQuery.viewInsetsOf(ctx).bottom;
       return Padding(
         padding: EdgeInsets.only(bottom: inset),
@@ -42,7 +39,7 @@ Future<HrRequest?> showHrRequestsMockCreateSheet({
                   children: [
                     Expanded(
                       child: Text(
-                        hrReqText(context, 'New Request'),
+                        sheetL10n.newRequest,
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
@@ -63,7 +60,7 @@ Future<HrRequest?> showHrRequestsMockCreateSheet({
                     TextField(
                       controller: name,
                       decoration: InputDecoration(
-                        labelText: hrReqText(context, 'Employee name'),
+                        labelText: sheetL10n.employeeName,
                         border: const OutlineInputBorder(),
                       ),
                     ),
@@ -71,7 +68,7 @@ Future<HrRequest?> showHrRequestsMockCreateSheet({
                     TextField(
                       controller: type,
                       decoration: InputDecoration(
-                        labelText: hrReqText(context, 'Request type'),
+                        labelText: sheetL10n.requestType,
                         border: const OutlineInputBorder(),
                       ),
                     ),
@@ -80,7 +77,7 @@ Future<HrRequest?> showHrRequestsMockCreateSheet({
                       controller: note,
                       maxLines: 3,
                       decoration: InputDecoration(
-                        labelText: hrReqText(context, 'Description'),
+                        labelText: sheetL10n.description,
                         border: const OutlineInputBorder(),
                       ),
                     ),
@@ -102,13 +99,13 @@ Future<HrRequest?> showHrRequestsMockCreateSheet({
                           code:
                               '#RQ-${DateTime.now().millisecondsSinceEpoch % 10000}',
                           employeeName: n,
-                          department: 'General',
+                          department: sheetL10n.generalDepartment,
                           type: type.text.trim().isEmpty
-                              ? 'General'
+                              ? sheetL10n.generalDepartment
                               : type.text.trim(),
                           status: HrRequestStatus.pending,
                           description: note.text.trim().isEmpty
-                              ? AppLocalizations.of(ctx).requestSubmitted
+                              ? sheetL10n.requestSubmitted
                               : note.text.trim(),
                           italicNote: true,
                         ),
@@ -118,7 +115,7 @@ Future<HrRequest?> showHrRequestsMockCreateSheet({
                       backgroundColor: AppColors.secondary,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
-                    child: Text(hrReqText(context, 'Submit Request')),
+                    child: Text(sheetL10n.submitRequest),
                   ),
                 ),
               ),

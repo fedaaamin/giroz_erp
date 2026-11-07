@@ -10,7 +10,8 @@ class HrRequestAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final label = initials ??
+    final label =
+        initials ??
         name
             .split(' ')
             .where((e) => e.isNotEmpty)

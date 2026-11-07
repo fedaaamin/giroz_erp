@@ -7,10 +7,12 @@ import 'package:giroz_erp/features/hr_requests/logic/cubit/my_requests_state.dar
 
 class MyRequestsCubit extends Cubit<MyRequestsState> {
   MyRequestsCubit({required HrRequestsRepository repository})
-      : _repository = repository,
-        super(const MyRequestsState());
+    : _repository = repository,
+      super(const MyRequestsState());
 
   final HrRequestsRepository _repository;
+
+  static const _pageSize = 20;
 
   static const _defaultStatuses = <RequestStatusOption>[
     RequestStatusOption(id: 1, name: 'Pending'),
@@ -73,56 +75,129 @@ class MyRequestsCubit extends Cubit<MyRequestsState> {
     emit(
       state.copyWith(
         status: MyRequestsStatus.loading,
+        pageNumber: 1,
+        hasNextPage: false,
+        loadingMore: false,
         clearError: true,
       ),
     );
     try {
       final page = await _repository.getRequests(
         pageNumber: 1,
-        pageSize: 100,
+        pageSize: _pageSize,
         requestType: state.filterRequestTypeId,
         status: state.filterStatusId,
         fromDate: state.fromDate,
       );
 
-      final byId = <int, RequestStatusOption>{
-        for (final s in state.statusOptions.isEmpty
-            ? _defaultStatuses
-            : state.statusOptions)
-          s.id: s,
-      };
-      for (final item in page.items) {
-        final id = item.status;
-        final name = (item.statusName ?? '').trim();
-        if (id != null && name.isNotEmpty) {
-          byId[id] = RequestStatusOption(id: id, name: name);
-        }
-      }
-
+      if (isClosed) return;
       emit(
         state.copyWith(
           status: MyRequestsStatus.ready,
           apiItems: page.items,
-          statusOptions: byId.values.toList()
-            ..sort((a, b) => a.id.compareTo(b.id)),
+          statusOptions: _mergeStatuses(page.items),
+          pageNumber: page.pageNumber,
+          hasNextPage: _hasMore(page),
+          loadingMore: false,
           clearError: true,
         ),
       );
     } on ApiException catch (e) {
+      if (isClosed) return;
       emit(
         state.copyWith(
           status: MyRequestsStatus.failure,
+          loadingMore: false,
           errorMessage: e.message,
         ),
       );
     } catch (_) {
+      if (isClosed) return;
       emit(
         state.copyWith(
           status: MyRequestsStatus.failure,
+          loadingMore: false,
           errorMessage: 'Failed to load requests',
         ),
       );
     }
+  }
+
+  Future<void> loadMore() async {
+    if (isClosed) return;
+    if (state.loadingMore || !state.hasNextPage || state.isLoading) return;
+
+    emit(state.copyWith(loadingMore: true, clearError: true));
+    try {
+      final nextPage = state.pageNumber + 1;
+      final page = await _repository.getRequests(
+        pageNumber: nextPage,
+        pageSize: _pageSize,
+        requestType: state.filterRequestTypeId,
+        status: state.filterStatusId,
+        fromDate: state.fromDate,
+      );
+      if (isClosed) return;
+      if (page.items.isEmpty) {
+        emit(
+          state.copyWith(
+            hasNextPage: false,
+            loadingMore: false,
+          ),
+        );
+        return;
+      }
+      emit(
+        state.copyWith(
+          status: MyRequestsStatus.ready,
+          apiItems: [...state.apiItems, ...page.items],
+          statusOptions: _mergeStatuses(page.items),
+          pageNumber: page.pageNumber,
+          hasNextPage: _hasMore(page),
+          loadingMore: false,
+        ),
+      );
+    } on ApiException catch (e) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          loadingMore: false,
+          errorMessage: e.message,
+        ),
+      );
+    } catch (_) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          loadingMore: false,
+          errorMessage: 'Failed to load more requests',
+        ),
+      );
+    }
+  }
+
+  bool _hasMore(PagedEmployeeRequests page) {
+    if (page.items.isEmpty) return false;
+    return page.hasNextPage ||
+        (page.totalPages > 0 && page.pageNumber < page.totalPages) ||
+        page.items.length >= _pageSize;
+  }
+
+  List<RequestStatusOption> _mergeStatuses(List<EmployeeRequest> items) {
+    final byId = <int, RequestStatusOption>{
+      for (final s in state.statusOptions.isEmpty
+          ? _defaultStatuses
+          : state.statusOptions)
+        s.id: s,
+    };
+    for (final item in items) {
+      final id = item.status;
+      final name = (item.statusName ?? '').trim();
+      if (id != null && name.isNotEmpty) {
+        byId[id] = RequestStatusOption(id: id, name: name);
+      }
+    }
+    return byId.values.toList()..sort((a, b) => a.id.compareTo(b.id));
   }
 
   void setQuery(String query) {

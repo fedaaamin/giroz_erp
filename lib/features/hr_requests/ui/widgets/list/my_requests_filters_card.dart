@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/hr_ui.dart';
+import 'package:giroz_erp/features/hr_requests/data/request_category.dart';
 import 'package:giroz_erp/features/hr_requests/logic/cubit/my_requests_cubit.dart';
 import 'package:giroz_erp/features/hr_requests/logic/cubit/my_requests_state.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
@@ -12,10 +13,12 @@ class MyRequestsFiltersCard extends StatelessWidget {
     super.key,
     required this.state,
     required this.deco,
+    this.category = HrRequestCategory.leave,
   });
 
   final MyRequestsState state;
   final InputDecoration deco;
+  final HrRequestCategory category;
 
   @override
   Widget build(BuildContext context) {
@@ -109,26 +112,40 @@ class MyRequestsFiltersCard extends StatelessWidget {
             },
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField<int?>(
-            key: ValueKey(
-              'type-${state.filterRequestTypeId}-${state.requestTypes.length}',
-            ),
-            initialValue: state.filterRequestTypeId,
-            decoration: deco.copyWith(labelText: l10n.requestType),
-            items: [
-              DropdownMenuItem<int?>(value: null, child: Text(l10n.all)),
-              for (final t in state.requestTypes)
-                DropdownMenuItem<int?>(
-                  value: t.id,
-                  child: Text(t.name),
+          Builder(
+            builder: (context) {
+              final leaveIds = leaveTypeIdsFrom(state.requestTypes);
+              final categoryTypes = typesForCategory(
+                types: state.requestTypes,
+                category: category,
+                leaveTypeIds: leaveIds,
+              );
+              final selectedStillValid = state.filterRequestTypeId == null ||
+                  categoryTypes.any((t) => t.id == state.filterRequestTypeId);
+              return DropdownButtonFormField<int?>(
+                key: ValueKey(
+                  'type-${state.filterRequestTypeId}-'
+                  '${category.name}-${categoryTypes.length}',
                 ),
-            ],
-            onChanged: (v) {
-              cubit.applyFilters(
-                fromDate: state.fromDate,
-                statusId: state.filterStatusId,
-                requestTypeId: v,
-                clearRequestType: v == null,
+                initialValue:
+                    selectedStillValid ? state.filterRequestTypeId : null,
+                decoration: deco.copyWith(labelText: l10n.requestType),
+                items: [
+                  DropdownMenuItem<int?>(value: null, child: Text(l10n.all)),
+                  for (final t in categoryTypes)
+                    DropdownMenuItem<int?>(
+                      value: t.id,
+                      child: Text(t.name),
+                    ),
+                ],
+                onChanged: (v) {
+                  cubit.applyFilters(
+                    fromDate: state.fromDate,
+                    statusId: state.filterStatusId,
+                    requestTypeId: v,
+                    clearRequestType: v == null,
+                  );
+                },
               );
             },
           ),

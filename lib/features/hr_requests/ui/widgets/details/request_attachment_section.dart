@@ -38,11 +38,15 @@ class RequestAttachmentSection extends StatefulWidget {
     required this.url,
     required this.fileName,
     this.requestId,
+    this.compact = false,
+    this.accent,
   });
 
   final String? url;
   final String fileName;
   final int? requestId;
+  final bool compact;
+  final Color? accent;
 
   @override
   State<RequestAttachmentSection> createState() =>
@@ -85,9 +89,7 @@ class _RequestAttachmentSectionState extends State<RequestAttachmentSection> {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(l10n.downloadFailed('$e'))),
-        );
+        ..showSnackBar(SnackBar(content: Text(l10n.downloadFailed('$e'))));
     } finally {
       if (mounted) setState(() => _downloading = false);
     }
@@ -113,6 +115,134 @@ class _RequestAttachmentSectionState extends State<RequestAttachmentSection> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final url = widget.url;
     final showImage = url != null && isImageAttachment(url, widget.fileName);
+    final accent = widget.accent ?? AppColors.secondary;
+
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!widget.compact) ...[
+          Text(
+            l10n.attachments,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: isDark ? scheme.onSurface : AppColors.secondary,
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+        Text(
+          widget.fileName,
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: 13,
+            color: scheme.onSurface,
+          ),
+        ),
+        if (showImage) ...[
+          const SizedBox(height: 12),
+          GestureDetector(
+            onTap: () => _openFullscreen(url),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: AspectRatio(
+                aspectRatio: 16 / 10,
+                child: Image.network(
+                  url,
+                  headers: _authHeaders,
+                  fit: BoxFit.cover,
+                  loadingBuilder: (context, child, progress) {
+                    if (progress == null) return child;
+                    return Container(
+                      color: scheme.surfaceContainerHighest,
+                      alignment: Alignment.center,
+                      child: const CircularProgressIndicator(strokeWidth: 2),
+                    );
+                  },
+                  errorBuilder: (_, error, stackTrace) => Container(
+                    color: scheme.surfaceContainerHighest,
+                    alignment: Alignment.center,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.broken_image_outlined,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          l10n.imageLoadFailed,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            if (showImage)
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _openFullscreen(url),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: accent,
+                    side: BorderSide(color: accent.withValues(alpha: 0.45)),
+                  ),
+                  icon: const Icon(Icons.fullscreen_rounded, size: 18),
+                  label: Text(l10n.viewImage,
+                  style:
+                    const TextStyle(
+                      fontSize: 11,
+
+                    ),),
+                ),
+              ),
+            if (showImage) const SizedBox(width: 10),
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: url == null || _downloading ? null : _download,
+                style: FilledButton.styleFrom(backgroundColor: accent),
+                icon: _downloading
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.download_rounded, size: 15),
+                label: Text(
+                  l10n.downloadAttachment,
+                  style: const TextStyle(fontSize: 11),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    if (widget.compact) {
+      return Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: isDark
+              ? accent.withValues(alpha: 0.12)
+              : accent.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: content,
+      );
+    }
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -123,100 +253,7 @@ class _RequestAttachmentSectionState extends State<RequestAttachmentSection> {
           color: scheme.outlineVariant.withValues(alpha: 0.45),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.attachments,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-              color: isDark ? scheme.onSurface : AppColors.secondary,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            widget.fileName,
-            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-          ),
-          if (showImage) ...[
-            const SizedBox(height: 12),
-            GestureDetector(
-              onTap: () => _openFullscreen(url),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: AspectRatio(
-                  aspectRatio: 16 / 10,
-                  child: Image.network(
-                    url,
-                    headers: _authHeaders,
-                    fit: BoxFit.cover,
-                    loadingBuilder: (context, child, progress) {
-                      if (progress == null) return child;
-                      return Container(
-                        color: scheme.surfaceContainerHighest,
-                        alignment: Alignment.center,
-                        child: const CircularProgressIndicator(strokeWidth: 2),
-                      );
-                    },
-                    errorBuilder: (_, error, stackTrace) => Container(
-                      color: scheme.surfaceContainerHighest,
-                      alignment: Alignment.center,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.broken_image_outlined,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            l10n.imageLoadFailed,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              if (showImage)
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _openFullscreen(url),
-                    icon: const Icon(Icons.fullscreen_rounded, size: 18),
-                    label: Text(l10n.viewImage),
-                  ),
-                ),
-              if (showImage) const SizedBox(width: 10),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: url == null || _downloading ? null : _download,
-                  icon: _downloading
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(Icons.download_rounded, size: 18),
-                  label: Text(l10n.downloadAttachment),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+      child: content,
     );
   }
 }
