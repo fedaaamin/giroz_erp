@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/sales_claim_access.dart';
 import 'package:giroz_erp/features/crm/data/models/lookups/crm_campaign_lookup.dart';
 import 'package:giroz_erp/features/crm/data/models/lookups/CrmLookupModel.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_filter/lead_source_lookup.dart';
@@ -77,6 +80,9 @@ class AddLeadFormBody extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final requiredText = l10n.crmFieldRequired;
+    final claims = context.watch<ClaimsCubit>().state;
+    final canListCustomers = SalesClaimAccess.canListCustomers(claims);
+    final canCreateCustomer = SalesClaimAccess.canCreateCustomer(claims);
     String sourceLabel(String id) {
       for (final item in leadSources) {
         if (item.id == id) return item.name;
@@ -128,11 +134,15 @@ class AddLeadFormBody extends StatelessWidget {
                   value: customerId,
                   hint: l10n.selectCustomer,
                   icon: Icons.business_outlined,
+                  enabled: canListCustomers,
                   errorText: _requiredError(
                     (customerId ?? '').isEmpty,
                     requiredText,
                   ),
-                  items: [for (final item in customers) item.id],
+                  items: [
+                    if (canListCustomers)
+                      for (final item in customers) item.id,
+                  ],
                   labelOf: (id) {
                     for (final item in customers) {
                       if (item.id == id) return item.name;
@@ -140,7 +150,7 @@ class AddLeadFormBody extends StatelessWidget {
                     return id;
                   },
                   createLabel: l10n.createNewCustomer,
-                  onCreate: onCreateCustomer,
+                  onCreate: canCreateCustomer ? onCreateCustomer : null,
                   onChanged: onCustomerChanged,
                 ),
               ),

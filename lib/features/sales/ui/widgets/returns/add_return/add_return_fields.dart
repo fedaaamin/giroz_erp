@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/sales_claim_access.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_field_decoration.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_form_label.dart';
@@ -57,6 +60,9 @@ class AddReturnFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final canListCustomers = SalesClaimAccess.canListCustomers(
+      context.watch<ClaimsCubit>().state,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -70,14 +76,15 @@ class AddReturnFields extends StatelessWidget {
         QuotationLookupDropdown(
           label: l10n.customer,
           hint: l10n.selectCustomerHint,
-          items: customers,
+          items: canListCustomers ? customers : const [],
           selectedId: customerId,
           valueLabel: customerName,
           pageNumber: customersPage,
-          hasNextPage: customersHasNext,
+          hasNextPage: canListCustomers && customersHasNext,
           loadPage: loadCustomersPage,
           onSelected: onCustomer,
           onPageLoaded: onCustomersPage,
+          enabled: canListCustomers,
         ),
         const SizedBox(height: 14),
         QuotationLookupDropdown(

@@ -1,7 +1,17 @@
 class HrPayslipFilterResult {
-  const HrPayslipFilterResult({this.payroll, this.department, this.employee});
+  const HrPayslipFilterResult({
+    this.dateRangeTypeId,
+    this.dateRangeTypeName,
+    this.employeeId,
+    this.employeeName,
+    this.fromDate,
+    this.toDate,
+  });
 
-  final String? payroll;
-  final String? department;
-  final String? employee;
+  final String? dateRangeTypeId;
+  final String? dateRangeTypeName;
+  final String? employeeId;
+  final String? employeeName;
+  final DateTime? fromDate;
+  final DateTime? toDate;
 }

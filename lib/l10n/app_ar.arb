@@ -152,6 +152,8 @@
   "hrBiometricUnavailable": "فعّل البصمة أو Face ID على هذا الجهاز",
   "hrBiometricCanceled": "تم إلغاء التحقق البيومتري",
   "hrKpi": "مؤشرات الأداء",
+  "myKpis": "مؤشراتي",
+  "teamKpis": "مؤشرات الفريق",
   "cycles": "دورات",
   "kpiCycleCount": "{count} دورات",
   "@kpiCycleCount": {

@@ -91,7 +91,6 @@ class _HrHubPageState extends State<HrHubPage> {
             onHome: widget.onBack,
             title: l10n.dashboard,
             searchActive: _searchActive,
-            onSearch: role.isManager ? _openSearch : null,
             onAvatar: _openAvatar,
           ),
           Expanded(

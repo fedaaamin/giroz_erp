@@ -9,8 +9,12 @@ abstract final class CrmClaimAccess {
   static bool canOpenLeadDetails(ClaimsState claims) =>
       claims.allows(GirozClaim.addCommentToLead);
 
+  static bool canUseDeleteLeadReason(ClaimsState claims) => claims.allowsAll(
+    const [GirozClaim.deleteLeadReason, GirozClaim.deleteLeadReasonForm],
+  );
+
   static bool canDeleteLead(ClaimsState claims) =>
-      claims.allows(GirozClaim.deleteLead);
+      claims.allows(GirozClaim.deleteLead) && canUseDeleteLeadReason(claims);
 
   static bool canEditLeadCard(
     ClaimsState claims,
@@ -40,10 +44,8 @@ abstract final class CrmClaimAccess {
     return claims.hasClaim(GirozClaim.canUseOtherFrom);
   }
 
-  static bool canCreateQuotation(ClaimsState claims) => claims.allowsAll(const [
-        GirozClaim.quotation,
-        GirozClaim.quotationform,
-      ]);
+  static bool canCreateQuotation(ClaimsState claims) =>
+      claims.allowsAll(const [GirozClaim.quotation, GirozClaim.quotationform]);
 
   static bool canLinkLeadQuotation(ClaimsState claims) =>
       claims.allows(GirozClaim.editQuotationFromLeadPage);
@@ -51,20 +53,16 @@ abstract final class CrmClaimAccess {
   static bool canPrintLeadQuotationPdf(ClaimsState claims) =>
       claims.allows(GirozClaim.createPdfQuotationFromLeadPage);
 
-  static bool canListQuotations(ClaimsState claims) => claims.allowsAll(const [
-        GirozClaim.quotation,
-        GirozClaim.quotationlist,
-      ]);
+  static bool canListQuotations(ClaimsState claims) =>
+      claims.allowsAll(const [GirozClaim.quotation, GirozClaim.quotationlist]);
 
-  static bool canEditQuotation(ClaimsState claims) => claims.allowsAll(const [
-        GirozClaim.quotation,
-        GirozClaim.quotationEdit,
-      ]);
+  static bool canEditQuotation(ClaimsState claims) =>
+      claims.allowsAll(const [GirozClaim.quotation, GirozClaim.quotationEdit]);
 
   static bool canDeleteQuotation(ClaimsState claims) => claims.allowsAll(const [
-        GirozClaim.quotation,
-        GirozClaim.quotationDelete,
-      ]);
+    GirozClaim.quotation,
+    GirozClaim.quotationDelete,
+  ]);
 
   static bool canChangeAssignedUser(ClaimsState claims) =>
       claims.allows(GirozClaim.changeAssignedUser);

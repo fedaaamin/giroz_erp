@@ -150,6 +150,8 @@
   "hrBiometricUnavailable": "Set up fingerprint or Face ID on this device",
   "hrBiometricCanceled": "Biometric verification canceled",
   "hrKpi": "KPI",
+  "myKpis": "My KPIs",
+  "teamKpis": "Team KPIs",
   "cycles": "cycles",
   "kpiCycleCount": "{count} cycles",
   "@kpiCycleCount": {

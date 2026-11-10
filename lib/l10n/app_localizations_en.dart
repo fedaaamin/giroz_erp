@@ -414,6 +414,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hrKpi => 'KPI';
 
   @override
+  String get myKpis => 'My KPIs';
+
+  @override
+  String get teamKpis => 'Team KPIs';
+
+  @override
   String get cycles => 'cycles';
 
   @override

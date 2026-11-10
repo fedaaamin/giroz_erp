@@ -1,3 +1,4 @@
+import 'package:giroz_erp/core/networking/api_envelope.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/core/networking/api_response.dart';
 
@@ -27,15 +28,15 @@ class KpiScoreListItemModel {
 
   factory KpiScoreListItemModel.fromJson(Map<String, dynamic> json) {
     return KpiScoreListItemModel(
-      id: (json['Id'] ?? json['id'] ?? '').toString(),
+      id: (json['Id'] ?? '').toString(),
       employeeId: json['EmployeeId']?.toString(),
       employeeName: json['EmployeeName']?.toString(),
-      statusName: (json['StatusName'] ?? json['statusName'])?.toString(),
-      cycleStartDate: _asDate(json['CycleStartDate'] ?? json['cycleStartDate']),
-      cycleEndDate: _asDate(json['CycleEndDate'] ?? json['cycleEndDate']),
-      totalScore: _asInt(json['TotalScore'] ?? json['totalScore']),
-      employeeScore: _asInt(json['EmployeeScore'] ?? json['employeeScore']),
-      managerScore: _asInt(json['ManagerScore'] ?? json['managerScore']),
+      statusName: json['StatusName']?.toString(),
+      cycleStartDate: _asDate(json['CycleStartDate']),
+      cycleEndDate: _asDate(json['CycleEndDate']),
+      totalScore: _asInt(json['TotalScore']),
+      employeeScore: _asInt(json['EmployeeScore']),
+      managerScore: _asInt(json['ManagerScore']),
     );
   }
 }
@@ -163,6 +164,7 @@ class KpiScoreDetailModel {
     this.feedback,
     this.canEdit = false,
     this.canSubmitFeedback = false,
+    this.canConfirm = false,
     this.categories = const [],
   });
 
@@ -178,6 +180,7 @@ class KpiScoreDetailModel {
   final String? feedback;
   final bool canEdit;
   final bool canSubmitFeedback;
+  final bool canConfirm;
   final List<KpiScoreCategoryModel> categories;
 
   factory KpiScoreDetailModel.fromJson(Map<String, dynamic> json) {
@@ -208,27 +211,32 @@ class KpiScoreDetailModel {
           json['canEdit']?.toString().toLowerCase() == 'true',
       canSubmitFeedback: json['CanSubmitFeedback'] == true ||
           json['canSubmitFeedback']?.toString().toLowerCase() == 'true',
+      canConfirm: json['CanConfirm'] == true ||
+          json['canConfirm']?.toString().toLowerCase() == 'true',
       categories: cats,
     );
   }
 }
 
+/// Parses `GET /api/kpi-scores` (and team list) envelopes:
+/// `{ Success, Data: { Scores: [ ... ] } }`.
 List<KpiScoreListItemModel> parseKpiScoresList(Object? body) {
   if (body == null) return const [];
 
   Object? data = body;
   if (body is Map) {
-    final map = Map<String, dynamic>.from(body);
+    final map = ApiEnvelope.unwrapNestedResult(
+      Map<String, dynamic>.from(body),
+    );
     final parsed = ApiResponse.fromJson(map, (raw) => raw);
     if (!parsed.success) {
       throw ApiException(message: parsed.message, errors: parsed.errors);
     }
-    data = parsed.data ?? map['Data'] ?? map['data'];
+    data = parsed.data ?? map['Data'];
   }
 
   if (data is Map) {
-    final nested = Map<String, dynamic>.from(data);
-    data = nested['Scores'] ?? nested['scores'] ?? nested['Items'] ?? nested['items'];
+    data = Map<String, dynamic>.from(data)['Scores'];
   }
 
   if (data is! List) return const [];

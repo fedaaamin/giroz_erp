@@ -413,6 +413,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hrKpi => 'مؤشرات الأداء';
 
   @override
+  String get myKpis => 'مؤشراتي';
+
+  @override
+  String get teamKpis => 'مؤشرات الفريق';
+
+  @override
   String get cycles => 'دورات';
 
   @override

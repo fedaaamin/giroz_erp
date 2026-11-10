@@ -5,10 +5,13 @@ import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/hr_module_app_bar.dart';
 import 'package:giroz_erp/features/kpi/data/models/manager_kpi.dart';
+import 'package:giroz_erp/features/kpi/logic/cubit/kpi_scores_cubit.dart';
 import 'package:giroz_erp/features/kpi/logic/cubit/manager_kpi_cubit.dart';
 import 'package:giroz_erp/features/kpi/ui/screens/manager_employee_kpis_page.dart';
 import 'package:giroz_erp/features/kpi/ui/widgets/manager/manager_kpi_employee_card.dart';
+import 'package:giroz_erp/features/kpi/ui/widgets/manager/manager_kpi_my_scores_section.dart';
 import 'package:giroz_erp/features/kpi/ui/widgets/manager/manager_kpi_search_panel.dart';
+import 'package:giroz_erp/features/kpi/ui/widgets/manager/manager_kpi_section_title.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class ManagerKpiPage extends StatelessWidget {
@@ -23,8 +26,11 @@ class ManagerKpiPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<ManagerKpiListCubit>()..load(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => sl<ManagerKpiListCubit>()..load()),
+        BlocProvider(create: (_) => sl<KpiScoresCubit>()..load()),
+      ],
       child: _ListView(onHome: onHome, onAvatar: onAvatar),
     );
   }
@@ -51,6 +57,13 @@ class _ListView extends StatelessWidget {
     );
     if (!context.mounted) return;
     await context.read<ManagerKpiListCubit>().load();
+  }
+
+  Future<void> _refreshAll(BuildContext context) async {
+    await Future.wait([
+      context.read<ManagerKpiListCubit>().load(),
+      context.read<KpiScoresCubit>().load(),
+    ]);
   }
 
   @override
@@ -89,8 +102,7 @@ class _ListView extends StatelessWidget {
                       Text(state.errorMessage ?? l10n.errorGeneric),
                       const SizedBox(height: 12),
                       FilledButton(
-                        onPressed: () =>
-                            context.read<ManagerKpiListCubit>().load(),
+                        onPressed: () => _refreshAll(context),
                         child: Text(l10n.retry),
                       ),
                     ],
@@ -110,39 +122,47 @@ class _ListView extends StatelessWidget {
                     ),
                   Expanded(
                     child: AppPullRefresh(
-                      onRefresh: () =>
-                          context.read<ManagerKpiListCubit>().load(),
-                      child: visible.isEmpty
-                          ? ListView(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              children: [
-                                SizedBox(
-                                  height:
-                                      MediaQuery.sizeOf(context).height * 0.3,
-                                ),
-                                Center(child: Text(l10n.noKpisFound)),
-                              ],
+                      onRefresh: () => _refreshAll(context),
+                      child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(0, 12, 0, 100),
+                        children: [
+                          ManagerKpiMyScoresSection(
+                            isDark: isDark,
+                            scheme: scheme,
+                            l10n: l10n,
+                          ),
+                          ManagerKpiSectionTitle(
+                            title: l10n.teamKpis,
+                            isDark: isDark,
+                            scheme: scheme,
+                          ),
+                          if (visible.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                              child: Center(child: Text(l10n.noKpisFound)),
                             )
-                          : ListView.separated(
-                              padding: const EdgeInsets.fromLTRB(
-                                16,
-                                12,
-                                16,
-                                100,
+                          else
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 16),
+                              child: Column(
+                                children: [
+                                  for (var i = 0; i < visible.length; i++) ...[
+                                    if (i > 0) const SizedBox(height: 12),
+                                    ManagerKpiEmployeeCard(
+                                      employee: visible[i],
+                                      isDark: isDark,
+                                      scheme: scheme,
+                                      onTap: () =>
+                                          _openEmployee(context, visible[i]),
+                                    ),
+                                  ],
+                                ],
                               ),
-                              itemCount: visible.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(height: 12),
-                              itemBuilder: (context, i) {
-                                final emp = visible[i];
-                                return ManagerKpiEmployeeCard(
-                                  employee: emp,
-                                  isDark: isDark,
-                                  scheme: scheme,
-                                  onTap: () => _openEmployee(context, emp),
-                                );
-                              },
                             ),
+                        ],
+                      ),
                     ),
                   ),
                 ],

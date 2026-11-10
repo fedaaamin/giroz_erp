@@ -52,20 +52,11 @@ class KpiScoreDetailState extends Equatable {
   bool get isLoading => status == KpiScoreDetailStatus.loading;
   bool get hasError => status == KpiScoreDetailStatus.failure;
 
-  /// Manager can enter scores while status is on the manager step.
-  bool get canManagerScore {
-    final name = (detail?.statusName ?? '').trim().toLowerCase();
-    if (name.isEmpty || name == 'confirmed') return false;
-    return name.contains('manager') && !name.contains('confirm');
-  }
+  bool get canEdit => detail?.canEdit == true;
 
-  /// Confirm for any confirmation status (manager/HR), not final Confirmed.
-  bool get canConfirmScore {
-    final name = (detail?.statusName ?? '').trim().toLowerCase();
-    if (name.isEmpty || name == 'confirmed') return false;
-    if (name.contains('manager') && !name.contains('confirm')) return true;
-    return name.contains('confirm');
-  }
+  bool get canConfirm => detail?.canConfirm == true;
+
+  bool get canSubmitFeedback => detail?.canSubmitFeedback == true;
 
   KpiScoreDetailState copyWith({
     KpiScoreDetailStatus? status,
@@ -109,8 +100,15 @@ class KpiScoreDetailCubit extends Cubit<KpiScoreDetailState> {
       required bool isDraft,
       required List<KpiTeamScoreAttributeUpdate> attributes,
     })? saveDetail,
+    Future<void> Function(String id)? confirmDetail,
+    Future<void> Function({
+      required String id,
+      required String feedback,
+    })? submitFeedback,
   })  : _fetchDetail = fetchDetail,
         _saveDetail = saveDetail,
+        _confirmDetail = confirmDetail,
+        _submitFeedback = submitFeedback,
         super(const KpiScoreDetailState());
 
   final Future<KpiScoreDetailModel> Function(String id) _fetchDetail;
@@ -119,12 +117,20 @@ class KpiScoreDetailCubit extends Cubit<KpiScoreDetailState> {
     required bool isDraft,
     required List<KpiTeamScoreAttributeUpdate> attributes,
   })? _saveDetail;
+  final Future<void> Function(String id)? _confirmDetail;
+  final Future<void> Function({
+    required String id,
+    required String feedback,
+  })? _submitFeedback;
 
   String? _id;
 
-  bool get canSaveScores => _saveDetail != null && state.canManagerScore;
+  bool get canSaveScores => _saveDetail != null && state.canEdit;
 
-  bool get canConfirmScores => _saveDetail != null && state.canConfirmScore;
+  bool get canConfirmScores => _confirmDetail != null && state.canConfirm;
+
+  bool get canSubmitFeedbackAction =>
+      _submitFeedback != null && state.canSubmitFeedback;
 
   Future<void> load(String id) async {
     _id = id;
@@ -206,24 +212,102 @@ class KpiScoreDetailCubit extends Cubit<KpiScoreDetailState> {
     emit(state.copyWith(managerDrafts: next, clearAction: true));
   }
 
-  /// Draft btn: drop typed scores, no PUT.
-  Future<void> discardEdits() async {
-    final id = _id;
-    if (id == null) return;
-    await load(id);
-  }
-
   Future<void> saveDraft() => _submit(isDraft: true);
 
-  Future<void> confirm() => _submit(isDraft: false);
+  Future<void> save() => _submit(isDraft: false);
+
+  Future<void> confirm() async {
+    final confirm = _confirmDetail;
+    final id = _id;
+    if (confirm == null || id == null || !state.canConfirm) return;
+
+    emit(
+      state.copyWith(
+        isSaving: true,
+        clearError: true,
+        clearAction: true,
+      ),
+    );
+    try {
+      await confirm(id);
+      if (isClosed) return;
+      await load(id);
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          isSaving: false,
+          actionMessage: 'Confirmed',
+        ),
+      );
+    } on ApiException catch (e) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          isSaving: false,
+          errorMessage: e.message,
+        ),
+      );
+    } catch (_) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          isSaving: false,
+          errorMessage: 'Failed to confirm KPI scores',
+        ),
+      );
+    }
+  }
+
+  Future<void> submitFeedback(String feedback) async {
+    final submit = _submitFeedback;
+    final id = _id;
+    final trimmed = feedback.trim();
+    if (submit == null || id == null || !state.canSubmitFeedback) return;
+    if (trimmed.isEmpty) return;
+
+    emit(
+      state.copyWith(
+        isSaving: true,
+        clearError: true,
+        clearAction: true,
+      ),
+    );
+    try {
+      await submit(id: id, feedback: trimmed);
+      if (isClosed) return;
+      await load(id);
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          isSaving: false,
+          actionMessage: 'Feedback submitted',
+        ),
+      );
+    } on ApiException catch (e) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          isSaving: false,
+          errorMessage: e.message,
+        ),
+      );
+    } catch (_) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          isSaving: false,
+          errorMessage: 'Failed to submit feedback',
+        ),
+      );
+    }
+  }
 
   Future<void> _submit({required bool isDraft}) async {
     final save = _saveDetail;
     final id = _id;
     final detail = state.detail;
     if (save == null || id == null || detail == null) return;
-    if (isDraft && !state.canManagerScore) return;
-    if (!isDraft && !state.canConfirmScore) return;
+    if (!state.canEdit) return;
 
     emit(
       state.copyWith(

@@ -5,6 +5,7 @@ import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:giroz_erp/features/kpi/logic/cubit/kpi_score_detail_cubit.dart';
 import 'package:giroz_erp/features/kpi/ui/widgets/employee/employee_kpi_category_card.dart';
 import 'package:giroz_erp/features/kpi/ui/widgets/employee/employee_kpi_summary_header.dart';
+import 'package:giroz_erp/features/kpi/ui/widgets/employee/kpi_employee_feedback_section.dart';
 import 'package:giroz_erp/features/kpi/ui/widgets/employee/kpi_manager_score_actions.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
@@ -89,10 +90,12 @@ class KpiScoreDetailsView extends StatelessWidget {
 
             final cubit = context.read<KpiScoreDetailCubit>();
             final canEditManager =
-                isManagerReview && state.canManagerScore;
-            final showSave = isManagerReview && cubit.canSaveScores;
-            final showConfirm = isManagerReview && cubit.canConfirmScores;
-            final showActions = showSave || showConfirm;
+                isManagerReview && detail.canEdit;
+            final showDraftAndSave =
+                isManagerReview && cubit.canSaveScores;
+            final showConfirm =
+                isManagerReview && cubit.canConfirmScores;
+            final showActions = showDraftAndSave || showConfirm;
 
             return Column(
               children: [
@@ -143,6 +146,15 @@ class KpiScoreDetailsView extends StatelessWidget {
                           ),
                           const SizedBox(height: 10),
                         ],
+                        const SizedBox(height: 2),
+                        KpiEmployeeFeedbackSection(
+                          existingFeedback: detail.feedback,
+                          canSubmit:
+                              !isManagerReview && cubit.canSubmitFeedbackAction,
+                          isSaving: state.isSaving,
+                          onSubmit: cubit.submitFeedback,
+                          l10n: l10n,
+                        ),
                       ],
                     ),
                   ),
@@ -150,11 +162,11 @@ class KpiScoreDetailsView extends StatelessWidget {
                 if (showActions)
                   KpiManagerScoreActions(
                     isSaving: state.isSaving,
-                    showSave: showSave,
+                    showDraftAndSave: showDraftAndSave,
                     showConfirm: showConfirm,
-                    onSave: cubit.discardEdits,
-                    onConfirm:
-                        canEditManager ? cubit.saveDraft : cubit.confirm,
+                    onDraft: cubit.saveDraft,
+                    onSave: cubit.save,
+                    onConfirm: cubit.confirm,
                     l10n: l10n,
                   ),
               ],

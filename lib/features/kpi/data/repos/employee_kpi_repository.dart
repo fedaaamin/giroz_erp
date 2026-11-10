@@ -30,6 +30,26 @@ class EmployeeKpiRepository {
     );
   }
 
+  Future<void> submitFeedback({
+    required String id,
+    required String feedback,
+  }) async {
+    final res = await _client.post<Map<String, dynamic>>(
+      ApiConfig.kpiScoreFeedback(id),
+      data: {'Feedback': feedback},
+    );
+    _requireSuccess(res.data);
+  }
+
+  void _requireSuccess(Map<String, dynamic>? body) {
+    if (body == null) return;
+    final envelope = ApiEnvelope.unwrapNestedResult(body);
+    final parsed = ApiResponse.fromJson(envelope, (_) => null);
+    if (!parsed.success) {
+      throw ApiException(message: parsed.message, errors: parsed.errors);
+    }
+  }
+
   T _requireData<T>(
     Map<String, dynamic>? body,
     T Function(Map<String, dynamic> json) parse, {

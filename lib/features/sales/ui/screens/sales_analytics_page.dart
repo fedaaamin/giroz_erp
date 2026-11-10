@@ -4,6 +4,7 @@ import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/claims/sales_quote_nav_access.dart';
 import 'package:giroz_erp/features/dashboard/data/models/module_deep_link.dart';
+import 'package:giroz_erp/features/sales/logic/cubit/customers_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/deliveries_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/orders_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/quotations_cubit.dart';
@@ -36,6 +37,7 @@ class SalesAnalyticsPage extends StatelessWidget {
         BlocProvider(create: (_) => sl<DeliveriesCubit>()..load()),
         BlocProvider(create: (_) => sl<QuotationsCubit>()),
         BlocProvider(create: (_) => sl<ReturnsCubit>()..load()),
+        BlocProvider(create: (_) => sl<CustomersCubit>()),
       ],
       child: SalesAnalyticsView(onBack: onBack),
     );

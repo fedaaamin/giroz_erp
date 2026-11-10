@@ -144,4 +144,40 @@ abstract final class SalesClaimAccess {
 
   static bool canSeeLastBuyingPrice(ClaimsState claims) =>
       claims.allows(GirozClaim.canSeeLastBuyingPrice);
+
+  // --- Customers ---
+  static bool canCreateCustomer(ClaimsState claims) =>
+      claims.allows(GirozClaim.customerform);
+
+  static bool canListCustomers(ClaimsState claims) => claims.allowsAll(const [
+        GirozClaim.customer,
+        GirozClaim.customerlist,
+      ]);
+
+  static bool canEditCustomer(ClaimsState claims) =>
+      claims.allows(GirozClaim.customerEdit);
+
+  static bool canExportCustomerPdf(ClaimsState claims) =>
+      claims.allows(GirozClaim.customerPdfExport);
+
+  static bool canManageCustomerCategory(ClaimsState claims) =>
+      claims.allows(GirozClaim.customercategory);
+
+  static bool canManageCustomerContacts(ClaimsState claims) =>
+      claims.allowsAll(const [
+        GirozClaim.customercontact,
+        GirozClaim.customercontactlist,
+      ]);
+
+  static bool canOpenCustomerContactForm(ClaimsState claims) =>
+      claims.allows(GirozClaim.customercontactform);
+
+  static bool canSeeCustomerLedger(ClaimsState claims) =>
+      claims.allows(GirozClaim.customerledger);
+
+  static bool canSeeCustomerSpecialCreditLimit(ClaimsState claims) =>
+      claims.allows(GirozClaim.customerSpecialCreditLimit);
+
+  static bool canSeeCustomerSalesReport(ClaimsState claims) =>
+      claims.allows(GirozClaim.customerSalesReport);
 }

@@ -38,7 +38,7 @@ class _EmployeeKpiAttributeBlockState extends State<EmployeeKpiAttributeBlock> {
   late final TextEditingController _managerScore;
   late final TextEditingController _managerPercent;
   late final TextEditingController _managerComment;
-  bool _isUpdatingScore = false;
+  bool _isSyncingFields = false;
 
   @override
   void initState() {
@@ -50,7 +50,8 @@ class _EmployeeKpiAttributeBlockState extends State<EmployeeKpiAttributeBlock> {
     _managerPercent = TextEditingController();
     _managerComment = TextEditingController();
     _fillControllers(widget.attribute);
-    _managerScore.addListener(_emitManagerScore);
+    _managerScore.addListener(_onManagerScoreEdited);
+    _managerPercent.addListener(_onManagerPercentEdited);
     _managerComment.addListener(_emitManagerComment);
   }
 
@@ -64,7 +65,8 @@ class _EmployeeKpiAttributeBlockState extends State<EmployeeKpiAttributeBlock> {
 
   @override
   void dispose() {
-    _managerScore.removeListener(_emitManagerScore);
+    _managerScore.removeListener(_onManagerScoreEdited);
+    _managerPercent.removeListener(_onManagerPercentEdited);
     _managerComment.removeListener(_emitManagerComment);
     _employeeScore.dispose();
     _employeePercent.dispose();
@@ -76,12 +78,17 @@ class _EmployeeKpiAttributeBlockState extends State<EmployeeKpiAttributeBlock> {
   }
 
   void _fillControllers(KpiScoreAttributeModel attribute) {
+    _isSyncingFields = true;
     _employeeScore.text = attribute.employeeScore?.toString() ?? '';
     _employeePercent.text = _formatPercentLabel(attribute.employeeScorePercent);
     _employeeComment.text = attribute.employeeComment ?? '';
     _managerScore.text = attribute.managerScore?.toString() ?? '';
-    _managerPercent.text = _formatPercentLabel(attribute.managerScorePercent);
+    // Editable percent = bare number so typing updates score cleanly.
+    _managerPercent.text = widget.canEditManagerScores
+        ? _percentText(attribute.managerScorePercent)
+        : _formatPercentLabel(attribute.managerScorePercent);
     _managerComment.text = attribute.managerComment ?? '';
+    _isSyncingFields = false;
   }
 
   String _formatPercentLabel(double? value) {
@@ -90,11 +97,33 @@ class _EmployeeKpiAttributeBlockState extends State<EmployeeKpiAttributeBlock> {
     return '$text%';
   }
 
-  void _emitManagerScore() {
-    if (_isUpdatingScore) return;
-    _isUpdatingScore = true;
+  double? _parsePercentInput(String raw) {
+    final cleaned = raw.trim().replaceAll('%', '').trim();
+    if (cleaned.isEmpty) return null;
+    return double.tryParse(cleaned);
+  }
+
+  void _setControllerText(TextEditingController controller, String text) {
+    if (controller.text == text) return;
+    controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
+  void _onManagerScoreEdited() {
+    if (_isSyncingFields) return;
+    _isSyncingFields = true;
     _clampScoreToWeightAndSyncPercent();
-    _isUpdatingScore = false;
+    _isSyncingFields = false;
+    widget.onManagerScoreChanged?.call(_managerScore.text);
+  }
+
+  void _onManagerPercentEdited() {
+    if (_isSyncingFields) return;
+    _isSyncingFields = true;
+    _clampPercentAndSyncScore();
+    _isSyncingFields = false;
     widget.onManagerScoreChanged?.call(_managerScore.text);
   }
 
@@ -107,28 +136,36 @@ class _EmployeeKpiAttributeBlockState extends State<EmployeeKpiAttributeBlock> {
     final score = int.tryParse(_managerScore.text.trim());
     if (weight == null || weight <= 0 || score == null) {
       if (_managerPercent.text.isNotEmpty) {
-        _managerPercent.value = const TextEditingValue(text: '');
+        _setControllerText(_managerPercent, '');
       }
       return;
     }
 
-    final cappedScore = score > weight ? weight : score;
+    final cappedScore = score > weight ? weight : (score < 0 ? 0 : score);
     if (cappedScore != score) {
-      final cappedText = '$cappedScore';
-      _managerScore.value = TextEditingValue(
-        text: cappedText,
-        selection: TextSelection.collapsed(offset: cappedText.length),
-      );
+      _setControllerText(_managerScore, '$cappedScore');
     }
 
     final percent = (cappedScore / weight) * 100;
-    final next = '${_percentText(percent)}%';
-    if (_managerPercent.text != next) {
-      _managerPercent.value = TextEditingValue(
-        text: next,
-        selection: TextSelection.collapsed(offset: next.length),
-      );
+    final percentText = widget.canEditManagerScores
+        ? _percentText(percent)
+        : '${_percentText(percent)}%';
+    _setControllerText(_managerPercent, percentText);
+  }
+
+  void _clampPercentAndSyncScore() {
+    final weight = widget.attribute.weight;
+    final percent = _parsePercentInput(_managerPercent.text);
+    if (percent == null) {
+      _setControllerText(_managerScore, '');
+      return;
     }
+    if (weight == null || weight <= 0) return;
+
+    final cappedPercent = percent.clamp(0, 100).toDouble();
+    // score = percent of weight (API still stores ManagerScore number)
+    final score = ((cappedPercent / 100) * weight).round().clamp(0, weight);
+    _setControllerText(_managerScore, '$score');
   }
 
   @override
@@ -210,7 +247,12 @@ class _EmployeeKpiAttributeBlockState extends State<EmployeeKpiAttributeBlock> {
         KpiDetailInputField(
           label: l10n.managerScorePercent,
           controller: _managerPercent,
-          readOnly: true,
+          readOnly: !canEditManager,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: canEditManager
+              ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))]
+              : null,
+          suffixText: canEditManager ? '%' : null,
         ),
         KpiDetailInputField(
           label: l10n.managerComment,

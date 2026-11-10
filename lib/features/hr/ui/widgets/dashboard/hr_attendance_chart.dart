@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/hr/data/models/attendance_tracking_model.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/dashboard/hr_dashboard_text.dart';
 
 class HrAttendanceLegend extends StatelessWidget {
@@ -42,14 +43,23 @@ class HrAttendanceLegend extends StatelessWidget {
 }
 
 class HrAttendanceChart extends StatelessWidget {
-  const HrAttendanceChart({super.key, required this.scheme});
+  const HrAttendanceChart({
+    super.key,
+    required this.scheme,
+    required this.points,
+  });
 
   final ColorScheme scheme;
+  final List<AttendanceTrackingPoint> points;
 
   @override
   Widget build(BuildContext context) {
+    if (points.isEmpty) {
+      return const SizedBox.expand();
+    }
+
     return CustomPaint(
-      painter: HrAttendancePainter(scheme: scheme),
+      painter: HrAttendancePainter(scheme: scheme, points: points),
       child: Align(
         alignment: Alignment.bottomCenter,
         child: Padding(
@@ -57,15 +67,9 @@ class HrAttendanceChart extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              for (final d in const [
-                'DAY 1',
-                'DAY 5',
-                'DAY 10',
-                'DAY 15',
-                'DAY 20',
-              ])
+              for (final point in points)
                 Text(
-                  hrDashboardText(context, d),
+                  hrDashboardText(context, point.dayLabel),
                   style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.w800,
@@ -81,12 +85,15 @@ class HrAttendanceChart extends StatelessWidget {
 }
 
 class HrAttendancePainter extends CustomPainter {
-  HrAttendancePainter({required this.scheme});
+  HrAttendancePainter({required this.scheme, required this.points});
 
   final ColorScheme scheme;
+  final List<AttendanceTrackingPoint> points;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (points.isEmpty) return;
+
     final chartH = size.height - 22;
     final gridPaint = Paint()
       ..color = scheme.outlineVariant.withValues(alpha: 0.55)
@@ -97,11 +104,25 @@ class HrAttendancePainter extends CustomPainter {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
     }
 
-    void drawLine(List<double> pts, Color color, {bool dashed = false}) {
+    var maxValue = 1;
+    for (final point in points) {
+      if (point.requiredCount > maxValue) maxValue = point.requiredCount;
+      if (point.attendance > maxValue) maxValue = point.attendance;
+      if (point.absence > maxValue) maxValue = point.absence;
+    }
+
+    List<double> normalize(int Function(AttendanceTrackingPoint p) pick) {
+      return [
+        for (final point in points) 1.0 - (pick(point) / maxValue),
+      ];
+    }
+
+    void drawLine(List<double> values, Color color, {bool dashed = false}) {
+      if (values.length < 2) return;
       final path = Path();
-      for (var i = 0; i < pts.length; i++) {
-        final x = size.width * i / (pts.length - 1);
-        final y = chartH * pts[i];
+      for (var i = 0; i < values.length; i++) {
+        final x = size.width * i / (values.length - 1);
+        final y = chartH * values[i];
         if (i == 0) {
           path.moveTo(x, y);
         } else {
@@ -116,9 +137,9 @@ class HrAttendancePainter extends CustomPainter {
           ..style = PaintingStyle.stroke,
       );
       if (!dashed) {
-        for (var i = 0; i < pts.length; i++) {
-          final x = size.width * i / (pts.length - 1);
-          final y = chartH * pts[i];
+        for (var i = 0; i < values.length; i++) {
+          final x = size.width * i / (values.length - 1);
+          final y = chartH * values[i];
           canvas.drawCircle(Offset(x, y), 3.5, Paint()..color = Colors.white);
           canvas.drawCircle(Offset(x, y), 3.5, Paint()..color = color);
         }
@@ -126,14 +147,16 @@ class HrAttendancePainter extends CustomPainter {
     }
 
     drawLine(
-      const [0.225, 0.225, 0.225, 0.225, 0.225],
+      normalize((p) => p.requiredCount),
       AppColors.secondary,
       dashed: true,
     );
-    drawLine(const [0.875, 0.90, 0.80, 0.875, 0.975], AppColors.danger);
-    drawLine(const [0.325, 0.375, 0.275, 0.375, 0.25], AppColors.accentGreen);
+    drawLine(normalize((p) => p.absence), AppColors.danger);
+    drawLine(normalize((p) => p.attendance), AppColors.accentGreen);
   }
 
   @override
-  bool shouldRepaint(covariant HrAttendancePainter oldDelegate) => false;
+  bool shouldRepaint(covariant HrAttendancePainter oldDelegate) {
+    return oldDelegate.points != points || oldDelegate.scheme != scheme;
+  }
 }

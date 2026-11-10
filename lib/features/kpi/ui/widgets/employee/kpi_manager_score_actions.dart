@@ -6,23 +6,25 @@ class KpiManagerScoreActions extends StatelessWidget {
   const KpiManagerScoreActions({
     super.key,
     required this.isSaving,
-    required this.showSave,
+    required this.showDraftAndSave,
     required this.showConfirm,
+    required this.onDraft,
     required this.onSave,
     required this.onConfirm,
     required this.l10n,
   });
 
   final bool isSaving;
-  final bool showSave;
+  final bool showDraftAndSave;
   final bool showConfirm;
+  final VoidCallback onDraft;
   final VoidCallback onSave;
   final VoidCallback onConfirm;
   final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
-    if (!showSave && !showConfirm) return const SizedBox.shrink();
+    if (!showDraftAndSave && !showConfirm) return const SizedBox.shrink();
 
     return SafeArea(
       top: false,
@@ -41,10 +43,10 @@ class KpiManagerScoreActions extends StatelessWidget {
         ),
         child: Row(
           children: [
-            if (showSave)
+            if (showDraftAndSave) ...[
               Expanded(
                 child: OutlinedButton(
-                  onPressed: isSaving ? null : onSave,
+                  onPressed: isSaving ? null : onDraft,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.secondary,
                     side: const BorderSide(color: AppColors.secondary),
@@ -53,7 +55,25 @@ class KpiManagerScoreActions extends StatelessWidget {
                   child: Text(l10n.draft),
                 ),
               ),
-            if (showSave && showConfirm) const SizedBox(width: 12),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton(
+                  onPressed: isSaving ? null : onSave,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.secondary,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  child: isSaving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(l10n.save),
+                ),
+              ),
+            ],
+            if (showDraftAndSave && showConfirm) const SizedBox(width: 12),
             if (showConfirm)
               Expanded(
                 child: FilledButton(
@@ -68,7 +88,7 @@ class KpiManagerScoreActions extends StatelessWidget {
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : Text(l10n.save),
+                      : Text(l10n.confirm),
                 ),
               ),
           ],

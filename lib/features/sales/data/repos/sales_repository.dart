@@ -1205,6 +1205,16 @@ class SalesRepository {
     );
   }
 
+  Future<QuotationLookupPage> getCustomers({
+    int pageNumber = 1,
+    int pageSize = 20,
+  }) async {
+    return getQuotationCustomers(
+      pageNumber: pageNumber,
+      pageSize: pageSize,
+    );
+  }
+
   Future<CreatedCustomer> createCustomer(CreateCustomerDraft draft) async {
     final name = draft.name.trim();
     if (name.isEmpty) {

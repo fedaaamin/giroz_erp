@@ -1,30 +1,58 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/hr/data/models/hr_dashboard_overview.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/dashboard/hr_dashboard_text.dart';
+import 'package:intl/intl.dart';
 
 class HrPayslipBars extends StatelessWidget {
-  const HrPayslipBars({super.key, required this.scheme});
+  const HrPayslipBars({
+    super.key,
+    required this.scheme,
+    this.monthlyData = const [],
+  });
 
   final ColorScheme scheme;
+  final List<HrPayslipMonthlyData> monthlyData;
+
+  static const _colors = [
+    AppColors.danger,
+    AppColors.accentGreen,
+    AppColors.accentAmber,
+  ];
+
+  static final _monthFmt = DateFormat.MMM();
 
   @override
   Widget build(BuildContext context) {
-    const groups = [
-      [0.60, 0.45, 0.15],
-      [0.62, 0.47, 0.10],
-      [0.75, 0.55, 0.35],
-      [0.58, 0.42, 0.12],
-    ];
-    const labels = ['JAN', 'FEB', 'MAR', 'APR'];
-    const colors = [
-      AppColors.danger,
-      AppColors.accentGreen,
-      AppColors.accentAmber,
-    ];
+    if (monthlyData.isEmpty) {
+      return Center(
+        child: Text(
+          hrDashboardText(context, 'No payslip data'),
+          style: TextStyle(color: scheme.onSurfaceVariant),
+        ),
+      );
+    }
+
+    var maxValue = 0.0;
+    for (final row in monthlyData) {
+      maxValue = [
+        maxValue,
+        row.grossSalary,
+        row.netSalary,
+        row.bonuses,
+      ].reduce((a, b) => a > b ? a : b);
+    }
+    if (maxValue <= 0) maxValue = 1;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
-      children: List.generate(groups.length, (i) {
+      children: List.generate(monthlyData.length, (i) {
+        final row = monthlyData[i];
+        final values = [row.grossSalary, row.netSalary, row.bonuses];
+        final label = row.month > 0
+            ? _monthFmt.format(DateTime(row.year == 0 ? 2026 : row.year, row.month))
+                .toUpperCase()
+            : row.monthName;
         return Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -40,13 +68,14 @@ class HrPayslipBars extends StatelessWidget {
                         children: List.generate(3, (j) {
                           final barW =
                               (constraints.maxWidth / 3).clamp(4.0, 10.0);
+                          final factor = (values[j] / maxValue).clamp(0.0, 1.0);
                           return Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 1),
                             child: Container(
                               width: barW,
-                              height: constraints.maxHeight * groups[i][j],
+                              height: constraints.maxHeight * factor,
                               decoration: BoxDecoration(
-                                color: colors[j],
+                                color: _colors[j],
                                 borderRadius: BorderRadius.circular(2),
                               ),
                             ),
@@ -58,7 +87,7 @@ class HrPayslipBars extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  hrDashboardText(context, labels[i]),
+                  hrDashboardText(context, label),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

@@ -1,89 +1,119 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/features/hr/data/models/hr_dashboard_filter_lookups.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/dashboard/hr_dashboard_sheet_shell.dart';
-import 'package:giroz_erp/features/hr/ui/widgets/dashboard/hr_dashboard_text.dart';
+import 'package:giroz_erp/features/hr/ui/widgets/dashboard/hr_date_range_from_to_fields.dart';
+import 'package:giroz_erp/features/hr/ui/widgets/dashboard/hr_date_range_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class HrPayslipFilterFields extends StatelessWidget {
   const HrPayslipFilterFields({
     super.key,
-    required this.payroll,
-    required this.department,
-    required this.employee,
-    required this.onPayroll,
-    required this.onDepartment,
+    required this.lookups,
+    required this.dateRangeTypeId,
+    required this.employeeId,
+    required this.fromDate,
+    required this.toDate,
+    required this.onDateRangeType,
     required this.onEmployee,
+    required this.onPickFrom,
+    required this.onPickTo,
   });
 
-  final String? payroll;
-  final String? department;
-  final String? employee;
-  final ValueChanged<String?> onPayroll;
-  final ValueChanged<String?> onDepartment;
+  final HrDashboardFilterLookups lookups;
+  final String? dateRangeTypeId;
+  final String? employeeId;
+  final DateTime? fromDate;
+  final DateTime? toDate;
+  final ValueChanged<String?> onDateRangeType;
   final ValueChanged<String?> onEmployee;
+  final VoidCallback onPickFrom;
+  final VoidCallback onPickTo;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final selectedName = _nameFor(lookups, dateRangeTypeId);
+    final showCustom = isCustomDateRangeType(
+      id: dateRangeTypeId,
+      name: selectedName,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        HrDashboardFieldLabel(hrDashboardText(context, 'Select PayRoll')),
+        HrDashboardFieldLabel(l10n.dateRangeType),
         DropdownButtonFormField<String>(
           isExpanded: true,
-          initialValue: payroll,
-          decoration: hrDashboardFieldDeco(scheme, isDark),
-          items: const [
-            DropdownMenuItem(
-              value: '08-July_14-July_2026',
-              child: Text('08-July_14-July_2026', overflow: TextOverflow.ellipsis),
-            ),
-            DropdownMenuItem(
-              value: '01-July_07-July_2026',
-              child: Text('01-July_07-July_2026', overflow: TextOverflow.ellipsis),
-            ),
-          ],
-          onChanged: onPayroll,
-        ),
-        const SizedBox(height: 12),
-        HrDashboardFieldLabel(hrDashboardText(context, 'Select Department')),
-        DropdownButtonFormField<String>(
-          isExpanded: true,
-          initialValue: department,
-          decoration: hrDashboardFieldDeco(scheme, isDark),
-          items: [
-            DropdownMenuItem(
-              value: 'finance department',
-              child: Text(hrDashboardText(context, 'finance department')),
-            ),
-            DropdownMenuItem(
-              value: 'engineering',
-              child: Text(hrDashboardText(context, 'engineering')),
-            ),
-            DropdownMenuItem(
-              value: 'human resources',
-              child: Text(hrDashboardText(context, 'human resources')),
-            ),
-          ],
-          onChanged: onDepartment,
-        ),
-        const SizedBox(height: 12),
-        HrDashboardFieldLabel(hrDashboardText(context, 'Select Employees')),
-        DropdownButtonFormField<String>(
-          isExpanded: true,
-          initialValue: employee,
+          initialValue: _safeDateRangeTypeId(lookups, dateRangeTypeId),
           decoration: hrDashboardFieldDeco(scheme, isDark),
           hint: Text(l10n.pleaseSelect),
-          items: const [
-            DropdownMenuItem(value: 'Elena Rodriguez', child: Text('Elena Rodriguez')),
-            DropdownMenuItem(value: 'John Doe', child: Text('John Doe')),
-            DropdownMenuItem(value: 'Jane Smith', child: Text('Jane Smith')),
+          items: [
+            for (final item in lookups.dateRangeTypes)
+              DropdownMenuItem(
+                value: item.id,
+                child: Text(item.name, overflow: TextOverflow.ellipsis),
+              ),
+          ],
+          onChanged: onDateRangeType,
+        ),
+        if (showCustom) ...[
+          const SizedBox(height: 12),
+          HrDateRangeFromToFields(
+            fromDate: fromDate,
+            toDate: toDate,
+            onPickFrom: onPickFrom,
+            onPickTo: onPickTo,
+          ),
+        ],
+        const SizedBox(height: 12),
+        HrDashboardFieldLabel(l10n.employee),
+        DropdownButtonFormField<String>(
+          isExpanded: true,
+          initialValue: _safeEmployeeId(lookups, employeeId),
+          decoration: hrDashboardFieldDeco(scheme, isDark),
+          hint: Text(l10n.pleaseSelect),
+          items: [
+            for (final employee in lookups.employees)
+              DropdownMenuItem(
+                value: employee.id,
+                child: Text(employee.name, overflow: TextOverflow.ellipsis),
+              ),
           ],
           onChanged: onEmployee,
         ),
       ],
     );
   }
+}
+
+String? _nameFor(HrDashboardFilterLookups lookups, String? id) {
+  if (id == null) return null;
+  for (final item in lookups.dateRangeTypes) {
+    if (item.id == id) return item.name;
+  }
+  return null;
+}
+
+String? _safeDateRangeTypeId(
+  HrDashboardFilterLookups lookups,
+  String? dateRangeTypeId,
+) {
+  if (dateRangeTypeId == null) return null;
+  for (final item in lookups.dateRangeTypes) {
+    if (item.id == dateRangeTypeId) return dateRangeTypeId;
+  }
+  return null;
+}
+
+String? _safeEmployeeId(
+  HrDashboardFilterLookups lookups,
+  String? employeeId,
+) {
+  if (employeeId == null) return null;
+  for (final employee in lookups.employees) {
+    if (employee.id == employeeId) return employeeId;
+  }
+  return null;
 }

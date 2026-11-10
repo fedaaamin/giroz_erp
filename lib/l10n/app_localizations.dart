@@ -878,6 +878,18 @@ abstract class AppLocalizations {
   /// **'KPI'**
   String get hrKpi;
 
+  /// No description provided for @myKpis.
+  ///
+  /// In en, this message translates to:
+  /// **'My KPIs'**
+  String get myKpis;
+
+  /// No description provided for @teamKpis.
+  ///
+  /// In en, this message translates to:
+  /// **'Team KPIs'**
+  String get teamKpis;
+
   /// No description provided for @cycles.
   ///
   /// In en, this message translates to:

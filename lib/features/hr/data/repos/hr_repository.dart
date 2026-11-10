@@ -5,7 +5,10 @@ import 'package:giroz_erp/core/networking/api_envelope.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/core/networking/api_response.dart';
 import 'package:giroz_erp/features/hr/data/models/attendance_models.dart';
+import 'package:giroz_erp/features/hr/data/models/attendance_tracking_model.dart';
 import 'package:giroz_erp/features/hr/data/models/dashboard_summary_model.dart';
+import 'package:giroz_erp/features/hr/data/models/hr_dashboard_filter_lookups.dart';
+import 'package:giroz_erp/features/hr/data/models/hr_dashboard_overview.dart';
 import 'package:giroz_erp/features/hr/data/models/payslip_models.dart';
 import 'package:giroz_erp/features/hr/data/models/attendance.dart';
 import 'package:giroz_erp/features/hr/data/models/employee.dart';
@@ -623,6 +626,69 @@ class HrRepository {
     return parsed.data;
   }
 
+  Future<HrDashboardFilterLookups> getDashboardFilterLookups() async {
+    final res = await _client.get<Map<String, dynamic>>(
+      ApiConfig.hrDashboardFiltersLookup,
+    );
+    return _requireData(
+      res.data,
+      HrDashboardFilterLookups.fromJson,
+      empty: const HrDashboardFilterLookups(),
+    );
+  }
+
+  Future<HrDashboardOverview> getDashboard({
+    String? dateRangeType,
+    DateTime? from,
+    DateTime? to,
+    int? payrollId,
+    int? departmentId,
+    String? employeeId,
+  }) async {
+    final res = await _client.get<Map<String, dynamic>>(
+      ApiConfig.hrDashboard,
+      queryParameters: {
+        if (dateRangeType != null && dateRangeType.trim().isNotEmpty)
+          'DateRangeType': dateRangeType.trim(),
+        if (from != null) 'From': _formatDate(from),
+        if (to != null) 'To': _formatDate(to),
+        'PayrollId': ?payrollId,
+        'DepartmentId': ?departmentId,
+        if (employeeId != null && employeeId.trim().isNotEmpty)
+          'EmployeeId': employeeId.trim(),
+      },
+    );
+    return _requireData(
+      res.data,
+      HrDashboardOverview.fromJson,
+      empty: const HrDashboardOverview(),
+    );
+  }
+
+  String _formatDate(DateTime date) {
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+    return '${date.year}-$month-$day';
+  }
+
+  Future<AttendanceTrackingModel> getAttendanceTracking({
+    int? payrollId,
+    int? departmentId,
+  }) async {
+    final res = await _client.get<Map<String, dynamic>>(
+      ApiConfig.attendanceTracking,
+      queryParameters: {
+        'PayrollId': ?payrollId,
+        'DepartmentId': ?departmentId,
+      },
+    );
+    return _requireData(
+      res.data,
+      AttendanceTrackingModel.fromJson,
+      empty: const AttendanceTrackingModel(),
+    );
+  }
+
   Future<AttendanceSummaryModel> getAttendanceSummary({
     DateTime? startDate,
     DateTime? endDate,
@@ -687,7 +753,7 @@ class HrRepository {
         if (endDate != null) 'endDate': ymd(endDate),
         if (employeeId != null && employeeId.trim().isNotEmpty)
           'employeeId': employeeId.trim(),
-        if (departmentId != null) 'departmentId': departmentId,
+        'departmentId': ?departmentId,
         if (status != null && status.trim().isNotEmpty) 'status': status.trim(),
         'pageNumber': pageNumber,
         'pageSize': pageSize,

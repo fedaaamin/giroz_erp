@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/sales_claim_access.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_date_button.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_dropdown_field.dart';
@@ -83,6 +86,9 @@ class AddQuotationFields extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final dateFmt = DateFormat.yMMMd();
+    final claims = context.watch<ClaimsCubit>().state;
+    final canListCustomers = SalesClaimAccess.canListCustomers(claims);
+    final canCreateCustomer = SalesClaimAccess.canCreateCustomer(claims);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -156,16 +162,17 @@ class AddQuotationFields extends StatelessWidget {
         QuotationLookupDropdown(
           label: l10n.customerName,
           hint: l10n.selectCustomer,
-          items: customers,
+          items: canListCustomers ? customers : const [],
           pageNumber: customersPageNumber,
-          hasNextPage: customersHasNextPage,
+          hasNextPage: canListCustomers && customersHasNextPage,
           loadPage: loadCustomersPage,
           selectedId: customerId,
           valueLabel: _nameForId(customers, customerId),
           onSelected: onCustomerSelected,
           onPageLoaded: onCustomersPageLoaded,
+          enabled: canListCustomers,
           createLabel: l10n.createNewCustomer,
-          onCreate: onCreateCustomer,
+          onCreate: canCreateCustomer ? onCreateCustomer : null,
         ),
         if (showLead) ...[
           const SizedBox(height: 14),

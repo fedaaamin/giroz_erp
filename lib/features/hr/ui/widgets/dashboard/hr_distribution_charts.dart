@@ -1,22 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/hr/data/models/hr_dashboard_overview.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/dashboard/hr_dashboard_text.dart';
 
 class HrDistributionList extends StatelessWidget {
-  const HrDistributionList({super.key, required this.scheme});
+  const HrDistributionList({
+    super.key,
+    required this.scheme,
+    this.items = const [],
+  });
 
   final ColorScheme scheme;
+  final List<HrEmployeeDistributionItem> items;
 
   @override
   Widget build(BuildContext context) {
-    const rows = [
-      ('Engineering', 0.42, '42% (539)'),
-      ('Operations', 0.28, '28% (359)'),
-      ('Marketing', 0.15, '15% (192)'),
-      ('Customer Support', 0.10, '10% (128)'),
-    ];
+    if (items.isEmpty) {
+      return Text(
+        hrDashboardText(context, 'No distribution data'),
+        style: TextStyle(color: scheme.onSurfaceVariant),
+      );
+    }
+
     return Column(
-      children: rows.map((row) {
+      children: items.map((row) {
+        final value = (row.percentage / 100).clamp(0.0, 1.0);
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Column(
@@ -25,12 +33,12 @@ class HrDistributionList extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      hrDashboardText(context, row.$1),
+                      hrDashboardText(context, row.departmentName),
                       style: TextStyle(fontSize: 14, color: scheme.onSurface),
                     ),
                   ),
                   Text(
-                    row.$3,
+                    row.displayText,
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -43,7 +51,7 @@ class HrDistributionList extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(99),
                 child: LinearProgressIndicator(
-                  value: row.$2,
+                  value: value,
                   minHeight: 8,
                   color: AppColors.secondary,
                   backgroundColor: AppColors.secondary.withValues(alpha: 0.12),
@@ -58,24 +66,55 @@ class HrDistributionList extends StatelessWidget {
 }
 
 class HrDistributionPie extends StatelessWidget {
-  const HrDistributionPie({super.key, required this.scheme});
+  const HrDistributionPie({
+    super.key,
+    required this.scheme,
+    this.items = const [],
+    this.totalEmployees = 0,
+  });
 
   final ColorScheme scheme;
+  final List<HrEmployeeDistributionItem> items;
+  final int totalEmployees;
+
+  static const _colors = [
+    AppColors.secondary,
+    AppColors.accentAmber,
+    AppColors.onSurface,
+    AppColors.outlineVariant,
+    AppColors.accentGreen,
+    AppColors.danger,
+  ];
 
   @override
   Widget build(BuildContext context) {
+    if (items.isEmpty) {
+      return Text(
+        hrDashboardText(context, 'No distribution data'),
+        style: TextStyle(color: scheme.onSurfaceVariant),
+      );
+    }
+
+    final slices = [
+      for (var i = 0; i < items.length; i++)
+        (
+          (items[i].percentage / 100).clamp(0.0, 1.0),
+          _colors[i % _colors.length],
+        ),
+    ];
+
     return Column(
       children: [
         SizedBox(
           height: 180,
           child: CustomPaint(
-            painter: HrPiePainter(),
+            painter: HrPiePainter(slices: slices),
             child: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    '1,284',
+                    '$totalEmployees',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -102,26 +141,12 @@ class HrDistributionPie extends StatelessWidget {
           spacing: 16,
           runSpacing: 8,
           children: [
-            HrPieLegend(
-              AppColors.secondary,
-              hrDashboardText(context, 'Eng (42%)'),
-              scheme,
-            ),
-            HrPieLegend(
-              AppColors.accentAmber,
-              hrDashboardText(context, 'Ops (28%)'),
-              scheme,
-            ),
-            HrPieLegend(
-              AppColors.onSurface,
-              hrDashboardText(context, 'Mkt (15%)'),
-              scheme,
-            ),
-            HrPieLegend(
-              AppColors.outlineVariant,
-              hrDashboardText(context, 'Supp (15%)'),
-              scheme,
-            ),
+            for (var i = 0; i < items.length; i++)
+              HrPieLegend(
+                _colors[i % _colors.length],
+                '${items[i].departmentName} (${items[i].percentage.toStringAsFixed(0)}%)',
+                scheme,
+              ),
           ],
         ),
       ],
@@ -160,17 +185,15 @@ class HrPieLegend extends StatelessWidget {
 }
 
 class HrPiePainter extends CustomPainter {
+  const HrPiePainter({required this.slices});
+
+  final List<(double, Color)> slices;
+
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.shortestSide * 0.38;
     final rect = Rect.fromCircle(center: center, radius: radius);
-    const slices = [
-      (0.42, AppColors.secondary),
-      (0.28, AppColors.accentAmber),
-      (0.15, AppColors.onSurface),
-      (0.15, AppColors.outlineVariant),
-    ];
     var start = -90.0 * 3.1415926535 / 180;
     for (final s in slices) {
       final sweep = s.$1 * 2 * 3.1415926535;
@@ -189,5 +212,6 @@ class HrPiePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant HrPiePainter oldDelegate) =>
+      oldDelegate.slices != slices;
 }

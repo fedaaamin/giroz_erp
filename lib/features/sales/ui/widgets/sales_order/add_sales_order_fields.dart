@@ -1,5 +1,8 @@
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/lookup/quotation_lookup_dropdown_result.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/sales_claim_access.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_date_button.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_dropdown_field.dart';
@@ -77,6 +80,9 @@ class AddSalesOrderFields extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final dateFmt = DateFormat.yMMMd();
+    final claims = context.watch<ClaimsCubit>().state;
+    final canListCustomers = SalesClaimAccess.canListCustomers(claims);
+    final canCreateCustomer = SalesClaimAccess.canCreateCustomer(claims);
     final statusLabel = (status == null || status!.trim().isEmpty)
         ? 'Draft'
         : status!;
@@ -128,16 +134,17 @@ class AddSalesOrderFields extends StatelessWidget {
         QuotationLookupDropdown(
           label: l10n.customerName,
           hint: l10n.selectCustomer,
-          items: customers,
+          items: canListCustomers ? customers : const [],
           pageNumber: customersPageNumber,
-          hasNextPage: customersHasNextPage,
+          hasNextPage: canListCustomers && customersHasNextPage,
           loadPage: loadCustomersPage,
           selectedId: customerId,
           valueLabel: _nameForId(customers, customerId),
           onSelected: onCustomerSelected,
           onPageLoaded: onCustomersPageLoaded,
+          enabled: canListCustomers,
           createLabel: l10n.createNewCustomer,
-          onCreate: onCreateCustomer,
+          onCreate: canCreateCustomer ? onCreateCustomer : null,
         ),
         const SizedBox(height: 14),
         SalesFormLabel(l10n.quotationNumberOptional),

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/sales_claim_access.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/lookup/quotation_lookup_dropdown.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/lookup/quotation_lookup_dropdown_result.dart';
@@ -33,20 +36,24 @@ class SalesFilterCustomerDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final canListCustomers = SalesClaimAccess.canListCustomers(
+      context.watch<ClaimsCubit>().state,
+    );
     final selectedId = customerId?.trim() ?? '';
     return QuotationLookupDropdown(
       label: label,
       hint: hint,
       menuMaxHeight: 400,
       useTallestSide: true,
-      items: _items(),
+      items: canListCustomers ? _items() : const [],
       pageNumber: pageNumber,
-      hasNextPage: hasNextPage,
+      hasNextPage: canListCustomers && hasNextPage,
       loadPage: loadPage,
       selectedId: selectedId,
       valueLabel: selectedId.isEmpty ? allLabel : customerName,
       onSelected: _select,
       onPageLoaded: onPageLoaded,
+      enabled: canListCustomers,
     );
   }
 

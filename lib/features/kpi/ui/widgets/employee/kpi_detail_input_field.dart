@@ -11,6 +11,7 @@ class KpiDetailInputField extends StatelessWidget {
     this.maxLines = 1,
     this.keyboardType,
     this.inputFormatters,
+    this.suffixText,
   });
 
   final String label;
@@ -19,6 +20,7 @@ class KpiDetailInputField extends StatelessWidget {
   final int maxLines;
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
+  final String? suffixText;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +47,7 @@ class KpiDetailInputField extends StatelessWidget {
             fontWeight: FontWeight.w600,
             color: scheme.onSurfaceVariant,
           ),
+          suffixText: suffixText,
           filled: true,
           fillColor: isDark
               ? scheme.surface.withValues(alpha: 0.45)

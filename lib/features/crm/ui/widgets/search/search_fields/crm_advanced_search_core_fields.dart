@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/sales_claim_access.dart';
 import 'package:giroz_erp/features/crm/data/models/lookups/CrmLookupModel.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_filter/lead_source_lookup.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/search/search_fields_style/crm_search_field_style.dart';
@@ -37,6 +40,9 @@ class CrmAdvancedSearchCoreFields extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final canListCustomers = SalesClaimAccess.canListCustomers(
+      context.watch<ClaimsCubit>().state,
+    );
     InputDecoration fieldDeco(String hint) =>
         crmSearchFieldStyle(hint: hint, scheme: scheme, isDark: isDark);
     final sources = LeadSourceLookup.options(leadSources);
@@ -92,17 +98,18 @@ class CrmAdvancedSearchCoreFields extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            ...customers.map(
-              (c) => DropdownMenuItem(
-                value: c.id,
-                child: Text(
-                  c.name,
-                  overflow: TextOverflow.ellipsis,
+            if (canListCustomers)
+              ...customers.map(
+                (c) => DropdownMenuItem(
+                  value: c.id,
+                  child: Text(
+                    c.name,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
-            ),
           ],
-          onChanged: onCustomerChanged,
+          onChanged: canListCustomers ? onCustomerChanged : null,
         ),
         const SizedBox(height: 12),
         CrmAdvancedSearchFieldLabel(l10n.crmSource),

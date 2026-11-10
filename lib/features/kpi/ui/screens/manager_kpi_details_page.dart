@@ -17,6 +17,7 @@ class ManagerKpiDetailsPage extends StatelessWidget {
       create: (_) => KpiScoreDetailCubit(
         fetchDetail: repository.getScoreDetail,
         saveDetail: repository.saveScoreDetail,
+        confirmDetail: repository.confirmScoreDetail,
       )..load(scoreId),
       child: const KpiScoreDetailsView(isManagerReview: true),
     );

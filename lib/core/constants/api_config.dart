@@ -33,6 +33,11 @@ abstract final class ApiConfig {
   static const String attendanceSummary = '/api/attendance/summary';
   static const String attendanceValidateLocation =
       '/api/attendance/validate-location';
+  static const String hrDashboard = '/api/hr/dashboard';
+  static const String attendanceTracking =
+      '/api/hr/dashboard/attendance-tracking';
+  static const String hrDashboardFiltersLookup =
+      '/api/hr/dashboard/filters-lookup';
 
   // Requests
   static const String requests = '/api/requests';
@@ -57,6 +62,8 @@ abstract final class ApiConfig {
   static const String kpiScoresTeam = '/api/kpi-scores/team';
   static String kpiScoreById(String id) => '/api/kpi-scores/$id';
   static String kpiScoreTeamById(String id) => '/api/kpi-scores/team/$id';
+  static String kpiScoreTeamConfirm(String id) =>
+      '/api/kpi-scores/team/$id/confirm';
   static String kpiScoreFeedback(String id) => '/api/kpi-scores/$id/feedback';
 
   // Claims

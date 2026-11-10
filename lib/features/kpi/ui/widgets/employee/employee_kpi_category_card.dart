@@ -45,6 +45,7 @@ class EmployeeKpiCategoryCard extends StatelessWidget {
       child: Column(
         children: [
           InkWell(
+            borderRadius: BorderRadius.circular(16),
             onTap: onToggle,
             child: IntrinsicHeight(
               child: Row(

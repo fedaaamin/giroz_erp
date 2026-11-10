@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/settings/data/models/dashboard_widget_type.dart';
+import 'package:giroz_erp/features/hr/ui/widgets/dashboard/hr_attendance_tracking_section.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/dashboard/hr_dashboard_text.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/dashboard/hr_dashboard_metric_card.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/dashboard/hr_dashboard_section_card.dart';
@@ -49,17 +50,7 @@ class HrDashboardFavoriteCard extends StatelessWidget {
           isDark: isDark,
           scheme: scheme,
           favoriteType: DashboardWidgetType.attendanceGauge,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              HrAttendanceLegend(scheme: scheme),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 220,
-                child: HrAttendanceChart(scheme: scheme),
-              ),
-            ],
-          ),
+          child: const HrAttendanceTrackingSection(),
         ),
       DashboardWidgetType.employeeDistribution => HrFavoriteDistributionCard(
           isDark: isDark,

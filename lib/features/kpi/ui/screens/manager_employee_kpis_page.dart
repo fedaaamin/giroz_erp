@@ -4,7 +4,10 @@ import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/features/kpi/data/models/manager_kpi.dart';
+import 'package:giroz_erp/features/kpi/data/models/kpi_score_models.dart';
+import 'package:giroz_erp/features/kpi/data/repos/employee_kpi_repository.dart';
 import 'package:giroz_erp/features/kpi/data/repos/manager_kpi_repository.dart';
+import 'package:giroz_erp/features/kpi/ui/screens/employee_kpi_details_page.dart';
 import 'package:giroz_erp/features/kpi/ui/screens/manager_kpi_details_page.dart';
 import 'package:giroz_erp/features/kpi/ui/widgets/manager/manager_employee_kpi_header.dart';
 import 'package:giroz_erp/features/kpi/ui/widgets/manager/manager_kpi_cycle_card.dart';
@@ -17,11 +20,13 @@ class ManagerEmployeeKpisPage extends StatefulWidget {
     required this.employeeId,
     required this.employeeName,
     required this.scores,
+    this.isMyScores = false,
   });
 
   final String employeeId;
   final String employeeName;
   final List<ManagerKpiScore> scores;
+  final bool isMyScores;
 
   @override
   State<ManagerEmployeeKpisPage> createState() =>
@@ -39,7 +44,33 @@ class _ManagerEmployeeKpisPageState extends State<ManagerEmployeeKpisPage> {
     _scores = List<ManagerKpiScore>.from(widget.scores);
   }
 
+  ManagerKpiScore _toManagerScore(KpiScoreListItemModel item) {
+    final start =
+        item.cycleStartDate ?? DateTime.fromMillisecondsSinceEpoch(0);
+    final end = item.cycleEndDate ?? start;
+    return ManagerKpiScore(
+      id: item.id,
+      name: item.statusName ?? '',
+      startDate: start,
+      endDate: end,
+      statusName: item.statusName ?? '',
+      totalScore: item.totalScore,
+      totalEmployeeScore: item.employeeScore,
+      totalManagerScore: item.managerScore,
+      confirmed: (item.statusName ?? '').toLowerCase() == 'confirmed',
+    );
+  }
+
   Future<void> _reloadScores() async {
+    if (widget.isMyScores) {
+      final items = await sl<EmployeeKpiRepository>().getScores();
+      if (!mounted) return;
+      setState(() {
+        _scores = items.map(_toManagerScore).toList(growable: false);
+      });
+      return;
+    }
+
     final employees = await sl<ManagerKpiRepository>().getEmployees();
     if (!mounted) return;
     for (final employee in employees) {
@@ -52,7 +83,9 @@ class _ManagerEmployeeKpisPageState extends State<ManagerEmployeeKpisPage> {
   Future<void> _openCycle(String scoreId) async {
     await Navigator.of(context).push(
       AppPageRoute<void>(
-        builder: (_) => ManagerKpiDetailsPage(scoreId: scoreId),
+        builder: (_) => widget.isMyScores
+            ? EmployeeKpiDetailsPage(scoreId: scoreId)
+            : ManagerKpiDetailsPage(scoreId: scoreId),
       ),
     );
     await _reloadScores();

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/di/injection_container.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/sales_claim_access.dart';
 import 'package:giroz_erp/features/sales/data/models/create_customer/created_customer.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/customer_create_cubit.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
@@ -10,6 +12,11 @@ import 'package:giroz_erp/features/sales/ui/widgets/customer/create_customer_dia
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 Future<CreatedCustomer?> showCreateCustomerDialog(BuildContext context) {
+  final claims = context.read<ClaimsCubit>().state;
+  if (!SalesClaimAccess.canCreateCustomer(claims)) {
+    return Future<CreatedCustomer?>.value(null);
+  }
+
   return showDialog<CreatedCustomer>(
     context: context,
     builder: (dialogContext) {

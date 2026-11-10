@@ -52,6 +52,13 @@ class ManagerKpiRepository {
     _requireSuccess(res.data);
   }
 
+  Future<void> confirmScoreDetail(String id) async {
+    final res = await _client.post<Map<String, dynamic>>(
+      ApiConfig.kpiScoreTeamConfirm(id),
+    );
+    _requireSuccess(res.data);
+  }
+
   void _requireSuccess(Map<String, dynamic>? body) {
     if (body == null) return;
     final envelope = ApiEnvelope.unwrapNestedResult(body);
