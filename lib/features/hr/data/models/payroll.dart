@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:giroz_erp/core/networking/json_fields.dart';
 
 /// One payroll cycle (list card).
 class PayrollPeriod extends Equatable {
@@ -27,6 +28,27 @@ class PayrollPeriod extends Equatable {
   final double totalNetSalary;
   final String cycleType;
   final List<PayrollEmployeeLine> lines;
+
+  factory PayrollPeriod.fromJson(Map<String, dynamic> json) {
+    final lines = <PayrollEmployeeLine>[];
+    for (final map in jsonMaps(jsonAt(json, 'Payslips'))) {
+      final line = PayrollEmployeeLine.fromJson(map);
+      if (line.id.isEmpty) continue;
+      lines.add(line);
+    }
+    return PayrollPeriod(
+      id: jsonText(jsonAt(json, 'Id')),
+      name: jsonText(jsonAt(json, 'Name')),
+      startDate: jsonDate(jsonAt(json, 'StartDate')) ?? DateTime(1970),
+      endDate: jsonDate(jsonAt(json, 'EndDate')) ?? DateTime(1970),
+      totalGrossSalary: jsonNumber(jsonAt(json, 'TotalGrossSalary')),
+      totalTaxes: jsonNumber(jsonAt(json, 'TotalTaxes')),
+      totalBonuses: jsonNumber(jsonAt(json, 'TotalBonuses')),
+      totalDeduction: jsonNumber(jsonAt(json, 'TotalDeductions')),
+      totalNetSalary: jsonNumber(jsonAt(json, 'TotalNetSalary')),
+      lines: lines,
+    );
+  }
 
   PayrollPeriod copyWith({
     String? id,
@@ -72,6 +94,41 @@ class PayrollPeriod extends Equatable {
       ];
 }
 
+class PagedPayrollPeriodsModel {
+  const PagedPayrollPeriodsModel({
+    this.items = const [],
+    this.pageNumber = 1,
+    this.pageSize = 20,
+    this.totalCount = 0,
+    this.totalPages = 0,
+    this.hasNextPage = false,
+  });
+
+  final List<PayrollPeriod> items;
+  final int pageNumber;
+  final int pageSize;
+  final int totalCount;
+  final int totalPages;
+  final bool hasNextPage;
+
+  factory PagedPayrollPeriodsModel.fromJson(Map<String, dynamic> json) {
+    final items = <PayrollPeriod>[];
+    for (final map in jsonMaps(jsonAt(json, 'Items'))) {
+      final period = PayrollPeriod.fromJson(map);
+      if (period.id.isEmpty) continue;
+      items.add(period);
+    }
+    return PagedPayrollPeriodsModel(
+      items: items,
+      pageNumber: jsonInt(jsonAt(json, 'PageNumber')),
+      pageSize: jsonInt(jsonAt(json, 'PageSize')),
+      totalCount: jsonInt(jsonAt(json, 'TotalCount')),
+      totalPages: jsonInt(jsonAt(json, 'TotalPages')),
+      hasNextPage: jsonFlag(jsonAt(json, 'HasNextPage')),
+    );
+  }
+}
+
 /// Employee row inside a payroll period (detail).
 class PayrollEmployeeLine extends Equatable {
   const PayrollEmployeeLine({
@@ -85,6 +142,10 @@ class PayrollEmployeeLine extends Equatable {
     required this.benefit,
     required this.netSalary,
     required this.totalLoans,
+    this.accountNumber = '',
+    this.issuedBankName = '',
+    this.paidLoans = 0,
+    this.unpaidLoans = 0,
     this.paymentStatus = 'Pending',
     this.confirmed = false,
   });
@@ -99,8 +160,34 @@ class PayrollEmployeeLine extends Equatable {
   final double benefit;
   final double netSalary;
   final double totalLoans;
+  final String accountNumber;
+  final String issuedBankName;
+  final double paidLoans;
+  final double unpaidLoans;
   final String paymentStatus;
   final bool confirmed;
+
+  factory PayrollEmployeeLine.fromJson(Map<String, dynamic> json) {
+    final status = jsonText(jsonAt(json, 'Status'));
+    return PayrollEmployeeLine(
+      id: jsonText(jsonAt(json, 'Id')),
+      employeeName: jsonText(jsonAt(json, 'EmployeeName')),
+      accountNumber: jsonText(jsonAt(json, 'AccountNumber')),
+      issuedBankName: jsonText(jsonAt(json, 'IssuedBankName')),
+      grossSalary: jsonNumber(jsonAt(json, 'GrossSalary')),
+      taxes: jsonNumber(jsonAt(json, 'Taxes')),
+      bonus: jsonNumber(jsonAt(json, 'BonusAmount')),
+      deduction: jsonNumber(jsonAt(json, 'DeductionAmount')),
+      insurance: 0,
+      benefit: 0,
+      netSalary: jsonNumber(jsonAt(json, 'NetSalary')),
+      totalLoans: jsonNumber(jsonAt(json, 'TotalLoans')),
+      paidLoans: jsonNumber(jsonAt(json, 'PaidLoans')),
+      unpaidLoans: jsonNumber(jsonAt(json, 'UnpaidLoans')),
+      paymentStatus: status.isEmpty ? 'Pending' : status,
+      confirmed: status.toLowerCase() == 'confirmed',
+    );
+  }
 
   PayrollEmployeeLine copyWith({
     String? id,
@@ -113,6 +200,10 @@ class PayrollEmployeeLine extends Equatable {
     double? benefit,
     double? netSalary,
     double? totalLoans,
+    String? accountNumber,
+    String? issuedBankName,
+    double? paidLoans,
+    double? unpaidLoans,
     String? paymentStatus,
     bool? confirmed,
   }) {
@@ -127,6 +218,10 @@ class PayrollEmployeeLine extends Equatable {
       benefit: benefit ?? this.benefit,
       netSalary: netSalary ?? this.netSalary,
       totalLoans: totalLoans ?? this.totalLoans,
+      accountNumber: accountNumber ?? this.accountNumber,
+      issuedBankName: issuedBankName ?? this.issuedBankName,
+      paidLoans: paidLoans ?? this.paidLoans,
+      unpaidLoans: unpaidLoans ?? this.unpaidLoans,
       paymentStatus: paymentStatus ?? this.paymentStatus,
       confirmed: confirmed ?? this.confirmed,
     );
@@ -144,6 +239,10 @@ class PayrollEmployeeLine extends Equatable {
         benefit,
         netSalary,
         totalLoans,
+        accountNumber,
+        issuedBankName,
+        paidLoans,
+        unpaidLoans,
         paymentStatus,
         confirmed,
       ];

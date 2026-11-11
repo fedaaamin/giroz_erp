@@ -10,6 +10,7 @@ class HrModuleAppBar extends StatelessWidget {
     super.key,
     this.onHome,
     this.title,
+    this.center,
     this.onAvatar,
     this.onDashboard,
     this.onSearch,
@@ -21,6 +22,8 @@ class HrModuleAppBar extends StatelessWidget {
 
   final VoidCallback? onHome;
   final String? title;
+  /// Replaces the title text when set (e.g. inline search field).
+  final Widget? center;
   final VoidCallback? onAvatar;
   final VoidCallback? onDashboard;
   final VoidCallback? onSearch;
@@ -75,19 +78,20 @@ class HrModuleAppBar extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  title ?? l10n.hrOverview,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 20,
-                    height: 28 / 20,
-                    letterSpacing: -0.5,
-                    fontWeight: FontWeight.w800,
-                    color: isDark ? scheme.onSurface : AppColors.secondary,
-                  ),
-                ),
+                child: center ??
+                    Text(
+                      title ?? l10n.hrOverview,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 20,
+                        height: 28 / 20,
+                        letterSpacing: -0.5,
+                        fontWeight: FontWeight.w800,
+                        color: isDark ? scheme.onSurface : AppColors.secondary,
+                      ),
+                    ),
               ),
               if (onSearch != null)
                 _BarAction(

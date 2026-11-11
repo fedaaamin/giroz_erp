@@ -1,3 +1,5 @@
+// ignore_for_file: file_names
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/add_lead/textField_style.dart';

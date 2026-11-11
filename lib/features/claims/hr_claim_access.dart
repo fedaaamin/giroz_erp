@@ -14,27 +14,27 @@ abstract final class HrClaimAccess {
       claims.allows(GirozClaim.generalattendance);
 
   static bool canSeeMyAttendance(ClaimsState claims) =>
-      claims.allows(GirozClaim.userAttendance_myat);
+      claims.allows(GirozClaim.userAttendanceMyat);
 
   static bool canSeePayroll(ClaimsState claims) =>
       claims.allows(GirozClaim.payrolllist);
 
   static bool canSeePayslips(ClaimsState claims) =>
-      claims.allows(GirozClaim.userPayslip_myps);
+      claims.allows(GirozClaim.userPayslipMyps);
 
   static bool canSeeLeaveRequests(ClaimsState claims) =>
       claims.allows(GirozClaim.leaveRequestList);
 
   static bool canSeeMyRequests(ClaimsState claims) =>
-      claims.allows(GirozClaim.userRequest_myreq);
+      claims.allows(GirozClaim.userRequestMyreq);
 
   static bool canSeeKpi(ClaimsState claims) =>
       claims.allows(GirozClaim.kpiScoreList);
 
   static bool canAddEmployee(ClaimsState claims) => claims.allowsAll(const [
-        GirozClaim.employeecreate,
-        GirozClaim.employeeform,
-      ]);
+    GirozClaim.employeecreate,
+    GirozClaim.employeeform,
+  ]);
 
   static bool canOpenEmployeeDetails(ClaimsState claims) =>
       claims.allows(GirozClaim.employeeform);
@@ -64,11 +64,15 @@ abstract final class HrClaimAccess {
   static bool canRejectRequest(ClaimsState claims) =>
       claims.allows(GirozClaim.requestreject);
 
-  static bool canApproveThisRequest(ClaimsState claims, {required bool isLeave}) =>
-      isLeave ? canApproveLeaveRequest(claims) : canApproveRequest(claims);
+  static bool canApproveThisRequest(
+    ClaimsState claims, {
+    required bool isLeave,
+  }) => isLeave ? canApproveLeaveRequest(claims) : canApproveRequest(claims);
 
-  static bool canRejectThisRequest(ClaimsState claims, {required bool isLeave}) =>
-      isLeave ? canRejectLeaveRequest(claims) : canRejectRequest(claims);
+  static bool canRejectThisRequest(
+    ClaimsState claims, {
+    required bool isLeave,
+  }) => isLeave ? canRejectLeaveRequest(claims) : canRejectRequest(claims);
 
   static bool canEditKpiScore(ClaimsState claims) =>
       claims.allows(GirozClaim.kpiScoreForm);
@@ -77,15 +81,15 @@ abstract final class HrClaimAccess {
       claims.allows(GirozClaim.reviewKpiScores);
 
   static bool canSeeTab(ClaimsState claims, HrTabId tabId) => switch (tabId) {
-        HrTabId.overview => canSeeOverview(claims),
-        HrTabId.employees => canSeeEmployees(claims),
-        HrTabId.attendance =>
-          canSeeManagerAttendance(claims) || canSeeMyAttendance(claims),
-        HrTabId.payroll => canSeePayroll(claims),
-        HrTabId.payslips => canSeePayslips(claims),
-        HrTabId.leaveRequests =>
-          canSeeLeaveRequests(claims) || canSeeMyRequests(claims),
-        HrTabId.myRequests => canSeeMyRequests(claims),
-        HrTabId.kpi => canSeeKpi(claims),
-      };
+    HrTabId.overview => canSeeOverview(claims),
+    HrTabId.employees => canSeeEmployees(claims),
+    HrTabId.attendance =>
+      canSeeManagerAttendance(claims) || canSeeMyAttendance(claims),
+    HrTabId.payroll => canSeePayroll(claims),
+    HrTabId.payslips => canSeePayslips(claims),
+    HrTabId.leaveRequests =>
+      canSeeLeaveRequests(claims) || canSeeMyRequests(claims),
+    HrTabId.myRequests => canSeeMyRequests(claims),
+    HrTabId.kpi => canSeeKpi(claims),
+  };
 }

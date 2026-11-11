@@ -193,6 +193,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get totalLoans => 'إجمالي القروض';
 
   @override
+  String get paidLoans => 'القروض المدفوعة';
+
+  @override
+  String get unpaidLoans => 'القروض غير المدفوعة';
+
+  @override
   String get paymentStatus => 'حالة الدفع';
 
   @override

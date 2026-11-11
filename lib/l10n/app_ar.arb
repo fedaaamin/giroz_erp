@@ -73,6 +73,8 @@
   "totalNetSalary": "إجمالي صافي الراتب",
   "benefit": "بدل",
   "totalLoans": "إجمالي القروض",
+  "paidLoans": "القروض المدفوعة",
+  "unpaidLoans": "القروض غير المدفوعة",
   "paymentStatus": "حالة الدفع",
   "selectAll": "تحديد الكل",
   "latestEditableHint": "يمكن تعديل وتأكيد أحدث راتب فقط.",

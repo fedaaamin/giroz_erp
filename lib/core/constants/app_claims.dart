@@ -1,7 +1,6 @@
 // Generated Dart Enum for Giroz ERP Claims & Permissions
 
 enum GirozClaim {
-
   // ==================== Companies ====================
   companyForm('COF', 'Company Form'),
   companyList('COL', 'Company List'),
@@ -34,7 +33,6 @@ enum GirozClaim {
 
   // ==================== Projects & Tasks ====================
   taskmanagementprojectsdashboard('TMMD', 'TaskManagementProjectsDashboard'),
-
 
   // ==================== Taxes ====================
   tax('T', 'Tax'),
@@ -75,17 +73,13 @@ enum GirozClaim {
   // ==================== Exit Permits ====================
   exitpermits('EP', 'ExitPermits'),
 
-
-
   // ==================== Customers ====================
   customerledger('CLG', 'CustomerLedger'),
 
   // ==================== Projects & Tasks ====================
   seeTaskManagmentNotifications('CSTMN', 'See Task Managment Notifications'),
 
-
   // ==================== Sales Orders ====================
-
 
   // ==================== Item / Products ====================
   pricelist('PL_1', 'PriceList'),
@@ -104,7 +98,6 @@ enum GirozClaim {
   itemTransaction('IT_2', 'Item_Transaction'),
   productandservice('PAS', 'ProductAndService'),
   printItemsQrCode('PIQC', 'Print Items QR Code'),
-
 
   // ==================== Requisitions ====================
   requisition('R_2', 'Requisition'),
@@ -143,7 +136,6 @@ enum GirozClaim {
   updateDeliveryDate('DUD', 'Update Delivery Date'),
   deliveryViewall('DVA', 'Delivery_ViewAll'),
 
-
   // ==================== Items & Products ====================
   productSalesReport('PSR', 'Product_Sales_Report'),
 
@@ -162,7 +154,6 @@ enum GirozClaim {
   quotationPdf('QPDF', 'Quotation_PDF'),
   quotationStatus('QS', 'Quotation_Status'),
   quotationViewall('QVA', 'Quotation_ViewAll'),
-
 
   // ==================== Sales ====================
   canSeeAveragePrice('CSAP', 'Can_See_Average_Price'),
@@ -223,7 +214,10 @@ enum GirozClaim {
   customercontact('CC', 'CustomerContact'),
   customercontactform('CCF_2', 'CustomerContactForm'),
   customercontactlist('CCL', 'CustomerContactList'),
-  customerContactFormAccess('CustomerContactForm', 'Customer Contact Form Access'),
+  customerContactFormAccess(
+    'CustomerContactForm',
+    'Customer Contact Form Access',
+  ),
 
   // ==================== Customers ====================
   customer('C', 'Customer'),
@@ -239,7 +233,6 @@ enum GirozClaim {
   customerPdfExport('CPDF', 'Customer PDF Export'),
 
   // ==================== Deliveries ====================
-
 
   // ==================== Third Party (Customer / Vendor) ====================
   thirdparty('TP', 'ThirdParty'),
@@ -278,7 +271,6 @@ enum GirozClaim {
   deleteLeadReason('DLR_2', 'Delete Lead Reason'),
   deleteLeadReasonForm('DLRF', 'Delete Lead Reason Form'),
 
-
   // ==================== Lead CRM ====================
   leadCrm('LCRM', 'Lead CRM'),
 
@@ -303,9 +295,10 @@ enum GirozClaim {
 
   // ==================== Quotations ====================
   editQuotationFromLeadPage('LQE', 'Edit Quotation From Lead Page'),
-  createPdfQuotationFromLeadPage('LQPDF', 'Create PDF Quotation From Lead Page'),
-
-
+  createPdfQuotationFromLeadPage(
+    'LQPDF',
+    'Create PDF Quotation From Lead Page',
+  ),
 
   // ==================== Attendance ====================
   attendanceImport('AI_1', 'Attendance Import'),
@@ -313,9 +306,9 @@ enum GirozClaim {
   editAttendancePolicies('ATTPOL_E', 'Edit Attendance Policies'),
   viewAttendancePolicies('ATTPOL_V', 'View Attendance Policies'),
   generalattendance('GA', 'GeneralAttendance'),
-  userAttendance_myat('My_AT', 'User Attendance'),
+  userAttendanceMyat('My_AT', 'User Attendance'),
   printattendance('PA', 'PrintAttendance'),
-  userAttendance_ua22('UA_22', 'User Attendance'),
+  userAttendanceUa22('UA_22', 'User Attendance'),
 
   // ==================== Benefits ====================
   benefitcreate('BNC', 'BenefitCreate'),
@@ -342,7 +335,10 @@ enum GirozClaim {
   bonustypeedit('BTE', 'BonusTypeEdit'),
   bonustypeform('BTF', 'BonusTypeForm'),
   bonustypelist('BTL', 'BonusTypeList'),
-  seeBonusDeductionNotifications('CCBDN', 'See Bonus & Deduction Notifications'),
+  seeBonusDeductionNotifications(
+    'CCBDN',
+    'See Bonus & Deduction Notifications',
+  ),
   deductioncreate('DC', 'DeductionCreate'),
   deductiondelete('DD_1', 'DeductionDelete'),
   deductionedit('DE_1', 'DeductionEdit'),
@@ -404,8 +400,14 @@ enum GirozClaim {
 
   // ==================== HR / Human Resources ====================
   applyDisciplinaryActions('ATTDISC_APPLY', 'Apply Disciplinary Actions'),
-  contestLaelDisciplinaryActions('ATTDISC_CONTEST', 'Contest LA/EL Disciplinary Actions'),
-  reviewDisciplinaryContests('ATTDISC_CONTEST_REVIEW', 'Review Disciplinary Contests'),
+  contestLaelDisciplinaryActions(
+    'ATTDISC_CONTEST',
+    'Contest LA/EL Disciplinary Actions',
+  ),
+  reviewDisciplinaryContests(
+    'ATTDISC_CONTEST_REVIEW',
+    'Review Disciplinary Contests',
+  ),
   viewDisciplinaryActions('ATTDISC_V', 'View Disciplinary Actions'),
   hrgeneralconfiguration('HRGC', 'HRGeneralConfiguration'),
   hrgeneralconfigurationupdate('HRGCU', 'HRGeneralConfigurationUpdate'),
@@ -429,7 +431,10 @@ enum GirozClaim {
   kpiScoreForm('KPISF', 'KPI Score Form'),
   kpiScoreList('KPISL', 'KPI Score List'),
   kpiTemplate('KPIT', 'KPI Template'),
-  hrApproveInPlaceOfManager('LVREQ_HR_OVERRIDE', 'HR Approve In Place Of Manager'),
+  hrApproveInPlaceOfManager(
+    'LVREQ_HR_OVERRIDE',
+    'HR Approve In Place Of Manager',
+  ),
   createLeaveTypes('LVT_C', 'Create Leave Types'),
   deleteLeaveTypes('LVT_D', 'Delete Leave Types'),
   editLeaveTypes('LVT_E', 'Edit Leave Types'),
@@ -437,8 +442,6 @@ enum GirozClaim {
   manualloanrepayment('MLR', 'ManualLoanRepayment'),
   organizationchart('OC', 'OrganizationChart'),
   reviewKpiScores('RKPIS', 'Review KPI Scores'),
-
-
 
   // ==================== Items & Products ====================
   dischargeitemcreate('DSHC', 'DischargeItemCreate'),
@@ -458,12 +461,15 @@ enum GirozClaim {
 
   // ==================== Payslips ====================
   confirmpayslips('CP_1', 'ConfirmPayslips'),
-  userPayslip_myps('My_PS', 'User Payslip'),
+  userPayslipMyps('My_PS', 'User Payslip'),
   payslipform('PF_2', 'PayslipForm'),
   paysliplist('PL_3', 'PayslipList'),
   payslipReport('PSR1', 'Payslip_Report'),
-  seePayslipConfirmedNotifications('SPCN', 'See Payslip Confirmed Notifications'),
-  userPayslip_ups22('UPS_22', 'User Payslip'),
+  seePayslipConfirmedNotifications(
+    'SPCN',
+    'See Payslip Confirmed Notifications',
+  ),
+  userPayslipUps22('UPS_22', 'User Payslip'),
 
   // ==================== Positions & Job Titles ====================
   changepositionssort('CPS', 'ChangePositionsSort'),
@@ -488,7 +494,7 @@ enum GirozClaim {
   leaveRequestForm('LVREQ_F', 'Leave Request Form'),
   leaveRequestList('LVREQ_L', 'Leave Request List'),
   rejectLeaveRequest('LVREQ_REJECT', 'Reject Leave Request'),
-  userRequest_myreq('My_Req', 'User Request'),
+  userRequestMyreq('My_Req', 'User Request'),
   requestapprove('RA', 'RequestApprove'),
   requestcreate('RC_1', 'RequestCreate'),
   requestdelete('RD_1', 'RequestDelete'),
@@ -505,7 +511,7 @@ enum GirozClaim {
   requesttypeedit('RTE', 'RequestTypeEdit'),
   requesttypeform('RTF', 'RequestTypeForm'),
   requesttypelist('RTL', 'RequestTypeList'),
-  userRequest_ur22('UR_22', 'User Request'),
+  userRequestUr22('UR_22', 'User Request'),
 
   // ==================== Salary Taxes ====================
   generalsalarytaxcreate('GSTC', 'GeneralSalaryTaxCreate'),
@@ -530,11 +536,6 @@ enum GirozClaim {
 
   // ==================== Items & Products ====================
   allocatedItemsList('AIL', 'Allocated Items List'),
-
-
-
-
-
 
   // Fallback
   unknown('', 'Unknown Claim');

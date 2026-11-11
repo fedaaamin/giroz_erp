@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/hr/data/models/payroll.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/payroll_detail_cubit.dart';
+import 'package:giroz_erp/features/hr/ui/widgets/payroll/hr_payroll_employee_line_card.dart';
+import 'package:giroz_erp/features/hr/ui/widgets/payroll/hr_payroll_period_hero_card.dart';
+import 'package:giroz_erp/features/hr/ui/widgets/payroll/hr_payroll_soft_tones.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
-import 'package:giroz_erp/features/hr/ui/widgets/payroll/hr_payroll_period_widgets.dart';
-
 
 class HrPayrollPeriodDetailView extends StatelessWidget {
   const HrPayrollPeriodDetailView({super.key});
@@ -20,121 +19,57 @@ class HrPayrollPeriodDetailView extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return BlocConsumer<PayrollDetailCubit, PayrollDetailState>(
-      listenWhen: (p, n) =>
-          p.actionMessage != n.actionMessage || p.errorMessage != n.errorMessage,
-      listener: (context, state) {
-        final msg = state.actionMessage ?? state.errorMessage;
-        if (msg == null || msg.isEmpty) return;
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(msg)));
-      },
+    return BlocBuilder<PayrollDetailCubit, PayrollDetailState>(
       builder: (context, state) {
         final period = state.period;
         return Scaffold(
-          backgroundColor: isDark ? scheme.surface : const Color(0xFFF3F6FB),
+          backgroundColor: isDark ? scheme.surface : const Color(0xFFF6F8FB),
           appBar: AppBar(
-            backgroundColor: isDark ? scheme.surface : Colors.white,
+            backgroundColor: Colors.transparent,
             elevation: 0,
+            scrolledUnderElevation: 0,
             title: Text(
               period?.name ?? l10n.payroll,
               style: TextStyle(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 fontSize: 15,
-                color: isDark ? scheme.onSurface : AppColors.secondary,
+                color: isDark ? scheme.onSurface : const Color(0xFF3A4658),
               ),
             ),
-            actions: [
-              if (state.canEdit)
-                TextButton(
-                  onPressed: state.selectedIds.isEmpty
-                      ? null
-                      : () => context.read<PayrollDetailCubit>().confirmSelected(),
-                  child: Text(l10n.confirmSelected),
-                ),
-            ],
           ),
           body: state.isLoading && period == null
               ? const Center(child: CircularProgressIndicator())
               : period == null
-                  ? Center(child: Text(state.errorMessage ?? l10n.errorGeneric))
+                  ? Center(
+                      child: Text(state.errorMessage ?? l10n.errorGeneric),
+                    )
                   : ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
                       children: [
-                        HrPayrollPeriodSummaryCard(
+                        HrPayrollPeriodHeroCard(
                           period: period,
                           money: _money,
                           dateFmt: _date,
-                          canEdit: state.canEdit,
                           l10n: l10n,
-                          isDark: isDark,
                           scheme: scheme,
+                          isDark: isDark,
                         ),
-                        const SizedBox(height: 14),
-                        Row(
-                          children: [
-                            Text(
-                              l10n.payroll,
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                color: isDark
-                                    ? scheme.onSurface
-                                    : AppColors.secondary,
-                              ),
-                            ),
-                            const Spacer(),
-                            if (state.canEdit)
-                              Text(
-                                l10n.editable,
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF2E7D32),
-                                ),
-                              )
-                            else
-                              Text(
-                                l10n.readOnly,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                          ],
-                        ),
-                        if (state.canEdit) ...[
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              Checkbox(
-                                value: state.selectedIds.length ==
-                                        period.lines.length &&
-                                    period.lines.isNotEmpty,
-                                tristate: true,
-                                onChanged: (v) => context
-                                    .read<PayrollDetailCubit>()
-                                    .toggleSelectAll(v == true),
-                              ),
-                              Text(l10n.selectAll),
-                            ],
+                        const SizedBox(height: 16),
+                        Text(
+                          '${l10n.employees}  ·  ${period.lines.length}',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: isDark
+                                ? scheme.onSurface
+                                : HrPayrollSoftTones.ink,
                           ),
-                        ],
-                        const SizedBox(height: 8),
+                        ),
+                        const SizedBox(height: 10),
                         for (final line in period.lines) ...[
                           HrPayrollEmployeeLineCard(
                             line: line,
                             money: _money,
-                            canEdit: state.canEdit,
-                            selected: state.selectedIds.contains(line.id),
-                            onToggle: () => context
-                                .read<PayrollDetailCubit>()
-                                .toggleSelect(line.id),
-                            onEdit: state.canEdit
-                                ? () => _openEdit(context, line)
-                                : null,
                             l10n: l10n,
                             isDark: isDark,
                             scheme: scheme,
@@ -146,19 +81,5 @@ class HrPayrollPeriodDetailView extends StatelessWidget {
         );
       },
     );
-  }
-
-  Future<void> _openEdit(
-    BuildContext context,
-    PayrollEmployeeLine line,
-  ) async {
-    final updated = await showModalBottomSheet<PayrollEmployeeLine>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => HrEditLineSheet(line: line),
-    );
-    if (updated == null || !context.mounted) return;
-    await context.read<PayrollDetailCubit>().saveLine(updated);
   }
 }

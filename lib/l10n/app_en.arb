@@ -73,6 +73,8 @@
   "totalNetSalary": "Total Net Salary",
   "benefit": "Benefit",
   "totalLoans": "Total Loans",
+  "paidLoans": "Paid loans",
+  "unpaidLoans": "Unpaid loans",
   "paymentStatus": "Payment Status",
   "selectAll": "Select all",
   "latestEditableHint": "Only the latest payroll can be edited and confirmed.",

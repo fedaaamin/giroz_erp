@@ -1,14 +1,16 @@
+// ignore_for_file: file_names
+
 import 'package:flutter/material.dart';
 
 import '../../../../../core/themes/app_colors.dart';
 
 InputDecoration addLeadFieldDecoration(
-    BuildContext context, {
-      String? hint,
-      IconData? icon,
-      String? prefixText,
-      String? errorText,
-    }) {
+  BuildContext context, {
+  String? hint,
+  IconData? icon,
+  String? prefixText,
+  String? errorText,
+}) {
   final scheme = Theme.of(context).colorScheme;
   final errorBorder = OutlineInputBorder(
     borderRadius: BorderRadius.circular(10),

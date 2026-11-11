@@ -193,6 +193,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalLoans => 'Total Loans';
 
   @override
+  String get paidLoans => 'Paid loans';
+
+  @override
+  String get unpaidLoans => 'Unpaid loans';
+
+  @override
   String get paymentStatus => 'Payment Status';
 
   @override

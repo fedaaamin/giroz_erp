@@ -458,6 +458,18 @@ abstract class AppLocalizations {
   /// **'Total Loans'**
   String get totalLoans;
 
+  /// No description provided for @paidLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid loans'**
+  String get paidLoans;
+
+  /// No description provided for @unpaidLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid loans'**
+  String get unpaidLoans;
+
   /// No description provided for @paymentStatus.
   ///
   /// In en, this message translates to:

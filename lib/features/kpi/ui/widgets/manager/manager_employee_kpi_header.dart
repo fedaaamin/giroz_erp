@@ -22,14 +22,22 @@ class ManagerEmployeeKpiHeader extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
       padding: const EdgeInsets.all(18),
+
       decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? [scheme.surfaceContainerHigh, scheme.surface]
+              : [Colors.white, const Color(0xFFF7FAFF)],
+        ),
         color: isDark
             ? scheme.surfaceContainerHigh.withValues(alpha: 0.75)
             : Colors.white.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isDark
-              ? scheme.outlineVariant.withValues(alpha: 0.28)
+              ? scheme.outline.withValues(alpha: 0.28)
               : Colors.white,
         ),
         boxShadow: [

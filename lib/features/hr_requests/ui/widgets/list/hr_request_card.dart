@@ -40,43 +40,46 @@ class HrRequestCard extends StatelessWidget {
 
     return Opacity(
       opacity: faded ? 0.88 : 1,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onReview,
-          borderRadius: BorderRadius.circular(14),
-          child: Ink(
-            decoration: BoxDecoration(
-              color: isDark ? scheme.surfaceContainerHigh : Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: accent.withValues(alpha: isDark ? 0.28 : 0.18),
-              ),
-              boxShadow: HrUi.softShadow,
+      child: InkWell(
+        onTap: onReview,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: isDark
+                  ? [scheme.surfaceContainerHigh, scheme.surface]
+                  : [Colors.white, const Color(0xFFF7FAFF)],
             ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  HrRequestCardHeader(request: request),
-                  const SizedBox(height: 8),
-                  HrRequestCardBody(request: request),
-                  if (request.requestedOn != null) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      "  ${l10n.createdOn} :${request.requestedOn!}",
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: scheme.onSurfaceVariant,
-                      ),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: accent.withValues(alpha: isDark ? 0.28 : 0.18),
+            ),
+            boxShadow: HrUi.softShadow,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                HrRequestCardHeader(request: request),
+                const SizedBox(height: 8),
+                HrRequestCardBody(request: request),
+                if (request.requestedOn != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    "  ${l10n.createdOn} :${request.requestedOn!}",
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: scheme.onSurfaceVariant,
                     ),
-                  ],
-                  const SizedBox(height: 2),
-
+                  ),
                 ],
-              ),
+                const SizedBox(height: 2),
+
+              ],
             ),
           ),
         ),

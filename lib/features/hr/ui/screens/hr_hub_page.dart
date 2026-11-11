@@ -9,7 +9,6 @@ import 'package:giroz_erp/features/auth/logic/cubit/auth_state.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/dashboard/data/models/module_deep_link.dart';
 import 'package:giroz_erp/features/hr/ui/config/hr_module_config.dart';
-import 'package:giroz_erp/features/hr/ui/screens/hr_dashboard_page.dart';
 import 'package:giroz_erp/features/hr/ui/screens/my_profile_dashboard_page.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/hr_bottom_nav.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/hr_module_app_bar.dart';
@@ -27,7 +26,7 @@ class HrHubPage extends StatefulWidget {
 
 class _HrHubPageState extends State<HrHubPage> {
   late int _index;
-  bool _searchActive = false;
+  final bool _searchActive = false;
 
   @override
   void initState() {
@@ -35,24 +34,16 @@ class _HrHubPageState extends State<HrHubPage> {
     _index = ModuleDeepLink.consumeHr().clamp(0, 5);
   }
 
-  Future<void> _openSearch() async {
-    final applied = await showHrSearchFilterModal(context);
-    if (!mounted) return;
-    setState(() => _searchActive = applied);
-  }
-
   void _openAvatar() {
-    Navigator.of(context).push(
-      AppPageRoute<void>(builder: (_) => const ProfilePage()),
-    );
+    Navigator.of(
+      context,
+    ).push(AppPageRoute<void>(builder: (_) => const ProfilePage()));
   }
 
   void _openProfileDashboard() {
-    Navigator.of(context).push(
-      AppPageRoute<void>(
-        builder: (_) => const MyProfileDashboardPage(),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(AppPageRoute<void>(builder: (_) => const MyProfileDashboardPage()));
   }
 
   UserRole _roleOf(AuthState state) {
@@ -94,10 +85,7 @@ class _HrHubPageState extends State<HrHubPage> {
             onAvatar: _openAvatar,
           ),
           Expanded(
-            child: tab.builder(
-              onHome: widget.onBack,
-              onAvatar: _openAvatar,
-            ),
+            child: tab.builder(onHome: widget.onBack, onAvatar: _openAvatar),
           ),
         ],
       );
@@ -107,20 +95,14 @@ class _HrHubPageState extends State<HrHubPage> {
         tab.id == HrTabId.payslips ||
         tab.id == HrTabId.myRequests ||
         tab.id == HrTabId.leaveRequests) {
-      body = tab.builder(
-        onHome: widget.onBack,
-        onAvatar: _openAvatar,
-      );
+      body = tab.builder(onHome: widget.onBack, onAvatar: _openAvatar);
     } else {
       body = _HrTabShell(
         onHome: widget.onBack,
         title: tab.label,
         onAvatar: _openAvatar,
         onDashboard: tab.id == HrTabId.employees ? _openProfileDashboard : null,
-        child: tab.builder(
-          onHome: widget.onBack,
-          onAvatar: _openAvatar,
-        ),
+        child: tab.builder(onHome: widget.onBack, onAvatar: _openAvatar),
       );
     }
 
@@ -130,10 +112,7 @@ class _HrHubPageState extends State<HrHubPage> {
         // Build only active tab — IndexedStack was booting every tab's
         // BlocProviders/API loads at once (401 → logout storm).
         body: AppTabSwitcher(
-          child: KeyedSubtree(
-            key: ValueKey(tab.id),
-            child: body,
-          ),
+          child: KeyedSubtree(key: ValueKey(tab.id), child: body),
         ),
         bottomNavigationBar: HrBottomNav(
           index: index,

@@ -53,6 +53,8 @@ abstract final class ApiConfig {
 
   // Payslips
   static const String payslips = '/api/payslips';
+  static const String payslipsTeam = '/api/payslips/team';
+  static String payslipsTeamById(String id) => '/api/payslips/team/$id';
   static const String payslipsYearlySummary = '/api/payslips/yearly-summary';
   static String payslipById(int id) => '/api/payslips/$id';
   static String payslipDownload(int id) => '/api/payslips/$id/download';

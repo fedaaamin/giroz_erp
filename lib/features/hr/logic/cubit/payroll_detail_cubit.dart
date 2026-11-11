@@ -9,44 +9,30 @@ class PayrollDetailState extends Equatable {
   const PayrollDetailState({
     this.status = PayrollDetailStatus.initial,
     this.period,
-    this.canEdit = false,
-    this.selectedIds = const {},
     this.errorMessage,
-    this.actionMessage,
   });
 
   final PayrollDetailStatus status;
   final PayrollPeriod? period;
-  final bool canEdit;
-  final Set<String> selectedIds;
   final String? errorMessage;
-  final String? actionMessage;
 
   bool get isLoading => status == PayrollDetailStatus.loading;
 
   PayrollDetailState copyWith({
     PayrollDetailStatus? status,
     PayrollPeriod? period,
-    bool? canEdit,
-    Set<String>? selectedIds,
     String? errorMessage,
-    String? actionMessage,
     bool clearError = false,
-    bool clearAction = false,
   }) {
     return PayrollDetailState(
       status: status ?? this.status,
       period: period ?? this.period,
-      canEdit: canEdit ?? this.canEdit,
-      selectedIds: selectedIds ?? this.selectedIds,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-      actionMessage: clearAction ? null : (actionMessage ?? this.actionMessage),
     );
   }
 
   @override
-  List<Object?> get props =>
-      [status, period, canEdit, selectedIds, errorMessage, actionMessage];
+  List<Object?> get props => [status, period, errorMessage];
 }
 
 class PayrollDetailCubit extends Cubit<PayrollDetailState> {
@@ -59,8 +45,6 @@ class PayrollDetailCubit extends Cubit<PayrollDetailState> {
   Future<void> load(String periodId) async {
     emit(state.copyWith(status: PayrollDetailStatus.loading, clearError: true));
     try {
-      final periods = await _repository.getPayrollPeriods();
-      final latestId = periods.isEmpty ? null : periods.first.id;
       final period = await _repository.getPayrollPeriodById(periodId);
       if (period == null) {
         emit(
@@ -75,8 +59,6 @@ class PayrollDetailCubit extends Cubit<PayrollDetailState> {
         state.copyWith(
           status: PayrollDetailStatus.ready,
           period: period,
-          canEdit: period.id == latestId,
-          selectedIds: const {},
         ),
       );
     } catch (_) {
@@ -86,69 +68,6 @@ class PayrollDetailCubit extends Cubit<PayrollDetailState> {
           errorMessage: 'Failed to load payroll details',
         ),
       );
-    }
-  }
-
-  void toggleSelect(String lineId) {
-    if (!state.canEdit) return;
-    final next = {...state.selectedIds};
-    if (next.contains(lineId)) {
-      next.remove(lineId);
-    } else {
-      next.add(lineId);
-    }
-    emit(state.copyWith(selectedIds: next));
-  }
-
-  void toggleSelectAll(bool select) {
-    if (!state.canEdit || state.period == null) return;
-    emit(
-      state.copyWith(
-        selectedIds: select
-            ? state.period!.lines.map((e) => e.id).toSet()
-            : const {},
-      ),
-    );
-  }
-
-  Future<void> saveLine(PayrollEmployeeLine line) async {
-    final period = state.period;
-    if (period == null || !state.canEdit) return;
-    try {
-      final updated = await _repository.updatePayrollEmployeeLine(
-        periodId: period.id,
-        line: line,
-      );
-      emit(
-        state.copyWith(
-          period: updated,
-          actionMessage: 'Employee payroll updated',
-          clearError: true,
-        ),
-      );
-    } catch (_) {
-      emit(state.copyWith(errorMessage: 'Failed to update employee'));
-    }
-  }
-
-  Future<void> confirmSelected() async {
-    final period = state.period;
-    if (period == null || !state.canEdit || state.selectedIds.isEmpty) return;
-    try {
-      final updated = await _repository.confirmPayrollLines(
-        periodId: period.id,
-        lineIds: state.selectedIds,
-      );
-      emit(
-        state.copyWith(
-          period: updated,
-          selectedIds: const {},
-          actionMessage: 'Selected payroll confirmed',
-          clearError: true,
-        ),
-      );
-    } catch (_) {
-      emit(state.copyWith(errorMessage: 'Failed to confirm'));
     }
   }
 }

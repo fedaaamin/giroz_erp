@@ -529,18 +529,42 @@ class HrRepository {
   }
 
   Future<List<PayrollPeriod>> getPayrollPeriods() async {
-    await _delay();
-    final sorted = [..._payrollPeriods]
-      ..sort((a, b) => b.endDate.compareTo(a.endDate));
-    return List.unmodifiable(sorted);
+    final res = await _client.get<Map<String, dynamic>>(
+      ApiConfig.payslipsTeam,
+      queryParameters: {
+        'PageNumber': 1,
+        'PageSize': 50,
+      },
+    );
+    final page = _requireData(
+      res.data,
+      PagedPayrollPeriodsModel.fromJson,
+      empty: const PagedPayrollPeriodsModel(),
+    );
+    return List.unmodifiable(page.items);
   }
 
   Future<PayrollPeriod?> getPayrollPeriodById(String id) async {
-    await _delay();
-    for (final p in _payrollPeriods) {
-      if (p.id == id) return p;
-    }
-    return null;
+    final res = await _client.get<Map<String, dynamic>>(
+      ApiConfig.payslipsTeamById(id),
+    );
+    final period = _requireData(
+      res.data,
+      PayrollPeriod.fromJson,
+      empty: PayrollPeriod(
+        id: '',
+        name: '',
+        startDate: DateTime(1970),
+        endDate: DateTime(1970),
+        totalGrossSalary: 0,
+        totalTaxes: 0,
+        totalBonuses: 0,
+        totalDeduction: 0,
+        totalNetSalary: 0,
+      ),
+    );
+    if (period.id.isEmpty) return null;
+    return period;
   }
 
   Future<PayrollPeriod> updatePayrollEmployeeLine({
