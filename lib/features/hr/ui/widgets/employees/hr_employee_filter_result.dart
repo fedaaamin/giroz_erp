@@ -1,17 +1,13 @@
 class HrEmployeeFilterResult {
   const HrEmployeeFilterResult({
     required this.query,
-    this.department,
-    this.position,
-    this.contractType,
-    required this.showTerminated,
+    this.departmentId,
+    this.positionId,
     this.reset = false,
   });
 
   final String query;
-  final String? department;
-  final String? position;
-  final String? contractType;
-  final bool showTerminated;
+  final int? departmentId;
+  final int? positionId;
   final bool reset;
 }

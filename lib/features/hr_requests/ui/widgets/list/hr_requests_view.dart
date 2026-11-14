@@ -14,7 +14,8 @@ import 'package:giroz_erp/features/hr_requests/data/request_category.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/hr_requests_category_toggle.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/hr_requests_list_body.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/hr_requests_scope_toggle.dart';
-import 'package:giroz_erp/features/hr_requests/ui/widgets/list/hr_requests_search_sheet.dart';
+import 'package:giroz_erp/features/hr_requests/ui/widgets/list/hr_requests_filter_sheet.dart';
+import 'package:giroz_erp/features/hr_requests/ui/widgets/list/my_requests_filter_sheet.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/my_requests_view.dart';
 import 'package:giroz_erp/features/profile/ui/screens/profile_page.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
@@ -39,28 +40,39 @@ class _HrRequestsViewState extends State<HrRequestsView> {
   HrRequestsScope _scope = HrRequestsScope.team;
   HrRequestCategory _category = HrRequestCategory.leave;
 
-  Future<void> _openTeamSearch(BuildContext context) async {
+  Future<void> _openTeamFilters(BuildContext context) async {
     final cubit = context.read<TeamRequestsCubit>();
-    final applied = await showHrRequestsSearchSheet(
+    if (!cubit.state.lookupsLoaded) {
+      await cubit.loadFilterLookups(force: true);
+    }
+    if (!context.mounted) return;
+    final state = cubit.state;
+    final result = await showModalBottomSheet<HrRequestsFilterResult>(
       context: context,
-      initialQuery: cubit.state.query,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      builder: (_) => BlocProvider.value(
+        value: cubit,
+        child: HrRequestsFilterSheet(
+          employeeId: state.employeeId,
+          requestTypeId: state.requestTypeId,
+          statusId: state.statusId,
+        ),
+      ),
     );
-    if (!context.mounted || applied == null) return;
-    cubit.setQuery(applied);
-  }
-
-  Future<void> _openMySearch(BuildContext context) async {
-    final cubit = context.read<MyRequestsCubit>();
-    final l10n = AppLocalizations.of(context);
-    final applied = await showHrRequestsSearchSheet(
-      context: context,
-      initialQuery: cubit.state.query,
-      hintText: l10n.searchByRequestTypeOrId,
+    if (result == null || !context.mounted) return;
+    if (result.reset) {
+      await cubit.resetFilters();
+      return;
+    }
+    await cubit.applyFilters(
+      employeeId: result.employeeId,
+      requestTypeId: result.requestTypeId,
+      statusId: result.statusId,
     );
-    if (!context.mounted || applied == null) return;
-    cubit.setQuery(applied);
   }
-
 
   void _openAvatar(BuildContext context) {
     final fallback = widget.onAvatar;
@@ -123,13 +135,13 @@ class _HrRequestsViewState extends State<HrRequestsView> {
   ) {
     if (scope == HrRequestsScope.mine) {
       return BlocBuilder<MyRequestsCubit, MyRequestsState>(
-        buildWhen: (p, n) => p.query != n.query,
+        buildWhen: (p, n) => p.filtersActive != n.filtersActive,
         builder: (context, state) {
           return HrModuleAppBar(
             onHome: widget.onHome,
             title: l10n.hrRequestsTitle,
-            onSearch: () => _openMySearch(context),
-            searchActive: state.query.trim().isNotEmpty,
+            onFilter: () => openMyRequestsFilterSheet(context),
+            filterActive: state.filtersActive,
             onAvatar: () => _openAvatar(context),
           );
         },
@@ -137,13 +149,13 @@ class _HrRequestsViewState extends State<HrRequestsView> {
     }
 
     return BlocBuilder<TeamRequestsCubit, TeamRequestsState>(
-      buildWhen: (p, n) => p.query != n.query,
+      buildWhen: (p, n) => p.hasActiveFilters != n.hasActiveFilters,
       builder: (context, state) {
         return HrModuleAppBar(
           onHome: widget.onHome,
           title: l10n.hrRequestsTitle,
-          onSearch: () => _openTeamSearch(context),
-          searchActive: state.query.isNotEmpty,
+          onFilter: () => _openTeamFilters(context),
+          filterActive: state.hasActiveFilters,
           onAvatar: () => _openAvatar(context),
         );
       },

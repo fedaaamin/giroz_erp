@@ -1092,6 +1092,7 @@
   },
   "filters": "عوامل التصفية",
   "searchEmployeeName": "ابحث باسم الموظف...",
+  "selectEmployeeName": "اختر اسم الموظف",
   "department": "القسم",
   "position": "المنصب",
   "contractType": "نوع العقد",

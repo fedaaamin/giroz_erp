@@ -1,7 +1,7 @@
 import 'package:giroz_erp/features/hr_requests/data/models/employee_request.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/request_type_info.dart';
+import 'package:giroz_erp/features/hr_requests/data/models/requests_filter_lookups.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/team_pending_count.dart';
-import 'package:giroz_erp/features/hr_requests/data/request_mapper.dart';
 
 enum TeamRequestsStatus { initial, loading, ready, failure }
 
@@ -11,7 +11,12 @@ class TeamRequestsState {
     this.items = const [],
     this.requestTypes = const [],
     this.pendingCount = const TeamPendingCount(),
-    this.query = '',
+    this.lookups = const RequestsFilterLookups(),
+    this.lookupsLoading = false,
+    this.lookupsLoaded = false,
+    this.employeeId,
+    this.requestTypeId,
+    this.statusId,
     this.pageNumber = 1,
     this.hasNextPage = false,
     this.loadingMore = false,
@@ -23,7 +28,12 @@ class TeamRequestsState {
   final List<EmployeeRequest> items;
   final List<RequestTypeInfo> requestTypes;
   final TeamPendingCount pendingCount;
-  final String query;
+  final RequestsFilterLookups lookups;
+  final bool lookupsLoading;
+  final bool lookupsLoaded;
+  final String? employeeId;
+  final int? requestTypeId;
+  final int? statusId;
   final int pageNumber;
   final bool hasNextPage;
   final bool loadingMore;
@@ -32,25 +42,25 @@ class TeamRequestsState {
 
   bool get isLoading => status == TeamRequestsStatus.loading;
 
-  List<EmployeeRequest> get visibleItems {
-    final q = query.trim().toLowerCase();
-    if (q.isEmpty) return items;
-    return items.where((item) {
-      final card = RequestMapper.toCard(m: item);
-      return card.employeeName.toLowerCase().contains(q) ||
-          card.department.toLowerCase().contains(q) ||
-          card.type.toLowerCase().contains(q) ||
-          card.code.toLowerCase().contains(q) ||
-          card.description.toLowerCase().contains(q);
-    }).toList(growable: false);
-  }
+  bool get hasActiveFilters =>
+      employeeId != null || requestTypeId != null || statusId != null;
+
+  List<EmployeeRequest> get visibleItems => items;
 
   TeamRequestsState copyWith({
     TeamRequestsStatus? status,
     List<EmployeeRequest>? items,
     List<RequestTypeInfo>? requestTypes,
     TeamPendingCount? pendingCount,
-    String? query,
+    RequestsFilterLookups? lookups,
+    bool? lookupsLoading,
+    bool? lookupsLoaded,
+    String? employeeId,
+    bool clearEmployeeId = false,
+    int? requestTypeId,
+    bool clearRequestTypeId = false,
+    int? statusId,
+    bool clearStatusId = false,
     int? pageNumber,
     bool? hasNextPage,
     bool? loadingMore,
@@ -63,7 +73,13 @@ class TeamRequestsState {
       items: items ?? this.items,
       requestTypes: requestTypes ?? this.requestTypes,
       pendingCount: pendingCount ?? this.pendingCount,
-      query: query ?? this.query,
+      lookups: lookups ?? this.lookups,
+      lookupsLoading: lookupsLoading ?? this.lookupsLoading,
+      lookupsLoaded: lookupsLoaded ?? this.lookupsLoaded,
+      employeeId: clearEmployeeId ? null : (employeeId ?? this.employeeId),
+      requestTypeId:
+          clearRequestTypeId ? null : (requestTypeId ?? this.requestTypeId),
+      statusId: clearStatusId ? null : (statusId ?? this.statusId),
       pageNumber: pageNumber ?? this.pageNumber,
       hasNextPage: hasNextPage ?? this.hasNextPage,
       loadingMore: loadingMore ?? this.loadingMore,

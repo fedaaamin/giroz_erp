@@ -21,7 +21,11 @@ class HrRequestsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => sl<TeamRequestsCubit>()..load()),
+        BlocProvider(
+          create: (_) => sl<TeamRequestsCubit>()
+            ..loadFilterLookups()
+            ..load(),
+        ),
         BlocProvider(create: (_) => sl<MyRequestsCubit>()..bootstrap()),
       ],
       child: HrRequestsView(

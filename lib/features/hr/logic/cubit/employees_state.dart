@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
 import 'package:giroz_erp/features/hr/data/models/employee.dart';
+import 'package:giroz_erp/features/hr/data/models/employee_filter_lookups.dart';
 
 class EmployeesState extends Equatable {
   const EmployeesState({
@@ -8,11 +9,11 @@ class EmployeesState extends Equatable {
     this.items = const [],
     this.visibleItems = const [],
     this.query = '',
-    this.departmentChip,
-    this.filterDepartment,
-    this.filterPosition,
-    this.contractType,
-    this.showTerminated = false,
+    this.departmentId,
+    this.positionId,
+    this.lookups = const EmployeeFilterLookups(),
+    this.lookupsLoading = false,
+    this.lookupsLoaded = false,
     this.errorMessage,
   });
 
@@ -20,11 +21,11 @@ class EmployeesState extends Equatable {
   final List<Employee> items;
   final List<Employee> visibleItems;
   final String query;
-  final String? departmentChip;
-  final String? filterDepartment;
-  final String? filterPosition;
-  final String? contractType;
-  final bool showTerminated;
+  final int? departmentId;
+  final int? positionId;
+  final EmployeeFilterLookups lookups;
+  final bool lookupsLoading;
+  final bool lookupsLoaded;
   final String? errorMessage;
 
   bool get isLoading => status == ListStatus.loading;
@@ -35,15 +36,13 @@ class EmployeesState extends Equatable {
     List<Employee>? items,
     List<Employee>? visibleItems,
     String? query,
-    String? departmentChip,
-    bool clearDepartmentChip = false,
-    String? filterDepartment,
-    bool clearFilterDepartment = false,
-    String? filterPosition,
-    bool clearFilterPosition = false,
-    String? contractType,
-    bool clearContractType = false,
-    bool? showTerminated,
+    int? departmentId,
+    bool clearDepartmentId = false,
+    int? positionId,
+    bool clearPositionId = false,
+    EmployeeFilterLookups? lookups,
+    bool? lookupsLoading,
+    bool? lookupsLoaded,
     String? errorMessage,
     bool clearError = false,
   }) {
@@ -52,18 +51,12 @@ class EmployeesState extends Equatable {
       items: items ?? this.items,
       visibleItems: visibleItems ?? this.visibleItems,
       query: query ?? this.query,
-      departmentChip: clearDepartmentChip
-          ? null
-          : (departmentChip ?? this.departmentChip),
-      filterDepartment: clearFilterDepartment
-          ? null
-          : (filterDepartment ?? this.filterDepartment),
-      filterPosition: clearFilterPosition
-          ? null
-          : (filterPosition ?? this.filterPosition),
-      contractType:
-          clearContractType ? null : (contractType ?? this.contractType),
-      showTerminated: showTerminated ?? this.showTerminated,
+      departmentId:
+          clearDepartmentId ? null : (departmentId ?? this.departmentId),
+      positionId: clearPositionId ? null : (positionId ?? this.positionId),
+      lookups: lookups ?? this.lookups,
+      lookupsLoading: lookupsLoading ?? this.lookupsLoading,
+      lookupsLoaded: lookupsLoaded ?? this.lookupsLoaded,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
@@ -74,11 +67,11 @@ class EmployeesState extends Equatable {
         items,
         visibleItems,
         query,
-        departmentChip,
-        filterDepartment,
-        filterPosition,
-        contractType,
-        showTerminated,
+        departmentId,
+        positionId,
+        lookups,
+        lookupsLoading,
+        lookupsLoaded,
         errorMessage,
       ];
 }

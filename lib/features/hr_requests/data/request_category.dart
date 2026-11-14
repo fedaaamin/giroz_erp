@@ -3,13 +3,13 @@ import 'package:giroz_erp/features/hr_requests/data/models/request_type_info.dar
 
 enum HrRequestCategory { leave, general }
 
-/// Known leave type ids when `/types` omits `requiresDateRange`.
-const Set<int> _knownLeaveTypeIds = {1, 2, 9};
+/// Fallback leave type ids when `/types` omits leave flags/names.
+const Set<int> _knownLeaveTypeIds = {1, 2, 3, 4, 9};
 
 Set<int> leaveTypeIdsFrom(List<RequestTypeInfo> types) {
   final fromFlags = <int>{
     for (final type in types)
-      if (type.requiresDateRange) type.id,
+      if (type.requiresDateRange || _looksLikeLeaveName(type.name)) type.id,
   };
   if (fromFlags.isEmpty) return _knownLeaveTypeIds;
   return fromFlags;
@@ -17,8 +17,9 @@ Set<int> leaveTypeIdsFrom(List<RequestTypeInfo> types) {
 
 bool isLeaveRequest(EmployeeRequest request, Set<int> leaveTypeIds) {
   final typeId = request.requestType;
-  if (typeId == null) return false;
-  return leaveTypeIds.contains(typeId);
+  if (typeId != null && leaveTypeIds.contains(typeId)) return true;
+  if (_looksLikeLeaveName(request.requestTypeName)) return true;
+  return false;
 }
 
 bool matchesCategory({
@@ -56,11 +57,22 @@ List<RequestTypeInfo> typesForCategory({
 }) {
   return types
       .where((type) {
-        final leave = leaveTypeIds.contains(type.id);
+        final leave =
+            leaveTypeIds.contains(type.id) || _looksLikeLeaveName(type.name);
         return switch (category) {
           HrRequestCategory.leave => leave,
           HrRequestCategory.general => !leave,
         };
       })
       .toList(growable: false);
+}
+
+bool _looksLikeLeaveName(String? raw) {
+  final name = (raw ?? '').trim().toLowerCase();
+  if (name.isEmpty) return false;
+  return name.contains('leave') ||
+      name.contains('vacation') ||
+      name.contains('sick') ||
+      name.contains('holiday') ||
+      name.contains('annual');
 }

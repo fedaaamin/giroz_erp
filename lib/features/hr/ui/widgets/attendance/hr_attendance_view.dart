@@ -27,6 +27,8 @@ class HrAttendanceView extends StatefulWidget {
 
   static Future<void> openFilters(BuildContext context) async {
     final cubit = context.read<AttendanceCubit>();
+    await cubit.loadFilterLookups();
+    if (!context.mounted) return;
     final state = cubit.state;
     final result = await showModalBottomSheet<HrAttendanceFilterResult>(
       context: context,
@@ -35,20 +37,22 @@ class HrAttendanceView extends StatefulWidget {
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.45),
       builder: (_) => HrAttendanceFilterSheet(
-        employeeQuery: state.employeeQuery,
-        department: state.department,
+        lookups: state.lookups,
+        lookupsLoading: state.lookupsLoading,
+        departmentId: state.departmentId,
+        employeeId: state.employeeId,
         fromDate: state.fromDate,
         toDate: state.toDate,
       ),
     );
     if (result == null || !context.mounted) return;
     if (result.reset) {
-      cubit.resetFilters();
+      await cubit.resetFilters();
       return;
     }
-    cubit.applyFilters(
-      employeeQuery: result.employeeQuery,
-      department: result.department,
+    await cubit.applyFilters(
+      departmentId: result.departmentId,
+      employeeId: result.employeeId,
       fromDate: result.fromDate,
       toDate: result.toDate,
     );

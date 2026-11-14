@@ -7,6 +7,7 @@ import 'package:giroz_erp/features/hr_requests/data/request_category.dart';
 import 'package:giroz_erp/features/hr_requests/logic/cubit/my_requests_cubit.dart';
 import 'package:giroz_erp/features/hr_requests/ui/screens/hr_request_details_page.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/create/create_request_sheet.dart';
+import 'package:giroz_erp/features/hr_requests/ui/widgets/list/hr_requests_category_toggle.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/my_requests_view_app_bar.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/my_requests_view_list_stack.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
@@ -33,12 +34,21 @@ class MyRequestsView extends StatefulWidget {
 }
 
 class _MyRequestsViewState extends State<MyRequestsView> {
-  final _searchCtrl = TextEditingController();
+  HrRequestCategory _localCategory = HrRequestCategory.leave;
+
+  HrRequestCategory get _category =>
+      widget.showAppBar ? _localCategory : widget.category;
 
   @override
   void didUpdateWidget(covariant MyRequestsView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.showAppBar) return;
     if (oldWidget.category == widget.category) return;
+    _clearStaleTypeFilter();
+  }
+
+  void _onCategoryChanged(HrRequestCategory next) {
+    setState(() => _localCategory = next);
     _clearStaleTypeFilter();
   }
 
@@ -49,7 +59,7 @@ class _MyRequestsViewState extends State<MyRequestsView> {
     final leaveIds = leaveTypeIdsFrom(cubit.state.requestTypes);
     final allowed = typesForCategory(
       types: cubit.state.requestTypes,
-      category: widget.category,
+      category: _category,
       leaveTypeIds: leaveIds,
     ).any((type) => type.id == selectedId);
     if (allowed) return;
@@ -58,22 +68,6 @@ class _MyRequestsViewState extends State<MyRequestsView> {
       statusId: cubit.state.filterStatusId,
       clearRequestType: true,
     );
-  }
-
-  List<RequestTypeInfo> _typesForCurrentCategory(
-    List<RequestTypeInfo> allTypes,
-  ) {
-    return typesForCategory(
-      types: allTypes,
-      category: widget.category,
-      leaveTypeIds: leaveTypeIdsFrom(allTypes),
-    );
-  }
-
-  @override
-  void dispose() {
-    _searchCtrl.dispose();
-    super.dispose();
   }
 
   Future<void> _openDetails(EmployeeRequest item) async {
@@ -103,12 +97,23 @@ class _MyRequestsViewState extends State<MyRequestsView> {
   Future<void> _openAdd() async {
     final cubit = context.read<MyRequestsCubit>();
 
-    if (cubit.state.requestTypes.isEmpty) {
-      await cubit.loadRequestTypes();
-    }
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+    await cubit.loadRequestTypes(force: true);
+    if (mounted) Navigator.of(context).pop();
     if (!mounted) return;
 
-    final types = _typesForCurrentCategory(cubit.state.requestTypes);
+    final allTypes = List<RequestTypeInfo>.from(cubit.state.requestTypes);
+    final leaveIds = leaveTypeIdsFrom(allTypes);
+    var types = typesForCategory(
+      types: allTypes,
+      category: _category,
+      leaveTypeIds: leaveIds,
+    );
+    if (types.isEmpty) types = allTypes;
     if (types.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -118,7 +123,7 @@ class _MyRequestsViewState extends State<MyRequestsView> {
           ),
           action: SnackBarAction(
             label: 'Retry',
-            onPressed: () => cubit.loadRequestTypes(),
+            onPressed: () => cubit.loadRequestTypes(force: true),
           ),
         ),
       );
@@ -182,18 +187,13 @@ class _MyRequestsViewState extends State<MyRequestsView> {
     final id = item.id;
     if (id == null) return;
 
-    if (cubit.state.requestTypes.isEmpty) {
-      await cubit.loadRequestTypes();
-    }
-    if (!mounted) return;
-
-    var detail = item;
     showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (_) => const Center(child: CircularProgressIndicator()),
     );
-    detail = await cubit.fetchDetail(id) ?? item;
+    await cubit.loadRequestTypes(force: true);
+    final detail = await cubit.fetchDetail(id) ?? item;
     if (mounted) Navigator.of(context).pop();
     if (!mounted) return;
 
@@ -205,9 +205,8 @@ class _MyRequestsViewState extends State<MyRequestsView> {
       ).showSnackBar(const SnackBar(content: Text('Request type missing')));
       return;
     }
-    final types = _typesForCurrentCategory(allTypes);
-    final editTypes = types.any((type) => type.id == typeId)
-        ? types
+    final editTypes = allTypes.any((type) => type.id == typeId)
+        ? allTypes
         : allTypes.where((type) => type.id == typeId).toList();
 
     final draft = await showCreateRequestSheet(
@@ -316,10 +315,13 @@ class _MyRequestsViewState extends State<MyRequestsView> {
             onAvatar: widget.onAvatar,
             onAdd: _openAdd,
           ),
+        if (widget.showAppBar)
+          HrRequestsCategoryToggle(
+            value: _localCategory,
+            onChanged: _onCategoryChanged,
+          ),
         MyRequestsViewListStack(
-          searchCtrl: _searchCtrl,
-          fieldDeco: _fieldDeco,
-          category: widget.category,
+          category: _category,
           onOpenAdd: _openAdd,
           onOpenDetails: _openDetails,
           onOpenEdit: _openEdit,

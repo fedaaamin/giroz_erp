@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/features/kpi/data/models/kpi_filter_lookups.dart';
 import 'package:giroz_erp/features/kpi/data/models/manager_kpi.dart';
 import 'package:giroz_erp/features/kpi/data/repos/manager_kpi_repository.dart';
 
@@ -10,79 +11,78 @@ class ManagerKpiListState extends Equatable {
     this.status = ManagerKpiListStatus.initial,
     this.employees = const [],
     this.query = '',
-    this.position,
-    this.department,
-    this.searchOpen = false,
+    this.employeeId,
+    this.statusId,
+    this.cycleId,
+    this.lookups = const KpiFilterLookups(),
+    this.lookupsLoading = false,
+    this.lookupsLoaded = false,
     this.errorMessage,
   });
 
   final ManagerKpiListStatus status;
   final List<ManagerKpiEmployee> employees;
   final String query;
-  final String? position;
-  final String? department;
-  final bool searchOpen;
+  final String? employeeId;
+  final int? statusId;
+  final String? cycleId;
+  final KpiFilterLookups lookups;
+  final bool lookupsLoading;
+  final bool lookupsLoaded;
   final String? errorMessage;
 
   bool get isLoading => status == ManagerKpiListStatus.loading;
 
-  List<String> get positions {
-    final set = <String>{};
-    for (final e in employees) {
-      final p = e.position.trim();
-      if (p.isNotEmpty) set.add(p);
-    }
-    final list = set.toList()..sort();
-    return list;
-  }
+  bool get hasActiveFilters =>
+      query.trim().isNotEmpty ||
+      employeeId != null ||
+      statusId != null ||
+      cycleId != null;
 
-  List<String> get departments {
-    final set = <String>{};
-    for (final e in employees) {
-      final d = e.department.trim();
-      if (d.isNotEmpty) set.add(d);
-    }
-    final list = set.toList()..sort();
-    return list;
-  }
-
-  List<ManagerKpiEmployee> get visible {
-    final q = query.trim().toLowerCase();
-    return employees.where((e) {
-      if (position != null && e.position != position) return false;
-      if (department != null && e.department != department) return false;
-      if (q.isEmpty) return true;
-      return e.name.toLowerCase().contains(q) ||
-          e.department.toLowerCase().contains(q) ||
-          e.position.toLowerCase().contains(q);
-    }).toList(growable: false);
-  }
+  List<ManagerKpiEmployee> get visible => employees;
 
   ManagerKpiListState copyWith({
     ManagerKpiListStatus? status,
     List<ManagerKpiEmployee>? employees,
     String? query,
-    String? position,
-    String? department,
-    bool? searchOpen,
+    String? employeeId,
+    bool clearEmployeeId = false,
+    int? statusId,
+    bool clearStatusId = false,
+    String? cycleId,
+    bool clearCycleId = false,
+    KpiFilterLookups? lookups,
+    bool? lookupsLoading,
+    bool? lookupsLoaded,
     String? errorMessage,
-    bool clearPosition = false,
-    bool clearDepartment = false,
   }) {
     return ManagerKpiListState(
       status: status ?? this.status,
       employees: employees ?? this.employees,
       query: query ?? this.query,
-      position: clearPosition ? null : (position ?? this.position),
-      department: clearDepartment ? null : (department ?? this.department),
-      searchOpen: searchOpen ?? this.searchOpen,
+      employeeId: clearEmployeeId ? null : (employeeId ?? this.employeeId),
+      statusId: clearStatusId ? null : (statusId ?? this.statusId),
+      cycleId: clearCycleId ? null : (cycleId ?? this.cycleId),
+      lookups: lookups ?? this.lookups,
+      lookupsLoading: lookupsLoading ?? this.lookupsLoading,
+      lookupsLoaded: lookupsLoaded ?? this.lookupsLoaded,
       errorMessage: errorMessage,
     );
   }
 
   @override
-  List<Object?> get props =>
-      [status, employees, query, position, department, searchOpen, errorMessage];
+  List<Object?> get props => [
+        status,
+        employees,
+        query,
+        employeeId,
+        statusId,
+        cycleId,
+        lookups,
+        lookupsLoading,
+        lookupsLoaded,
+        errorMessage,
+      ];
 }
 
 class ManagerKpiListCubit extends Cubit<ManagerKpiListState> {
@@ -95,7 +95,13 @@ class ManagerKpiListCubit extends Cubit<ManagerKpiListState> {
   Future<void> load() async {
     emit(state.copyWith(status: ManagerKpiListStatus.loading));
     try {
-      final items = await _repository.getEmployees();
+      final items = await _repository.getEmployees(
+        employeeId: state.employeeId,
+        statusId: state.statusId,
+        cycleId: state.cycleId,
+        search: state.query,
+      );
+      if (isClosed) return;
       emit(
         state.copyWith(
           status: ManagerKpiListStatus.ready,
@@ -104,6 +110,7 @@ class ManagerKpiListCubit extends Cubit<ManagerKpiListState> {
         ),
       );
     } catch (e) {
+      if (isClosed) return;
       emit(
         state.copyWith(
           status: ManagerKpiListStatus.failure,
@@ -113,44 +120,56 @@ class ManagerKpiListCubit extends Cubit<ManagerKpiListState> {
     }
   }
 
-  void setQuery(String q) => emit(state.copyWith(query: q));
-
-  void setPosition(String? value) => emit(
+  Future<void> loadFilterLookups({bool force = false}) async {
+    if (isClosed) return;
+    if (!force && (state.lookupsLoaded || state.lookupsLoading)) return;
+    emit(state.copyWith(lookupsLoading: true));
+    try {
+      final lookups = await _repository.getFilterLookups();
+      if (isClosed) return;
+      emit(
         state.copyWith(
-          position: value,
-          clearPosition: value == null,
+          lookups: lookups,
+          lookupsLoading: false,
+          lookupsLoaded: true,
         ),
       );
-
-  void setDepartment(String? value) => emit(
-        state.copyWith(
-          department: value,
-          clearDepartment: value == null,
-        ),
-      );
-
-  void resetFilters() => emit(
-        state.copyWith(
-          query: '',
-          clearPosition: true,
-          clearDepartment: true,
-        ),
-      );
-
-  void toggleSearch() {
-    final open = !state.searchOpen;
-    if (open) {
-      emit(state.copyWith(searchOpen: true));
-      return;
+    } catch (_) {
+      if (isClosed) return;
+      emit(state.copyWith(lookupsLoading: false));
     }
+  }
+
+  Future<void> applyFilters({
+    required String query,
+    String? employeeId,
+    int? statusId,
+    String? cycleId,
+  }) async {
     emit(
       state.copyWith(
-        searchOpen: false,
-        query: '',
-        clearPosition: true,
-        clearDepartment: true,
+        query: query,
+        employeeId: employeeId,
+        clearEmployeeId: employeeId == null,
+        statusId: statusId,
+        clearStatusId: statusId == null,
+        cycleId: cycleId,
+        clearCycleId: cycleId == null,
       ),
     );
+    await load();
+  }
+
+  Future<void> resetFilters() async {
+    emit(
+      state.copyWith(
+        query: '',
+        clearEmployeeId: true,
+        clearStatusId: true,
+        clearCycleId: true,
+      ),
+    );
+    await load();
   }
 }
 

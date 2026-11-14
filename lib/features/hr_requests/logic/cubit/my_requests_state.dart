@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/employee_request.dart';
-import 'package:giroz_erp/features/hr_requests/data/models/request_status_option.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/request_type_info.dart';
+import 'package:giroz_erp/features/hr_requests/data/models/requests_filter_lookups.dart';
 
 enum MyRequestsStatus { initial, loading, ready, failure }
 
@@ -10,7 +10,9 @@ class MyRequestsState extends Equatable {
     this.status = MyRequestsStatus.initial,
     this.apiItems = const [],
     this.requestTypes = const [],
-    this.statusOptions = const [],
+    this.lookups = const RequestsFilterLookups(),
+    this.lookupsLoading = false,
+    this.lookupsLoaded = false,
     this.query = '',
     this.filtersOpen = false,
     this.fromDate,
@@ -25,7 +27,9 @@ class MyRequestsState extends Equatable {
   final MyRequestsStatus status;
   final List<EmployeeRequest> apiItems;
   final List<RequestTypeInfo> requestTypes;
-  final List<RequestStatusOption> statusOptions;
+  final RequestsFilterLookups lookups;
+  final bool lookupsLoading;
+  final bool lookupsLoaded;
   final String query;
   final bool filtersOpen;
   final DateTime? fromDate;
@@ -70,7 +74,9 @@ class MyRequestsState extends Equatable {
     MyRequestsStatus? status,
     List<EmployeeRequest>? apiItems,
     List<RequestTypeInfo>? requestTypes,
-    List<RequestStatusOption>? statusOptions,
+    RequestsFilterLookups? lookups,
+    bool? lookupsLoading,
+    bool? lookupsLoaded,
     String? query,
     bool? filtersOpen,
     DateTime? fromDate,
@@ -89,7 +95,9 @@ class MyRequestsState extends Equatable {
       status: status ?? this.status,
       apiItems: apiItems ?? this.apiItems,
       requestTypes: requestTypes ?? this.requestTypes,
-      statusOptions: statusOptions ?? this.statusOptions,
+      lookups: lookups ?? this.lookups,
+      lookupsLoading: lookupsLoading ?? this.lookupsLoading,
+      lookupsLoaded: lookupsLoaded ?? this.lookupsLoaded,
       query: query ?? this.query,
       filtersOpen: filtersOpen ?? this.filtersOpen,
       fromDate: clearFromDate ? null : (fromDate ?? this.fromDate),
@@ -110,7 +118,9 @@ class MyRequestsState extends Equatable {
         status,
         apiItems,
         requestTypes,
-        statusOptions,
+        lookups,
+        lookupsLoading,
+        lookupsLoaded,
         query,
         filtersOpen,
         fromDate,

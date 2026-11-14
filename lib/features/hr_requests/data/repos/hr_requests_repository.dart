@@ -11,6 +11,7 @@ import 'package:giroz_erp/features/hr_requests/data/mappers/employee_request_map
 import 'package:giroz_erp/features/hr_requests/data/models/employee_request.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/request_reject_reason.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/request_type_info.dart';
+import 'package:giroz_erp/features/hr_requests/data/models/requests_filter_lookups.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/team_pending_count.dart';
 
 class HrRequestsRepository {
@@ -41,6 +42,7 @@ class HrRequestsRepository {
     int pageSize = 100,
     int? requestType,
     int? status,
+    String? employeeId,
     DateTime? fromDate,
   }) async {
     final page = await _loadRequests(
@@ -49,9 +51,21 @@ class HrRequestsRepository {
       pageSize: pageSize,
       requestType: requestType,
       status: status,
+      employeeId: employeeId,
       fromDate: fromDate,
     );
     return EmployeeRequestMapper.fromPaged(page);
+  }
+
+  Future<RequestsFilterLookups> getFilterLookups() async {
+    final res = await _client.get<Map<String, dynamic>>(
+      ApiConfig.requestsFiltersLookup,
+    );
+    return _requireData(
+      res.data,
+      RequestsFilterLookups.fromJson,
+      empty: const RequestsFilterLookups(),
+    );
   }
 
   Future<TeamPendingCount> getTeamPendingCount() async {
@@ -165,25 +179,43 @@ class HrRequestsRepository {
     int pageSize = 50,
     int? requestType,
     int? status,
+    String? employeeId,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
+    final trimmedEmployeeId = employeeId?.trim();
+    final query = <String, dynamic>{
+      'PageNumber': pageNumber,
+      'PageSize': pageSize,
+    };
+    if (requestType != null) query['RequestType'] = requestType;
+    if (status != null) query['Status'] = status;
+    if (trimmedEmployeeId != null && trimmedEmployeeId.isNotEmpty) {
+      query['EmployeeId'] = trimmedEmployeeId;
+    }
+    if (fromDate != null) {
+      query['FromDate'] = _dateQueryValue(fromDate);
+    }
+    if (toDate != null) {
+      query['ToDate'] = _dateQueryValue(toDate);
+    }
+
     final res = await _client.get<Map<String, dynamic>>(
       path,
-      queryParameters: {
-        'PageNumber': pageNumber,
-        'PageSize': pageSize,
-        'RequestType': ?requestType,
-        'Status': ?status,
-        if (fromDate != null) 'FromDate': fromDate.toIso8601String(),
-        if (toDate != null) 'ToDate': toDate.toIso8601String(),
-      },
+      queryParameters: query,
     );
     return _requireData(
       res.data,
       PagedRequestsModel.fromJson,
       empty: const PagedRequestsModel(),
     );
+  }
+
+  static String _dateQueryValue(DateTime date) {
+    final y = date.year.toString().padLeft(4, '0');
+    final m = date.month.toString().padLeft(2, '0');
+    final d = date.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
   }
 
   Future<RequestResponseModel> _loadRequestById(int id) async {

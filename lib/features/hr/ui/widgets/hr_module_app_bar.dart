@@ -96,7 +96,7 @@ class HrModuleAppBar extends StatelessWidget {
               if (onSearch != null)
                 _BarAction(
                   active: searchActive,
-                  tooltip: l10n.filterOptions,
+                  tooltip: l10n.search,
                   onTap: onSearch!,
                   icon: Icons.search_rounded,
                   showBadge: searchActive,
@@ -106,7 +106,7 @@ class HrModuleAppBar extends StatelessWidget {
                   active: filterActive,
                   tooltip: l10n.filters,
                   onTap: onFilter!,
-                  icon: Icons.search_rounded,
+                  icon: Icons.tune_rounded,
                   showBadge: filterActive,
                 ),
               if (onDashboard != null)

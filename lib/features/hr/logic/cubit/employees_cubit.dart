@@ -7,12 +7,12 @@ import 'package:giroz_erp/features/hr/logic/cubit/employees_state.dart';
 
 class EmployeesCubit extends Cubit<EmployeesState> {
   EmployeesCubit({required HrRepository repository})
-      : _repository = repository,
-        super(const EmployeesState());
+    : _repository = repository,
+      super(const EmployeesState());
 
   final HrRepository _repository;
 
-  /// Fallback for add/filter forms when team list empty.
+  /// Fallback for add form when lookups empty.
   static const departments = [
     'Engineering',
     'Sales',
@@ -21,33 +21,27 @@ class EmployeesCubit extends Cubit<EmployeesState> {
   ];
 
   static const positions = ['Manager', 'Lead', 'Architect', 'Specialist'];
-  static const contractTypes = ['Full-time', 'Contract', 'Part-time'];
   static const statuses = ['Active', 'On Leave', 'Inactive'];
-
-  /// Unique departments from loaded team list (chips).
-  List<String> get departmentOptions {
-    final set = <String>{};
-    for (final e in state.items) {
-      final d = e.department.trim();
-      if (d.isNotEmpty) set.add(d);
-    }
-    final list = set.toList()..sort();
-    return list.isEmpty ? departments : list;
-  }
 
   Future<void> load() async {
     emit(state.copyWith(status: ListStatus.loading, clearError: true));
     try {
-      final items = await _repository.getEmployees();
+      final items = await _repository.getEmployees(
+        departmentId: state.departmentId,
+        positionId: state.positionId,
+        search: state.query,
+      );
+      if (isClosed) return;
       emit(
         state.copyWith(
           status: ListStatus.success,
           items: items,
-          visibleItems: _apply(items, state),
+          visibleItems: items,
           clearError: true,
         ),
       );
     } on ApiException catch (e) {
+      if (isClosed) return;
       emit(
         state.copyWith(
           status: ListStatus.failure,
@@ -55,6 +49,7 @@ class EmployeesCubit extends Cubit<EmployeesState> {
         ),
       );
     } catch (_) {
+      if (isClosed) return;
       emit(
         state.copyWith(
           status: ListStatus.failure,
@@ -64,47 +59,63 @@ class EmployeesCubit extends Cubit<EmployeesState> {
     }
   }
 
-  void toggleDepartmentChip(String department) {
-    final next = state.departmentChip == department ? null : department;
-    final nextState = state.copyWith(
-      departmentChip: next,
-      clearDepartmentChip: next == null,
-    );
+  Future<void> loadFilterLookups({bool force = false}) async {
+    if (isClosed) return;
+    if (!force && (state.lookupsLoaded || state.lookupsLoading)) return;
+    emit(state.copyWith(lookupsLoading: true));
+    try {
+      final lookups = await _repository.getEmployeeFilterLookups();
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          lookups: lookups,
+          lookupsLoading: false,
+          lookupsLoaded: true,
+        ),
+      );
+    } catch (_) {
+      if (isClosed) return;
+      emit(state.copyWith(lookupsLoading: false));
+    }
+  }
+
+  Future<void> toggleDepartmentChip(int departmentId) async {
+    final next = state.departmentId == departmentId ? null : departmentId;
     emit(
-      nextState.copyWith(visibleItems: _apply(state.items, nextState)),
+      state.copyWith(
+        departmentId: next,
+        clearDepartmentId: next == null,
+      ),
     );
+    await load();
   }
 
-  void applyFilters({
+  Future<void> applyFilters({
     required String query,
-    String? department,
-    String? position,
-    String? contractType,
-    required bool showTerminated,
-  }) {
-    final next = state.copyWith(
-      query: query,
-      filterDepartment: department,
-      clearFilterDepartment: department == null,
-      filterPosition: position,
-      clearFilterPosition: position == null,
-      contractType: contractType,
-      clearContractType: contractType == null,
-      showTerminated: showTerminated,
+    int? departmentId,
+    int? positionId,
+  }) async {
+    emit(
+      state.copyWith(
+        query: query,
+        departmentId: departmentId,
+        clearDepartmentId: departmentId == null,
+        positionId: positionId,
+        clearPositionId: positionId == null,
+      ),
     );
-    emit(next.copyWith(visibleItems: _apply(state.items, next)));
+    await load();
   }
 
-  void resetFilters() {
-    final next = state.copyWith(
-      query: '',
-      clearFilterDepartment: true,
-      clearFilterPosition: true,
-      clearContractType: true,
-      showTerminated: false,
-      clearDepartmentChip: true,
+  Future<void> resetFilters() async {
+    emit(
+      state.copyWith(
+        query: '',
+        clearDepartmentId: true,
+        clearPositionId: true,
+      ),
     );
-    emit(next.copyWith(visibleItems: _apply(state.items, next)));
+    await load();
   }
 
   Future<void> add(Employee employee) async {
@@ -113,7 +124,7 @@ class EmployeesCubit extends Cubit<EmployeesState> {
     emit(
       state.copyWith(
         items: items,
-        visibleItems: _apply(items, state),
+        visibleItems: items,
       ),
     );
   }
@@ -126,34 +137,8 @@ class EmployeesCubit extends Cubit<EmployeesState> {
     emit(
       state.copyWith(
         items: items,
-        visibleItems: _apply(items, state),
+        visibleItems: items,
       ),
     );
-  }
-
-  List<Employee> _apply(List<Employee> source, EmployeesState filters) {
-    final q = filters.query.trim().toLowerCase();
-    final dept = filters.departmentChip ?? filters.filterDepartment;
-
-    return source.where((item) {
-      if (!filters.showTerminated && item.terminated) return false;
-      if (dept != null && item.department != dept) return false;
-      if (filters.filterPosition != null &&
-          !item.position.toLowerCase().contains(
-                filters.filterPosition!.toLowerCase(),
-              )) {
-        return false;
-      }
-      if (filters.contractType != null &&
-          item.contractType != filters.contractType) {
-        return false;
-      }
-      if (q.isEmpty) return true;
-      return item.name.toLowerCase().contains(q) ||
-          item.department.toLowerCase().contains(q) ||
-          item.position.toLowerCase().contains(q) ||
-          item.email.toLowerCase().contains(q) ||
-          item.id.toLowerCase().contains(q);
-    }).toList(growable: false);
   }
 }

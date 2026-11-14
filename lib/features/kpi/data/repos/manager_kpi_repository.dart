@@ -4,6 +4,7 @@ import 'package:giroz_erp/core/networking/api_client.dart';
 import 'package:giroz_erp/core/networking/api_envelope.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/core/networking/api_response.dart';
+import 'package:giroz_erp/features/kpi/data/models/kpi_filter_lookups.dart';
 import 'package:giroz_erp/features/kpi/data/models/kpi_score_models.dart';
 import 'package:giroz_erp/features/kpi/data/models/kpi_team_score_update.dart';
 import 'package:giroz_erp/features/kpi/data/models/manager_kpi.dart';
@@ -14,15 +15,43 @@ class ManagerKpiRepository {
   final ApiClient _client;
   List<ManagerKpiEmployee> _employees = const [];
 
-  Future<List<ManagerKpiEmployee>> getEmployees() async {
+  Future<List<ManagerKpiEmployee>> getEmployees({
+    String? employeeId,
+    int? statusId,
+    String? cycleId,
+    String? search,
+  }) async {
+    final trimmedEmployeeId = employeeId?.trim();
+    final trimmedCycleId = cycleId?.trim();
+    final trimmedSearch = search?.trim();
     final res = await _client.get<dynamic>(
       ApiConfig.kpiScoresTeam,
+      queryParameters: {
+        if (trimmedEmployeeId != null && trimmedEmployeeId.isNotEmpty)
+          'EmployeeId': trimmedEmployeeId,
+        'StatusId': ?statusId,
+        if (trimmedCycleId != null && trimmedCycleId.isNotEmpty)
+          'CycleId': trimmedCycleId,
+        if (trimmedSearch != null && trimmedSearch.isNotEmpty)
+          'Search': trimmedSearch,
+      },
       options: Options(responseType: ResponseType.json),
     );
     final scores = parseKpiScoresList(res.data);
     final grouped = _groupByEmployee(scores);
     _employees = grouped;
     return List.unmodifiable(grouped);
+  }
+
+  Future<KpiFilterLookups> getFilterLookups() async {
+    final res = await _client.get<Map<String, dynamic>>(
+      ApiConfig.kpiScoresFiltersLookup,
+    );
+    return _requireData(
+      res.data,
+      KpiFilterLookups.fromJson,
+      empty: const KpiFilterLookups(),
+    );
   }
 
   Future<KpiScoreDetailModel> getScoreDetail(String id) async {

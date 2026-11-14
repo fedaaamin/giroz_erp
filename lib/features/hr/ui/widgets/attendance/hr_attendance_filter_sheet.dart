@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/hr/logic/cubit/attendance_cubit.dart';
+import 'package:giroz_erp/features/hr/data/models/attendance_filter_lookups.dart';
+import 'package:giroz_erp/features/hr/data/models/hr_dashboard_filter_lookups.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/attendance/hr_attendance_filter_date_fields.dart';
+import 'package:giroz_erp/features/hr/ui/widgets/attendance/hr_attendance_filter_dropdown_field.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/attendance/hr_attendance_filter_field_deco.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/attendance/hr_attendance_filter_result.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
@@ -12,14 +14,18 @@ export 'package:giroz_erp/features/hr/ui/widgets/attendance/hr_attendance_filter
 class HrAttendanceFilterSheet extends StatefulWidget {
   const HrAttendanceFilterSheet({
     super.key,
-    required this.employeeQuery,
-    this.department,
+    required this.lookups,
+    this.lookupsLoading = false,
+    this.departmentId,
+    this.employeeId,
     this.fromDate,
     this.toDate,
   });
 
-  final String employeeQuery;
-  final String? department;
+  final AttendanceFilterLookups lookups;
+  final bool lookupsLoading;
+  final int? departmentId;
+  final String? employeeId;
   final DateTime? fromDate;
   final DateTime? toDate;
 
@@ -29,24 +35,18 @@ class HrAttendanceFilterSheet extends StatefulWidget {
 }
 
 class _HrAttendanceFilterSheetState extends State<HrAttendanceFilterSheet> {
-  late final TextEditingController _employee;
-  String? _department;
+  int? _departmentId;
+  String? _employeeId;
   DateTime? _from;
   DateTime? _to;
 
   @override
   void initState() {
     super.initState();
-    _employee = TextEditingController(text: widget.employeeQuery);
-    _department = widget.department;
+    _departmentId = _safeDepartmentId(widget.lookups, widget.departmentId);
+    _employeeId = _safeEmployeeId(widget.lookups, widget.employeeId);
     _from = widget.fromDate;
     _to = widget.toDate;
-  }
-
-  @override
-  void dispose() {
-    _employee.dispose();
-    super.dispose();
   }
 
   Future<void> _pickDate({required bool from}) async {
@@ -67,6 +67,20 @@ class _HrAttendanceFilterSheetState extends State<HrAttendanceFilterSheet> {
     });
   }
 
+  List<HrDashboardEmployeeLookup> get _employees {
+    final selectedDepartmentName = _departmentName(
+      widget.lookups,
+      _departmentId,
+    );
+    if (selectedDepartmentName == null || selectedDepartmentName.isEmpty) {
+      return widget.lookups.employees;
+    }
+    return [
+      for (final employee in widget.lookups.employees)
+        if (employee.departmentName == selectedDepartmentName) employee,
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -74,6 +88,12 @@ class _HrAttendanceFilterSheetState extends State<HrAttendanceFilterSheet> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final dateFmt = DateFormat('yyyy-MM-dd');
     final fieldDeco = hrAttendanceFilterFieldDeco(scheme, isDark);
+    final employees = _employees;
+    final safeEmployeeId = _safeEmployeeId(
+      widget.lookups,
+      _employeeId,
+      departmentId: _departmentId,
+    );
 
     return Align(
       alignment: Alignment.bottomCenter,
@@ -88,10 +108,11 @@ class _HrAttendanceFilterSheetState extends State<HrAttendanceFilterSheet> {
             20,
             16 + MediaQuery.viewInsetsOf(context).bottom,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
               Center(
                 child: Container(
                   width: 40,
@@ -118,16 +139,18 @@ class _HrAttendanceFilterSheetState extends State<HrAttendanceFilterSheet> {
                   TextButton(
                     onPressed: () => Navigator.pop(
                       context,
-                      const HrAttendanceFilterResult(
-                        employeeQuery: '',
-                        reset: true,
-                      ),
+                      const HrAttendanceFilterResult(reset: true),
                     ),
                     child: Text(l10n.reset),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
+              if (widget.lookupsLoading)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 12),
+                  child: LinearProgressIndicator(minHeight: 2),
+                ),
               HrAttendanceFilterDateFields(
                 fromDate: _from,
                 toDate: _to,
@@ -140,26 +163,6 @@ class _HrAttendanceFilterSheetState extends State<HrAttendanceFilterSheet> {
               ),
               const SizedBox(height: 14),
               Text(
-                l10n.employee,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 6),
-              TextField(
-                controller: _employee,
-                decoration: fieldDeco.copyWith(
-                  hintText: l10n.searchEmployeeName,
-                  prefixIcon: Icon(
-                    Icons.person_search_rounded,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
                 l10n.department,
                 style: TextStyle(
                   fontSize: 12,
@@ -168,27 +171,68 @@ class _HrAttendanceFilterSheetState extends State<HrAttendanceFilterSheet> {
                 ),
               ),
               const SizedBox(height: 6),
-              DropdownButtonFormField<String>(
-                initialValue: _department,
+              HrAttendanceFilterDropdownField<int>(
                 decoration: fieldDeco,
+                value: _safeDepartmentId(widget.lookups, _departmentId),
                 hint: Text(l10n.allDepartments),
+                clearLabel: l10n.allDepartments,
                 items: [
-                  DropdownMenuItem<String>(
-                    value: null,
-                    child: Text(l10n.allDepartments),
-                  ),
-                  for (final d in AttendanceCubit.departments)
-                    DropdownMenuItem(value: d, child: Text(d)),
+                  for (final department in widget.lookups.departments)
+                    DropdownMenuItem<int>(
+                      value: department.id,
+                      child: Text(
+                        department.name,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                 ],
-                onChanged: (v) => setState(() => _department = v),
+                onChanged: (value) {
+                  setState(() {
+                    _departmentId = value;
+                    _employeeId = _safeEmployeeId(
+                      widget.lookups,
+                      _employeeId,
+                      departmentId: value,
+                    );
+                  });
+                },
+              ),
+              const SizedBox(height: 14),
+              Text(
+                l10n.employee,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 6),
+              HrAttendanceFilterDropdownField<String>(
+                key: ValueKey('employee-$_departmentId-$safeEmployeeId'),
+                decoration: fieldDeco,
+                value: safeEmployeeId,
+                hint: Text(l10n.selectEmployeeName),
+                clearLabel: l10n.selectEmployeeName,
+                maxMenuHeight: 200,
+                items: [
+                  for (final employee in employees)
+                    DropdownMenuItem<String>(
+                      value: employee.id,
+                      child: Text(
+                        employee.name,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                ],
+                onChanged: (value) => setState(() => _employeeId = value),
               ),
               const SizedBox(height: 20),
               FilledButton.icon(
                 onPressed: () => Navigator.pop(
                   context,
                   HrAttendanceFilterResult(
-                    employeeQuery: _employee.text,
-                    department: _department,
+                    departmentId: _departmentId,
+                    employeeId: safeEmployeeId,
                     fromDate: _from,
                     toDate: _to,
                   ),
@@ -206,9 +250,45 @@ class _HrAttendanceFilterSheetState extends State<HrAttendanceFilterSheet> {
               ),
               SizedBox(height: MediaQuery.paddingOf(context).bottom + 4),
             ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+int? _safeDepartmentId(AttendanceFilterLookups lookups, int? departmentId) {
+  if (departmentId == null) return null;
+  for (final department in lookups.departments) {
+    if (department.id == departmentId) return departmentId;
+  }
+  return null;
+}
+
+String? _departmentName(AttendanceFilterLookups lookups, int? departmentId) {
+  if (departmentId == null) return null;
+  for (final department in lookups.departments) {
+    if (department.id == departmentId) return department.name;
+  }
+  return null;
+}
+
+String? _safeEmployeeId(
+  AttendanceFilterLookups lookups,
+  String? employeeId, {
+  int? departmentId,
+}) {
+  if (employeeId == null || employeeId.trim().isEmpty) return null;
+  final selectedDepartmentName = _departmentName(lookups, departmentId);
+  for (final employee in lookups.employees) {
+    if (employee.id != employeeId) continue;
+    if (selectedDepartmentName != null &&
+        selectedDepartmentName.isNotEmpty &&
+        employee.departmentName != selectedDepartmentName) {
+      return null;
+    }
+    return employeeId;
+  }
+  return null;
 }

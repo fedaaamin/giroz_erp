@@ -12,7 +12,12 @@ class EmployeesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       key: const ValueKey('hr-employees-cubit'),
-      create: (_) => sl<EmployeesCubit>()..load(),
+      create: (_) {
+        final cubit = sl<EmployeesCubit>();
+        cubit.loadFilterLookups();
+        cubit.load();
+        return cubit;
+      },
       child: const HrEmployeesView(),
     );
   }

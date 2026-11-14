@@ -18,12 +18,15 @@ import 'package:giroz_erp/features/hr/ui/widgets/employees/hr_employee_filter_sh
 import 'package:giroz_erp/features/hr/ui/widgets/employees/hr_new_employee_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-
 class HrEmployeesView extends StatelessWidget {
   const HrEmployeesView({super.key});
 
   Future<void> _openFilters(BuildContext context) async {
     final cubit = context.read<EmployeesCubit>();
+    if (!cubit.state.lookupsLoaded) {
+      await cubit.loadFilterLookups(force: true);
+    }
+    if (!context.mounted) return;
     final state = cubit.state;
     final result = await showModalBottomSheet<HrEmployeeFilterResult>(
       context: context,
@@ -31,25 +34,24 @@ class HrEmployeesView extends StatelessWidget {
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.45),
-      builder: (_) => HrEmployeeFilterSheet(
-        initialQuery: state.query,
-        department: state.filterDepartment,
-        position: state.filterPosition,
-        contractType: state.contractType,
-        showTerminated: state.showTerminated,
+      builder: (_) => BlocProvider.value(
+        value: cubit,
+        child: HrEmployeeFilterSheet(
+          initialQuery: state.query,
+          departmentId: state.departmentId,
+          positionId: state.positionId,
+        ),
       ),
     );
     if (result == null || !context.mounted) return;
     if (result.reset) {
-      cubit.resetFilters();
+      await cubit.resetFilters();
       return;
     }
-    cubit.applyFilters(
+    await cubit.applyFilters(
       query: result.query,
-      department: result.department,
-      position: result.position,
-      contractType: result.contractType,
-      showTerminated: result.showTerminated,
+      departmentId: result.departmentId,
+      positionId: result.positionId,
     );
   }
 
@@ -94,142 +96,107 @@ class HrEmployeesView extends StatelessWidget {
               children: [
                 Text(state.errorMessage ?? l10n.errorGeneric),
                 const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: cubit.load,
-                  child: Text(l10n.retry),
-                ),
+                FilledButton(onPressed: cubit.load, child: Text(l10n.retry)),
               ],
             ),
           );
         }
 
-        return Stack(
-          children: [
-            AppPullRefresh(
-              onRefresh: cubit.load,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
-                children: [
-                  SizedBox(
-                    height: 44,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        HrEmployeesFiltersChip(onTap: () => _openFilters(context)),
-                        const SizedBox(width: 8),
-                        Center(
-                          child: Container(
-                            width: 1,
-                            height: 24,
-                            color: scheme.outlineVariant.withValues(alpha: 0.5),
-                          ),
+        return AppPullRefresh(
+          onRefresh: () async {
+            await Future.wait([
+              cubit.loadFilterLookups(force: true),
+              cubit.load(),
+            ]);
+          },
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+            children: [
+              SizedBox(
+                height: 44,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    HrEmployeesFiltersChip(onTap: () => _openFilters(context)),
+                    const SizedBox(width: 8),
+                    Center(
+                      child: Container(
+                        width: 1,
+                        height: 24,
+                        color: scheme.outlineVariant.withValues(alpha: 0.5),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ...state.lookups.departments.map((dept) {
+                      final selected = state.departmentId == dept.id;
+                      return Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 8),
+                        child: HrDeptChip(
+                          label: dept.name,
+                          selected: selected,
+                          onTap: () => cubit.toggleDepartmentChip(dept.id),
                         ),
-                        const SizedBox(width: 8),
-                        ...cubit.departmentOptions.map((dept) {
-                          final selected = state.departmentChip == dept;
-                          return Padding(
-                            padding: const EdgeInsetsDirectional.only(end: 8),
-                            child: HrDeptChip(
-                              label: dept,
-                              selected: selected,
-                              onTap: () => cubit.toggleDepartmentChip(dept),
-                            ),
-                          );
-                        }),
-                      ],
+                      );
+                    }),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              if (state.visibleItems.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 48),
+                  child: Center(
+                    child: Text(
+                      l10n.noResults,
+                      style: TextStyle(color: scheme.onSurfaceVariant),
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  if (state.visibleItems.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 48),
-                      child: Center(
-                        child: Text(
-                          l10n.noResults,
-                          style: TextStyle(color: scheme.onSurfaceVariant),
-                        ),
-                      ),
-                    )
-                  else
-                    ...state.visibleItems.map(
-                      (e) => Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: HrEmployeeCard(
-                          employee: e,
-                          isDark: isDark,
-                          scheme: scheme,
-                          onCall: () async {
-                            final phone = e.phone;
-                            if (phone == null || phone.isEmpty) {
-                              _snack(context, l10n.crmNoPhone);
-                              return;
-                            }
-                            final dialNumber =
-                                phone.replaceAll(RegExp(r'[^\d+]'), '');
-                            if (dialNumber.isEmpty) {
-                              _snack(context, l10n.crmNoPhone);
-                              return;
-                            }
-                            await launchUrl(Uri.parse('tel:$dialNumber'));
-                          },
-                          onMail: () async {
-                            final email = e.email.trim();
-                            if (email.isEmpty) return;
-                            await launchUrl(Uri(scheme: 'mailto', path: email));
-                          },
-                          onTap: () {
-                            Navigator.of(context).push<void>(
-                              AppPageRoute<void>(
-                                builder: (_) => BlocProvider(
-                                  create: (_) =>
-                                      sl<EmployeeDetailsCubit>()..load(e.id),
-                                  child: EmployeeDetailsPage(employee: e),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (HrClaimAccess.canAddEmployee(
-              context.watch<ClaimsCubit>().state,
-            ))
-              Positioned(
-                right: 16,
-                bottom: 16,
-                child: Material(
-                  color: AppColors.secondary,
-                  borderRadius: BorderRadius.circular(18),
-                  elevation: 0,
-                  child: InkWell(
-                    onTap: () => _openAdd(context),
-                    borderRadius: BorderRadius.circular(18),
-                    child: Container(
-                      width: 58,
-                      height: 58,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.secondary.withValues(alpha: 0.35),
-                            blurRadius: 18,
-                            offset: const Offset(0, 8),
+                )
+              else
+                ...state.visibleItems.map(
+                  (e) => Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: HrEmployeeCard(
+                      employee: e,
+                      isDark: isDark,
+                      scheme: scheme,
+                      onCall: () async {
+                        final phone = e.phone;
+                        if (phone == null || phone.isEmpty) {
+                          _snack(context, l10n.crmNoPhone);
+                          return;
+                        }
+                        final dialNumber = phone.replaceAll(
+                          RegExp(r'[^\d+]'),
+                          '',
+                        );
+                        if (dialNumber.isEmpty) {
+                          _snack(context, l10n.crmNoPhone);
+                          return;
+                        }
+                        await launchUrl(Uri.parse('tel:$dialNumber'));
+                      },
+                      onMail: () async {
+                        final email = e.email.trim();
+                        if (email.isEmpty) return;
+                        await launchUrl(Uri(scheme: 'mailto', path: email));
+                      },
+                      onTap: () {
+                        Navigator.of(context).push<void>(
+                          AppPageRoute<void>(
+                            builder: (_) => BlocProvider(
+                              create: (_) =>
+                                  sl<EmployeeDetailsCubit>()..load(e.id),
+                              child: EmployeeDetailsPage(employee: e),
+                            ),
                           ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.add_rounded,
-                        color: Colors.white,
-                        size: 28,
-                      ),
+                        );
+                      },
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         );
       },
     );

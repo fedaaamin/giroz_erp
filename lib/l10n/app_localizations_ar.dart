@@ -2508,6 +2508,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchEmployeeName => 'ابحث باسم الموظف...';
 
   @override
+  String get selectEmployeeName => 'اختر اسم الموظف';
+
+  @override
   String get department => 'القسم';
 
   @override

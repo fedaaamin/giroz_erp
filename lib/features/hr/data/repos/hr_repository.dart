@@ -4,9 +4,11 @@ import 'package:giroz_erp/core/networking/api_client.dart';
 import 'package:giroz_erp/core/networking/api_envelope.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/core/networking/api_response.dart';
+import 'package:giroz_erp/features/hr/data/models/attendance_filter_lookups.dart';
 import 'package:giroz_erp/features/hr/data/models/attendance_models.dart';
 import 'package:giroz_erp/features/hr/data/models/attendance_tracking_model.dart';
 import 'package:giroz_erp/features/hr/data/models/dashboard_summary_model.dart';
+import 'package:giroz_erp/features/hr/data/models/employee_filter_lookups.dart';
 import 'package:giroz_erp/features/hr/data/models/hr_dashboard_filter_lookups.dart';
 import 'package:giroz_erp/features/hr/data/models/hr_dashboard_overview.dart';
 import 'package:giroz_erp/features/hr/data/models/payslip_models.dart';
@@ -456,8 +458,21 @@ class HrRepository {
 
   Future<void> _delay() => Future<void>.delayed(AppConstants.mockLatency);
 
-  Future<List<Employee>> getEmployees() async {
-    final res = await _client.get<Map<String, dynamic>>(ApiConfig.profileTeam);
+  Future<List<Employee>> getEmployees({
+    int? departmentId,
+    int? positionId,
+    String? search,
+  }) async {
+    final trimmedSearch = search?.trim();
+    final res = await _client.get<Map<String, dynamic>>(
+      ApiConfig.profileTeam,
+      queryParameters: {
+        'DepartmentId': ?departmentId,
+        'PositionId': ?positionId,
+        if (trimmedSearch != null && trimmedSearch.isNotEmpty)
+          'Search': trimmedSearch,
+      },
+    );
     final body = res.data;
     if (body == null) return const [];
 
@@ -474,6 +489,17 @@ class HrRepository {
       throw ApiException(message: parsed.message, errors: parsed.errors);
     }
     return List.unmodifiable(parsed.data ?? const <Employee>[]);
+  }
+
+  Future<EmployeeFilterLookups> getEmployeeFilterLookups() async {
+    final res = await _client.get<Map<String, dynamic>>(
+      ApiConfig.profileFiltersLookup,
+    );
+    return _requireData(
+      res.data,
+      EmployeeFilterLookups.fromJson,
+      empty: const EmployeeFilterLookups(),
+    );
   }
 
   Future<Employee> addEmployee(Employee employee) async {
@@ -750,6 +776,17 @@ class HrRepository {
       res.data,
       PagedAttendanceHistory.fromJson,
       empty: const PagedAttendanceHistory(),
+    );
+  }
+
+  Future<AttendanceFilterLookups> getAttendanceFilterLookups() async {
+    final res = await _client.get<Map<String, dynamic>>(
+      ApiConfig.attendanceFiltersLookup,
+    );
+    return _requireData(
+      res.data,
+      AttendanceFilterLookups.fromJson,
+      empty: const AttendanceFilterLookups(),
     );
   }
 

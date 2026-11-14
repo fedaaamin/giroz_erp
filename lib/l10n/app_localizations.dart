@@ -4862,6 +4862,12 @@ abstract class AppLocalizations {
   /// **'Search employee name...'**
   String get searchEmployeeName;
 
+  /// No description provided for @selectEmployeeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Select employee name'**
+  String get selectEmployeeName;
+
   /// No description provided for @department.
   ///
   /// In en, this message translates to:

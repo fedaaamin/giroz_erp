@@ -13,12 +13,6 @@ class AttendanceCubit extends Cubit<AttendanceState> {
 
   final HrRepository _repository;
 
-  static const departments = [
-    'Administration',
-    'Engineering',
-    'HR & Recruitment',
-  ];
-
   static const _pageSize = 20;
 
   Future<void> load() async {
@@ -37,8 +31,26 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       replace: true,
       fromDate: state.fromDate,
       toDate: state.toDate,
-      filters: state,
+      departmentId: state.departmentId,
+      employeeId: state.employeeId,
     );
+  }
+
+  Future<void> loadFilterLookups() async {
+    if (isClosed) return;
+    if (state.lookups.departments.isNotEmpty ||
+        state.lookups.employees.isNotEmpty) {
+      return;
+    }
+    emit(state.copyWith(lookupsLoading: true));
+    try {
+      final lookups = await _repository.getAttendanceFilterLookups();
+      if (isClosed) return;
+      emit(state.copyWith(lookups: lookups, lookupsLoading: false));
+    } catch (_) {
+      if (isClosed) return;
+      emit(state.copyWith(lookupsLoading: false));
+    }
   }
 
   Future<void> loadMore() async {
@@ -50,93 +62,74 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       replace: false,
       fromDate: state.fromDate,
       toDate: state.toDate,
-      filters: state,
+      departmentId: state.departmentId,
+      employeeId: state.employeeId,
     );
   }
 
   Future<void> applyFilters({
-    required String employeeQuery,
-    String? department,
+    int? departmentId,
+    String? employeeId,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
     if (isClosed) return;
-    final datesChanged =
-        !_sameDay(state.fromDate, fromDate) || !_sameDay(state.toDate, toDate);
     final next = state.copyWith(
-      employeeQuery: employeeQuery,
-      department: department,
-      clearDepartment: department == null,
+      departmentId: departmentId,
+      clearDepartmentId: departmentId == null,
+      employeeId: employeeId,
+      clearEmployeeId: employeeId == null || employeeId.trim().isEmpty,
       fromDate: fromDate,
       clearFromDate: fromDate == null,
       toDate: toDate,
       clearToDate: toDate == null,
+      status: ListStatus.loading,
+      clearError: true,
+      pageNumber: 1,
+      hasNextPage: false,
+      loadingMore: false,
     );
-
-    if (datesChanged) {
-      emit(
-        next.copyWith(
-          status: ListStatus.loading,
-          clearError: true,
-          pageNumber: 1,
-          hasNextPage: false,
-          loadingMore: false,
-        ),
-      );
-      await _fetchPage(
-        pageNumber: 1,
-        replace: true,
-        fromDate: fromDate,
-        toDate: toDate,
-        filters: next,
-      );
-      return;
-    }
-
-    emit(next.copyWith(visibleItems: _apply(state.items, next)));
+    emit(next);
+    await _fetchPage(
+      pageNumber: 1,
+      replace: true,
+      fromDate: fromDate,
+      toDate: toDate,
+      departmentId: departmentId,
+      employeeId: employeeId,
+    );
   }
 
   Future<void> resetFilters() async {
     if (isClosed) return;
-    final next = state.copyWith(
-      employeeQuery: '',
-      clearDepartment: true,
-      clearFromDate: true,
-      clearToDate: true,
-    );
-    final hadDateFilter = state.fromDate != null || state.toDate != null;
-    if (hadDateFilter) {
-      emit(
-        next.copyWith(
-          status: ListStatus.loading,
-          clearError: true,
-          pageNumber: 1,
-          hasNextPage: false,
-          loadingMore: false,
-        ),
-      );
-      await _fetchPage(
+    emit(
+      state.copyWith(
+        clearDepartmentId: true,
+        clearEmployeeId: true,
+        clearFromDate: true,
+        clearToDate: true,
+        status: ListStatus.loading,
+        clearError: true,
         pageNumber: 1,
-        replace: true,
-        fromDate: null,
-        toDate: null,
-        filters: next,
-      );
-      return;
-    }
-    emit(next.copyWith(visibleItems: _apply(state.items, next)));
+        hasNextPage: false,
+        loadingMore: false,
+      ),
+    );
+    await _fetchPage(
+      pageNumber: 1,
+      replace: true,
+      fromDate: null,
+      toDate: null,
+      departmentId: null,
+      employeeId: null,
+    );
   }
 
   Future<void> add(Attendance attendance) async {
     final created = await _repository.addAttendance(attendance);
     if (isClosed) return;
     final items = [created, ...state.items];
-    emit(
-      state.copyWith(
-        items: items,
-        visibleItems: _apply(items, state),
-      ),
-    );
+    emit(state.copyWith(items: items, visibleItems: items));
   }
 
   Future<void> update(Attendance attendance) async {
@@ -145,12 +138,7 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     final items = state.items
         .map((e) => e.id == updated.id ? updated : e)
         .toList(growable: false);
-    emit(
-      state.copyWith(
-        items: items,
-        visibleItems: _apply(items, state),
-      ),
-    );
+    emit(state.copyWith(items: items, visibleItems: items));
   }
 
   /// Latest day per employee after filters (employee cards).
@@ -184,12 +172,15 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     required bool replace,
     required DateTime? fromDate,
     required DateTime? toDate,
-    required AttendanceState filters,
+    required int? departmentId,
+    required String? employeeId,
   }) async {
     try {
       final page = await _repository.getTeamAttendanceHistory(
         startDate: fromDate,
         endDate: toDate,
+        departmentId: departmentId,
+        employeeId: employeeId,
         pageNumber: pageNumber,
         pageSize: _pageSize,
       );
@@ -204,10 +195,10 @@ class AttendanceCubit extends Cubit<AttendanceState> {
           mapped.length >= _pageSize;
 
       emit(
-        filters.copyWith(
+        state.copyWith(
           status: ListStatus.success,
           items: items,
-          visibleItems: _apply(items, filters),
+          visibleItems: items,
           pageNumber: page.pageNumber,
           hasNextPage: hasNext && mapped.isNotEmpty,
           loadingMore: false,
@@ -217,7 +208,7 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     } on ApiException catch (e) {
       if (isClosed) return;
       emit(
-        filters.copyWith(
+        state.copyWith(
           status: replace ? ListStatus.failure : state.status,
           errorMessage: replace ? e.message : state.errorMessage,
           loadingMore: false,
@@ -226,9 +217,10 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     } catch (_) {
       if (isClosed) return;
       emit(
-        filters.copyWith(
+        state.copyWith(
           status: replace ? ListStatus.failure : state.status,
-          errorMessage: replace ? 'Failed to load attendance' : state.errorMessage,
+          errorMessage:
+              replace ? 'Failed to load attendance' : state.errorMessage,
           loadingMore: false,
         ),
       );
@@ -245,35 +237,6 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     return next;
   }
 
-  List<Attendance> _apply(List<Attendance> source, AttendanceState filters) {
-    final q = filters.employeeQuery.trim().toLowerCase();
-    return source.where((item) {
-      if (filters.department != null && item.department != filters.department) {
-        return false;
-      }
-      if (filters.fromDate != null) {
-        final from = DateTime(
-          filters.fromDate!.year,
-          filters.fromDate!.month,
-          filters.fromDate!.day,
-        );
-        final d = DateTime(item.date.year, item.date.month, item.date.day);
-        if (d.isBefore(from)) return false;
-      }
-      if (filters.toDate != null) {
-        final to = DateTime(
-          filters.toDate!.year,
-          filters.toDate!.month,
-          filters.toDate!.day,
-        );
-        final d = DateTime(item.date.year, item.date.month, item.date.day);
-        if (d.isAfter(to)) return false;
-      }
-      if (q.isEmpty) return true;
-      return item.employeeName.toLowerCase().contains(q);
-    }).toList(growable: false);
-  }
-
   static Attendance mapTeamItem(TeamAttendanceHistoryItem m) =>
       _toAttendance(m);
 
@@ -282,12 +245,11 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     final checkIn = (m.signIn ?? '').trim();
     final checkOut = (m.signOut ?? '').trim();
     final onLeave = m.isOnLeave == true;
-    final status = onLeave
-        ? 'On Leave'
-        : (m.status ?? '').trim();
+    final status = onLeave ? 'On Leave' : (m.status ?? '').trim();
     return Attendance(
       id: '${m.id ?? '${m.employeeId ?? ''}_$date'}',
-      employeeId: (m.employeeId ?? '').trim().isEmpty ? null : m.employeeId!.trim(),
+      employeeId:
+          (m.employeeId ?? '').trim().isEmpty ? null : m.employeeId!.trim(),
       employeeName: (m.employeeName ?? '').trim().isEmpty
           ? '—'
           : m.employeeName!.trim(),
@@ -326,17 +288,11 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     final clean = raw.split('.').first.trim();
     final parts = clean.split(':');
     if (parts.length >= 2) {
-      final h = parts[0].padLeft(2, '0');
-      final min = parts[1].padLeft(2, '0');
-      final sec = parts.length >= 3 ? parts[2].padLeft(2, '0') : '00';
-      return '$h:$min:$sec';
+      final hour = parts[0].padLeft(2, '0');
+      final minute = parts[1].padLeft(2, '0');
+      final second = parts.length >= 3 ? parts[2].padLeft(2, '0') : '00';
+      return '$hour:$minute:$second';
     }
     return clean;
-  }
-
-  static bool _sameDay(DateTime? a, DateTime? b) {
-    if (a == null && b == null) return true;
-    if (a == null || b == null) return false;
-    return a.year == b.year && a.month == b.month && a.day == b.day;
   }
 }

@@ -2513,6 +2513,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchEmployeeName => 'Search employee name...';
 
   @override
+  String get selectEmployeeName => 'Select employee name';
+
+  @override
   String get department => 'Department';
 
   @override

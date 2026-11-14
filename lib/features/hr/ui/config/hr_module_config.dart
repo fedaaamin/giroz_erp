@@ -47,18 +47,25 @@ class HrTabSpec {
 
 /// Role-based HR module tabs — same hub shell, different options.
 abstract final class HrModuleConfig {
+  static bool usesManagerHub(UserRole role, [ClaimsState? claims]) {
+    if (claims == null) return role.isManager;
+    return HrClaimAccess.hasFullManagerHrSurfaceClaims(claims);
+  }
+
   static List<HrTabSpec> tabsFor(
     UserRole role,
     AppLocalizations l10n, [
     ClaimsState? claims,
   ]) {
-    final base = role.isManager
-        ? _managerTabs(l10n)
-        : _employeeTabs(l10n);
+    final useManagerHub = usesManagerHub(role, claims);
+    final base = useManagerHub ? _managerTabs(l10n) : _employeeTabs(l10n);
     if (claims == null) return base;
     return [
       for (final tab in base)
-        if (HrClaimAccess.canSeeTab(claims, tab.id)) tab,
+        if (!useManagerHub && tab.id == HrTabId.overview)
+          tab
+        else if (HrClaimAccess.canSeeTab(claims, tab.id))
+          tab,
     ];
   }
 

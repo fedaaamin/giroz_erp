@@ -23,6 +23,7 @@ abstract final class ApiConfig {
   static const String profileTeam = '/api/profile/team';
   static String profileTeamById(String employeeId) =>
       '/api/profile/team/$employeeId';
+  static const String profileFiltersLookup = '/api/profile/filters-lookup';
 
   // Attendance
   static const String attendanceCheckIn = '/api/attendance/check-in';
@@ -31,6 +32,8 @@ abstract final class ApiConfig {
   static const String attendanceHistory = '/api/attendance/history';
   static const String attendanceTeamHistory = '/api/attendance/team/history';
   static const String attendanceSummary = '/api/attendance/summary';
+  static const String attendanceFiltersLookup =
+      '/api/attendance/filters-lookup';
   static const String attendanceValidateLocation =
       '/api/attendance/validate-location';
   static const String hrDashboard = '/api/hr/dashboard';
@@ -44,6 +47,7 @@ abstract final class ApiConfig {
   static const String requestsTeam = '/api/requests/team';
   static const String requestsTeamPendingCount =
       '/api/requests/team/pending-count';
+  static const String requestsFiltersLookup = '/api/requests/filters-lookup';
   static const String requestTypes = '/api/requests/types';
   static String requestById(int id) => '/api/requests/$id';
   static String requestCancel(int id) => '/api/requests/$id/cancel';
@@ -62,6 +66,7 @@ abstract final class ApiConfig {
   // KPI
   static const String kpiScores = '/api/kpi-scores';
   static const String kpiScoresTeam = '/api/kpi-scores/team';
+  static const String kpiScoresFiltersLookup = '/api/kpi-scores/filters-lookup';
   static String kpiScoreById(String id) => '/api/kpi-scores/$id';
   static String kpiScoreTeamById(String id) => '/api/kpi-scores/team/$id';
   static String kpiScoreTeamConfirm(String id) =>

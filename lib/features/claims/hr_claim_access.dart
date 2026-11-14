@@ -19,6 +19,13 @@ abstract final class HrClaimAccess {
   static bool canSeePayroll(ClaimsState claims) =>
       claims.allows(GirozClaim.payrolllist);
 
+  /// Manager hub only when all four surface claims are present together.
+  static bool hasFullManagerHrSurfaceClaims(ClaimsState claims) =>
+      canSeeOverview(claims) &&
+      canSeeEmployees(claims) &&
+      canSeeManagerAttendance(claims) &&
+      canSeePayroll(claims);
+
   static bool canSeePayslips(ClaimsState claims) =>
       claims.allows(GirozClaim.userPayslipMyps);
 

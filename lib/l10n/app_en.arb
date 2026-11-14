@@ -1105,6 +1105,7 @@
   },
   "filters": "Filters",
   "searchEmployeeName": "Search employee name...",
+  "selectEmployeeName": "Select employee name",
   "department": "Department",
   "position": "Position",
   "contractType": "Contract Type",

@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/employee_request.dart';
-import 'package:giroz_erp/features/hr_requests/data/models/request_status_option.dart';
 import 'package:giroz_erp/features/hr_requests/data/repos/hr_requests_repository.dart';
 import 'package:giroz_erp/features/hr_requests/logic/cubit/my_requests_state.dart';
 
@@ -14,131 +13,96 @@ class MyRequestsCubit extends Cubit<MyRequestsState> {
 
   static const _pageSize = 20;
 
-  static const _defaultStatuses = <RequestStatusOption>[
-    RequestStatusOption(id: 1, name: 'Pending'),
-    RequestStatusOption(id: 2, name: 'Approved'),
-    RequestStatusOption(id: 3, name: 'Rejected'),
-    RequestStatusOption(id: 4, name: 'Cancelled'),
-    RequestStatusOption(id: 5, name: 'Pending HR Approve'),
-  ];
-
   Future<void> bootstrap() async {
     emit(state.copyWith(status: MyRequestsStatus.loading, clearError: true));
-    await loadRequestTypes();
+    await Future.wait([
+      loadRequestTypes(),
+      loadFilterLookups(),
+    ]);
     await load();
   }
 
-  Future<void> loadRequestTypes() async {
+  Future<void> loadRequestTypes({bool force = false}) async {
+    if (!force && state.requestTypes.isNotEmpty) return;
     try {
       final types = await _repository.getRequestTypes();
-      emit(
-        state.copyWith(
-          requestTypes: types,
-          statusOptions: state.statusOptions.isEmpty
-              ? _defaultStatuses
-              : state.statusOptions,
-          clearError: true,
-        ),
-      );
+      if (isClosed) return;
+      emit(state.copyWith(requestTypes: types, clearError: true));
     } on ApiException catch (e) {
+      if (isClosed) return;
       emit(
         state.copyWith(
           requestTypes: const [],
           errorMessage: e.message,
-          statusOptions: state.statusOptions.isEmpty
-              ? _defaultStatuses
-              : state.statusOptions,
         ),
       );
     } catch (e) {
+      if (isClosed) return;
       emit(
         state.copyWith(
           requestTypes: const [],
           errorMessage: 'Failed to load request types: $e',
-          statusOptions: state.statusOptions.isEmpty
-              ? _defaultStatuses
-              : state.statusOptions,
         ),
       );
     }
   }
 
-  Future<void> toggleFilters() async {
-    final opening = !state.filtersOpen;
-    emit(state.copyWith(filtersOpen: opening));
-    if (opening) {
-      await loadRequestTypes();
+  Future<void> loadFilterLookups({bool force = false}) async {
+    if (isClosed) return;
+    if (!force && (state.lookupsLoaded || state.lookupsLoading)) return;
+    emit(state.copyWith(lookupsLoading: true));
+    try {
+      final lookups = await _repository.getFilterLookups();
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          lookups: lookups,
+          lookupsLoading: false,
+          lookupsLoaded: true,
+        ),
+      );
+    } catch (_) {
+      if (isClosed) return;
+      emit(state.copyWith(lookupsLoading: false));
     }
   }
 
   Future<void> load() async {
+    await _loadPage(
+      pageNumber: 1,
+      requestType: state.filterRequestTypeId,
+      status: state.filterStatusId,
+      fromDate: state.fromDate,
+    );
+  }
+
+  Future<void> _loadPage({
+    required int pageNumber,
+    required int? requestType,
+    required int? status,
+    required DateTime? fromDate,
+    bool append = false,
+  }) async {
     emit(
       state.copyWith(
-        status: MyRequestsStatus.loading,
-        pageNumber: 1,
-        hasNextPage: false,
-        loadingMore: false,
+        status: append ? state.status : MyRequestsStatus.loading,
+        pageNumber: append ? state.pageNumber : 1,
+        hasNextPage: append ? state.hasNextPage : false,
+        loadingMore: append,
         clearError: true,
       ),
     );
     try {
       final page = await _repository.getRequests(
-        pageNumber: 1,
+        pageNumber: pageNumber,
         pageSize: _pageSize,
-        requestType: state.filterRequestTypeId,
-        status: state.filterStatusId,
-        fromDate: state.fromDate,
+        requestType: requestType,
+        status: status,
+        fromDate: fromDate,
       );
 
       if (isClosed) return;
-      emit(
-        state.copyWith(
-          status: MyRequestsStatus.ready,
-          apiItems: page.items,
-          statusOptions: _mergeStatuses(page.items),
-          pageNumber: page.pageNumber,
-          hasNextPage: _hasMore(page),
-          loadingMore: false,
-          clearError: true,
-        ),
-      );
-    } on ApiException catch (e) {
-      if (isClosed) return;
-      emit(
-        state.copyWith(
-          status: MyRequestsStatus.failure,
-          loadingMore: false,
-          errorMessage: e.message,
-        ),
-      );
-    } catch (_) {
-      if (isClosed) return;
-      emit(
-        state.copyWith(
-          status: MyRequestsStatus.failure,
-          loadingMore: false,
-          errorMessage: 'Failed to load requests',
-        ),
-      );
-    }
-  }
-
-  Future<void> loadMore() async {
-    if (isClosed) return;
-    if (state.loadingMore || !state.hasNextPage || state.isLoading) return;
-
-    emit(state.copyWith(loadingMore: true, clearError: true));
-    try {
-      final nextPage = state.pageNumber + 1;
-      final page = await _repository.getRequests(
-        pageNumber: nextPage,
-        pageSize: _pageSize,
-        requestType: state.filterRequestTypeId,
-        status: state.filterStatusId,
-        fromDate: state.fromDate,
-      );
-      if (isClosed) return;
-      if (page.items.isEmpty) {
+      if (append && page.items.isEmpty) {
         emit(
           state.copyWith(
             hasNextPage: false,
@@ -150,17 +114,18 @@ class MyRequestsCubit extends Cubit<MyRequestsState> {
       emit(
         state.copyWith(
           status: MyRequestsStatus.ready,
-          apiItems: [...state.apiItems, ...page.items],
-          statusOptions: _mergeStatuses(page.items),
-          pageNumber: page.pageNumber,
+          apiItems: append ? [...state.apiItems, ...page.items] : page.items,
+          pageNumber: pageNumber,
           hasNextPage: _hasMore(page),
           loadingMore: false,
+          clearError: true,
         ),
       );
     } on ApiException catch (e) {
       if (isClosed) return;
       emit(
         state.copyWith(
+          status: append ? state.status : MyRequestsStatus.failure,
           loadingMore: false,
           errorMessage: e.message,
         ),
@@ -169,11 +134,27 @@ class MyRequestsCubit extends Cubit<MyRequestsState> {
       if (isClosed) return;
       emit(
         state.copyWith(
+          status: append ? state.status : MyRequestsStatus.failure,
           loadingMore: false,
-          errorMessage: 'Failed to load more requests',
+          errorMessage: append
+              ? 'Failed to load more requests'
+              : 'Failed to load requests',
         ),
       );
     }
+  }
+
+  Future<void> loadMore() async {
+    if (isClosed) return;
+    if (state.loadingMore || !state.hasNextPage || state.isLoading) return;
+
+    await _loadPage(
+      pageNumber: state.pageNumber + 1,
+      requestType: state.filterRequestTypeId,
+      status: state.filterStatusId,
+      fromDate: state.fromDate,
+      append: true,
+    );
   }
 
   bool _hasMore(PagedEmployeeRequests page) {
@@ -181,23 +162,6 @@ class MyRequestsCubit extends Cubit<MyRequestsState> {
     return page.hasNextPage ||
         (page.totalPages > 0 && page.pageNumber < page.totalPages) ||
         page.items.length >= _pageSize;
-  }
-
-  List<RequestStatusOption> _mergeStatuses(List<EmployeeRequest> items) {
-    final byId = <int, RequestStatusOption>{
-      for (final s in state.statusOptions.isEmpty
-          ? _defaultStatuses
-          : state.statusOptions)
-        s.id: s,
-    };
-    for (final item in items) {
-      final id = item.status;
-      final name = (item.statusName ?? '').trim();
-      if (id != null && name.isNotEmpty) {
-        byId[id] = RequestStatusOption(id: id, name: name);
-      }
-    }
-    return byId.values.toList()..sort((a, b) => a.id.compareTo(b.id));
   }
 
   void setQuery(String query) {
@@ -212,17 +176,29 @@ class MyRequestsCubit extends Cubit<MyRequestsState> {
     bool clearStatus = false,
     bool clearRequestType = false,
   }) async {
+    final nextFromDate = clearFromDate ? null : (fromDate ?? state.fromDate);
+    final nextStatusId =
+        clearStatus ? null : (statusId ?? state.filterStatusId);
+    final nextRequestTypeId = clearRequestType
+        ? null
+        : (requestTypeId ?? state.filterRequestTypeId);
+
     emit(
       state.copyWith(
-        fromDate: fromDate,
-        filterStatusId: statusId,
-        filterRequestTypeId: requestTypeId,
+        fromDate: nextFromDate,
+        filterStatusId: nextStatusId,
+        filterRequestTypeId: nextRequestTypeId,
         clearFromDate: clearFromDate,
         clearStatus: clearStatus,
         clearRequestType: clearRequestType,
       ),
     );
-    await load();
+    await _loadPage(
+      pageNumber: 1,
+      requestType: nextRequestTypeId,
+      status: nextStatusId,
+      fromDate: nextFromDate,
+    );
   }
 
   Future<void> showAll() async {
@@ -234,7 +210,12 @@ class MyRequestsCubit extends Cubit<MyRequestsState> {
         query: '',
       ),
     );
-    await load();
+    await _loadPage(
+      pageNumber: 1,
+      requestType: null,
+      status: null,
+      fromDate: null,
+    );
   }
 
   Future<EmployeeRequest?> fetchDetail(int id) async {

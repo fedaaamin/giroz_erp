@@ -15,7 +15,18 @@ class TeamRequestsCubit extends Cubit<TeamRequestsState> {
 
   static const _pageSize = 20;
 
-  Future<void> load() async {
+  Future<void> load({
+    String? employeeId,
+    int? requestTypeId,
+    int? statusId,
+    bool useStateFilters = true,
+  }) async {
+    final resolvedEmployeeId =
+        useStateFilters ? state.employeeId : employeeId;
+    final resolvedRequestTypeId =
+        useStateFilters ? state.requestTypeId : requestTypeId;
+    final resolvedStatusId = useStateFilters ? state.statusId : statusId;
+
     emit(
       state.copyWith(
         status: TeamRequestsStatus.loading,
@@ -29,6 +40,9 @@ class TeamRequestsCubit extends Cubit<TeamRequestsState> {
       final pageFuture = _repository.getTeamRequests(
         pageNumber: 1,
         pageSize: _pageSize,
+        employeeId: resolvedEmployeeId,
+        requestType: resolvedRequestTypeId,
+        status: resolvedStatusId,
       );
       final countsFuture = _repository.getTeamPendingCount();
       final PagedEmployeeRequests page = await pageFuture;
@@ -41,8 +55,8 @@ class TeamRequestsCubit extends Cubit<TeamRequestsState> {
           items: page.items,
           requestTypes: types,
           pendingCount: counts,
-          pageNumber: page.pageNumber,
-          hasNextPage: page.hasNextPage,
+          pageNumber: 1,
+          hasNextPage: _hasMore(page),
           loadingMore: false,
           clearError: true,
         ),
@@ -68,24 +82,56 @@ class TeamRequestsCubit extends Cubit<TeamRequestsState> {
     }
   }
 
+  Future<void> loadFilterLookups({bool force = false}) async {
+    if (isClosed) return;
+    if (!force && (state.lookupsLoaded || state.lookupsLoading)) return;
+    emit(state.copyWith(lookupsLoading: true));
+    try {
+      final lookups = await _repository.getFilterLookups();
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          lookups: lookups,
+          lookupsLoading: false,
+          lookupsLoaded: true,
+        ),
+      );
+    } catch (_) {
+      if (isClosed) return;
+      emit(state.copyWith(lookupsLoading: false));
+    }
+  }
+
   Future<void> loadMore() async {
     if (isClosed) return;
     if (state.loadingMore || !state.hasNextPage || state.isLoading) return;
 
+    final nextPage = state.pageNumber + 1;
     emit(state.copyWith(loadingMore: true, clearError: true));
     try {
-      final nextPage = state.pageNumber + 1;
       final page = await _repository.getTeamRequests(
         pageNumber: nextPage,
         pageSize: _pageSize,
+        employeeId: state.employeeId,
+        requestType: state.requestTypeId,
+        status: state.statusId,
       );
       if (isClosed) return;
+      if (page.items.isEmpty) {
+        emit(
+          state.copyWith(
+            hasNextPage: false,
+            loadingMore: false,
+          ),
+        );
+        return;
+      }
       emit(
         state.copyWith(
           status: TeamRequestsStatus.ready,
           items: [...state.items, ...page.items],
-          pageNumber: page.pageNumber,
-          hasNextPage: page.hasNextPage,
+          pageNumber: nextPage,
+          hasNextPage: _hasMore(page),
           loadingMore: false,
         ),
       );
@@ -108,8 +154,50 @@ class TeamRequestsCubit extends Cubit<TeamRequestsState> {
     }
   }
 
-  void setQuery(String query) {
-    emit(state.copyWith(query: query));
+  bool _hasMore(PagedEmployeeRequests page) {
+    if (page.items.isEmpty) return false;
+    return page.hasNextPage ||
+        (page.totalPages > 0 && page.pageNumber < page.totalPages) ||
+        page.items.length >= _pageSize;
+  }
+
+  Future<void> applyFilters({
+    String? employeeId,
+    int? requestTypeId,
+    int? statusId,
+  }) async {
+    emit(
+      state.copyWith(
+        employeeId: employeeId,
+        clearEmployeeId: employeeId == null,
+        requestTypeId: requestTypeId,
+        clearRequestTypeId: requestTypeId == null,
+        statusId: statusId,
+        clearStatusId: statusId == null,
+      ),
+    );
+    await load(
+      employeeId: employeeId,
+      requestTypeId: requestTypeId,
+      statusId: statusId,
+      useStateFilters: false,
+    );
+  }
+
+  Future<void> resetFilters() async {
+    emit(
+      state.copyWith(
+        clearEmployeeId: true,
+        clearRequestTypeId: true,
+        clearStatusId: true,
+      ),
+    );
+    await load(
+      employeeId: null,
+      requestTypeId: null,
+      statusId: null,
+      useStateFilters: false,
+    );
   }
 
   Future<List<RequestRejectReason>> fetchRejectReasons() async {

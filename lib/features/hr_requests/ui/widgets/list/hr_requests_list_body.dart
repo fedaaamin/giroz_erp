@@ -22,7 +22,35 @@ class HrRequestsListBody extends StatefulWidget {
 }
 
 class _HrRequestsListBodyState extends State<HrRequestsListBody> {
+  final ScrollController _scrollController = ScrollController();
   bool _loadMoreQueued = false;
+  int _lastItemCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScrollOffset);
+  }
+
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_onScrollOffset)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _onScrollOffset() {
+    if (!_scrollController.hasClients) return;
+    _queueLoadMore(_scrollController.position);
+  }
+
+  void _scheduleNearEndCheck() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      _queueLoadMore(_scrollController.position);
+    });
+  }
 
   void _queueLoadMore(ScrollMetrics metrics) {
     if (_loadMoreQueued) return;
@@ -31,7 +59,7 @@ class _HrRequestsListBodyState extends State<HrRequestsListBody> {
     final state = cubit.state;
     if (state.isLoading || state.loadingMore || !state.hasNextPage) return;
 
-    final nearEnd = metrics.maxScrollExtent > 0 && metrics.extentAfter <= 280;
+    final nearEnd = metrics.maxScrollExtent > 0 && metrics.extentAfter <= 320;
     final shortList = metrics.maxScrollExtent <= 0;
     if (!nearEnd && !shortList) return;
 
@@ -52,7 +80,19 @@ class _HrRequestsListBodyState extends State<HrRequestsListBody> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
-    return BlocBuilder<TeamRequestsCubit, TeamRequestsState>(
+    return BlocConsumer<TeamRequestsCubit, TeamRequestsState>(
+      listenWhen: (p, n) =>
+          p.items.length != n.items.length ||
+          p.loadingMore != n.loadingMore ||
+          p.hasNextPage != n.hasNextPage,
+      listener: (context, state) {
+        if (state.loadingMore) return;
+        if (state.items.length == _lastItemCount && !state.hasNextPage) {
+          return;
+        }
+        _lastItemCount = state.items.length;
+        _scheduleNearEndCheck();
+      },
       builder: (context, state) {
         final loading = state.status == TeamRequestsStatus.loading;
         final failed = state.status == TeamRequestsStatus.failure;
@@ -70,6 +110,7 @@ class _HrRequestsListBodyState extends State<HrRequestsListBody> {
             onRefresh: () => context.read<TeamRequestsCubit>().load(),
             refreshing: loading && state.items.isEmpty,
             child: ListView(
+              controller: _scrollController,
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
               children: [

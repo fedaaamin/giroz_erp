@@ -57,6 +57,7 @@ class _HrHubPageState extends State<HrHubPage> {
     final authState = context.watch<AuthCubit>().state;
     final claims = context.watch<ClaimsCubit>().state;
     final role = _roleOf(authState);
+    final useManagerHub = HrModuleConfig.usesManagerHub(role, claims);
     final tabs = HrModuleConfig.tabsFor(role, l10n, claims);
     if (tabs.isEmpty) {
       return AppScaffoldBackground(
@@ -117,7 +118,7 @@ class _HrHubPageState extends State<HrHubPage> {
         bottomNavigationBar: HrBottomNav(
           index: index,
           tabs: tabs,
-          style: role.isManager
+          style: useManagerHub
               ? HrBottomNavStyle.expandIcons
               : HrBottomNavStyle.labeledFab,
           onChanged: (i) => setState(() => _index = i),

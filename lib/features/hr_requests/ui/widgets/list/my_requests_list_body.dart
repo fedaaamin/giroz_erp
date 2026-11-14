@@ -7,7 +7,6 @@ import 'package:giroz_erp/features/hr_requests/data/request_category.dart';
 import 'package:giroz_erp/features/hr_requests/logic/cubit/my_requests_cubit.dart';
 import 'package:giroz_erp/features/hr_requests/logic/cubit/my_requests_state.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/my_request_list_card.dart';
-import 'package:giroz_erp/features/hr_requests/ui/widgets/list/my_requests_filters_card.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/my_requests_list_empty_hint.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/my_requests_list_error_panel.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
@@ -15,16 +14,12 @@ import 'package:giroz_erp/l10n/app_localizations.dart';
 class MyRequestsListBody extends StatefulWidget {
   const MyRequestsListBody({
     super.key,
-    required this.searchCtrl,
-    required this.fieldDeco,
     required this.onOpenDetails,
     required this.onOpenEdit,
     required this.onConfirmDelete,
     this.category = HrRequestCategory.leave,
   });
 
-  final TextEditingController searchCtrl;
-  final InputDecoration Function(ColorScheme scheme, bool isDark) fieldDeco;
   final void Function(EmployeeRequest item) onOpenDetails;
   final void Function(EmployeeRequest item) onOpenEdit;
   final void Function(EmployeeRequest item) onConfirmDelete;
@@ -72,7 +67,7 @@ class _MyRequestsListBodyState extends State<MyRequestsListBody> {
     final state = cubit.state;
     if (state.isLoading || state.loadingMore || !state.hasNextPage) return;
 
-    final nearEnd = metrics.maxScrollExtent > 0 && metrics.extentAfter <= 280;
+    final nearEnd = metrics.maxScrollExtent > 0 && metrics.extentAfter <= 320;
     final shortList = metrics.maxScrollExtent <= 0;
     if (!nearEnd && !shortList) return;
 
@@ -92,8 +87,6 @@ class _MyRequestsListBodyState extends State<MyRequestsListBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return BlocConsumer<MyRequestsCubit, MyRequestsState>(
       listenWhen: (p, n) =>
@@ -137,15 +130,6 @@ class _MyRequestsListBodyState extends State<MyRequestsListBody> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
               children: [
-                if (state.filtersOpen) ...[
-                  MyRequestsFiltersCard(
-                    state: state,
-                    deco: widget.fieldDeco(scheme, isDark),
-                    category: widget.category,
-                  ),
-                  const SizedBox(height: 12),
-                ],
-
                 if (visible.isEmpty)
                   MyRequestsListEmptyHint(message: l10n.noResults)
                 else ...[

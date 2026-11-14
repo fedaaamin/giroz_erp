@@ -44,15 +44,22 @@ class HrAttendanceFilterDateFields extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              InkWell(
-                onTap: onPickFrom,
-                borderRadius: BorderRadius.circular(12),
-                child: InputDecorator(
-                  decoration: deco,
-                  child: Text(
-                    fromDate == null
-                        ? l10n.selectDate
-                        : dateFmt.format(fromDate!),
+              SizedBox(
+                height: 48,
+                child: InkWell(
+                  onTap: onPickFrom,
+                  borderRadius: BorderRadius.circular(12),
+                  child: InputDecorator(
+                    decoration: deco,
+                    child: Text(
+                      fromDate == null
+                          ? l10n.selectDate
+                          : dateFmt.format(fromDate!),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: scheme.onSurface,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -73,13 +80,22 @@ class HrAttendanceFilterDateFields extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              InkWell(
-                onTap: onPickTo,
-                borderRadius: BorderRadius.circular(12),
-                child: InputDecorator(
-                  decoration: deco,
-                  child: Text(
-                    toDate == null ? l10n.selectDate : dateFmt.format(toDate!),
+              SizedBox(
+                height: 48,
+                child: InkWell(
+                  onTap: onPickTo,
+                  borderRadius: BorderRadius.circular(12),
+                  child: InputDecorator(
+                    decoration: deco,
+                    child: Text(
+                      toDate == null
+                          ? l10n.selectDate
+                          : dateFmt.format(toDate!),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: scheme.onSurface,
+                      ),
+                    ),
                   ),
                 ),
               ),

@@ -6,8 +6,6 @@ import 'package:giroz_erp/features/hr_requests/ui/widgets/list/my_requests_list_
 class MyRequestsViewListStack extends StatelessWidget {
   const MyRequestsViewListStack({
     super.key,
-    required this.searchCtrl,
-    required this.fieldDeco,
     required this.category,
     required this.onOpenAdd,
     required this.onOpenDetails,
@@ -15,8 +13,6 @@ class MyRequestsViewListStack extends StatelessWidget {
     required this.onConfirmDelete,
   });
 
-  final TextEditingController searchCtrl;
-  final InputDecoration Function(ColorScheme scheme, bool isDark) fieldDeco;
   final HrRequestCategory category;
   final VoidCallback onOpenAdd;
   final void Function(EmployeeRequest item) onOpenDetails;
@@ -29,8 +25,6 @@ class MyRequestsViewListStack extends StatelessWidget {
       child: Stack(
         children: [
           MyRequestsListBody(
-            searchCtrl: searchCtrl,
-            fieldDeco: fieldDeco,
             category: category,
             onOpenDetails: onOpenDetails,
             onOpenEdit: onOpenEdit,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 InputDecoration hrAttendanceFilterFieldDeco(ColorScheme scheme, bool isDark) {
   return InputDecoration(
+    isDense: true,
     filled: true,
     fillColor: isDark
         ? scheme.surfaceContainerHighest.withValues(alpha: 0.45)
