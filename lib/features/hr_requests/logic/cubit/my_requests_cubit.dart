@@ -114,7 +114,7 @@ class MyRequestsCubit extends Cubit<MyRequestsState> {
       emit(
         state.copyWith(
           status: MyRequestsStatus.ready,
-          apiItems: append ? [...state.apiItems, ...page.items] : page.items,
+          items: append ? [...state.items, ...page.items] : page.items,
           pageNumber: pageNumber,
           hasNextPage: _hasMore(page),
           loadingMore: false,
@@ -164,10 +164,6 @@ class MyRequestsCubit extends Cubit<MyRequestsState> {
         page.items.length >= _pageSize;
   }
 
-  void setQuery(String query) {
-    emit(state.copyWith(query: query));
-  }
-
   Future<void> applyFilters({
     DateTime? fromDate,
     int? statusId,
@@ -207,7 +203,6 @@ class MyRequestsCubit extends Cubit<MyRequestsState> {
         clearFromDate: true,
         clearStatus: true,
         clearRequestType: true,
-        query: '',
       ),
     );
     await _loadPage(
@@ -244,6 +239,7 @@ class MyRequestsCubit extends Cubit<MyRequestsState> {
     }
   }
 
+  /// API available; no UI entry yet.
   Future<String?> updateRequest({
     required int id,
     required Map<String, dynamic> fields,
@@ -259,6 +255,7 @@ class MyRequestsCubit extends Cubit<MyRequestsState> {
     }
   }
 
+  /// API available; no UI entry yet.
   Future<String?> cancelRequest(int id) async {
     try {
       await _repository.cancelRequest(id);

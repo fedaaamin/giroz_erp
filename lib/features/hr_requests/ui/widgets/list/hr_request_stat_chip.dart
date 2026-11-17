@@ -7,14 +7,12 @@ class HrRequestStatChip extends StatelessWidget {
     required this.value,
     required this.valueColor,
     this.detail,
-    this.trailing,
   });
 
   final String label;
   final String value;
   final Color valueColor;
   final String? detail;
-  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +21,7 @@ class HrRequestStatChip extends StatelessWidget {
     final hasDetail = detail != null && detail!.trim().isNotEmpty;
 
     return Container(
-      width: trailing == null ? (hasDetail ? 156 : 128) : 168,
+      width: hasDetail ? 156 : 128,
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
         color: isDark ? scheme.surfaceContainerHigh : Colors.white,
@@ -35,23 +33,16 @@ class HrRequestStatChip extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.04,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              ?trailing,
-            ],
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.04,
+              color: scheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 2),
           Text(

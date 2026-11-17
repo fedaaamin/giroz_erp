@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/kpi/data/models/manager_kpi.dart';
 import 'package:giroz_erp/features/kpi/ui/widgets/manager/manager_kpi_cycle_metric.dart';
-import 'package:giroz_erp/features/kpi/ui/widgets/manager/manager_kpi_status_chip.dart';
+import 'package:giroz_erp/features/kpi/ui/widgets/shared/kpi_status_chip.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -105,7 +105,7 @@ class ManagerKpiCycleCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                ManagerKpiStatusChip(statusName: score.statusName),
+                KpiStatusChip(statusName: score.statusName),
               ],
             ),
             const SizedBox(height: 14),

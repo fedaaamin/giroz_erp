@@ -9,7 +9,7 @@ import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/calendar/ui/screens/calendar_screen.dart';
 import 'package:giroz_erp/features/dashboard/data/models/module_deep_link.dart';
 import 'package:giroz_erp/features/dashboard/ui/screens/dashboard_screen.dart';
-import 'package:giroz_erp/features/hr/ui/widgets/hr_module_app_bar.dart';
+import 'package:giroz_erp/features/hr/ui/widgets/shared/hr_module_app_bar.dart';
 import 'package:giroz_erp/features/profile/ui/screens/profile_page.dart';
 import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
 import 'package:giroz_erp/features/tasks/ui/screens/all_tasks_screen.dart';

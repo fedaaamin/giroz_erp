@@ -45,8 +45,6 @@ class TeamRequestsState {
   bool get hasActiveFilters =>
       employeeId != null || requestTypeId != null || statusId != null;
 
-  List<EmployeeRequest> get visibleItems => items;
-
   TeamRequestsState copyWith({
     TeamRequestsStatus? status,
     List<EmployeeRequest>? items,

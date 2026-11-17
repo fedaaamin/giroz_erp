@@ -9,9 +9,10 @@ import 'package:giroz_erp/features/auth/logic/cubit/auth_state.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/dashboard/data/models/module_deep_link.dart';
 import 'package:giroz_erp/features/hr/ui/config/hr_module_config.dart';
-import 'package:giroz_erp/features/hr/ui/screens/my_profile_dashboard_page.dart';
-import 'package:giroz_erp/features/hr/ui/widgets/hr_bottom_nav.dart';
-import 'package:giroz_erp/features/hr/ui/widgets/hr_module_app_bar.dart';
+import 'package:giroz_erp/features/hr/ui/screens/employee_view/my_profile_dashboard_page.dart';
+import 'package:giroz_erp/features/hr/ui/widgets/shared/hr_bottom_nav.dart';
+import 'package:giroz_erp/features/hr/ui/widgets/shared/hr_module_app_bar.dart';
+import 'package:giroz_erp/features/hr/ui/widgets/shared/hr_tab_shell.dart';
 import 'package:giroz_erp/features/profile/ui/screens/profile_page.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
@@ -98,7 +99,7 @@ class _HrHubPageState extends State<HrHubPage> {
         tab.id == HrTabId.leaveRequests) {
       body = tab.builder(onHome: widget.onBack, onAvatar: _openAvatar);
     } else {
-      body = _HrTabShell(
+      body = HrTabShell(
         onHome: widget.onBack,
         title: tab.label,
         onAvatar: _openAvatar,
@@ -124,37 +125,6 @@ class _HrHubPageState extends State<HrHubPage> {
           onChanged: (i) => setState(() => _index = i),
         ),
       ),
-    );
-  }
-}
-
-class _HrTabShell extends StatelessWidget {
-  const _HrTabShell({
-    required this.title,
-    required this.child,
-    this.onHome,
-    this.onAvatar,
-    this.onDashboard,
-  });
-
-  final String title;
-  final Widget child;
-  final VoidCallback? onHome;
-  final VoidCallback? onAvatar;
-  final VoidCallback? onDashboard;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        HrModuleAppBar(
-          onHome: onHome,
-          title: title,
-          onAvatar: onAvatar,
-          onDashboard: onDashboard,
-        ),
-        Expanded(child: child),
-      ],
     );
   }
 }

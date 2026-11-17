@@ -16,29 +16,32 @@ import 'package:giroz_erp/features/company_config/data/repos/company_config_repo
 import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cubit.dart';
 import 'package:giroz_erp/features/crm/data/repos/crm_repository.dart';
 import 'package:giroz_erp/features/crm/logic/cubit/crm_cubit.dart';
-import 'package:giroz_erp/features/hr/data/repos/hr_repository.dart';
-import 'package:giroz_erp/features/hr/logic/cubit/attendance_cubit.dart';
-import 'package:giroz_erp/features/hr/logic/cubit/attendance_tracking_cubit.dart';
-import 'package:giroz_erp/features/hr/logic/cubit/hr_dashboard_cubit.dart';
-import 'package:giroz_erp/features/hr/logic/cubit/hr_dashboard_filters_cubit.dart';
-import 'package:giroz_erp/features/hr/logic/cubit/employee_dashboard_cubit.dart';
-import 'package:giroz_erp/features/hr/logic/cubit/employee_details_cubit.dart';
-import 'package:giroz_erp/features/hr/logic/cubit/employees_cubit.dart';
-import 'package:giroz_erp/features/hr/logic/cubit/my_attendance_cubit.dart';
-import 'package:giroz_erp/features/hr/logic/cubit/profile_dashboard_cubit.dart';
+import 'package:giroz_erp/features/hr/data/repos/hr_attendance_repository.dart';
+import 'package:giroz_erp/features/hr/data/repos/hr_dashboard_repository.dart';
+import 'package:giroz_erp/features/hr/data/repos/hr_employees_repository.dart';
+import 'package:giroz_erp/features/hr/data/repos/hr_payroll_repository.dart';
+import 'package:giroz_erp/features/hr/data/repos/hr_payslips_repository.dart';
+import 'package:giroz_erp/features/hr/logic/cubit/attendance/attendance_cubit.dart';
+import 'package:giroz_erp/features/hr/logic/cubit/dashboard/hr_dashboard_cubit.dart';
+import 'package:giroz_erp/features/hr/logic/cubit/dashboard/hr_dashboard_filters_cubit.dart';
+import 'package:giroz_erp/features/hr/logic/cubit/employee/employee_dashboard_cubit.dart';
+import 'package:giroz_erp/features/hr/logic/cubit/employee/employee_details_cubit.dart';
+import 'package:giroz_erp/features/hr/logic/cubit/employee/employees_cubit.dart';
+import 'package:giroz_erp/features/hr/logic/cubit/attendance/my_attendance_cubit.dart';
+import 'package:giroz_erp/features/hr/logic/cubit/profile/profile_dashboard_cubit.dart';
 import 'package:giroz_erp/features/hr_requests/logic/cubit/my_requests_cubit.dart';
 import 'package:giroz_erp/features/hr_requests/logic/cubit/team_requests_cubit.dart';
 import 'package:giroz_erp/features/hr_requests/data/repos/hr_requests_repository.dart';
 import 'package:giroz_erp/features/kpi/data/repos/employee_kpi_repository.dart';
 import 'package:giroz_erp/features/kpi/data/repos/manager_kpi_repository.dart';
-import 'package:giroz_erp/features/kpi/logic/cubit/kpi_score_detail_cubit.dart';
+import 'package:giroz_erp/features/kpi/logic/cubit/employee_kpi_score_detail_cubit.dart';
 import 'package:giroz_erp/features/kpi/logic/cubit/kpi_scores_cubit.dart';
-import 'package:giroz_erp/features/kpi/logic/cubit/manager_kpi_cubit.dart';
-import 'package:giroz_erp/features/hr/logic/cubit/payroll_cubit.dart';
-import 'package:giroz_erp/features/hr/logic/cubit/payroll_detail_cubit.dart';
-import 'package:giroz_erp/features/hr/logic/cubit/payroll_periods_cubit.dart';
-import 'package:giroz_erp/features/hr/logic/cubit/payslip_detail_cubit.dart';
-import 'package:giroz_erp/features/hr/logic/cubit/payslips_cubit.dart';
+import 'package:giroz_erp/features/kpi/logic/cubit/manager_kpi_list_cubit.dart';
+import 'package:giroz_erp/features/kpi/logic/cubit/manager_kpi_score_detail_cubit.dart';
+import 'package:giroz_erp/features/hr/logic/cubit/payroll/payroll_detail_cubit.dart';
+import 'package:giroz_erp/features/hr/logic/cubit/payroll/payroll_periods_cubit.dart';
+import 'package:giroz_erp/features/hr/logic/cubit/payroll/payslip_detail_cubit.dart';
+import 'package:giroz_erp/features/hr/logic/cubit/payroll/payslips_cubit.dart';
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/customer_create_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/customers_cubit.dart';
@@ -119,17 +122,26 @@ void _registerSales() {
 }
 
 void _registerHr() {
-  sl.registerLazySingleton(() => HrRepository(sl()));
+  sl.registerLazySingleton(() => HrEmployeesRepository(sl()));
+  sl.registerLazySingleton(() => HrAttendanceRepository(sl()));
+  sl.registerLazySingleton(() => HrPayrollRepository(sl()));
+  sl.registerLazySingleton(() => HrDashboardRepository(sl()));
+  sl.registerLazySingleton(() => HrPayslipsRepository(sl()));
   sl.registerLazySingleton(() => HrRequestsRepository(sl()));
 
   sl.registerFactory(() => EmployeesCubit(repository: sl()));
   sl.registerFactory(() => EmployeeDetailsCubit(repository: sl()));
   sl.registerFactory(() => AttendanceCubit(repository: sl()));
-  sl.registerFactory(() => AttendanceTrackingCubit(repository: sl()));
-  sl.registerFactory(() => HrDashboardCubit(repository: sl()));
+  sl.registerFactory(
+    () => HrDashboardCubit(dashboard: sl(), attendance: sl()),
+  );
   sl.registerFactory(() => HrDashboardFiltersCubit(repository: sl()));
   sl.registerFactory(
-    () => EmployeeDashboardCubit(remote: sl(), biometric: sl()),
+    () => EmployeeDashboardCubit(
+      attendance: sl(),
+      dashboard: sl(),
+      biometric: sl(),
+    ),
   );
   sl.registerFactory(() => ProfileDashboardCubit(repository: sl()));
   sl.registerFactory(() => MyAttendanceCubit(remote: sl()));
@@ -137,19 +149,13 @@ void _registerHr() {
   sl.registerFactory(() => TeamRequestsCubit(repository: sl()));
   sl.registerLazySingleton(() => ManagerKpiRepository(sl()));
   sl.registerFactory(() => ManagerKpiListCubit(repository: sl()));
-  sl.registerFactory(() => ManagerKpiDetailCubit(repository: sl()));
 
   sl.registerLazySingleton(() => EmployeeKpiRepository(sl()));
   sl.registerFactory(() => KpiScoresCubit(repository: sl()));
-  sl.registerFactory(
-    () => KpiScoreDetailCubit(
-      fetchDetail: sl<EmployeeKpiRepository>().getById,
-      submitFeedback: sl<EmployeeKpiRepository>().submitFeedback,
-    ),
-  );
+  sl.registerFactory(() => EmployeeKpiScoreDetailCubit(repository: sl()));
+  sl.registerFactory(() => ManagerKpiScoreDetailCubit(repository: sl()));
   sl.registerFactory(() => PayslipsCubit(remote: sl()));
   sl.registerFactory(() => PayslipDetailCubit(remote: sl()));
   sl.registerFactory(() => PayrollPeriodsCubit(repository: sl()));
   sl.registerFactory(() => PayrollDetailCubit(repository: sl()));
-  sl.registerFactory(() => PayrollCubit(repository: sl()));
 }

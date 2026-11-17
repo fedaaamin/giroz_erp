@@ -8,13 +8,11 @@ enum MyRequestsStatus { initial, loading, ready, failure }
 class MyRequestsState extends Equatable {
   const MyRequestsState({
     this.status = MyRequestsStatus.initial,
-    this.apiItems = const [],
+    this.items = const [],
     this.requestTypes = const [],
     this.lookups = const RequestsFilterLookups(),
     this.lookupsLoading = false,
     this.lookupsLoaded = false,
-    this.query = '',
-    this.filtersOpen = false,
     this.fromDate,
     this.filterStatusId,
     this.filterRequestTypeId,
@@ -25,13 +23,11 @@ class MyRequestsState extends Equatable {
   });
 
   final MyRequestsStatus status;
-  final List<EmployeeRequest> apiItems;
+  final List<EmployeeRequest> items;
   final List<RequestTypeInfo> requestTypes;
   final RequestsFilterLookups lookups;
   final bool lookupsLoading;
   final bool lookupsLoaded;
-  final String query;
-  final bool filtersOpen;
   final DateTime? fromDate;
   final int? filterStatusId;
   final int? filterRequestTypeId;
@@ -47,24 +43,9 @@ class MyRequestsState extends Equatable {
       filterStatusId != null ||
       filterRequestTypeId != null;
 
-  List<EmployeeRequest> get visible {
-    final q = query.trim().toLowerCase();
-    if (q.isEmpty) return apiItems;
-    return apiItems.where((r) {
-      final type = (r.requestTypeName ?? '').toLowerCase();
-      final id = '${r.id ?? ''}';
-      final details = (r.requestDetails ?? '').toLowerCase();
-      final st = (r.statusName ?? '').toLowerCase();
-      return type.contains(q) ||
-          id.contains(q) ||
-          details.contains(q) ||
-          st.contains(q);
-    }).toList();
-  }
-
   EmployeeRequest? byId(String id) {
     final n = int.tryParse(id);
-    for (final e in apiItems) {
+    for (final e in items) {
       if (e.id != null && (e.id.toString() == id || e.id == n)) return e;
     }
     return null;
@@ -72,13 +53,11 @@ class MyRequestsState extends Equatable {
 
   MyRequestsState copyWith({
     MyRequestsStatus? status,
-    List<EmployeeRequest>? apiItems,
+    List<EmployeeRequest>? items,
     List<RequestTypeInfo>? requestTypes,
     RequestsFilterLookups? lookups,
     bool? lookupsLoading,
     bool? lookupsLoaded,
-    String? query,
-    bool? filtersOpen,
     DateTime? fromDate,
     int? filterStatusId,
     int? filterRequestTypeId,
@@ -93,13 +72,11 @@ class MyRequestsState extends Equatable {
   }) {
     return MyRequestsState(
       status: status ?? this.status,
-      apiItems: apiItems ?? this.apiItems,
+      items: items ?? this.items,
       requestTypes: requestTypes ?? this.requestTypes,
       lookups: lookups ?? this.lookups,
       lookupsLoading: lookupsLoading ?? this.lookupsLoading,
       lookupsLoaded: lookupsLoaded ?? this.lookupsLoaded,
-      query: query ?? this.query,
-      filtersOpen: filtersOpen ?? this.filtersOpen,
       fromDate: clearFromDate ? null : (fromDate ?? this.fromDate),
       filterStatusId:
           clearStatus ? null : (filterStatusId ?? this.filterStatusId),
@@ -116,13 +93,11 @@ class MyRequestsState extends Equatable {
   @override
   List<Object?> get props => [
         status,
-        apiItems,
+        items,
         requestTypes,
         lookups,
         lookupsLoading,
         lookupsLoaded,
-        query,
-        filtersOpen,
         fromDate,
         filterStatusId,
         filterRequestTypeId,

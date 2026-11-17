@@ -51,14 +51,6 @@ class EmployeeRequest extends Equatable {
   final String? employeeId;
   final String? employeeName;
 
-  /// Pending / pending manager / pending HR — editable & cancellable.
-  bool get canEditOrCancel {
-    final code = status;
-    if (code == 1 || code == 5) return true;
-    final name = (statusName ?? '').toLowerCase();
-    return name.contains('pending');
-  }
-
   @override
   List<Object?> get props => [
         id,

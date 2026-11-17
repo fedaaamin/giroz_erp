@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/hr_requests/data/models/hr_request.dart';
-import 'package:giroz_erp/features/hr_requests/ui/widgets/list/hr_request_meta_pill.dart';
+import 'package:giroz_erp/features/hr_requests/data/models/hr_request_card_vm.dart';
+import 'package:giroz_erp/features/hr_requests/ui/widgets/list/shared/request_meta_pill.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 class HrRequestCardMetaPills extends StatelessWidget {
   const HrRequestCardMetaPills({super.key, required this.request});
 
-  final HrRequest request;
+  final HrRequestCardVm request;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +77,7 @@ class HrRequestCardMetaPills extends StatelessWidget {
       runSpacing: 8,
       children: [
         for (final pill in pills)
-          HrRequestMetaPill(icon: pill.$1, label: pill.$2, accent: pill.$3),
+          RequestMetaPill(icon: pill.$1, label: pill.$2, accent: pill.$3),
       ],
     );
   }

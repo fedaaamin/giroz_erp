@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/hr/ui/widgets/attendance/hr_attendance_filter_dropdown_field.dart';
-import 'package:giroz_erp/features/hr/ui/widgets/attendance/hr_attendance_filter_field_deco.dart';
+import 'package:giroz_erp/features/hr/ui/widgets/manager_view/attendance/hr_attendance_filter_dropdown_field.dart';
+import 'package:giroz_erp/features/hr/ui/widgets/shared/hr_attendance_filter_field_deco.dart';
 import 'package:giroz_erp/features/kpi/data/models/kpi_filter_lookups.dart';
 import 'package:giroz_erp/features/kpi/ui/widgets/manager/manager_kpi_filter_result.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';

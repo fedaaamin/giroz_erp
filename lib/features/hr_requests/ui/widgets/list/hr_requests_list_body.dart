@@ -6,6 +6,7 @@ import 'package:giroz_erp/features/hr_requests/logic/cubit/team_requests_cubit.d
 import 'package:giroz_erp/features/hr_requests/logic/cubit/team_requests_state.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/hr_requests_stats_row.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/hr_team_request_card_slot.dart';
+import 'package:giroz_erp/features/hr_requests/ui/widgets/list/load_more_scroll_mixin.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/my_requests_list_error_panel.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
@@ -21,61 +22,16 @@ class HrRequestsListBody extends StatefulWidget {
   State<HrRequestsListBody> createState() => _HrRequestsListBodyState();
 }
 
-class _HrRequestsListBodyState extends State<HrRequestsListBody> {
-  final ScrollController _scrollController = ScrollController();
-  bool _loadMoreQueued = false;
-  int _lastItemCount = 0;
-
+class _HrRequestsListBodyState extends State<HrRequestsListBody>
+    with LoadMoreScrollMixin<HrRequestsListBody> {
   @override
-  void initState() {
-    super.initState();
-    _scrollController.addListener(_onScrollOffset);
+  bool get canLoadMore {
+    final state = context.read<TeamRequestsCubit>().state;
+    return !state.isLoading && !state.loadingMore && state.hasNextPage;
   }
 
   @override
-  void dispose() {
-    _scrollController
-      ..removeListener(_onScrollOffset)
-      ..dispose();
-    super.dispose();
-  }
-
-  void _onScrollOffset() {
-    if (!_scrollController.hasClients) return;
-    _queueLoadMore(_scrollController.position);
-  }
-
-  void _scheduleNearEndCheck() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scrollController.hasClients) return;
-      _queueLoadMore(_scrollController.position);
-    });
-  }
-
-  void _queueLoadMore(ScrollMetrics metrics) {
-    if (_loadMoreQueued) return;
-    if (!metrics.hasContentDimensions) return;
-    final cubit = context.read<TeamRequestsCubit>();
-    final state = cubit.state;
-    if (state.isLoading || state.loadingMore || !state.hasNextPage) return;
-
-    final nearEnd = metrics.maxScrollExtent > 0 && metrics.extentAfter <= 320;
-    final shortList = metrics.maxScrollExtent <= 0;
-    if (!nearEnd && !shortList) return;
-
-    _loadMoreQueued = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadMoreQueued = false;
-      if (!mounted) return;
-      context.read<TeamRequestsCubit>().loadMore();
-    });
-  }
-
-  bool _onScroll(ScrollNotification notification) {
-    _queueLoadMore(notification.metrics);
-    return false;
-  }
-
+  void loadMore() => context.read<TeamRequestsCubit>().loadMore();
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -85,32 +41,29 @@ class _HrRequestsListBodyState extends State<HrRequestsListBody> {
           p.items.length != n.items.length ||
           p.loadingMore != n.loadingMore ||
           p.hasNextPage != n.hasNextPage,
-      listener: (context, state) {
-        if (state.loadingMore) return;
-        if (state.items.length == _lastItemCount && !state.hasNextPage) {
-          return;
-        }
-        _lastItemCount = state.items.length;
-        _scheduleNearEndCheck();
-      },
+      listener: (context, state) => onListChanged(
+        itemCount: state.items.length,
+        loadingMore: state.loadingMore,
+        hasNextPage: state.hasNextPage,
+      ),
       builder: (context, state) {
         final loading = state.status == TeamRequestsStatus.loading;
         final failed = state.status == TeamRequestsStatus.failure;
         final leaveIds = leaveTypeIdsFrom(state.requestTypes);
         final visible = filterByCategory(
-          items: state.visibleItems,
+          items: state.items,
           category: widget.category,
           leaveTypeIds: leaveIds,
         );
         final showStats = widget.category == HrRequestCategory.leave;
 
         return NotificationListener<ScrollNotification>(
-          onNotification: _onScroll,
+          onNotification: onScrollNotification,
           child: AppPullRefresh(
             onRefresh: () => context.read<TeamRequestsCubit>().load(),
             refreshing: loading && state.items.isEmpty,
             child: ListView(
-              controller: _scrollController,
+              controller: scrollController,
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
               children: [

@@ -1,37 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/core/l10n/mock_entity_l10n.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/hr_requests/data/models/hr_request.dart';
+import 'package:giroz_erp/features/hr_requests/data/models/hr_request_card_vm.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/hr_request_card_body.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/hr_request_card_header.dart';
-import 'package:giroz_erp/features/hr/ui/widgets/hr_ui.dart';
-import 'package:giroz_erp/l10n/app_localizations.dart';
+import 'package:giroz_erp/features/hr_requests/ui/widgets/list/shared/request_created_on_line.dart';
+import 'package:giroz_erp/features/hr_requests/ui/widgets/list/shared/request_soft_card_decoration.dart';
 
 class HrRequestCard extends StatelessWidget {
   const HrRequestCard({
     super.key,
     required this.request,
     this.onReview,
-    this.onViewReceipt,
-    this.onArchive,
-    this.onMail,
-    this.onCall,
   });
 
-  final HrRequest request;
+  final HrRequestCardVm request;
   final VoidCallback? onReview;
-  final VoidCallback? onViewReceipt;
-  final VoidCallback? onArchive;
-  final VoidCallback? onMail;
-  final VoidCallback? onCall;
 
   @override
   Widget build(BuildContext context) {
-    final request = this.request.localized(context);
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final faded = request.status == HrRequestStatus.rejected;
-    final l10n = AppLocalizations.of(context);
     final accent = switch (request.status) {
       HrRequestStatus.pending => AppColors.accentAmber,
       HrRequestStatus.approved => AppColors.accentGreen,
@@ -44,19 +33,11 @@ class HrRequestCard extends StatelessWidget {
         onTap: onReview,
         borderRadius: BorderRadius.circular(14),
         child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isDark
-                  ? [scheme.surfaceContainerHigh, scheme.surface]
-                  : [Colors.white, const Color(0xFFF7FAFF)],
-            ),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: accent.withValues(alpha: isDark ? 0.28 : 0.18),
-            ),
-            boxShadow: HrUi.softShadow,
+          decoration: requestSoftCardDecoration(
+            isDark: isDark,
+            scheme: scheme,
+            radius: 14,
+            borderColor: accent.withValues(alpha: isDark ? 0.28 : 0.18),
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
@@ -68,17 +49,9 @@ class HrRequestCard extends StatelessWidget {
                 HrRequestCardBody(request: request),
                 if (request.requestedOn != null) ...[
                   const SizedBox(height: 6),
-                  Text(
-                    "  ${l10n.createdOn} :${request.requestedOn!}",
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
+                  RequestCreatedOnLine(dateLabel: request.requestedOn!),
                 ],
                 const SizedBox(height: 2),
-
               ],
             ),
           ),

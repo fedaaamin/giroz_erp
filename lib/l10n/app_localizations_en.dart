@@ -597,6 +597,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mainModules => 'Main Modules';
 
   @override
+  String get modulesEmpty => 'No modules here';
+
+  @override
   String get favoriteDashboard => 'Favorite Dashboard';
 
   @override
@@ -3220,4 +3223,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String daysRequestedCount(int count) {
     return '$count days requested';
   }
+
+  @override
+  String get hrDashboardTotalEmployees => 'TOTAL EMPLOYEES';
+
+  @override
+  String get hrDashboardTotalPayroll => 'TOTAL PAYROLL';
+
+  @override
+  String get hrDashboardPayrolledByDept => 'Payrolled by Department';
+
+  @override
+  String get hrDashboardAnnualizedSalary => 'Annualized Salary Breakdown';
+
+  @override
+  String get hrDashboardAttendancePerDept =>
+      'Employees Attendance Per Department';
+
+  @override
+  String get hrDashboardMonthlyTracking => 'Monthly Tracking Analysis';
+
+  @override
+  String get hrDashboardListView => 'List view';
+
+  @override
+  String get hrDashboardPieChart => 'Pie chart';
+
+  @override
+  String get hrDashboardLeaveRequests => 'Leave Requests';
+
+  @override
+  String get hrDashboardLeavePendingRecent => 'Pending & recent leave activity';
+
+  @override
+  String get hrDashboardPayslipsAnalysis => 'Employee PaySlips Analysis';
+
+  @override
+  String get hrDashboardSelectPayroll => 'Select PayRoll';
+
+  @override
+  String get hrDashboardSelectDepartment => 'Select Department';
+
+  @override
+  String get hrDashboardLegendAttendance => '(Attendance)';
+
+  @override
+  String get hrDashboardLegendAbsence => '(Absence)';
+
+  @override
+  String get hrDashboardLegendRequired => '(Required)';
+
+  @override
+  String get hrDashboardNoPayrollData => 'No payroll data';
+
+  @override
+  String get hrDashboardNoLeaveRequests => 'No leave requests';
+
+  @override
+  String get hrDashboardNoPayslipData => 'No payslip data';
+
+  @override
+  String get hrDashboardNoDistributionData => 'No distribution data';
 }

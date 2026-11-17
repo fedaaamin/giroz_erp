@@ -1,4 +1,4 @@
-import 'package:giroz_erp/features/hr/data/models/hr_dashboard_filter_lookups.dart';
+import 'package:giroz_erp/features/hr/data/models/dashboard/hr_dashboard_filter_lookups.dart';
 
 class RequestsFilterLookups {
   const RequestsFilterLookups({

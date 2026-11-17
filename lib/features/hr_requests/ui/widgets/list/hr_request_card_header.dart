@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/hr_requests/data/models/hr_request.dart';
+import 'package:giroz_erp/features/hr_requests/data/models/hr_request_card_vm.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/hr_request_avatar.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/hr_request_status_badge.dart';
 
 class HrRequestCardHeader extends StatelessWidget {
   const HrRequestCardHeader({super.key, required this.request});
 
-  final HrRequest request;
+  final HrRequestCardVm request;
 
   @override
   Widget build(BuildContext context) {

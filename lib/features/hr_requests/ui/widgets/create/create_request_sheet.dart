@@ -1,50 +1,15 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/features/hr_requests/data/create_request_field_builder.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/request_type_info.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/create/create_request_sheet_body.dart';
-import 'package:giroz_erp/features/hr_requests/ui/widgets/create/create_request_sheet_form_ops.dart';
+import 'package:giroz_erp/features/hr_requests/ui/widgets/create/show_create_request_sheet.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
-/// Result of create-request sheet: type id + multipart field map.
-class CreateRequestDraft {
-  const CreateRequestDraft({
-    required this.requestTypeId,
-    required this.fields,
-  });
-
-  final int requestTypeId;
-  final Map<String, dynamic> fields;
-}
-
-Future<CreateRequestDraft?> showCreateRequestSheet({
-  required BuildContext context,
-  required List<RequestTypeInfo> types,
-  required InputDecoration Function(ColorScheme scheme, bool isDark) fieldDeco,
-  int? initialTypeId,
-  Map<String, String>? initialValues,
-  bool lockType = false,
-  String? title,
-}) {
-  return showModalBottomSheet<CreateRequestDraft>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(alpha: 0.45),
-    builder: (ctx) => _CreateRequestSheet(
-      types: types,
-      fieldDeco: fieldDeco,
-      initialTypeId: initialTypeId,
-      initialValues: initialValues ?? const {},
-      lockType: lockType,
-      title: title,
-    ),
-  );
-}
-
-class _CreateRequestSheet extends StatefulWidget {
-  const _CreateRequestSheet({
+class CreateRequestSheet extends StatefulWidget {
+  const CreateRequestSheet({
+    super.key,
     required this.types,
     required this.fieldDeco,
     this.initialTypeId,
@@ -61,10 +26,10 @@ class _CreateRequestSheet extends StatefulWidget {
   final String? title;
 
   @override
-  State<_CreateRequestSheet> createState() => _CreateRequestSheetState();
+  State<CreateRequestSheet> createState() => _CreateRequestSheetState();
 }
 
-class _CreateRequestSheetState extends State<_CreateRequestSheet> {
+class _CreateRequestSheetState extends State<CreateRequestSheet> {
   late int _typeId;
   final Map<String, TextEditingController> _textCtrls = {};
   final Map<String, DateTime?> _dates = {};
@@ -76,7 +41,11 @@ class _CreateRequestSheetState extends State<_CreateRequestSheet> {
       );
 
   List<RequestTypeField> get _formFields =>
-      CreateRequestSheetFormOps.formFieldsFor(_selected);
+      CreateRequestFieldBuilder.formFieldsFor(_selected);
+
+  Map<String, String> get _textValues => {
+        for (final e in _textCtrls.entries) e.key: e.value.text,
+      };
 
   @override
   void initState() {
@@ -86,11 +55,7 @@ class _CreateRequestSheetState extends State<_CreateRequestSheet> {
         ? initial
         : widget.types.first.id;
     _syncControllers();
-    CreateRequestSheetFormOps.applyInitialValues(
-      values: widget.initialValues,
-      textCtrls: _textCtrls,
-      dates: _dates,
-    );
+    _applyInitialValues();
   }
 
   @override
@@ -102,12 +67,34 @@ class _CreateRequestSheetState extends State<_CreateRequestSheet> {
   }
 
   void _syncControllers() {
-    CreateRequestSheetFormOps.ensureControllers(
-      fields: _formFields,
-      textCtrls: _textCtrls,
-      dates: _dates,
-      files: _files,
-    );
+    for (final f in _formFields) {
+      if (f.dataType == RequestFieldDataType.text ||
+          f.dataType == RequestFieldDataType.number) {
+        _textCtrls.putIfAbsent(f.propertyName, TextEditingController.new);
+      }
+      if (f.dataType == RequestFieldDataType.date) {
+        _dates.putIfAbsent(f.propertyName, () => null);
+      }
+      if (f.dataType == RequestFieldDataType.file) {
+        _files.putIfAbsent(f.propertyName, () => null);
+      }
+    }
+  }
+
+  void _applyInitialValues() {
+    for (final e in widget.initialValues.entries) {
+      final raw = e.value.trim();
+      if (raw.isEmpty) continue;
+      final ctrl = _textCtrls[e.key];
+      if (ctrl != null) {
+        ctrl.text = raw;
+        continue;
+      }
+      final date = DateTime.tryParse(raw);
+      if (date != null && _dates.containsKey(e.key)) {
+        _dates[e.key] = date;
+      }
+    }
   }
 
   void _onTypeChanged(int id) {
@@ -117,9 +104,9 @@ class _CreateRequestSheetState extends State<_CreateRequestSheet> {
     });
   }
 
-  String? _validate() => CreateRequestSheetFormOps.validate(
+  String? _validate() => CreateRequestFieldBuilder.validate(
         formFields: _formFields,
-        textCtrls: _textCtrls,
+        textValues: _textValues,
         dates: _dates,
         files: _files,
       );
@@ -131,9 +118,9 @@ class _CreateRequestSheetState extends State<_CreateRequestSheet> {
       return;
     }
 
-    final fields = await CreateRequestSheetFormOps.buildFields(
+    final fields = await CreateRequestFieldBuilder.buildFields(
       formFields: _formFields,
-      textCtrls: _textCtrls,
+      textValues: _textValues,
       dates: _dates,
       files: _files,
     );

@@ -1,61 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:giroz_erp/core/l10n/mock_l10n.dart';
-import 'package:giroz_erp/features/hr/data/models/attendance.dart';
-import 'package:giroz_erp/features/hr/data/models/employee.dart';
-import 'package:giroz_erp/features/hr/data/models/payroll.dart';
-import 'package:giroz_erp/features/hr_requests/data/models/hr_request.dart';
 import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
-
-extension LocalizedEmployeeX on Employee {
-  Employee localized(BuildContext context) => copyWith(
-        name: name.mock(context),
-        department: department.mock(context),
-        departmentLabel: departmentLabel.mock(context),
-        position: position.mock(context),
-        status: status.mock(context),
-        contractType: contractType.mock(context),
-      );
-}
-
-extension LocalizedAttendanceX on Attendance {
-  Attendance localized(BuildContext context) => copyWith(
-        employeeName: employeeName.mock(context),
-        department: department.mock(context),
-        status: status.mock(context),
-      );
-}
-
-extension LocalizedPayrollX on PayrollRecord {
-  PayrollRecord localized(BuildContext context) => copyWith(
-        employeeName: employeeName.mock(context),
-        status: status.mock(context),
-      );
-}
-
-extension LocalizedHrRequestX on HrRequest {
-  HrRequest localized(BuildContext context) => HrRequest(
-        id: id,
-        code: code,
-        employeeName: employeeName.mock(context),
-        department: department.mock(context),
-        type: type.mock(context),
-        status: status,
-        statusName: statusName,
-        description: description.mock(context),
-        metaKind: metaKind,
-        metaLabel: metaLabel.mock(context),
-        requestedOn: requestedOn.mock(context),
-        italicNote: italicNote,
-        initials: initials,
-        managerName: managerName,
-        hrName: hrName,
-        daysRequested: daysRequested,
-        startDate: startDate,
-        endDate: endDate,
-        hasAttachment: hasAttachment,
-        rejectionReason: rejectionReason,
-      );
-}
 
 extension LocalizedBoardTaskX on BoardTask {
   BoardTask localized(BuildContext context) => copyWith(

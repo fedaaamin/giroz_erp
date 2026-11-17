@@ -21,7 +21,7 @@ class RequestDetailsReviewActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final id = request.id;
-    if (id == null || !request.canEditOrCancel) {
+    if (id == null) {
       return const SizedBox.shrink();
     }
 

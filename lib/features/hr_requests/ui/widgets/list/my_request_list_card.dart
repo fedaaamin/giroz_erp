@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/employee_request.dart';
-import 'package:giroz_erp/features/hr/ui/widgets/hr_ui.dart';
+import 'package:giroz_erp/features/hr/ui/widgets/shared/hr_ui.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/my_request_list_attachment_pill.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/my_request_list_meta_col.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/my_request_list_status_chip.dart';
+import 'package:giroz_erp/features/hr_requests/ui/widgets/list/shared/request_created_on_line.dart';
+import 'package:giroz_erp/features/hr_requests/ui/widgets/list/shared/request_soft_card_decoration.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -13,14 +15,10 @@ class MyRequestListCard extends StatelessWidget {
     super.key,
     required this.request,
     required this.onDetails,
-    this.onEdit,
-    this.onDelete,
   });
 
   final EmployeeRequest request;
   final VoidCallback onDetails;
-  final VoidCallback? onEdit;
-  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -44,23 +42,13 @@ class MyRequestListCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(HrUi.radiusMd),
       child: Container(
         padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: isDark
-                ? [scheme.surfaceContainerHigh, scheme.surface]
-                : [Colors.white, const Color(0xFFF7FAFF)],
-          ),
-          color: isDark
-              ? scheme.surfaceContainerHigh.withValues(alpha: 0.75)
-              : Colors.white.withValues(alpha: 0.92),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isDark
-                ? scheme.outline.withValues(alpha: 0.28)
-                : Colors.white,
-          ),
+        decoration: requestSoftCardDecoration(
+          isDark: isDark,
+          scheme: scheme,
+          radius: 20,
+          borderColor: isDark
+              ? scheme.outline.withValues(alpha: 0.28)
+              : Colors.white,
           boxShadow: [
             BoxShadow(
               color: const Color(0xFF004AC6).withValues(alpha: 0.07),
@@ -139,7 +127,7 @@ class MyRequestListCard extends StatelessWidget {
             if (comment.isNotEmpty) ...[
               const SizedBox(height: 10),
               Text(
-                "${l10n.details}: $comment",
+                '${l10n.details}: $comment',
                 style: TextStyle(
                   fontSize: 13,
                   color: scheme.onSurfaceVariant,
@@ -152,32 +140,9 @@ class MyRequestListCard extends StatelessWidget {
               MyRequestListAttachmentPill(fileName: fileName),
             ],
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    applied == null ? '' : '${l10n.createdOn}: $applied',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-                // if (request.canEditOrCancel && onEdit != null)
-                //   IconButton(
-                //     tooltip: l10n.edit,
-                //     onPressed: onEdit,
-                //     icon: const Icon(Icons.edit_outlined, size: 20),
-                //     color: AppColors.secondary,
-                //   ),
-                // if (request.canEditOrCancel && onDelete != null)
-                //   IconButton(
-                //     tooltip: l10n.delete,
-                //     onPressed: onDelete,
-                //     icon: const Icon(Icons.delete_outline_rounded, size: 20),
-                //     color: scheme.error,
-                //   ),
-              ],
+            RequestCreatedOnLine(
+              dateLabel: applied ?? '',
+              fontSize: 12,
             ),
           ],
         ),

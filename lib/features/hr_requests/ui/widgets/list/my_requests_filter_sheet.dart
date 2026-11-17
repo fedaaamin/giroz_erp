@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/hr/data/models/hr_dashboard_filter_lookups.dart';
+import 'package:giroz_erp/features/hr/data/models/dashboard/hr_dashboard_filter_lookups.dart';
 import 'package:giroz_erp/features/hr_requests/logic/cubit/my_requests_cubit.dart';
 import 'package:giroz_erp/features/hr_requests/logic/cubit/my_requests_state.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/my_requests_filter_form.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/my_requests_filter_result.dart';
-import 'package:giroz_erp/l10n/app_localizations.dart';
-
-export 'my_requests_filter_result.dart';
+import 'package:giroz_erp/features/hr_requests/ui/widgets/list/shared/requests_filter_sheet_shell.dart';
 
 class MyRequestsFilterSheet extends StatefulWidget {
   const MyRequestsFilterSheet({
@@ -52,100 +49,43 @@ class _MyRequestsFilterSheetState extends State<MyRequestsFilterSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return BlocBuilder<MyRequestsCubit, MyRequestsState>(
+      builder: (context, state) {
+        final requestTypeId = _safeIdNameId(
+          state.lookups.requestTypes,
+          _requestTypeId,
+        );
+        final statusId = _safeIdNameId(
+          state.lookups.statuses,
+          _statusId,
+        );
 
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: Material(
-        color: isDark ? scheme.surface : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        clipBehavior: Clip.antiAlias,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            12,
-            20,
-            16 + MediaQuery.viewInsetsOf(context).bottom,
+        return RequestsFilterSheetShell(
+          lookupsLoading: state.lookupsLoading,
+          onReset: () => Navigator.pop(
+            context,
+            const MyRequestsFilterResult(reset: true),
           ),
-          child: BlocBuilder<MyRequestsCubit, MyRequestsState>(
-            builder: (context, state) {
-              final requestTypeId = _safeIdNameId(
-                state.lookups.requestTypes,
-                _requestTypeId,
-              );
-              final statusId = _safeIdNameId(
-                state.lookups.statuses,
-                _statusId,
-              );
-
-              return ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-                ),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Center(
-                        child: Container(
-                          width: 40,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: scheme.outlineVariant.withValues(alpha: 0.8),
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              l10n.filters,
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.secondary,
-                              ),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.pop(
-                              context,
-                              const MyRequestsFilterResult(reset: true),
-                            ),
-                            child: Text(l10n.reset),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      if (state.lookupsLoading)
-                        const Padding(
-                          padding: EdgeInsets.only(bottom: 12),
-                          child: LinearProgressIndicator(minHeight: 2),
-                        ),
-                      MyRequestsFilterForm(
-                        lookups: state.lookups,
-                        fromDate: _fromDate,
-                        requestTypeId: requestTypeId,
-                        statusId: statusId,
-                        onPickFromDate: _pickFromDate,
-                        onRequestTypeChanged: (value) =>
-                            setState(() => _requestTypeId = value),
-                        onStatusChanged: (value) =>
-                            setState(() => _statusId = value),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
+          onApply: () => Navigator.pop(
+            context,
+            MyRequestsFilterResult(
+              fromDate: _fromDate,
+              requestTypeId: requestTypeId,
+              statusId: statusId,
+            ),
           ),
-        ),
-      ),
+          child: MyRequestsFilterForm(
+            lookups: state.lookups,
+            fromDate: _fromDate,
+            requestTypeId: requestTypeId,
+            statusId: statusId,
+            onPickFromDate: _pickFromDate,
+            onRequestTypeChanged: (value) =>
+                setState(() => _requestTypeId = value),
+            onStatusChanged: (value) => setState(() => _statusId = value),
+          ),
+        );
+      },
     );
   }
 }

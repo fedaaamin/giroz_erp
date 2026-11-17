@@ -226,6 +226,7 @@
   },
   "quickActions": "Quick Actions",
   "mainModules": "Main Modules",
+  "modulesEmpty": "No modules here",
   "favoriteDashboard": "Favorite Dashboard",
   "newLead": "New Lead",
   "newLeadSubtitle": "Add prospect to CRM.",
@@ -1435,5 +1436,25 @@
     "placeholders": {
       "count": {"type": "int"}
     }
-  }
+  },
+  "hrDashboardTotalEmployees": "TOTAL EMPLOYEES",
+  "hrDashboardTotalPayroll": "TOTAL PAYROLL",
+  "hrDashboardPayrolledByDept": "Payrolled by Department",
+  "hrDashboardAnnualizedSalary": "Annualized Salary Breakdown",
+  "hrDashboardAttendancePerDept": "Employees Attendance Per Department",
+  "hrDashboardMonthlyTracking": "Monthly Tracking Analysis",
+  "hrDashboardListView": "List view",
+  "hrDashboardPieChart": "Pie chart",
+  "hrDashboardLeaveRequests": "Leave Requests",
+  "hrDashboardLeavePendingRecent": "Pending & recent leave activity",
+  "hrDashboardPayslipsAnalysis": "Employee PaySlips Analysis",
+  "hrDashboardSelectPayroll": "Select PayRoll",
+  "hrDashboardSelectDepartment": "Select Department",
+  "hrDashboardLegendAttendance": "(Attendance)",
+  "hrDashboardLegendAbsence": "(Absence)",
+  "hrDashboardLegendRequired": "(Required)",
+  "hrDashboardNoPayrollData": "No payroll data",
+  "hrDashboardNoLeaveRequests": "No leave requests",
+  "hrDashboardNoPayslipData": "No payslip data",
+  "hrDashboardNoDistributionData": "No distribution data"
 }

@@ -1,5 +1,5 @@
-import 'package:giroz_erp/features/hr/data/models/request_models.dart';
-import 'package:giroz_erp/features/hr/data/models/request_type_models.dart'
+import 'package:giroz_erp/features/hr/data/models/request/request_models.dart';
+import 'package:giroz_erp/features/hr/data/models/request/request_type_models.dart'
     as dto;
 import 'package:giroz_erp/features/hr_requests/data/models/employee_request.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/request_type_info.dart';

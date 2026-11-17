@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/employee_request.dart';
-import 'package:giroz_erp/features/hr_requests/data/models/hr_request.dart';
-import 'package:giroz_erp/features/hr_requests/data/request_mapper.dart';
+import 'package:giroz_erp/features/hr_requests/data/models/hr_request_card_vm.dart';
+import 'package:giroz_erp/features/hr_requests/data/request_attachment_downloader.dart';
+import 'package:giroz_erp/features/hr_requests/data/mappers/request_mapper.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/details/request_attachment_section.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/details/request_details_fact_grid.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/details/request_details_notes_card.dart';
@@ -127,7 +128,9 @@ class HrRequestDetailsPage extends StatelessWidget {
         ),
     ];
 
-    final attachmentUrl = resolveRequestAttachmentUrl(request.attachmentUrl);
+    final attachmentUrl = RequestAttachmentDownloader.resolveUrl(
+      request.attachmentUrl,
+    );
     final fileName = (request.attachmentFileName ?? '').trim();
     final notes = (request.requestDetails ?? '').trim();
     final typeName = (request.requestTypeName ?? l10n.request).trim();

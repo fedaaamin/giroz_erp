@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/kpi/data/models/kpi_score_models.dart';
+import 'package:giroz_erp/features/kpi/ui/widgets/employee/employee_kpi_list_metric.dart';
+import 'package:giroz_erp/features/kpi/ui/widgets/shared/kpi_status_chip.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -57,32 +59,14 @@ class EmployeeKpiListCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if ((item.statusName ?? '').isNotEmpty)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFF3CD),
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                      child: Text(
-                        item.statusName!,
-                        style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFFB45309),
-                        ),
-                      ),
-                    ),
+                  KpiStatusChip(statusName: item.statusName ?? ''),
                 ],
               ),
               const SizedBox(height: 14),
               Row(
                 children: [
                   Expanded(
-                    child: _Metric(
+                    child: EmployeeKpiListMetric(
                       label: l10n.total,
                       value: item.totalScore,
                       scheme: scheme,
@@ -90,7 +74,7 @@ class EmployeeKpiListCard extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    child: _Metric(
+                    child: EmployeeKpiListMetric(
                       label: l10n.employee,
                       value: item.employeeScore,
                       scheme: scheme,
@@ -98,7 +82,7 @@ class EmployeeKpiListCard extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    child: _Metric(
+                    child: EmployeeKpiListMetric(
                       label: l10n.manager,
                       value: item.managerScore,
                       scheme: scheme,
@@ -119,42 +103,5 @@ class EmployeeKpiListCard extends StatelessWidget {
     if (start == null) return dateFmt.format(end!);
     if (end == null) return dateFmt.format(start);
     return '${dateFmt.format(start)} - ${dateFmt.format(end)}';
-  }
-}
-
-class _Metric extends StatelessWidget {
-  const _Metric({
-    required this.label,
-    required this.value,
-    required this.scheme,
-    required this.emptyLabel,
-  });
-
-  final String label;
-  final int? value;
-  final ColorScheme scheme;
-  final String emptyLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label.toUpperCase(),
-          style: TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.5,
-            color: scheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value == null ? emptyLabel : '$value',
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-        ),
-      ],
-    );
   }
 }

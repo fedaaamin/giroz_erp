@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/hr_requests/data/models/hr_request.dart';
+import 'package:giroz_erp/features/hr_requests/data/models/hr_request_card_vm.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class RequestDetailsStatusBand extends StatelessWidget {

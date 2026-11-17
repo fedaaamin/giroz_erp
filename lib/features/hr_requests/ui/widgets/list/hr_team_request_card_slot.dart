@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/employee_request.dart';
-import 'package:giroz_erp/features/hr_requests/data/request_mapper.dart';
+import 'package:giroz_erp/features/hr_requests/data/mappers/request_mapper.dart';
 import 'package:giroz_erp/features/hr_requests/logic/cubit/team_requests_cubit.dart';
 
 import 'package:giroz_erp/features/hr_requests/ui/screens/hr_request_details_page.dart';
@@ -37,7 +37,6 @@ class HrTeamRequestCardSlot extends StatelessWidget {
     return HrRequestCard(
       request: card,
       onReview: openDetails,
-      onViewReceipt: openDetails,
     );
   }
 }

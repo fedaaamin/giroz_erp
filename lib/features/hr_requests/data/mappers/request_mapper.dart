@@ -1,0 +1,88 @@
+import 'package:giroz_erp/features/hr_requests/data/models/employee_request.dart';
+import 'package:giroz_erp/features/hr_requests/data/models/hr_request_card_vm.dart';
+import 'package:intl/intl.dart';
+
+abstract final class RequestMapper {
+
+  static HrRequestStatus statusOf(EmployeeRequest m) {
+    final name = (m.statusName ?? '').toLowerCase();
+    if (name.contains('pending')) return HrRequestStatus.pending;
+    if (name.contains('approv')) return HrRequestStatus.approved;
+    if (name.contains('reject') ||
+        name.contains('denied') ||
+        name.contains('cancel')) {
+      return HrRequestStatus.rejected;
+    }
+    final code = m.status;
+    if (code == 1 || code == 5) return HrRequestStatus.pending;
+    if (code == 2 || code == 3) return HrRequestStatus.approved;
+    if (code == 4) return HrRequestStatus.rejected;
+    return HrRequestStatus.pending;
+  }
+
+  static HrRequestCardVm toCard({
+    required EmployeeRequest m,
+    String? employeeName,
+  }) {
+    final status = statusOf(m);
+    final type = (m.requestTypeName ?? 'Request').trim();
+    final desc = (m.requestDetails ?? '').trim();
+    final meta = _meta(m);
+    final created = m.createdAt;
+    final requestedOn = created == null
+        ? null
+        : ' ${DateFormat('d -M- yyyy ').format(created.toLocal())}';
+    final name = (employeeName ?? m.employeeName)?.trim();
+    final resolvedName = (name == null || name.isEmpty) ? '—' : name;
+    final manager = (m.approvingManagerName ?? '').trim();
+    final hr = (m.approvingHrName ?? '').trim();
+    final rejection = (m.rejectionReason ?? '').trim();
+    final hasAttachment =
+        (m.attachmentUrl ?? '').trim().isNotEmpty ||
+        (m.attachmentFileName ?? '').trim().isNotEmpty;
+
+    return HrRequestCardVm(
+      id: '${m.id ?? ''}',
+      employeeName: resolvedName,
+      type: type,
+      status: status,
+      statusName: (m.statusName ?? '').trim().isEmpty
+          ? null
+          : m.statusName!.trim(),
+      description: desc.isEmpty ? type : desc,
+      metaKind: meta.$1,
+      metaLabel: meta.$2,
+      requestedOn: requestedOn,
+      initials: _initials(resolvedName),
+      managerName: manager.isEmpty ? null : manager,
+      hrName: hr.isEmpty ? null : hr,
+      daysRequested: m.daysRequested,
+      startDate: m.startDate,
+      endDate: m.endDate,
+      hasAttachment: hasAttachment,
+      rejectionReason: rejection.isEmpty ? null : rejection,
+    );
+  }
+
+  static (HrRequestMetaKind, String?) _meta(EmployeeRequest m) {
+    if (m.loanAmount != null) {
+      return (
+        HrRequestMetaKind.amount,
+        '\$${m.loanAmount!.toStringAsFixed(2)} requested',
+      );
+    }
+    if (m.startDate != null || m.endDate != null) {
+      return (HrRequestMetaKind.dateRange, null);
+    }
+    if (m.daysRequested != null) {
+      return (HrRequestMetaKind.days, null);
+    }
+
+    return (HrRequestMetaKind.none, null);
+  }
+
+  static String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty);
+    return parts.take(2).map((e) => e[0].toUpperCase()).join();
+  }
+}

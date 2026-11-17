@@ -5,19 +5,24 @@ import 'package:giroz_erp/core/networking/api_client.dart';
 import 'package:giroz_erp/core/networking/api_envelope.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/core/networking/api_response.dart';
-import 'package:giroz_erp/features/hr/data/models/request_models.dart';
-import 'package:giroz_erp/features/hr/data/models/request_type_models.dart';
+import 'package:giroz_erp/features/hr/data/models/request/request_models.dart';
+import 'package:giroz_erp/features/hr/data/models/request/request_type_models.dart';
 import 'package:giroz_erp/features/hr_requests/data/mappers/employee_request_mapper.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/employee_request.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/request_reject_reason.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/request_type_info.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/requests_filter_lookups.dart';
 import 'package:giroz_erp/features/hr_requests/data/models/team_pending_count.dart';
+import 'package:giroz_erp/features/hr_requests/data/request_attachment_downloader.dart';
+import 'package:giroz_erp/features/hr_requests/data/request_form_data_builder.dart';
 
 class HrRequestsRepository {
   HrRequestsRepository(this._client);
 
   final ApiClient _client;
+
+  late final RequestAttachmentDownloader attachments =
+      RequestAttachmentDownloader(_client);
 
   Future<PagedEmployeeRequests> getRequests({
     int pageNumber = 1,
@@ -247,7 +252,10 @@ class HrRequestsRepository {
     required int requestType,
     required Map<String, dynamic> fields,
   }) async {
-    final form = _requestFormData(fields: fields, includeType: requestType);
+    final form = RequestFormDataBuilder.build(
+      fields: fields,
+      includeType: requestType,
+    );
     if (kDebugMode) {
       debugPrint(
         'CREATE /api/requests fields=${form.fields.map((e) => '${e.key}=${e.value}').toList()} files=${form.files.map((e) => e.key).toList()}',
@@ -272,7 +280,7 @@ class HrRequestsRepository {
     required int id,
     required Map<String, dynamic> fields,
   }) async {
-    final form = _requestFormData(fields: fields, includeType: null);
+    final form = RequestFormDataBuilder.build(fields: fields);
     final res = await _client.put<Map<String, dynamic>>(
       ApiConfig.requestById(id),
       data: form,
@@ -282,47 +290,6 @@ class HrRequestsRepository {
       RequestResponseModel.fromJson,
       empty: const RequestResponseModel(),
     );
-  }
-
-  FormData _requestFormData({
-    required Map<String, dynamic> fields,
-    int? includeType,
-  }) {
-    const aliases = <String, String>{
-      'AttachmentUpload': 'Attachment',
-      'LoanMonths': 'LoanRepaymentMonths',
-    };
-
-    final form = FormData();
-    if (includeType != null) {
-      form.fields.add(MapEntry('RequestType', '$includeType'));
-    }
-
-    var hasDetails = false;
-    String? vacationStart;
-    fields.forEach((key, value) {
-      final formKey = aliases[key] ?? key;
-      if (value is MultipartFile) {
-        form.files.add(MapEntry(formKey, value));
-        return;
-      }
-      if (value == null) return;
-      final text = value.toString().trim();
-      if (text.isEmpty) return;
-      if (formKey == 'RequestDetails') hasDetails = true;
-      if (formKey == 'VacationStartDate') vacationStart = text;
-      form.fields.add(MapEntry(formKey, text));
-    });
-    if (!hasDetails) {
-      throw const ApiException(
-        message: 'Request Details required',
-        statusCode: 400,
-      );
-    }
-    if (vacationStart != null && !form.fields.any((e) => e.key == 'DateFrom')) {
-      form.fields.add(MapEntry('DateFrom', vacationStart!));
-    }
-    return form;
   }
 
   T _requireData<T>(

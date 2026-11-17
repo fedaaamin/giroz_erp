@@ -1232,6 +1232,12 @@ abstract class AppLocalizations {
   /// **'Main Modules'**
   String get mainModules;
 
+  /// No description provided for @modulesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No modules here'**
+  String get modulesEmpty;
+
   /// No description provided for @favoriteDashboard.
   ///
   /// In en, this message translates to:
@@ -6193,6 +6199,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} days requested'**
   String daysRequestedCount(int count);
+
+  /// No description provided for @hrDashboardTotalEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'TOTAL EMPLOYEES'**
+  String get hrDashboardTotalEmployees;
+
+  /// No description provided for @hrDashboardTotalPayroll.
+  ///
+  /// In en, this message translates to:
+  /// **'TOTAL PAYROLL'**
+  String get hrDashboardTotalPayroll;
+
+  /// No description provided for @hrDashboardPayrolledByDept.
+  ///
+  /// In en, this message translates to:
+  /// **'Payrolled by Department'**
+  String get hrDashboardPayrolledByDept;
+
+  /// No description provided for @hrDashboardAnnualizedSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Annualized Salary Breakdown'**
+  String get hrDashboardAnnualizedSalary;
+
+  /// No description provided for @hrDashboardAttendancePerDept.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees Attendance Per Department'**
+  String get hrDashboardAttendancePerDept;
+
+  /// No description provided for @hrDashboardMonthlyTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Tracking Analysis'**
+  String get hrDashboardMonthlyTracking;
+
+  /// No description provided for @hrDashboardListView.
+  ///
+  /// In en, this message translates to:
+  /// **'List view'**
+  String get hrDashboardListView;
+
+  /// No description provided for @hrDashboardPieChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Pie chart'**
+  String get hrDashboardPieChart;
+
+  /// No description provided for @hrDashboardLeaveRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave Requests'**
+  String get hrDashboardLeaveRequests;
+
+  /// No description provided for @hrDashboardLeavePendingRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending & recent leave activity'**
+  String get hrDashboardLeavePendingRecent;
+
+  /// No description provided for @hrDashboardPayslipsAnalysis.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee PaySlips Analysis'**
+  String get hrDashboardPayslipsAnalysis;
+
+  /// No description provided for @hrDashboardSelectPayroll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select PayRoll'**
+  String get hrDashboardSelectPayroll;
+
+  /// No description provided for @hrDashboardSelectDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Department'**
+  String get hrDashboardSelectDepartment;
+
+  /// No description provided for @hrDashboardLegendAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'(Attendance)'**
+  String get hrDashboardLegendAttendance;
+
+  /// No description provided for @hrDashboardLegendAbsence.
+  ///
+  /// In en, this message translates to:
+  /// **'(Absence)'**
+  String get hrDashboardLegendAbsence;
+
+  /// No description provided for @hrDashboardLegendRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'(Required)'**
+  String get hrDashboardLegendRequired;
+
+  /// No description provided for @hrDashboardNoPayrollData.
+  ///
+  /// In en, this message translates to:
+  /// **'No payroll data'**
+  String get hrDashboardNoPayrollData;
+
+  /// No description provided for @hrDashboardNoLeaveRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No leave requests'**
+  String get hrDashboardNoLeaveRequests;
+
+  /// No description provided for @hrDashboardNoPayslipData.
+  ///
+  /// In en, this message translates to:
+  /// **'No payslip data'**
+  String get hrDashboardNoPayslipData;
+
+  /// No description provided for @hrDashboardNoDistributionData.
+  ///
+  /// In en, this message translates to:
+  /// **'No distribution data'**
+  String get hrDashboardNoDistributionData;
 }
 
 class _AppLocalizationsDelegate

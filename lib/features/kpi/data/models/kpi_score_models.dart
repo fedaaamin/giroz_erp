@@ -46,8 +46,6 @@ class KpiScoreAttributeModel {
     required this.id,
     required this.name,
     this.nameAr,
-    this.description,
-    this.descriptionAr,
     this.weight,
     this.minAcceptedScore,
     this.employeeScore,
@@ -56,14 +54,11 @@ class KpiScoreAttributeModel {
     this.managerScore,
     this.managerScorePercent,
     this.managerComment,
-    this.isEditable = false,
   });
 
   final String id;
   final String name;
   final String? nameAr;
-  final String? description;
-  final String? descriptionAr;
   final int? weight;
   final int? minAcceptedScore;
   final int? employeeScore;
@@ -72,7 +67,6 @@ class KpiScoreAttributeModel {
   final int? managerScore;
   final double? managerScorePercent;
   final String? managerComment;
-  final bool isEditable;
 
   String displayName(bool isAr) {
     if (isAr && (nameAr?.trim().isNotEmpty ?? false)) return nameAr!.trim();
@@ -81,29 +75,17 @@ class KpiScoreAttributeModel {
 
   factory KpiScoreAttributeModel.fromJson(Map<String, dynamic> json) {
     return KpiScoreAttributeModel(
-      id: (json['Id'] ?? json['id'] ?? '').toString(),
-      name: (json['Name'] ?? json['name'] ?? '').toString(),
-      nameAr: (json['NameAr'] ?? json['nameAr'])?.toString(),
-      description: (json['Description'] ?? json['description'])?.toString(),
-      descriptionAr:
-          (json['DescriptionAr'] ?? json['descriptionAr'])?.toString(),
-      weight: _asInt(json['Weight'] ?? json['weight']),
-      minAcceptedScore:
-          _asInt(json['MinAcceptedScore'] ?? json['minAcceptedScore']),
-      employeeScore: _asInt(json['EmployeeScore'] ?? json['employeeScore']),
-      employeeScorePercent: _asDouble(
-        json['EmployeeScorePercent'] ?? json['employeeScorePercent'],
-      ),
-      employeeComment:
-          (json['EmployeeComment'] ?? json['employeeComment'])?.toString(),
-      managerScore: _asInt(json['ManagerScore'] ?? json['managerScore']),
-      managerScorePercent: _asDouble(
-        json['ManagerScorePercent'] ?? json['managerScorePercent'],
-      ),
-      managerComment:
-          (json['ManagerComment'] ?? json['managerComment'])?.toString(),
-      isEditable: json['IsEditable'] == true ||
-          json['isEditable']?.toString().toLowerCase() == 'true',
+      id: (json['Id'] ?? '').toString(),
+      name: (json['Name'] ?? '').toString(),
+      nameAr: json['NameAr']?.toString(),
+      weight: _asInt(json['Weight']),
+      minAcceptedScore: _asInt(json['MinAcceptedScore']),
+      employeeScore: _asInt(json['EmployeeScore']),
+      employeeScorePercent: _asDouble(json['EmployeeScorePercent']),
+      employeeComment: json['EmployeeComment']?.toString(),
+      managerScore: _asInt(json['ManagerScore']),
+      managerScorePercent: _asDouble(json['ManagerScorePercent']),
+      managerComment: json['ManagerComment']?.toString(),
     );
   }
 }
@@ -129,7 +111,7 @@ class KpiScoreCategoryModel {
   }
 
   factory KpiScoreCategoryModel.fromJson(Map<String, dynamic> json) {
-    final raw = json['Attributes'] ?? json['attributes'];
+    final raw = json['Attributes'];
     final attrs = <KpiScoreAttributeModel>[];
     if (raw is List) {
       for (final e in raw) {
@@ -140,10 +122,10 @@ class KpiScoreCategoryModel {
       }
     }
     return KpiScoreCategoryModel(
-      id: (json['Id'] ?? json['id'] ?? '').toString(),
-      name: (json['Name'] ?? json['name'] ?? '').toString(),
-      nameAr: (json['NameAr'] ?? json['nameAr'])?.toString(),
-      totalWeight: _asInt(json['TotalWeight'] ?? json['totalWeight']),
+      id: (json['Id'] ?? '').toString(),
+      name: (json['Name'] ?? '').toString(),
+      nameAr: json['NameAr']?.toString(),
+      totalWeight: _asInt(json['TotalWeight']),
       attributes: attrs,
     );
   }
@@ -153,7 +135,6 @@ class KpiScoreCategoryModel {
 class KpiScoreDetailModel {
   const KpiScoreDetailModel({
     required this.id,
-    this.status,
     this.statusName,
     this.managerName,
     this.cycleStartDate,
@@ -169,7 +150,6 @@ class KpiScoreDetailModel {
   });
 
   final String id;
-  final int? status;
   final String? statusName;
   final String? managerName;
   final DateTime? cycleStartDate;
@@ -184,7 +164,7 @@ class KpiScoreDetailModel {
   final List<KpiScoreCategoryModel> categories;
 
   factory KpiScoreDetailModel.fromJson(Map<String, dynamic> json) {
-    final raw = json['Categories'] ?? json['categories'];
+    final raw = json['Categories'];
     final cats = <KpiScoreCategoryModel>[];
     if (raw is List) {
       for (final e in raw) {
@@ -195,24 +175,18 @@ class KpiScoreDetailModel {
       }
     }
     return KpiScoreDetailModel(
-      id: (json['Id'] ?? json['id'] ?? '').toString(),
-      status: _asInt(json['Status'] ?? json['status']),
-      statusName: (json['StatusName'] ?? json['statusName'])?.toString(),
-      managerName: (json['ManagerName'] ?? json['managerName'])?.toString(),
-      cycleStartDate: _asDate(json['CycleStartDate'] ?? json['cycleStartDate']),
-      cycleEndDate: _asDate(json['CycleEndDate'] ?? json['cycleEndDate']),
-      totalScore: _asInt(json['TotalScore'] ?? json['totalScore']),
-      totalEmployeeScore:
-          _asInt(json['TotalEmployeeScore'] ?? json['totalEmployeeScore']),
-      totalManagerScore:
-          _asInt(json['TotalManagerScore'] ?? json['totalManagerScore']),
-      feedback: (json['Feedback'] ?? json['feedback'])?.toString(),
-      canEdit: json['CanEdit'] == true ||
-          json['canEdit']?.toString().toLowerCase() == 'true',
-      canSubmitFeedback: json['CanSubmitFeedback'] == true ||
-          json['canSubmitFeedback']?.toString().toLowerCase() == 'true',
-      canConfirm: json['CanConfirm'] == true ||
-          json['canConfirm']?.toString().toLowerCase() == 'true',
+      id: (json['Id'] ?? '').toString(),
+      statusName: json['StatusName']?.toString(),
+      managerName: json['ManagerName']?.toString(),
+      cycleStartDate: _asDate(json['CycleStartDate']),
+      cycleEndDate: _asDate(json['CycleEndDate']),
+      totalScore: _asInt(json['TotalScore']),
+      totalEmployeeScore: _asInt(json['TotalEmployeeScore']),
+      totalManagerScore: _asInt(json['TotalManagerScore']),
+      feedback: json['Feedback']?.toString(),
+      canEdit: json['CanEdit'] == true,
+      canSubmitFeedback: json['CanSubmitFeedback'] == true,
+      canConfirm: json['CanConfirm'] == true,
       categories: cats,
     );
   }

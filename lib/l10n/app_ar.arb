@@ -228,6 +228,7 @@
   },
   "quickActions": "إجراءات سريعة",
   "mainModules": "الوحدات الرئيسية",
+  "modulesEmpty": "لا توجد وحدات هنا",
   "favoriteDashboard": "لوحة التحكم المفضلة",
   "newLead": "عميل محتمل جديد",
   "newLeadSubtitle": "إضافة عميل محتمل لإدارة العملاء.",
@@ -1422,5 +1423,25 @@
     "placeholders": {
       "count": {"type": "int"}
     }
-  }
+  },
+  "hrDashboardTotalEmployees": "إجمالي الموظفين",
+  "hrDashboardTotalPayroll": "إجمالي الرواتب",
+  "hrDashboardPayrolledByDept": "الرواتب حسب القسم",
+  "hrDashboardAnnualizedSalary": "تفصيل الرواتب السنوي",
+  "hrDashboardAttendancePerDept": "حضور الموظفين حسب القسم",
+  "hrDashboardMonthlyTracking": "تحليل المتابعة الشهرية",
+  "hrDashboardListView": "عرض قائمة",
+  "hrDashboardPieChart": "مخطط دائري",
+  "hrDashboardLeaveRequests": "طلبات الإجازات",
+  "hrDashboardLeavePendingRecent": "الطلبات المعلقة والأنشطة الأخيرة",
+  "hrDashboardPayslipsAnalysis": "تحليل قسائم الرواتب",
+  "hrDashboardSelectPayroll": "اختر فترة الرواتب",
+  "hrDashboardSelectDepartment": "اختر القسم",
+  "hrDashboardLegendAttendance": "(حضور)",
+  "hrDashboardLegendAbsence": "(غياب)",
+  "hrDashboardLegendRequired": "(مطلوب)",
+  "hrDashboardNoPayrollData": "لا توجد بيانات رواتب",
+  "hrDashboardNoLeaveRequests": "لا توجد طلبات إجازة",
+  "hrDashboardNoPayslipData": "لا توجد بيانات قسائم",
+  "hrDashboardNoDistributionData": "لا توجد بيانات توزيع"
 }

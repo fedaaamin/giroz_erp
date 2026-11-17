@@ -87,7 +87,6 @@ class AuthRepository {
   Future<AuthSession?> restoreSession() async {
     await _tokenStorage.load();
 
-
     final savedBaseUrl = _tokenStorage.baseUrl;
     if (savedBaseUrl != null && savedBaseUrl.isNotEmpty) {
       _client.updateBaseUrl(savedBaseUrl);
@@ -99,9 +98,12 @@ class AuthRepository {
       return null;
     }
     if (!_tokenStorage.hasToken || _tokenStorage.isExpired) {
-      await _tokenStorage.clear();
-      await _clearSession();
-      return null;
+      final refreshed = await _tryRefreshPersistedTokens();
+      if (!refreshed) {
+        await _tokenStorage.clear();
+        await _clearSession();
+        return null;
+      }
     }
     final savedCompany = (_tokenStorage.companyId ?? user.companyId).trim();
     return AuthSession(
@@ -109,6 +111,31 @@ class AuthRepository {
       companyId: savedCompany.isEmpty ? user.companyId : savedCompany,
       companies: _readCompanies(),
     );
+  }
+
+  /// Cold start: access expired → refresh once before wiping session.
+  Future<bool> _tryRefreshPersistedTokens() async {
+    final previousRefresh = _tokenStorage.refreshToken?.trim() ?? '';
+    if (previousRefresh.isEmpty) return false;
+    try {
+      final login = await refresh(previousRefresh);
+      if (login.token.isEmpty) return false;
+      final nextRefresh =
+          login.refreshToken.isEmpty ? previousRefresh : login.refreshToken;
+      await _tokenStorage.save(
+        accessToken: login.token,
+        refreshToken: nextRefresh,
+        expiresAt: login.expiresAt,
+        baseUrl: login.baseUrl.isEmpty ? null : login.baseUrl,
+        persist: true,
+      );
+      if (login.baseUrl.isNotEmpty) {
+        _client.updateBaseUrl(login.baseUrl);
+      }
+      return true;
+    } on AuthFailureException {
+      return false;
+    }
   }
 
   Future<void> selectCompany(
@@ -135,8 +162,9 @@ class AuthRepository {
       final response = await _client.post<Map<String, dynamic>>(
         ApiConfig.refresh,
         data: {'RefreshToken': refreshToken},
+        options: Options(extra: const {'skipAuth': true}),
       );
-      return _loginFromBody(response.data);
+      return _loginFromBody(response.data, requireToken: true);
     } on AuthFailureException {
       rethrow;
     } on ApiException catch (e) {

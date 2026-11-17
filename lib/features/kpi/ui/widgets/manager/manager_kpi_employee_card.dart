@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/kpi/data/models/manager_kpi.dart';
-import 'package:giroz_erp/features/kpi/ui/widgets/manager/manager_kpi_status_chip.dart';
+import 'package:giroz_erp/features/kpi/ui/widgets/shared/kpi_status_chip.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class ManagerKpiEmployeeCard extends StatelessWidget {
@@ -76,7 +76,7 @@ class ManagerKpiEmployeeCard extends StatelessWidget {
                   ),
                 ),
                 if (latestStatus.isNotEmpty)
-                  ManagerKpiStatusChip(statusName: latestStatus),
+                  KpiStatusChip(statusName: latestStatus),
               ],
             ),
             const SizedBox(height: 6),

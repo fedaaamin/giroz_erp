@@ -9,7 +9,7 @@ import 'package:giroz_erp/features/crm/ui/widgets/dashboard/sales_stages_chart.d
 import 'package:giroz_erp/features/dashboard/data/models/dashboard_metrics.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/detailed_favorite_kpi_card.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_cards.dart';
-import 'package:giroz_erp/features/hr/ui/screens/hr_dashboard_page.dart';
+import 'package:giroz_erp/features/hr/ui/widgets/manager_view/dashboard/hr_dashboard_favorite_card.dart';
 import 'package:giroz_erp/features/sales/data/models/dashboard/sales_dashboard.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/sales_analytics_state.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/dashboard/sales_net_performance_card.dart';

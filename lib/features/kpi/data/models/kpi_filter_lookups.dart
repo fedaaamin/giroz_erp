@@ -1,24 +1,18 @@
-import 'package:giroz_erp/features/hr/data/models/hr_dashboard_filter_lookups.dart';
+import 'package:giroz_erp/features/hr/data/models/dashboard/hr_dashboard_filter_lookups.dart';
 
 class KpiFilterCycleLookup {
   const KpiFilterCycleLookup({
     required this.id,
     required this.name,
-    this.startDate,
-    this.endDate,
   });
 
   final String id;
   final String name;
-  final DateTime? startDate;
-  final DateTime? endDate;
 
   factory KpiFilterCycleLookup.fromJson(Map<String, dynamic> json) {
     return KpiFilterCycleLookup(
       id: '${json['Id'] ?? ''}'.trim(),
       name: '${json['Name'] ?? ''}'.trim(),
-      startDate: _asDate(json['StartDate']),
-      endDate: _asDate(json['EndDate']),
     );
   }
 }
@@ -68,9 +62,4 @@ List<KpiFilterCycleLookup> _cycles(Object? raw) {
       if (item is Map)
         KpiFilterCycleLookup.fromJson(Map<String, dynamic>.from(item)),
   ];
-}
-
-DateTime? _asDate(Object? value) {
-  if (value == null) return null;
-  return DateTime.tryParse(value.toString());
 }

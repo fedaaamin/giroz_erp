@@ -596,6 +596,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mainModules => 'الوحدات الرئيسية';
 
   @override
+  String get modulesEmpty => 'لا توجد وحدات هنا';
+
+  @override
   String get favoriteDashboard => 'لوحة التحكم المفضلة';
 
   @override
@@ -3214,4 +3217,65 @@ class AppLocalizationsAr extends AppLocalizations {
   String daysRequestedCount(int count) {
     return '$count أيام مطلوبة';
   }
+
+  @override
+  String get hrDashboardTotalEmployees => 'إجمالي الموظفين';
+
+  @override
+  String get hrDashboardTotalPayroll => 'إجمالي الرواتب';
+
+  @override
+  String get hrDashboardPayrolledByDept => 'الرواتب حسب القسم';
+
+  @override
+  String get hrDashboardAnnualizedSalary => 'تفصيل الرواتب السنوي';
+
+  @override
+  String get hrDashboardAttendancePerDept => 'حضور الموظفين حسب القسم';
+
+  @override
+  String get hrDashboardMonthlyTracking => 'تحليل المتابعة الشهرية';
+
+  @override
+  String get hrDashboardListView => 'عرض قائمة';
+
+  @override
+  String get hrDashboardPieChart => 'مخطط دائري';
+
+  @override
+  String get hrDashboardLeaveRequests => 'طلبات الإجازات';
+
+  @override
+  String get hrDashboardLeavePendingRecent =>
+      'الطلبات المعلقة والأنشطة الأخيرة';
+
+  @override
+  String get hrDashboardPayslipsAnalysis => 'تحليل قسائم الرواتب';
+
+  @override
+  String get hrDashboardSelectPayroll => 'اختر فترة الرواتب';
+
+  @override
+  String get hrDashboardSelectDepartment => 'اختر القسم';
+
+  @override
+  String get hrDashboardLegendAttendance => '(حضور)';
+
+  @override
+  String get hrDashboardLegendAbsence => '(غياب)';
+
+  @override
+  String get hrDashboardLegendRequired => '(مطلوب)';
+
+  @override
+  String get hrDashboardNoPayrollData => 'لا توجد بيانات رواتب';
+
+  @override
+  String get hrDashboardNoLeaveRequests => 'لا توجد طلبات إجازة';
+
+  @override
+  String get hrDashboardNoPayslipData => 'لا توجد بيانات قسائم';
+
+  @override
+  String get hrDashboardNoDistributionData => 'لا توجد بيانات توزيع';
 }

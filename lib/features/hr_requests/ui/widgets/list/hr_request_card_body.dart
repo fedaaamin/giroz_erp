@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/hr_requests/data/models/hr_request.dart';
+import 'package:giroz_erp/features/hr_requests/data/models/hr_request_card_vm.dart';
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/hr_request_card_meta_pills.dart';
 
 class HrRequestCardBody extends StatelessWidget {
   const HrRequestCardBody({super.key, required this.request});
 
-  final HrRequest request;
+  final HrRequestCardVm request;
 
   @override
   Widget build(BuildContext context) {
@@ -47,15 +47,12 @@ class HrRequestCardBody extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            request.italicNote ? request.description : request.description,
+            request.description,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 12,
               height: 1.3,
-              // fontStyle: request.italicNote
-              //     ? FontStyle.italic
-              //     : FontStyle.normal,
               fontWeight: FontWeight.w500,
               color: isDark ? scheme.onSurface : AppColors.onSurface,
             ),

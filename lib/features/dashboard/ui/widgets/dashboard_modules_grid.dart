@@ -5,6 +5,7 @@ import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
 import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cubit.dart';
 import 'package:giroz_erp/features/company_config/logic/cubit/company_config_state.dart';
 import 'package:giroz_erp/features/dashboard/data/models/dashboard_home_module.dart';
+import 'package:giroz_erp/features/dashboard/ui/widgets/dashboard_modules_empty.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class DashboardModulesGrid extends StatelessWidget {
@@ -21,32 +22,36 @@ class DashboardModulesGrid extends StatelessWidget {
       builder: (context, config) {
         return BlocBuilder<ClaimsCubit, ClaimsState>(
           builder: (context, claims) {
-        final modules = [
-          for (final module in DashboardHomeModule.all)
-            if (module.isEnabled(config.modules, claims)) module,
-        ];
+            final modules = [
+              for (final module in DashboardHomeModule.all)
+                if (module.isEnabled(config.modules, claims)) module,
+            ];
 
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          clipBehavior: Clip.none,
-          itemCount: modules.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.15,
-          ),
-          itemBuilder: (context, index) {
-            final module = modules[index];
-            return DashboardModuleCard(
-              label: module.gridLabel(l10n),
-              icon: module.icon,
-              color: module.accent,
-              onTap: () => onOpenModule(module.navIndex),
+            if (modules.isEmpty) {
+              return const DashboardModulesEmpty();
+            }
+
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              clipBehavior: Clip.none,
+              itemCount: modules.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 1.15,
+              ),
+              itemBuilder: (context, index) {
+                final module = modules[index];
+                return DashboardModuleCard(
+                  label: module.gridLabel(l10n),
+                  icon: module.icon,
+                  color: module.accent,
+                  onTap: () => onOpenModule(module.navIndex),
+                );
+              },
             );
-          },
-        );
           },
         );
       },
