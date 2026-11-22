@@ -1018,6 +1018,8 @@
   "approvedBy": "Approved By",
   "pickupAddress": "Pickup Address",
   "allTasks": "All Tasks",
+  "allProjects": "All projects",
+  "subprojects": "Subprojects",
   "kanban": "Kanban",
   "calendarTitle": "Calendar",
   "filterByStatus": "FILTER BY STATUS",

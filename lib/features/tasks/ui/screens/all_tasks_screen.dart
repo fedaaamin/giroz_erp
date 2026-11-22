@@ -105,20 +105,20 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Text(
-                l10n.filterByStatus,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  color: isDark
-                      ? Colors.white54
-                      : AppColors.onSurfaceVariant.withValues(alpha: 0.75),
-                ),
-              ),
-            ),
+            // Padding(
+            //   padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            //   child: Text(
+            //     l10n.filterByStatus,
+            //     style: TextStyle(
+            //       fontSize: 11,
+            //       fontWeight: FontWeight.w700,
+            //       letterSpacing: 0.8,
+            //       color: isDark
+            //           ? Colors.white54
+            //           : AppColors.onSurfaceVariant.withValues(alpha: 0.75),
+            //     ),
+            //   ),
+            // ),
             const SizedBox(height: 10),
             SizedBox(
               height: 40,
@@ -142,41 +142,41 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  Icon(
-                    _sectionIcon,
-                    size: 20,
-                    color: _filter == null
-                        ? _primary
-                        : TaskBoardCard.statusColor(_filter!),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      _sectionTitle(l10n),
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        color: isDark ? Colors.white : AppColors.onSurface,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    l10n.tasksCount(visible.length),
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: isDark
-                          ? Colors.white54
-                          : AppColors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            // Padding(
+            //   padding: const EdgeInsets.symmetric(horizontal: 16),
+            //   child: Row(
+            //     children: [
+            //       Icon(
+            //         _sectionIcon,
+            //         size: 20,
+            //         color: _filter == null
+            //             ? _primary
+            //             : TaskBoardCard.statusColor(_filter!),
+            //       ),
+            //       const SizedBox(width: 8),
+            //       // Expanded(
+            //       //   child: Text(
+            //       //     _sectionTitle(l10n),
+            //       //     style: TextStyle(
+            //       //       fontSize: 17,
+            //       //       fontWeight: FontWeight.w800,
+            //       //       color: isDark ? Colors.white : AppColors.onSurface,
+            //       //     ),
+            //       //   ),
+            //       // ),
+            //       Text(
+            //         l10n.tasksCount(visible.length),
+            //         style: TextStyle(
+            //           fontSize: 13,
+            //           fontWeight: FontWeight.w600,
+            //           color: isDark
+            //               ? Colors.white54
+            //               : AppColors.onSurfaceVariant,
+            //         ),
+            //       ),
+            //     ],
+            //   ),
+            // ),
             const SizedBox(height: 12),
             Expanded(
               child: visible.isEmpty

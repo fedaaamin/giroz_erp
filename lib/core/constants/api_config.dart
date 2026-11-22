@@ -73,6 +73,9 @@ abstract final class ApiConfig {
       '/api/kpi-scores/team/$id/confirm';
   static String kpiScoreFeedback(String id) => '/api/kpi-scores/$id/feedback';
 
+  // Tasks
+  static const String tasksProjects = '/api/tasks/projects';
+
   // Claims
   static const String claimsUserClaims = '/api/claims/User/Claims';
 

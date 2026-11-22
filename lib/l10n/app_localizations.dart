@@ -4586,6 +4586,18 @@ abstract class AppLocalizations {
   /// **'All Tasks'**
   String get allTasks;
 
+  /// No description provided for @allProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'All projects'**
+  String get allProjects;
+
+  /// No description provided for @subprojects.
+  ///
+  /// In en, this message translates to:
+  /// **'Subprojects'**
+  String get subprojects;
+
   /// No description provided for @kanban.
   ///
   /// In en, this message translates to:

@@ -1,44 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/core/widgets/app_module_bottom_nav.dart';
+import 'package:giroz_erp/core/widgets/app_module_nav_tab.dart';
 import 'package:giroz_erp/features/hr/ui/config/hr_module_config.dart';
-import 'package:giroz_erp/features/hr/ui/widgets/shared/nav/hr_labeled_fab_bar.dart';
-import 'package:giroz_erp/features/hr/ui/widgets/manager_view/nav/hr_manager_expand_bar.dart';
 
-enum HrBottomNavStyle {
-  /// Labels + raised circle FAB (employee).
-  labeledFab,
-
-  /// Selected tab expands with name; others shrink to small icon (manager).
-  expandIcons,
-}
-
-/// Bottom nav: employee = labels+FAB; manager = expand selected tab.
+/// HR module bottom nav — same floating pill chrome, green accent.
 class HrBottomNav extends StatelessWidget {
   const HrBottomNav({
     super.key,
     required this.index,
     required this.tabs,
     required this.onChanged,
-    this.style = HrBottomNavStyle.labeledFab,
+    this.style = HrBottomNavStyle.expandIcons,
   });
 
   final int index;
   final List<HrTabSpec> tabs;
   final ValueChanged<int> onChanged;
+
+  /// Kept for call-site compat; both styles use shared pill nav.
   final HrBottomNavStyle style;
 
   @override
   Widget build(BuildContext context) {
-    if (style == HrBottomNavStyle.expandIcons) {
-      return HrManagerExpandBar(
-        index: index,
-        tabs: tabs,
-        onChanged: onChanged,
-      );
-    }
-    return HrLabeledFabBar(
-      index: index,
-      tabs: tabs,
+    return AppModuleBottomNav(
+      selectedId: index,
+      accent: AppColors.accentGreen,
       onChanged: onChanged,
+      tabs: [
+        for (var i = 0; i < tabs.length; i++)
+          AppModuleNavTab(
+            id: i,
+            icon: tabs[i].icon,
+            selectedIcon: tabs[i].selectedIcon,
+            label: tabs[i].label,
+          ),
+      ],
     );
   }
+}
+
+enum HrBottomNavStyle {
+  labeledFab,
+  expandIcons,
 }

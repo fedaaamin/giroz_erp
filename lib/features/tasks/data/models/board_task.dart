@@ -31,6 +31,7 @@ class BoardTask {
     this.assignees = TaskAssignees.defaults,
     this.subtasks = const [],
     this.categoryPath,
+    this.projectId,
   });
 
   final String id;
@@ -44,6 +45,7 @@ class BoardTask {
   final List<String> assignees;
   final List<TaskSubItem> subtasks;
   final String? categoryPath;
+  final int? projectId;
 
   int get subtasksCount => subtasks.isEmpty ? 0 : subtasks.length;
 
@@ -81,6 +83,7 @@ class BoardTask {
     String? priority,
     List<String>? assignees,
     String? categoryPath,
+    int? projectId,
   }) {
     return BoardTask(
       id: id,
@@ -94,6 +97,7 @@ class BoardTask {
       assignees: assignees ?? this.assignees,
       subtasks: subtasks ?? this.subtasks,
       categoryPath: categoryPath ?? this.categoryPath,
+      projectId: projectId ?? this.projectId,
     );
   }
 }

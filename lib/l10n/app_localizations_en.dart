@@ -2359,6 +2359,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allTasks => 'All Tasks';
 
   @override
+  String get allProjects => 'All projects';
+
+  @override
+  String get subprojects => 'Subprojects';
+
+  @override
   String get kanban => 'Kanban';
 
   @override

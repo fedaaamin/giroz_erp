@@ -25,7 +25,7 @@ class HrEmployeeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final avatar = (this.employee.avatarUrl ?? '').trim();
+    final avatar = (employee.avatarUrl ?? '').trim();
     final initials = employee.name
         .split(RegExp(r'\s+'))
         .where((p) => p.isNotEmpty)
@@ -217,9 +217,9 @@ class HrEmployeeCard extends StatelessWidget {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          (this.employee.managerName ?? '').trim().isEmpty
+                          (employee.managerName ?? '').trim().isEmpty
                               ? '—'
-                              : this.employee.managerName!.trim(),
+                              : employee.managerName!.trim(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(

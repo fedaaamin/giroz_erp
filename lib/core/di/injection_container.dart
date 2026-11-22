@@ -50,6 +50,8 @@ import 'package:giroz_erp/features/sales/logic/cubit/orders_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/quotations_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/returns_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/sales_analytics_cubit.dart';
+import 'package:giroz_erp/features/tasks/data/repos/tasks_projects_repository.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/tasks_projects_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final sl = GetIt.instance;
@@ -68,8 +70,14 @@ Future<void> initDependencies() async {
   _registerDashboard();
   _registerSales();
   _registerHr();
+  _registerTasks();
   // Wire 401 → logout after AuthCubit exists.
   sl<ApiClient>().setUnauthorizedHandler(() => sl<AuthCubit>().logout());
+}
+
+void _registerTasks() {
+  sl.registerLazySingleton(() => TasksProjectsRepository(sl()));
+  sl.registerFactory(() => TasksProjectsCubit(repository: sl()));
 }
 
 void _registerNetwork() {

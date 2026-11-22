@@ -2354,6 +2354,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get allTasks => 'كل المهام';
 
   @override
+  String get allProjects => 'كل المشاريع';
+
+  @override
+  String get subprojects => 'المشاريع الفرعية';
+
+  @override
   String get kanban => 'كانبان';
 
   @override

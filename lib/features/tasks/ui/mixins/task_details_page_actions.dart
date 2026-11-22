@@ -108,6 +108,7 @@ mixin TaskDetailsPageActions on State<TaskDetailsPage> {
       progress: source?.progress,
       assignees: List.of(assignees),
       subtasks: source?.subtasks ?? const [],
+      projectId: source?.projectId,
     );
   }
 

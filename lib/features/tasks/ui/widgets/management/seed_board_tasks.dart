@@ -1,8 +1,16 @@
 import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
 
+/// Mock project ids used only for seed scoping demos.
+abstract final class SeedMockProjectIds {
+  static const int rootA = 1;
+  static const int rootB = 2;
+  static const int subA1 = 101;
+}
+
 final seedBoardTasks = <BoardTask>[
   BoardTask(
     id: 'pt1',
+    projectId: SeedMockProjectIds.rootA,
     title: 'UI Implementation',
     description:
         'Setting up the project repository and main screen user interfaces.',
@@ -31,6 +39,7 @@ final seedBoardTasks = <BoardTask>[
   ),
   BoardTask(
     id: 'pt2',
+    projectId: SeedMockProjectIds.rootA,
     title: 'Task 2',
     description: 'Designing initial wireframes.',
     status: TaskBoardStatus.todo,
@@ -66,6 +75,7 @@ final seedBoardTasks = <BoardTask>[
   ),
   BoardTask(
     id: 'pt3',
+    projectId: SeedMockProjectIds.subA1,
     title: 'Task 3',
     description: 'User research interviews.',
     status: TaskBoardStatus.todo,
@@ -87,6 +97,7 @@ final seedBoardTasks = <BoardTask>[
   ),
   BoardTask(
     id: 'pt4',
+    projectId: SeedMockProjectIds.subA1,
     title: 'Task 4',
     description: 'Competitor analysis.',
     status: TaskBoardStatus.todo,
@@ -101,6 +112,7 @@ final seedBoardTasks = <BoardTask>[
   ),
   BoardTask(
     id: 'pt5',
+    projectId: SeedMockProjectIds.rootB,
     title: 'Task 5',
     description: 'Information architecture.',
     status: TaskBoardStatus.pending,
@@ -112,6 +124,9 @@ final seedBoardTasks = <BoardTask>[
   for (var i = 0; i < 9; i++)
     BoardTask(
       id: 'j6-$i',
+      projectId: i.isEven
+          ? SeedMockProjectIds.rootA
+          : SeedMockProjectIds.rootB,
       title: 'Sprint item ${i + 1}',
       description: 'Queued work for June 6.',
       status: i % 3 == 0
@@ -124,6 +139,7 @@ final seedBoardTasks = <BoardTask>[
     ),
   const BoardTask(
     id: 'pt6',
+    projectId: SeedMockProjectIds.rootB,
     title: 'Task 6',
     description: 'Updating continuous documentation...',
     status: TaskBoardStatus.pending,
@@ -132,6 +148,7 @@ final seedBoardTasks = <BoardTask>[
   ),
   BoardTask(
     id: 'pt7',
+    projectId: SeedMockProjectIds.rootA,
     title: 'Task 7',
     description: 'Finishing UI components...',
     status: TaskBoardStatus.inProgress,
@@ -149,6 +166,7 @@ final seedBoardTasks = <BoardTask>[
   ),
   BoardTask(
     id: 'pt8',
+    projectId: SeedMockProjectIds.subA1,
     title: 'Task 8',
     description: 'Client feedback session.',
     status: TaskBoardStatus.todo,
@@ -161,6 +179,7 @@ final seedBoardTasks = <BoardTask>[
   ),
   BoardTask(
     id: 'pt9',
+    projectId: SeedMockProjectIds.rootB,
     title: 'Task 9',
     description: 'Accessibility audit.',
     status: TaskBoardStatus.todo,
@@ -174,6 +193,7 @@ final seedBoardTasks = <BoardTask>[
   ),
   BoardTask(
     id: 'pt10',
+    projectId: SeedMockProjectIds.rootA,
     title: 'Task 10',
     description: 'Final prototype review.',
     status: TaskBoardStatus.todo,
@@ -185,6 +205,11 @@ final seedBoardTasks = <BoardTask>[
   for (var i = 0; i < 9; i++)
     BoardTask(
       id: 'j20-$i',
+      projectId: i % 3 == 0
+          ? SeedMockProjectIds.rootA
+          : i % 3 == 1
+              ? SeedMockProjectIds.rootB
+              : SeedMockProjectIds.subA1,
       title: 'Release item ${i + 1}',
       description: 'Queued work for June 20.',
       status: i.isEven ? TaskBoardStatus.todo : TaskBoardStatus.complete,
