@@ -75,8 +75,9 @@ class TeamRequestsState {
       lookupsLoading: lookupsLoading ?? this.lookupsLoading,
       lookupsLoaded: lookupsLoaded ?? this.lookupsLoaded,
       employeeId: clearEmployeeId ? null : (employeeId ?? this.employeeId),
-      requestTypeId:
-          clearRequestTypeId ? null : (requestTypeId ?? this.requestTypeId),
+      requestTypeId: clearRequestTypeId
+          ? null
+          : (requestTypeId ?? this.requestTypeId),
       statusId: clearStatusId ? null : (statusId ?? this.statusId),
       pageNumber: pageNumber ?? this.pageNumber,
       hasNextPage: hasNextPage ?? this.hasNextPage,

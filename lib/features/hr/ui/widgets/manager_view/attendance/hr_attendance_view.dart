@@ -16,7 +16,7 @@ import 'package:giroz_erp/features/hr/ui/widgets/shared/hr_filter_sheet_shell.da
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class HrAttendanceView extends StatefulWidget {
-  const  HrAttendanceView({
+  const HrAttendanceView({
     super.key,
     this.showAppBar = true,
     this.showMyCheckIn = true,
@@ -93,9 +93,9 @@ class _HrAttendanceViewState extends State<HrAttendanceView> {
     final l10n = AppLocalizations.of(context);
     final employeeId = (record.employeeId ?? '').trim();
     if (employeeId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.errorGeneric)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.errorGeneric)));
       return;
     }
 
@@ -130,15 +130,15 @@ class _HrAttendanceViewState extends State<HrAttendanceView> {
     } on ApiException catch (e) {
       if (!mounted) return;
       Navigator.of(context, rootNavigator: true).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
     } catch (_) {
       if (!mounted) return;
       Navigator.of(context, rootNavigator: true).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.errorGeneric)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.errorGeneric)));
     } finally {
       _openingEmployee = false;
     }

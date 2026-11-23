@@ -66,11 +66,7 @@ class HrExpandNavItem extends StatelessWidget {
                   ),
                 ],
               )
-            : Icon(
-                icon,
-                size: 20,
-                color: HrNavTokens.inactive,
-              ),
+            : Icon(icon, size: 20, color: HrNavTokens.inactive),
       ),
     );
   }

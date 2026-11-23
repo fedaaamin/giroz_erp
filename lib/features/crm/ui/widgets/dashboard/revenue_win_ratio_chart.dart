@@ -37,7 +37,7 @@ class RevenueWinRatioChart extends StatelessWidget {
             showTitle: false,
           ),
         ],
-        pieTouchData:PieTouchData(enabled: false),
+        pieTouchData: PieTouchData(enabled: false),
       ),
     );
   }

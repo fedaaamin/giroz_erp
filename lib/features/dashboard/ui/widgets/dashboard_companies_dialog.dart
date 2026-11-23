@@ -28,9 +28,7 @@ class DashboardCompaniesDialog extends StatelessWidget {
                     title: Text(
                       company.text.isEmpty ? company.value : company.text,
                     ),
-                    trailing: company.selected
-                        ? const Icon(Icons.check)
-                        : null,
+                    trailing: company.selected ? const Icon(Icons.check) : null,
                     onTap: () => onSelected(company),
                   );
                 },

@@ -5,9 +5,9 @@ import 'package:giroz_erp/features/hr/data/models/attendance/attendance.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
-
 class HrAttendanceStatChip extends StatelessWidget {
-  const HrAttendanceStatChip({super.key, 
+  const HrAttendanceStatChip({
+    super.key,
     required this.label,
     required this.value,
     required this.color,
@@ -51,7 +51,6 @@ class HrAttendanceStatChip extends StatelessWidget {
     );
   }
 }
-
 
 class HrDayDetailCard extends StatelessWidget {
   const HrDayDetailCard({super.key, required this.record});
@@ -106,8 +105,10 @@ class HrDayDetailCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(99),
@@ -157,10 +158,7 @@ class HrDayDetailCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             '${l10n.department}: ${record.department.mock(context)}',
-            style: TextStyle(
-              fontSize: 12,
-              color: scheme.onSurfaceVariant,
-            ),
+            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -193,9 +191,9 @@ class HrDayDetailCard extends StatelessWidget {
   }
 }
 
-
 class HrMiniTime extends StatelessWidget {
-  const HrMiniTime({super.key, 
+  const HrMiniTime({
+    super.key,
     required this.label,
     required this.value,
     required this.color,

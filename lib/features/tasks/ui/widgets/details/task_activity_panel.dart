@@ -45,10 +45,7 @@ class TaskActivityPanel extends StatelessWidget {
         children: [
           Container(
             color: AppColors.secondary,
-            padding: const EdgeInsets.symmetric(
-              horizontal: 20,
-              vertical: 12,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             child: Text(
               l10n.activityLogs,
               style: const TextStyle(
@@ -65,18 +62,14 @@ class TaskActivityPanel extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TaskLogRow(
-                  letter: TaskAssignees.initials(
-                    TaskAssignees.defaults.first,
-                  ),
+                  letter: TaskAssignees.initials(TaskAssignees.defaults.first),
                   bg: AppColors.secondary,
                   fg: Colors.white,
                   rich: TextSpan(
                     children: [
                       TextSpan(
                         text: TaskAssignees.defaults.first,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                        ),
+                        style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
                       TextSpan(text: ' ${l10n.taskCreatedLogSuffix}'),
                     ],
@@ -116,9 +109,7 @@ class TaskActivityPanel extends StatelessWidget {
                       children: [
                         TextSpan(
                           text: note.author,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                          ),
+                          style: const TextStyle(fontWeight: FontWeight.w800),
                         ),
                         TextSpan(text: ': ${note.text}'),
                       ],

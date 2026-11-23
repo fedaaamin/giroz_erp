@@ -4,10 +4,7 @@ import 'package:giroz_erp/features/kpi/data/models/kpi_score_models.dart';
 enum KpiScoreDetailStatus { initial, loading, ready, failure }
 
 class KpiManagerAttributeDraft extends Equatable {
-  const KpiManagerAttributeDraft({
-    this.managerScore,
-    this.managerComment,
-  });
+  const KpiManagerAttributeDraft({this.managerScore, this.managerComment});
 
   final int? managerScore;
   final String? managerComment;
@@ -76,12 +73,12 @@ class KpiScoreDetailState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        detail,
-        errorMessage,
-        actionMessage,
-        expandedCategoryIds,
-        managerDrafts,
-        isSaving,
-      ];
+    status,
+    detail,
+    errorMessage,
+    actionMessage,
+    expandedCategoryIds,
+    managerDrafts,
+    isSaving,
+  ];
 }

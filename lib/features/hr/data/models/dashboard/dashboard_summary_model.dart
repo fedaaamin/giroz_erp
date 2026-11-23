@@ -1,8 +1,5 @@
 class DashboardBarPoint {
-  const DashboardBarPoint({
-    required this.date,
-    required this.totalHours,
-  });
+  const DashboardBarPoint({required this.date, required this.totalHours});
 
   final DateTime? date;
   final double totalHours;
@@ -119,8 +116,9 @@ class DashboardSummaryModel {
           ? null
           : (lastAttendanceStatus ?? this.lastAttendanceStatus),
       lastCheckIn: clearLastCheckIn ? null : (lastCheckIn ?? this.lastCheckIn),
-      lastCheckOut:
-          clearLastCheckOut ? null : (lastCheckOut ?? this.lastCheckOut),
+      lastCheckOut: clearLastCheckOut
+          ? null
+          : (lastCheckOut ?? this.lastCheckOut),
       unreadNotificationsCount:
           unreadNotificationsCount ?? this.unreadNotificationsCount,
       currentMonthSalary: clearCurrentMonthSalary
@@ -152,9 +150,7 @@ class DashboardSummaryModel {
     if (barRaw is List) {
       for (final item in barRaw) {
         if (item is Map) {
-          bars.add(
-            DashboardBarPoint.fromJson(Map<String, dynamic>.from(item)),
-          );
+          bars.add(DashboardBarPoint.fromJson(Map<String, dynamic>.from(item)));
         }
       }
     }
@@ -179,8 +175,9 @@ class DashboardSummaryModel {
       todayWorkingHours: _asDouble(json['TodayWorkingHours']),
       workingHoursCurrentWeek: _asDouble(json['WorkingHoursCurrentWeek']),
       workingHoursCurrentMonth: _asDouble(json['WorkingHoursCurrentMonth']),
-      averageWorkingHoursPerMonth:
-          _asDouble(json['AverageWorkingHoursPerMonth']),
+      averageWorkingHoursPerMonth: _asDouble(
+        json['AverageWorkingHoursPerMonth'],
+      ),
       requiredDayWorkingHours: _asDouble(json['RequiredDayWorkingHours']),
       requiredWeekWorkingHours: _asDouble(json['RequiredWeekWorkingHours']),
       requiredMonthWorkingHours: _asDouble(json['RequiredMonthWorkingHours']),

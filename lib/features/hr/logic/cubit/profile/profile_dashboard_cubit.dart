@@ -6,8 +6,8 @@ import 'package:giroz_erp/features/hr/logic/cubit/profile/profile_dashboard_stat
 
 class ProfileDashboardCubit extends Cubit<ProfileDashboardState> {
   ProfileDashboardCubit({required HrDashboardRepository repository})
-      : _repository = repository,
-        super(const ProfileDashboardState());
+    : _repository = repository,
+      super(const ProfileDashboardState());
 
   final HrDashboardRepository _repository;
 

@@ -27,17 +27,17 @@ abstract final class HrUi {
   }
 
   static List<BoxShadow> get softShadow => [
-        BoxShadow(
-          color: const Color(0xFF004AC6).withValues(alpha: 0.07),
-          blurRadius: 24,
-          offset: const Offset(0, 8),
-        ),
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.03),
-          blurRadius: 8,
-          offset: const Offset(0, 2),
-        ),
-      ];
+    BoxShadow(
+      color: const Color(0xFF004AC6).withValues(alpha: 0.07),
+      blurRadius: 24,
+      offset: const Offset(0, 8),
+    ),
+    BoxShadow(
+      color: Colors.black.withValues(alpha: 0.03),
+      blurRadius: 8,
+      offset: const Offset(0, 2),
+    ),
+  ];
 
   static LinearGradient accentWash({bool dark = false}) {
     return LinearGradient(
@@ -66,10 +66,7 @@ abstract final class HrUi {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            c.withValues(alpha: 0.18),
-            c.withValues(alpha: 0.06),
-          ],
+          colors: [c.withValues(alpha: 0.18), c.withValues(alpha: 0.06)],
         ),
       ),
       child: Icon(icon, size: size * 0.48, color: c),

@@ -13,24 +13,24 @@ class HrAttendanceLegend extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     Widget item(Color c, String t) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(color: c, shape: BoxShape.circle),
-            ),
-            const SizedBox(width: 4),
-            Text(
-              t,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        );
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 4),
+        Text(
+          t,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: scheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
 
     return Wrap(
       spacing: 14,
@@ -114,9 +114,7 @@ class HrAttendancePainter extends CustomPainter {
     }
 
     List<double> normalize(int Function(AttendanceTrackingPoint p) pick) {
-      return [
-        for (final point in points) 1.0 - (pick(point) / maxValue),
-      ];
+      return [for (final point in points) 1.0 - (pick(point) / maxValue)];
     }
 
     void drawLine(List<double> values, Color color, {bool dashed = false}) {

@@ -65,10 +65,10 @@ class _ProfileEditPersonalDialogState extends State<ProfileEditPersonalDialog> {
     });
     try {
       await context.read<ProfileCubit>().updatePersonal(
-            name: _nameCtrl.text.trim(),
-            address: _addressCtrl.text.trim(),
-            phoneNumber: _phoneCtrl.text.trim(),
-          );
+        name: _nameCtrl.text.trim(),
+        address: _addressCtrl.text.trim(),
+        phoneNumber: _phoneCtrl.text.trim(),
+      );
       if (!mounted) return;
       _closeWithMessage(l10n.profileUpdated);
     } on ApiException catch (error) {

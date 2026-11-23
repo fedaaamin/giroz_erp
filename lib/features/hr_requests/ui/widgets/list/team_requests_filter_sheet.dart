@@ -20,7 +20,8 @@ class TeamRequestsFilterSheet extends StatefulWidget {
   final int? statusId;
 
   @override
-  State<TeamRequestsFilterSheet> createState() => _TeamRequestsFilterSheetState();
+  State<TeamRequestsFilterSheet> createState() =>
+      _TeamRequestsFilterSheetState();
 }
 
 class _TeamRequestsFilterSheetState extends State<TeamRequestsFilterSheet> {
@@ -48,10 +49,7 @@ class _TeamRequestsFilterSheetState extends State<TeamRequestsFilterSheet> {
           state.lookups.requestTypes,
           _requestTypeId,
         );
-        final statusId = _safeIdNameId(
-          state.lookups.statuses,
-          _statusId,
-        );
+        final statusId = _safeIdNameId(state.lookups.statuses, _statusId);
 
         return RequestsFilterSheetShell(
           lookupsLoading: state.lookupsLoading,
@@ -83,10 +81,7 @@ class _TeamRequestsFilterSheetState extends State<TeamRequestsFilterSheet> {
   }
 }
 
-String? _safeEmployeeId(
-  List<HrDashboardEmployeeLookup> items,
-  String? id,
-) {
+String? _safeEmployeeId(List<HrDashboardEmployeeLookup> items, String? id) {
   if (id == null || id.trim().isEmpty) return null;
   for (final item in items) {
     if (item.id == id) return id;

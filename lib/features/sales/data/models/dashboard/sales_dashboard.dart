@@ -17,8 +17,6 @@ class SalesDashboard extends Equatable {
     required this.teamRankings,
   });
 
-
-
   final double totalSales;
   final double returnsAmount;
   final double netRevenue;

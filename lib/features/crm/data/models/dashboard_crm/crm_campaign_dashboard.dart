@@ -37,6 +37,7 @@ class CrmCampaign extends Equatable {
     campaignName,
   ];
 }
+
 class ChannelRow {
   const ChannelRow({
     required this.id,
@@ -63,6 +64,7 @@ class ChannelRow {
     );
   }
 }
+
 const campaignColors = <int>[0xFFD81B60, 0xFF0058BE, 0xFF009668, 0xFFF57C00];
 List<CrmCampaign> mapCampaigns(List<ChannelRow> rows) {
   final maxValue = rows.fold<double>(0, (m, r) => r.value > m ? r.value : m);
@@ -73,7 +75,7 @@ List<CrmCampaign> mapCampaigns(List<ChannelRow> rows) {
         label: rows[i].channelName,
         campaignName: rows[i].campaignName,
         percent:
-        rows[i].percent ??
+            rows[i].percent ??
             (maxValue <= 0 ? 0 : (rows[i].value / maxValue) * 100),
         startColor: campaignColors[i % campaignColors.length],
         endColor: campaignColors[i % campaignColors.length],

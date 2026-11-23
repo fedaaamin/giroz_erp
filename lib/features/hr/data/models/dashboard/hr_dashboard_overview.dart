@@ -272,7 +272,9 @@ class HrDashboardOverview {
           ? HrDashboardMetrics.fromJson(Map<String, dynamic>.from(metricsRaw))
           : const HrDashboardMetrics(),
       departmentPayrolls: payrollsRaw is Map
-          ? HrDepartmentPayrolls.fromJson(Map<String, dynamic>.from(payrollsRaw))
+          ? HrDepartmentPayrolls.fromJson(
+              Map<String, dynamic>.from(payrollsRaw),
+            )
           : const HrDepartmentPayrolls(),
       attendanceTracking: attendanceRaw is Map
           ? AttendanceTrackingModel.fromJson(
@@ -294,10 +296,7 @@ class HrDashboardOverview {
   }
 }
 
-List<T> _mapList<T>(
-  Object? raw,
-  T Function(Map<String, dynamic> json) parse,
-) {
+List<T> _mapList<T>(Object? raw, T Function(Map<String, dynamic> json) parse) {
   if (raw is! List) return const [];
   return [
     for (final item in raw)

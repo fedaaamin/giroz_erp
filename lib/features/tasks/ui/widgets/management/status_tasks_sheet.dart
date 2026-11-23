@@ -107,9 +107,7 @@ class StatusTasksSheet extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: const Color(0xFFEFF4FF),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: Colors.black12,
-                              ),
+                              border: Border.all(color: Colors.black12),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,

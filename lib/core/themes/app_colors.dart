@@ -16,9 +16,7 @@ abstract final class AppColors {
   static const Color glassDark = Color(0xCC1C2430);
 
   static Color logoBackground(Brightness brightness) {
-    return brightness == Brightness.dark
-        ? logoDarkBackground
-        : background;
+    return brightness == Brightness.dark ? logoDarkBackground : background;
   }
 
   static LinearGradient scaffoldGradient(Brightness brightness) {

@@ -60,10 +60,7 @@ class HrLiveClockText extends StatelessWidget {
     return HrLiveClock(
       tickInterval: tickInterval,
       builder: (context, now) {
-        return Text(
-          DateFormat(pattern).format(now),
-          style: style,
-        );
+        return Text(DateFormat(pattern).format(now), style: style);
       },
     );
   }

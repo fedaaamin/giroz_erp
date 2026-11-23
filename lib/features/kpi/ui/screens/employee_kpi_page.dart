@@ -6,11 +6,7 @@ import 'package:giroz_erp/features/kpi/ui/widgets/employee/employee_kpi_view.dar
 
 /// Employee HR KPI tab — cycles from `GET /api/kpi-scores` listed directly.
 class EmployeeKpiPage extends StatelessWidget {
-  const EmployeeKpiPage({
-    super.key,
-    this.onHome,
-    this.onAvatar,
-  });
+  const EmployeeKpiPage({super.key, this.onHome, this.onAvatar});
 
   final VoidCallback? onHome;
   final VoidCallback? onAvatar;

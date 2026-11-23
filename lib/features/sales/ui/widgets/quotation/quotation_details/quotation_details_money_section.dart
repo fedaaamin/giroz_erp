@@ -43,9 +43,7 @@ class QuotationDetailsMoneySection extends StatelessWidget {
                 color: scheme.onSurfaceVariant,
               ),
             ),
-          const SizedBox(
-            width: 10,
-          ),
+            const SizedBox(width: 10),
             Expanded(
               child: Text(
                 '${money.format(quotation.amount)} $currency',

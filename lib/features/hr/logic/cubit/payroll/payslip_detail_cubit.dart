@@ -29,7 +29,9 @@ class PayslipDetailState extends Equatable {
     return PayslipDetailState(
       status: status ?? this.status,
       detail: detail ?? this.detail,
-      errorMessage: errorMessage != null ? errorMessage.value : this.errorMessage,
+      errorMessage: errorMessage != null
+          ? errorMessage.value
+          : this.errorMessage,
     );
   }
 
@@ -39,8 +41,8 @@ class PayslipDetailState extends Equatable {
 
 class PayslipDetailCubit extends Cubit<PayslipDetailState> {
   PayslipDetailCubit({required HrPayslipsRepository remote})
-      : _remote = remote,
-        super(const PayslipDetailState());
+    : _remote = remote,
+      super(const PayslipDetailState());
 
   final HrPayslipsRepository _remote;
   int? _id;
@@ -48,14 +50,15 @@ class PayslipDetailCubit extends Cubit<PayslipDetailState> {
   Future<void> load(int id) async {
     _id = id;
     emit(
-      state.copyWith(status: PayslipDetailStatus.loading, errorMessage: const Optional(null)),
+      state.copyWith(
+        status: PayslipDetailStatus.loading,
+        errorMessage: const Optional(null),
+      ),
     );
     try {
       final detail = await _remote.getPayslipById(id);
       if (isClosed) return;
-      emit(
-        state.copyWith(status: PayslipDetailStatus.ready, detail: detail),
-      );
+      emit(state.copyWith(status: PayslipDetailStatus.ready, detail: detail));
     } on ApiException catch (e) {
       if (isClosed) return;
       emit(

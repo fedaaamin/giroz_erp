@@ -27,8 +27,8 @@ class PreferencesState extends Equatable {
 
   @override
   List<Object?> get props => [
-        favoriteDashboard,
-        favoriteWidgets,
-        enabledQuickActions,
-      ];
+    favoriteDashboard,
+    favoriteWidgets,
+    enabledQuickActions,
+  ];
 }

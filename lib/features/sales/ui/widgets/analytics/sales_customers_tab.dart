@@ -43,9 +43,9 @@ class _SalesCustomersTabState extends State<SalesCustomersTab> {
               onHome: widget.onHome,
               title: l10n.customers,
               onAvatar: () {
-                Navigator.of(context).push(
-                  AppPageRoute<void>(builder: (_) => const ProfilePage()),
-                );
+                Navigator.of(
+                  context,
+                ).push(AppPageRoute<void>(builder: (_) => const ProfilePage()));
               },
             ),
             const Expanded(child: CustomersPage()),

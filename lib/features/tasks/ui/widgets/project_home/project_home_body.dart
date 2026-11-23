@@ -1,0 +1,123 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/core/constants/app_claims.dart';
+import 'package:giroz_erp/core/di/injection_container.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_project.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/project_home_cubit.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/project_home_state.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/project_details/project_details_error_body.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/project_details/project_details_loading_body.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/project_home/project_home_filter_sheet.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/project_home/project_home_loaded_body.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/projects/task_project_crud_actions.dart';
+import 'package:giroz_erp/l10n/app_localizations.dart';
+
+class ProjectHomeBody extends StatelessWidget {
+  const ProjectHomeBody({
+    super.key,
+    required this.projectId,
+    required this.onOpenSubproject,
+    this.onProjectDeleted,
+    this.onProjectUpdated,
+  });
+
+  final int projectId;
+  final ValueChanged<TaskProject> onOpenSubproject;
+  final VoidCallback? onProjectDeleted;
+  final ValueChanged<TaskProject>? onProjectUpdated;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      key: ValueKey<int>(projectId),
+      create: (_) => sl<ProjectHomeCubit>()..load(projectId),
+      child: ProjectHomeView(
+        onOpenSubproject: onOpenSubproject,
+        onProjectDeleted: onProjectDeleted,
+        onProjectUpdated: onProjectUpdated,
+      ),
+    );
+  }
+}
+
+class ProjectHomeView extends StatelessWidget {
+  const ProjectHomeView({
+    super.key,
+    required this.onOpenSubproject,
+    this.onProjectDeleted,
+    this.onProjectUpdated,
+  });
+
+  final ValueChanged<TaskProject> onOpenSubproject;
+  final VoidCallback? onProjectDeleted;
+  final ValueChanged<TaskProject>? onProjectUpdated;
+
+  Future<void> _openFilter(BuildContext context) async {
+    final cubit = context.read<ProjectHomeCubit>();
+    final state = cubit.state;
+    final result = await showProjectHomeFilterSheet(
+      context: context,
+      filter: state.filter,
+      lookup: state.lookup,
+    );
+    if (result == null || !context.mounted) return;
+    await cubit.applyFilter(result);
+  }
+
+  Future<void> _editProject(BuildContext context, TaskProject project) async {
+    final ok = await editTaskProject(context: context, project: project);
+    if (!ok || !context.mounted) return;
+
+    final homeCubit = context.read<ProjectHomeCubit>();
+    await homeCubit.load(project.id);
+    if (!context.mounted) return;
+
+    final updated = homeCubit.state.project;
+    if (updated != null) {
+      onProjectUpdated?.call(updated);
+    }
+  }
+
+  Future<void> _deleteProject(BuildContext context, TaskProject project) async {
+    final ok = await deleteTaskProject(context: context, project: project);
+    if (!ok || !context.mounted) return;
+    onProjectDeleted?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final claims = context.watch<ClaimsCubit>();
+    final canEdit = claims.allows(GirozClaim.taskmanagementprojectedit);
+    final canDelete = claims.allows(GirozClaim.taskmanagementprojectdelete);
+
+    return BlocBuilder<ProjectHomeCubit, ProjectHomeState>(
+      builder: (context, state) {
+        if (state.isLoading || state.status == ProjectHomeStatus.initial) {
+          return const ProjectDetailsLoadingBody();
+        }
+        if (state.hasError && state.project == null) {
+          return ProjectDetailsErrorBody(
+            message: state.errorMessage ?? l10n.projectDetails,
+            onRetry: () =>
+                context.read<ProjectHomeCubit>().load(state.filter.projectId),
+          );
+        }
+
+        final project = state.project;
+        return ProjectHomeLoadedBody(
+          state: state,
+          onOpenSubproject: onOpenSubproject,
+          onOpenFilter: () => _openFilter(context),
+          onEditProject: canEdit && project != null
+              ? () => _editProject(context, project)
+              : null,
+          onDeleteProject: canDelete && project != null
+              ? () => _deleteProject(context, project)
+              : null,
+        );
+      },
+    );
+  }
+}

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-
 class HrDetailField extends StatelessWidget {
-  const HrDetailField({super.key, 
+  const HrDetailField({
+    super.key,
     required this.label,
     required this.value,
     required this.scheme,
@@ -35,14 +35,16 @@ class HrDetailField extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.only(bottom: 8),
             decoration: BoxDecoration(
-
               border: Border(
                 bottom: BorderSide(
                   color: scheme.outlineVariant.withValues(alpha: 0.55),
                 ),
               ),
             ),
-            child: Text(value, style: TextStyle(fontSize: 16, color: scheme.onSurface)),
+            child: Text(
+              value,
+              style: TextStyle(fontSize: 16, color: scheme.onSurface),
+            ),
           ),
         ],
       ),

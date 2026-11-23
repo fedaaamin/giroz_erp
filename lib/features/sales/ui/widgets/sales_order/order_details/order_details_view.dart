@@ -190,8 +190,8 @@ class _OrderDetailsViewState extends State<OrderDetailsView> {
         _order.canConfirm && SalesClaimAccess.canConfirmOrder(claims);
     final canCancel =
         _order.canCancel && SalesClaimAccess.canCancelOrder(claims);
-    final canDownloadPdf = _order.canDownloadPdf &&
-        SalesClaimAccess.canDownloadOrderPdf(claims);
+    final canDownloadPdf =
+        _order.canDownloadPdf && SalesClaimAccess.canDownloadOrderPdf(claims);
     final showBottomBar = canDownloadPdf || canCancel;
 
     return AppScaffoldBackground(

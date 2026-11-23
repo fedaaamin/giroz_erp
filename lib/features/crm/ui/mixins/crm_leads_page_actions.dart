@@ -43,9 +43,7 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
           card: currentCard,
           onHome: widget.onHome,
           onUpdate: cubit.saveLead,
-          onDelete: canDelete
-              ? (leadId) => _deleteById(leadId)
-              : null,
+          onDelete: canDelete ? (leadId) => _deleteById(leadId) : null,
           onLoadDetails: cubit.loadLeadDetails,
           onAddComment: (historyLineId, comment) =>
               cubit.addMoveCommentToHistory(
@@ -70,8 +68,7 @@ mixin CrmLeadsPageActions on State<CrmLeadsPage> {
   Future<void> openEditLead(LeadCard card) async {
     final cubit = context.read<CrmCubit>();
     final claims = context.read<ClaimsCubit>().state;
-    final stage =
-        cubit.state.stageById[card.statusId]?.stage ?? LeadStage.lead;
+    final stage = cubit.state.stageById[card.statusId]?.stage ?? LeadStage.lead;
     if (!cubit.canEditOrDelete(card)) return;
     if (!CrmClaimAccess.canEditLeadCard(claims, card, stage: stage)) return;
     final messenger = ScaffoldMessenger.of(context);

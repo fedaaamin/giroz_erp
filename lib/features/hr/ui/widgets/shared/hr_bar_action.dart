@@ -30,8 +30,8 @@ class HrBarAction extends StatelessWidget {
           color: active
               ? AppColors.secondary.withValues(alpha: 0.14)
               : (isDark
-                  ? scheme.surfaceContainerHighest.withValues(alpha: 0.45)
-                  : const Color(0xFFEFF4FF)),
+                    ? scheme.surfaceContainerHighest.withValues(alpha: 0.45)
+                    : const Color(0xFFEFF4FF)),
           borderRadius: BorderRadius.circular(14),
           child: InkWell(
             onTap: onTap,

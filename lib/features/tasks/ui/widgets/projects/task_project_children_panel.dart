@@ -3,10 +3,7 @@ import 'package:giroz_erp/core/themes/app_colors.dart';
 
 /// Soft tree panel wrapping expanded subprojects.
 class TaskProjectChildrenPanel extends StatelessWidget {
-  const TaskProjectChildrenPanel({
-    super.key,
-    required this.child,
-  });
+  const TaskProjectChildrenPanel({super.key, required this.child});
 
   final Widget child;
 
@@ -38,10 +35,7 @@ class TaskProjectChildrenPanel extends StatelessWidget {
                       ? scheme.surfaceContainerHighest.withValues(alpha: 0.35)
                       : const Color(0xFFEEF3FB),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: child,
-                ),
+                child: Padding(padding: const EdgeInsets.all(8), child: child),
               ),
             ),
           ],

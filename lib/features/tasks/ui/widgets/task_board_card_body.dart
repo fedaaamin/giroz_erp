@@ -27,10 +27,12 @@ class TaskBoardCardBody extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final color = TaskBoardCard.statusColor(task.status);
-    final count =
-        task.subtasks.isNotEmpty ? task.subtasks.length : task.subtasksCount;
-    final cardColor =
-        isDark ? scheme.surfaceContainerHigh : const Color(0xFFEFF4FF);
+    final count = task.subtasks.isNotEmpty
+        ? task.subtasks.length
+        : task.subtasksCount;
+    final cardColor = isDark
+        ? scheme.surfaceContainerHigh
+        : const Color(0xFFEFF4FF);
 
     return Material(
       color: ghost ? cardColor.withValues(alpha: 0.35) : cardColor,
@@ -63,7 +65,9 @@ class TaskBoardCardBody extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? scheme.onSurface : AppColors.onSurface,
+                          color: isDark
+                              ? scheme.onSurface
+                              : AppColors.onSurface,
                         ),
                       ),
                     ),

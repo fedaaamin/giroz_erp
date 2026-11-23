@@ -9,11 +9,7 @@ import 'package:giroz_erp/features/hr/ui/widgets/shared/attendance_time_box.dart
 import 'package:intl/intl.dart';
 
 class AttendanceCard extends StatelessWidget {
-  const AttendanceCard({
-    super.key,
-    required this.record,
-    this.onTap,
-  });
+  const AttendanceCard({super.key, required this.record, this.onTap});
 
   final Attendance record;
   final VoidCallback? onTap;
@@ -177,7 +173,7 @@ class AttendanceCard extends StatelessWidget {
               const SizedBox(height: 10),
               Wrap(
                 spacing: 30,
-                runSpacing:30,
+                runSpacing: 30,
                 children: [
                   if (expected.isNotEmpty)
                     AttendanceMetaChip(

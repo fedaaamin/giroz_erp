@@ -10,7 +10,6 @@ import 'package:giroz_erp/features/hr/ui/widgets/manager_view/dashboard/hr_leave
 import 'package:giroz_erp/features/hr/ui/widgets/manager_view/dashboard/hr_payroll_bars.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/manager_view/dashboard/hr_payslip_charts.dart';
 
-
 /// Same HR dashboard chart/metric cards used on Favorite Dashboard.
 class HrDashboardFavoriteCard extends StatelessWidget {
   const HrDashboardFavoriteCard({super.key, required this.type});
@@ -25,75 +24,72 @@ class HrDashboardFavoriteCard extends StatelessWidget {
 
     return switch (type) {
       DashboardWidgetType.totalEmployees => HrMetricCard(
-          icon: Icons.groups_outlined,
-          title: l10n.hrDashboardTotalEmployees,
-          value: '1,284',
-          badge: '+4%',
-          isDark: isDark,
-          scheme: scheme,
-          favoriteType: DashboardWidgetType.totalEmployees,
-        ),
+        icon: Icons.groups_outlined,
+        title: l10n.hrDashboardTotalEmployees,
+        value: '1,284',
+        badge: '+4%',
+        isDark: isDark,
+        scheme: scheme,
+        favoriteType: DashboardWidgetType.totalEmployees,
+      ),
       DashboardWidgetType.payrollSummary => HrMetricCard(
-          icon: Icons.payments_outlined,
-          title: l10n.hrDashboardTotalPayroll,
-          value: '\$4.2M',
-          isDark: isDark,
-          scheme: scheme,
-          favoriteType: DashboardWidgetType.payrollSummary,
-        ),
+        icon: Icons.payments_outlined,
+        title: l10n.hrDashboardTotalPayroll,
+        value: '\$4.2M',
+        isDark: isDark,
+        scheme: scheme,
+        favoriteType: DashboardWidgetType.payrollSummary,
+      ),
       DashboardWidgetType.payrollByDepartment => HrDashboardSectionCard(
-          title: l10n.hrDashboardPayrolledByDept,
-          subtitle: l10n.hrDashboardAnnualizedSalary,
-          isDark: isDark,
-          scheme: scheme,
-          favoriteType: DashboardWidgetType.payrollByDepartment,
-          child: const HrPayrollBars(),
-        ),
+        title: l10n.hrDashboardPayrolledByDept,
+        subtitle: l10n.hrDashboardAnnualizedSalary,
+        isDark: isDark,
+        scheme: scheme,
+        favoriteType: DashboardWidgetType.payrollByDepartment,
+        child: const HrPayrollBars(),
+      ),
       DashboardWidgetType.attendanceGauge => HrDashboardSectionCard(
-          title: l10n.hrDashboardAttendancePerDept,
-          subtitle: l10n.hrDashboardMonthlyTracking,
-          isDark: isDark,
-          scheme: scheme,
-          favoriteType: DashboardWidgetType.attendanceGauge,
-          child: const HrAttendanceTrackingSection(),
-        ),
+        title: l10n.hrDashboardAttendancePerDept,
+        subtitle: l10n.hrDashboardMonthlyTracking,
+        isDark: isDark,
+        scheme: scheme,
+        favoriteType: DashboardWidgetType.attendanceGauge,
+        child: const HrAttendanceTrackingSection(),
+      ),
       DashboardWidgetType.employeeDistribution => HrFavoriteDistributionCard(
-          isDark: isDark,
-          scheme: scheme,
-        ),
+        isDark: isDark,
+        scheme: scheme,
+      ),
       DashboardWidgetType.leaveRequests => HrDashboardSectionCard(
-          title: l10n.hrDashboardLeaveRequests,
-          subtitle: l10n.hrDashboardLeavePendingRecent,
-          isDark: isDark,
-          scheme: scheme,
-          favoriteType: DashboardWidgetType.leaveRequests,
-          child: const HrLeaveRequestsPreview(),
-        ),
+        title: l10n.hrDashboardLeaveRequests,
+        subtitle: l10n.hrDashboardLeavePendingRecent,
+        isDark: isDark,
+        scheme: scheme,
+        favoriteType: DashboardWidgetType.leaveRequests,
+        child: const HrLeaveRequestsPreview(),
+      ),
       DashboardWidgetType.payslipAnalysis => HrDashboardSectionCard(
-          title: l10n.hrDashboardPayslipsAnalysis,
-          isDark: isDark,
-          scheme: scheme,
-          favoriteType: DashboardWidgetType.payslipAnalysis,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                height: 220,
-                child: HrPayslipBars(scheme: scheme),
-              ),
-              const SizedBox(height: 12),
-              HrPayslipLegend(scheme: scheme),
-            ],
-          ),
+        title: l10n.hrDashboardPayslipsAnalysis,
+        isDark: isDark,
+        scheme: scheme,
+        favoriteType: DashboardWidgetType.payslipAnalysis,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(height: 220, child: HrPayslipBars(scheme: scheme)),
+            const SizedBox(height: 12),
+            HrPayslipLegend(scheme: scheme),
+          ],
         ),
+      ),
       _ => const SizedBox.shrink(),
     };
   }
 }
 
-
 class HrFavoriteDistributionCard extends StatefulWidget {
-  const HrFavoriteDistributionCard({super.key, 
+  const HrFavoriteDistributionCard({
+    super.key,
     required this.isDark,
     required this.scheme,
   });
@@ -106,8 +102,8 @@ class HrFavoriteDistributionCard extends StatefulWidget {
       _HrFavoriteDistributionCardState();
 }
 
-
-class _HrFavoriteDistributionCardState extends State<HrFavoriteDistributionCard> {
+class _HrFavoriteDistributionCardState
+    extends State<HrFavoriteDistributionCard> {
   bool _showPie = false;
 
   @override
@@ -119,14 +115,10 @@ class _HrFavoriteDistributionCardState extends State<HrFavoriteDistributionCard>
       scheme: widget.scheme,
       favoriteType: DashboardWidgetType.employeeDistribution,
       action: IconButton(
-        tooltip: _showPie
-            ? l10n.hrDashboardListView
-            : l10n.hrDashboardPieChart,
+        tooltip: _showPie ? l10n.hrDashboardListView : l10n.hrDashboardPieChart,
         onPressed: () => setState(() => _showPie = !_showPie),
         icon: Icon(
-          _showPie
-              ? Icons.list_alt_rounded
-              : Icons.pie_chart_outline_rounded,
+          _showPie ? Icons.list_alt_rounded : Icons.pie_chart_outline_rounded,
           color: widget.scheme.onSurfaceVariant,
         ),
       ),

@@ -33,9 +33,7 @@ class KpiSummaryHeader extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? scheme.surfaceContainerHigh : Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.4),
-        ),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.4)),
       ),
       clipBehavior: Clip.antiAlias,
       child: IntrinsicHeight(

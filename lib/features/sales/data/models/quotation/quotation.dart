@@ -114,15 +114,14 @@ class Quotation extends Equatable {
       return [for (final row in lineItems) SalesOrderLineItem.fromJson(row)];
     }
     final quotationItems = jsonMaps(jsonAt(json, 'QuotationItems'));
-    return [
-      for (final row in quotationItems) SalesOrderLineItem.fromJson(row),
-    ];
+    return [for (final row in quotationItems) SalesOrderLineItem.fromJson(row)];
   }
 
   factory Quotation.fromJson(Map<String, dynamic> json) {
     final statusMap = jsonMap(jsonAt(json, 'Status'));
-    final statusInfo =
-        statusMap == null ? null : QuotationStatus.fromJson(statusMap);
+    final statusInfo = statusMap == null
+        ? null
+        : QuotationStatus.fromJson(statusMap);
     final currencyCode = jsonText(jsonAt(json, 'CurrencyCode'));
     final customerMap = jsonMap(jsonAt(json, 'Customer'));
     final customerName = customerMap != null
@@ -134,7 +133,8 @@ class Quotation extends Equatable {
     final paymentTermName = jsonText(jsonAt(json, 'PaymentTermName'));
     final paymentMethodName = jsonText(jsonAt(json, 'PaymentMethodName'));
     final actions = jsonMap(jsonAt(json, 'AvailableActions'));
-    final statusId = _optionalText(jsonAt(json, 'QuotationEntityStatusId')) ??
+    final statusId =
+        _optionalText(jsonAt(json, 'QuotationEntityStatusId')) ??
         statusInfo?.id;
 
     return Quotation(
@@ -149,10 +149,12 @@ class Quotation extends Equatable {
           ? jsonNumber(jsonAt(json, 'TotalAmount'))
           : jsonNumber(jsonAt(json, 'AfterTaxAmount')),
       status: statusInfo?.label ?? '',
-      createdAt: jsonDate(jsonAt(json, 'QuotationDate')) ??
+      createdAt:
+          jsonDate(jsonAt(json, 'QuotationDate')) ??
           jsonDate(jsonAt(json, 'DateStart')) ??
           DateTime.now(),
-      expiryDate: jsonDate(jsonAt(json, 'ExpiryDate')) ??
+      expiryDate:
+          jsonDate(jsonAt(json, 'ExpiryDate')) ??
           jsonDate(jsonAt(json, 'DateExpired')),
       currency: currencyCode.isEmpty ? 'EGP' : currencyCode,
       currencyId: _optionalText(jsonAt(json, 'CurrencyId')),
@@ -164,8 +166,7 @@ class Quotation extends Equatable {
       leadId: _optionalText(jsonAt(json, 'LeadId')),
       paymentTerm: paymentTermName.isEmpty ? null : paymentTermName,
       paymentTermId: _optionalText(jsonAt(json, 'PaymentTermId')),
-      paymentMethodName:
-          paymentMethodName.isEmpty ? null : paymentMethodName,
+      paymentMethodName: paymentMethodName.isEmpty ? null : paymentMethodName,
       paymentMethodId: _optionalText(jsonAt(json, 'PaymentMethodId')),
       customerId: customerMap == null
           ? _optionalText(jsonAt(json, 'CustomerId'))
@@ -294,14 +295,16 @@ class Quotation extends Equatable {
       currency: currency ?? this.currency,
       currencyId: clearCurrencyId ? null : (currencyId ?? this.currencyId),
       notes: clearNotes ? null : (notes ?? this.notes),
-      associatedBy:
-          clearAssociatedBy ? null : (associatedBy ?? this.associatedBy),
+      associatedBy: clearAssociatedBy
+          ? null
+          : (associatedBy ?? this.associatedBy),
       salesId: clearSalesId ? null : (salesId ?? this.salesId),
       leadName: clearLeadName ? null : (leadName ?? this.leadName),
       leadId: clearLeadId ? null : (leadId ?? this.leadId),
       paymentTerm: clearPaymentTerm ? null : (paymentTerm ?? this.paymentTerm),
-      paymentTermId:
-          clearPaymentTermId ? null : (paymentTermId ?? this.paymentTermId),
+      paymentTermId: clearPaymentTermId
+          ? null
+          : (paymentTermId ?? this.paymentTermId),
       paymentMethodName: clearPaymentMethodName
           ? null
           : (paymentMethodName ?? this.paymentMethodName),
@@ -309,20 +312,22 @@ class Quotation extends Equatable {
           ? null
           : (paymentMethodId ?? this.paymentMethodId),
       customerId: clearCustomerId ? null : (customerId ?? this.customerId),
-      customerPhone:
-          clearCustomerPhone ? null : (customerPhone ?? this.customerPhone),
-      customerEmail:
-          clearCustomerEmail ? null : (customerEmail ?? this.customerEmail),
-      billingAddress:
-          clearBillingAddress ? null : (billingAddress ?? this.billingAddress),
+      customerPhone: clearCustomerPhone
+          ? null
+          : (customerPhone ?? this.customerPhone),
+      customerEmail: clearCustomerEmail
+          ? null
+          : (customerEmail ?? this.customerEmail),
+      billingAddress: clearBillingAddress
+          ? null
+          : (billingAddress ?? this.billingAddress),
       shippingAddress: clearShippingAddress
           ? null
           : (shippingAddress ?? this.shippingAddress),
       subtotal: subtotal ?? this.subtotal,
       taxAmount: taxAmount ?? this.taxAmount,
       deductionTax: deductionTax ?? this.deductionTax,
-      beforeDiscountAmount:
-          beforeDiscountAmount ?? this.beforeDiscountAmount,
+      beforeDiscountAmount: beforeDiscountAmount ?? this.beforeDiscountAmount,
       beforeTaxAmount: beforeTaxAmount ?? this.beforeTaxAmount,
       afterTaxAmount: afterTaxAmount ?? this.afterTaxAmount,
       taxId: clearTaxId ? null : (taxId ?? this.taxId),
@@ -334,8 +339,9 @@ class Quotation extends Equatable {
       updatedByUser: updatedByUser ?? this.updatedByUser,
       createdAtString: createdAtString ?? this.createdAtString,
       updatedAtString: updatedAtString ?? this.updatedAtString,
-      salesOrderId:
-          clearSalesOrderId ? null : (salesOrderId ?? this.salesOrderId),
+      salesOrderId: clearSalesOrderId
+          ? null
+          : (salesOrderId ?? this.salesOrderId),
       salesOrderNumber: clearSalesOrderNumber
           ? null
           : (salesOrderNumber ?? this.salesOrderNumber),
@@ -351,51 +357,51 @@ class Quotation extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        number,
-        customerName,
-        amount,
-        status,
-        createdAt,
-        expiryDate,
-        currency,
-        currencyId,
-        notes,
-        associatedBy,
-        salesId,
-        leadName,
-        leadId,
-        paymentTerm,
-        paymentTermId,
-        paymentMethodName,
-        paymentMethodId,
-        customerId,
-        customerPhone,
-        customerEmail,
-        billingAddress,
-        shippingAddress,
-        subtotal,
-        taxAmount,
-        deductionTax,
-        beforeDiscountAmount,
-        beforeTaxAmount,
-        afterTaxAmount,
-        taxId,
-        companyId,
-        quotationEntityStatusId,
-        selected,
-        createdByUser,
-        updatedByUser,
-        createdAtString,
-        updatedAtString,
-        salesOrderId,
-        salesOrderNumber,
-        lineItems,
-        statusInfo,
-        canConvertToOrder,
-        canConfirm,
-        canEdit,
-        canDelete,
-        canDownloadPdf,
-      ];
+    id,
+    number,
+    customerName,
+    amount,
+    status,
+    createdAt,
+    expiryDate,
+    currency,
+    currencyId,
+    notes,
+    associatedBy,
+    salesId,
+    leadName,
+    leadId,
+    paymentTerm,
+    paymentTermId,
+    paymentMethodName,
+    paymentMethodId,
+    customerId,
+    customerPhone,
+    customerEmail,
+    billingAddress,
+    shippingAddress,
+    subtotal,
+    taxAmount,
+    deductionTax,
+    beforeDiscountAmount,
+    beforeTaxAmount,
+    afterTaxAmount,
+    taxId,
+    companyId,
+    quotationEntityStatusId,
+    selected,
+    createdByUser,
+    updatedByUser,
+    createdAtString,
+    updatedAtString,
+    salesOrderId,
+    salesOrderNumber,
+    lineItems,
+    statusInfo,
+    canConvertToOrder,
+    canConfirm,
+    canEdit,
+    canDelete,
+    canDownloadPdf,
+  ];
 }

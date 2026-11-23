@@ -8,12 +8,8 @@ import 'package:giroz_erp/features/hr/logic/cubit/attendance/my_attendance_state
 
 class MyAttendanceCubit extends Cubit<MyAttendanceState> {
   MyAttendanceCubit({required HrAttendanceRepository remote})
-      : _remote = remote,
-        super(
-          MyAttendanceState(
-            endDate: DateTime.now(),
-          ),
-        );
+    : _remote = remote,
+      super(MyAttendanceState(endDate: DateTime.now()));
 
   final HrAttendanceRepository _remote;
   String _employeeName = '';
@@ -36,10 +32,9 @@ class MyAttendanceCubit extends Cubit<MyAttendanceState> {
         pageNumber: 1,
         pageSize: 100,
       );
-      final items = page.items
-          .map((e) => _toAttendance(e, _employeeName))
-          .toList()
-        ..sort((a, b) => b.date.compareTo(a.date));
+      final items =
+          page.items.map((e) => _toAttendance(e, _employeeName)).toList()
+            ..sort((a, b) => b.date.compareTo(a.date));
       emit(
         state.copyWith(
           status: MyAttendanceStatus.ready,
@@ -64,10 +59,7 @@ class MyAttendanceCubit extends Cubit<MyAttendanceState> {
     }
   }
 
-  Future<void> applyDateFilter({
-    DateTime? startDate,
-    DateTime? endDate,
-  }) async {
+  Future<void> applyDateFilter({DateTime? startDate, DateTime? endDate}) async {
     emit(
       state.copyWith(
         startDate: Optional(startDate),

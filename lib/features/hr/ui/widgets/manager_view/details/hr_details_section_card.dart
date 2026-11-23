@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 
-
 class HrDetailsSectionCard extends StatelessWidget {
-  const HrDetailsSectionCard({super.key, 
+  const HrDetailsSectionCard({
+    super.key,
     required this.title,
     required this.child,
     required this.isDark,

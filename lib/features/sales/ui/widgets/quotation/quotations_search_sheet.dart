@@ -147,28 +147,28 @@ class _QuotationsSearchSheetState extends State<QuotationsSearchSheet> {
                   if (_loading) const LinearProgressIndicator(),
                   if (_loading) const SizedBox(height: 12),
                   OrdersAdvancedSearchDropdown<String?>(
-                      value: _user,
-                      hint: l10n.selectAllUsers,
-                      decoration: fieldDeco(l10n.selectAllUsers),
-                      items: _filterNameItems(
-                        _lookups.salesPersons,
-                        l10n.selectAllUsers,
-                        _user,
-                      ),
-                      onChanged: (v) => setState(() => _user = v),
+                    value: _user,
+                    hint: l10n.selectAllUsers,
+                    decoration: fieldDeco(l10n.selectAllUsers),
+                    items: _filterNameItems(
+                      _lookups.salesPersons,
+                      l10n.selectAllUsers,
+                      _user,
                     ),
-                    const SizedBox(height: 12),
-                    OrdersAdvancedSearchDropdown<String?>(
-                      value: _status,
-                      hint: l10n.searchByStatus,
-                      decoration: fieldDeco(l10n.searchByStatus),
-                      items: _filterNameItems(
-                        _lookups.statuses,
-                        l10n.searchByStatus,
-                        _status,
-                      ),
-                      onChanged: (v) => setState(() => _status = v),
+                    onChanged: (v) => setState(() => _user = v),
+                  ),
+                  const SizedBox(height: 12),
+                  OrdersAdvancedSearchDropdown<String?>(
+                    value: _status,
+                    hint: l10n.searchByStatus,
+                    decoration: fieldDeco(l10n.searchByStatus),
+                    items: _filterNameItems(
+                      _lookups.statuses,
+                      l10n.searchByStatus,
+                      _status,
                     ),
+                    onChanged: (v) => setState(() => _status = v),
+                  ),
                   const SizedBox(height: 12),
                   SizedBox(
                     height: 56,

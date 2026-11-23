@@ -78,19 +78,19 @@ class LeadDetailsItem extends Equatable {
   final List<LeadHistorySalesOrder> salesOrders;
 
   String get displayCustomerName => leadDisplayCustomerName(
-        customerName: customerName,
-        title: title,
-        companyName: companyName,
-      );
+    customerName: customerName,
+    title: title,
+    companyName: companyName,
+  );
 
   String get source => leadSourceLabel(
-        campaignName: campaignName,
-        fromSourceName: fromSourceName,
-        fromText: fromText,
-        campaignChannelName: campaignChannelName,
-        channelName: channelName,
-        includeChannelFallbacks: true,
-      );
+    campaignName: campaignName,
+    fromSourceName: fromSourceName,
+    fromText: fromText,
+    campaignChannelName: campaignChannelName,
+    channelName: channelName,
+    includeChannelFallbacks: true,
+  );
 
   String get ownerInitial => leadOwnerInitials(assignedUserName);
 

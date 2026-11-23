@@ -7,8 +7,8 @@ import 'package:giroz_erp/features/sales/logic/cubit/orders_state.dart';
 
 class OrdersCubit extends Cubit<OrdersListState> {
   OrdersCubit({required SalesRepository repository})
-      : _repository = repository,
-        super(const OrdersListState());
+    : _repository = repository,
+      super(const OrdersListState());
 
   final SalesRepository _repository;
 
@@ -101,11 +101,7 @@ class OrdersCubit extends Cubit<OrdersListState> {
     return next;
   }
 
-  void applyFilters({
-    String? query,
-    String? status,
-    String? salesRep,
-  }) {
+  void applyFilters({String? query, String? status, String? salesRep}) {
     final nextQuery = query ?? state.query;
     emit(
       state.copyWith(
@@ -114,12 +110,7 @@ class OrdersCubit extends Cubit<OrdersListState> {
         clearStatusFilter: status == null,
         salesRepFilter: salesRep,
         clearSalesRepFilter: salesRep == null,
-        visibleItems: _applyFilters(
-          state.items,
-          nextQuery,
-          status,
-          salesRep,
-        ),
+        visibleItems: _applyFilters(state.items, nextQuery, status, salesRep),
       ),
     );
     load();
@@ -160,8 +151,9 @@ class OrdersCubit extends Cubit<OrdersListState> {
 
   Future<void> delete(String id) async {
     await _repository.deleteOrder(id);
-    final items =
-        state.items.where((item) => item.id != id).toList(growable: false);
+    final items = state.items
+        .where((item) => item.id != id)
+        .toList(growable: false);
     emit(
       state.copyWith(
         items: items,
@@ -176,10 +168,7 @@ class OrdersCubit extends Cubit<OrdersListState> {
   }
 
   Future<String> downloadPdf(SalesOrder order) {
-    return _repository.downloadOrderPdf(
-      id: order.id,
-      fileName: order.number,
-    );
+    return _repository.downloadOrderPdf(id: order.id, fileName: order.number);
   }
 
   Future<void> confirm(String id) async {
@@ -196,10 +185,7 @@ class OrdersCubit extends Cubit<OrdersListState> {
     return fetchDetail(id);
   }
 
-  Future<SalesOrder> fetchDetail(
-    String id, {
-    bool updateList = true,
-  }) async {
+  Future<SalesOrder> fetchDetail(String id, {bool updateList = true}) async {
     final detail = await _repository.getOrderById(id);
     if (updateList) _replaceOrInsert(detail);
     return detail;
@@ -211,8 +197,8 @@ class OrdersCubit extends Cubit<OrdersListState> {
     final hasItem = state.items.any((item) => item.id == updated.id);
     final items = hasItem
         ? state.items
-            .map((item) => item.id == updated.id ? updated : item)
-            .toList(growable: false)
+              .map((item) => item.id == updated.id ? updated : item)
+              .toList(growable: false)
         : [updated, ...state.items];
     emit(
       state.copyWith(
@@ -234,15 +220,18 @@ class OrdersCubit extends Cubit<OrdersListState> {
     String? salesRep,
   ) {
     final q = query.trim().toLowerCase();
-    return source.where((item) {
-      final matchesStatus = status == null || item.status == status;
-      final matchesRep = salesRep == null || item.salesRep == salesRep;
-      final matchesQuery = q.isEmpty ||
-          item.number.toLowerCase().contains(q) ||
-          item.customerName.toLowerCase().contains(q) ||
-          (item.quotationNumber?.toLowerCase().contains(q) ?? false) ||
-          item.status.toLowerCase().contains(q);
-      return matchesStatus && matchesRep && matchesQuery;
-    }).toList(growable: false);
+    return source
+        .where((item) {
+          final matchesStatus = status == null || item.status == status;
+          final matchesRep = salesRep == null || item.salesRep == salesRep;
+          final matchesQuery =
+              q.isEmpty ||
+              item.number.toLowerCase().contains(q) ||
+              item.customerName.toLowerCase().contains(q) ||
+              (item.quotationNumber?.toLowerCase().contains(q) ?? false) ||
+              item.status.toLowerCase().contains(q);
+          return matchesStatus && matchesRep && matchesQuery;
+        })
+        .toList(growable: false);
   }
 }

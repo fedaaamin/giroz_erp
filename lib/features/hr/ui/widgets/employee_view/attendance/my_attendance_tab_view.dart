@@ -11,11 +11,7 @@ import 'package:giroz_erp/l10n/app_localizations.dart';
 
 /// Employee "My Attendance" — same card design as manager, API-backed.
 class MyAttendanceTabView extends StatelessWidget {
-  const MyAttendanceTabView({
-    super.key,
-    this.onHome,
-    this.onAvatar,
-  });
+  const MyAttendanceTabView({super.key, this.onHome, this.onAvatar});
 
   final VoidCallback? onHome;
   final VoidCallback? onAvatar;

@@ -10,17 +10,17 @@ String formatBoardTaskDue(BoardTask task) {
 
 class TaskDashSnapshot {
   TaskDashSnapshot(List<BoardTask> tasks)
-      : tasks = tasks,
-        total = tasks.length,
-        todo = tasks.where((t) => t.status == TaskBoardStatus.todo).length,
-        inProgress =
-            tasks.where((t) => t.status == TaskBoardStatus.inProgress).length,
-        pending =
-            tasks.where((t) => t.status == TaskBoardStatus.pending).length,
-        done = tasks.where((t) => t.status == TaskBoardStatus.complete).length,
-        urgent = tasks
-            .where((t) => t.priority == 'Urgent' || t.priority == 'High')
-            .toList();
+    : tasks = tasks,
+      total = tasks.length,
+      todo = tasks.where((t) => t.status == TaskBoardStatus.todo).length,
+      inProgress = tasks
+          .where((t) => t.status == TaskBoardStatus.inProgress)
+          .length,
+      pending = tasks.where((t) => t.status == TaskBoardStatus.pending).length,
+      done = tasks.where((t) => t.status == TaskBoardStatus.complete).length,
+      urgent = tasks
+          .where((t) => t.priority == 'Urgent' || t.priority == 'High')
+          .toList();
 
   final List<BoardTask> tasks;
   final int total;

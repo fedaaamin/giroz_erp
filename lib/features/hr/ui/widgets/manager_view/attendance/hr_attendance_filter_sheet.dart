@@ -43,7 +43,9 @@ class _HrAttendanceFilterSheetState extends State<HrAttendanceFilterSheet> {
   void initState() {
     super.initState();
     _departmentId = safeSelectedId(
-      existingIds: widget.lookups.departments.map((department) => department.id),
+      existingIds: widget.lookups.departments.map(
+        (department) => department.id,
+      ),
       id: widget.departmentId,
     );
     _employeeId = _safeEmployeeId(widget.lookups, widget.employeeId);
@@ -134,8 +136,9 @@ class _HrAttendanceFilterSheetState extends State<HrAttendanceFilterSheet> {
             HrAttendanceFilterDropdownField<int>(
               decoration: fieldDeco,
               value: safeSelectedId(
-                existingIds: widget.lookups.departments
-                    .map((department) => department.id),
+                existingIds: widget.lookups.departments.map(
+                  (department) => department.id,
+                ),
                 id: _departmentId,
               ),
               hint: Text(l10n.allDepartments),
@@ -182,10 +185,7 @@ class _HrAttendanceFilterSheetState extends State<HrAttendanceFilterSheet> {
                 for (final employee in employees)
                   DropdownMenuItem<String>(
                     value: employee.id,
-                    child: Text(
-                      employee.name,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    child: Text(employee.name, overflow: TextOverflow.ellipsis),
                   ),
               ],
               onChanged: (value) => setState(() => _employeeId = value),

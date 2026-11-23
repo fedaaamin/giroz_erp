@@ -36,9 +36,7 @@ class ManagerEmployeeKpiHeader extends StatelessWidget {
             : Colors.white.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark
-              ? scheme.outline.withValues(alpha: 0.28)
-              : Colors.white,
+          color: isDark ? scheme.outline.withValues(alpha: 0.28) : Colors.white,
         ),
         boxShadow: [
           BoxShadow(

@@ -18,7 +18,8 @@ class CreateRequestTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final prop = field.propertyName.toLowerCase();
-    final multiline = prop.contains('detail') ||
+    final multiline =
+        prop.contains('detail') ||
         prop.contains('reason') ||
         prop.contains('description');
 

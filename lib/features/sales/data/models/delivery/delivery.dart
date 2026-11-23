@@ -80,8 +80,9 @@ class Delivery extends Equatable {
       deliveryDate: jsonDate(jsonAt(json, 'ShipDate')) ?? DateTime.now(),
       expectedDate: jsonDate(jsonAt(json, 'ExpectedDate')),
       phone: customer == null ? null : _textOrNull(jsonAt(customer, 'Phone')),
-      customerEmail:
-          customer == null ? null : _textOrNull(jsonAt(customer, 'Email')),
+      customerEmail: customer == null
+          ? null
+          : _textOrNull(jsonAt(customer, 'Email')),
       billingAddress: customer == null
           ? null
           : _textOrNull(jsonAt(customer, 'BillingAddress')),
@@ -163,13 +164,15 @@ class Delivery extends Equatable {
       customerName: customerName ?? this.customerName,
       status: status ?? this.status,
       deliveryDate: deliveryDate ?? this.deliveryDate,
-      trackingNumber:
-          clearTracking ? null : (trackingNumber ?? this.trackingNumber),
+      trackingNumber: clearTracking
+          ? null
+          : (trackingNumber ?? this.trackingNumber),
       driverName: clearDriver ? null : (driverName ?? this.driverName),
       phone: clearPhone ? null : (phone ?? this.phone),
       carrier: clearCarrier ? null : (carrier ?? this.carrier),
-      shippingAddress:
-          clearAddress ? null : (shippingAddress ?? this.shippingAddress),
+      shippingAddress: clearAddress
+          ? null
+          : (shippingAddress ?? this.shippingAddress),
       packagesCount: packagesCount ?? this.packagesCount,
       notes: clearNotes ? null : (notes ?? this.notes),
       createdAt: createdAt ?? this.createdAt,
@@ -189,32 +192,32 @@ class Delivery extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        number,
-        orderNumber,
-        customerName,
-        status,
-        deliveryDate,
-        trackingNumber,
-        driverName,
-        phone,
-        carrier,
-        shippingAddress,
-        packagesCount,
-        notes,
-        createdAt,
-        lineItems,
-        salesOrderId,
-        expectedDate,
-        customerEmail,
-        billingAddress,
-        totalAmount,
-        currency,
-        statusSeverity,
-        canMarkDelivered,
-        canCancel,
-        canDelete,
-      ];
+    id,
+    number,
+    orderNumber,
+    customerName,
+    status,
+    deliveryDate,
+    trackingNumber,
+    driverName,
+    phone,
+    carrier,
+    shippingAddress,
+    packagesCount,
+    notes,
+    createdAt,
+    lineItems,
+    salesOrderId,
+    expectedDate,
+    customerEmail,
+    billingAddress,
+    totalAmount,
+    currency,
+    statusSeverity,
+    canMarkDelivered,
+    canCancel,
+    canDelete,
+  ];
 }
 
 String _currencyCode(Map<String, dynamic> json) {

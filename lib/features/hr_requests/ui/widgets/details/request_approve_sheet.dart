@@ -39,9 +39,7 @@ class _RequestApproveSheetState extends State<RequestApproveSheet> {
     final scheme = Theme.of(context).colorScheme;
 
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
-      ),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Container(
         decoration: BoxDecoration(
           color: scheme.surface,
@@ -65,10 +63,7 @@ class _RequestApproveSheetState extends State<RequestApproveSheet> {
             const SizedBox(height: 16),
             Text(
               l10n.approveRequest,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-              ),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -84,9 +79,7 @@ class _RequestApproveSheetState extends State<RequestApproveSheet> {
                 onPressed: () {
                   Navigator.pop(
                     context,
-                    ApproveRequestResult(
-                      notes: _notesController.text.trim(),
-                    ),
+                    ApproveRequestResult(notes: _notesController.text.trim()),
                   );
                 },
                 child: Text(l10n.approveRequest),

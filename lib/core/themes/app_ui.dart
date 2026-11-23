@@ -10,8 +10,7 @@ abstract final class AppUi {
   static const EdgeInsets cardPadding = EdgeInsets.all(14);
   static const EdgeInsets pageInsets = EdgeInsets.all(pagePadding);
 
-  static BorderRadius get cardBorderRadius =>
-      BorderRadius.circular(cardRadius);
+  static BorderRadius get cardBorderRadius => BorderRadius.circular(cardRadius);
 
   static BoxDecoration cardDecoration(
     ColorScheme scheme, {
@@ -19,25 +18,24 @@ abstract final class AppUi {
     Color? borderColor,
   }) {
     return BoxDecoration(
-      color: isDark ? scheme.surfaceContainerLow : scheme.surfaceContainerLowest,
+      color: isDark
+          ? scheme.surfaceContainerLow
+          : scheme.surfaceContainerLowest,
       borderRadius: cardBorderRadius,
       border: Border.all(
-        color: borderColor ??
-            scheme.outlineVariant.withValues(alpha: 0.75),
+        color: borderColor ?? scheme.outlineVariant.withValues(alpha: 0.75),
       ),
     );
   }
 
-  static BoxDecoration softAccentCard(ColorScheme scheme, {required bool isDark}) {
+  static BoxDecoration softAccentCard(
+    ColorScheme scheme, {
+    required bool isDark,
+  }) {
     return BoxDecoration(
-      gradient: AppColors.softCardGradient(
-        AppColors.secondary,
-        dark: isDark,
-      ),
+      gradient: AppColors.softCardGradient(AppColors.secondary, dark: isDark),
       borderRadius: cardBorderRadius,
-      border: Border.all(
-        color: scheme.outlineVariant.withValues(alpha: 0.55),
-      ),
+      border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.55)),
     );
   }
 }

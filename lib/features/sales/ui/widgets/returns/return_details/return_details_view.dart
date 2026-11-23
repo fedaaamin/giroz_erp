@@ -248,16 +248,18 @@ class _ReturnDetailsViewState extends State<ReturnDetailsView> {
     final l10n = AppLocalizations.of(context);
     final salesReturn = _salesReturn;
     final claims = context.watch<ClaimsCubit>().state;
-    final canConfirm = salesReturn.canConfirm &&
+    final canConfirm =
+        salesReturn.canConfirm &&
         SalesClaimAccess.canChangeReturnStatus(claims);
-    final canDelete = salesReturn.canDelete &&
-        SalesClaimAccess.canDeleteReturn(claims);
+    final canDelete =
+        salesReturn.canDelete && SalesClaimAccess.canDeleteReturn(claims);
     final canEditItems = SalesClaimAccess.canEditReturn(claims);
     final canDownloadPdf = SalesClaimAccess.canDownloadReturnPdf(claims);
-    final canReceive = salesReturn.canReceive &&
+    final canReceive =
+        salesReturn.canReceive &&
         SalesClaimAccess.canChangeReturnStatus(claims);
-    final canCancel = salesReturn.canCancel &&
-        SalesClaimAccess.canChangeReturnStatus(claims);
+    final canCancel =
+        salesReturn.canCancel && SalesClaimAccess.canChangeReturnStatus(claims);
 
     return AppScaffoldBackground(
       child: Scaffold(

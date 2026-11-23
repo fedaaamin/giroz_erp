@@ -40,7 +40,4 @@ class HrBottomNav extends StatelessWidget {
   }
 }
 
-enum HrBottomNavStyle {
-  labeledFab,
-  expandIcons,
-}
+enum HrBottomNavStyle { labeledFab, expandIcons }

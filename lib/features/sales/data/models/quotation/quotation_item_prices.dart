@@ -26,9 +26,9 @@ class QuotationItemPrices extends Equatable {
 
   @override
   List<Object?> get props => [
-        priceOptions,
-        unitsForSales,
-        minSalesLimit,
-        maxSalesLimit,
-      ];
+    priceOptions,
+    unitsForSales,
+    minSalesLimit,
+    maxSalesLimit,
+  ];
 }

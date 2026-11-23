@@ -105,8 +105,9 @@ class CrmLeadsListPane extends StatelessWidget {
         );
         final amountOverride = mergedCount > 1 ? summedValue : null;
         final customerKey = customerKeyForCard(representative);
-        final loadedTotal =
-            stage.isTerminal ? lifetimeTotalFor(representative) : 0.0;
+        final loadedTotal = stage.isTerminal
+            ? lifetimeTotalFor(representative)
+            : 0.0;
         final lifetimeLoading = stage.isTerminal && loadedTotal == null;
         final customerLeadCount = _leadCountForCard(
           stage,

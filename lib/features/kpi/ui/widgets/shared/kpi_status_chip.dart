@@ -3,10 +3,7 @@ import 'package:giroz_erp/core/themes/app_colors.dart';
 
 /// Shared KPI status pill (employee list + manager cards/header).
 class KpiStatusChip extends StatelessWidget {
-  const KpiStatusChip({
-    super.key,
-    required this.statusName,
-  });
+  const KpiStatusChip({super.key, required this.statusName});
 
   final String statusName;
 

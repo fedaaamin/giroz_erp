@@ -117,7 +117,6 @@ class CrmKpiCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-
               ],
             ),
           ),
@@ -129,21 +128,15 @@ class CrmKpiCard extends StatelessWidget {
   static ({Color borderColor, IconData icon}) _styleFor(String id) {
     return switch (id) {
       'targeted' => (
-          borderColor: const Color(0xFF2170E4),
-          icon: Icons.track_changes,
-        ),
+        borderColor: const Color(0xFF2170E4),
+        icon: Icons.track_changes,
+      ),
       'closed' => (
-          borderColor: AppColors.accentGreen,
-          icon: Icons.check_circle,
-        ),
-      'pipeline' => (
-          borderColor: AppColors.secondary,
-          icon: Icons.storage,
-        ),
-      'rate' => (
-          borderColor: const Color(0xFFBA1A1A),
-          icon: Icons.analytics,
-        ),
+        borderColor: AppColors.accentGreen,
+        icon: Icons.check_circle,
+      ),
+      'pipeline' => (borderColor: AppColors.secondary, icon: Icons.storage),
+      'rate' => (borderColor: const Color(0xFFBA1A1A), icon: Icons.analytics),
       _ => (borderColor: AppColors.secondary, icon: Icons.insights),
     };
   }

@@ -180,8 +180,7 @@ class HrPayrollEmployeeLineCard extends StatelessWidget {
                 background: isDark
                     ? scheme.surface
                     : HrPayrollSoftTones.mistGray,
-                foreground:
-                    isDark ? scheme.onSurface : HrPayrollSoftTones.ink,
+                foreground: isDark ? scheme.onSurface : HrPayrollSoftTones.ink,
               ),
               HrPayrollChipMetric(
                 label: l10n.paidLoans,

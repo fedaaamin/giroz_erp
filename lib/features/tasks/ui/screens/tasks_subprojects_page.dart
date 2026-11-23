@@ -10,10 +10,7 @@ import 'package:giroz_erp/l10n/app_localizations.dart';
 
 /// Subprojects list; pops [TaskProject] when a project is opened.
 class TasksSubprojectsPage extends StatelessWidget {
-  const TasksSubprojectsPage({
-    super.key,
-    required this.parent,
-  });
+  const TasksSubprojectsPage({super.key, required this.parent});
 
   final TaskProject parent;
 

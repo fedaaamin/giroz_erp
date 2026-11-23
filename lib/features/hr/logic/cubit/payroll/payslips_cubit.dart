@@ -21,6 +21,7 @@ class PayslipsState extends Equatable {
   final List<PayslipListItemModel> items;
   final YearlyPayslipSummaryModel? yearly;
   final int? year;
+
   /// 1–12, or null = all months.
   final int? month;
   final String? errorMessage;
@@ -42,8 +43,9 @@ class PayslipsState extends Equatable {
       yearly: yearly ?? this.yearly,
       year: year ?? this.year,
       month: month != null ? month.value : this.month,
-      errorMessage:
-          errorMessage != null ? errorMessage.value : this.errorMessage,
+      errorMessage: errorMessage != null
+          ? errorMessage.value
+          : this.errorMessage,
     );
   }
 
@@ -53,8 +55,8 @@ class PayslipsState extends Equatable {
 
 class PayslipsCubit extends Cubit<PayslipsState> {
   PayslipsCubit({required HrPayslipsRepository remote})
-      : _remote = remote,
-        super(PayslipsState(year: DateTime.now().year));
+    : _remote = remote,
+      super(PayslipsState(year: DateTime.now().year));
 
   final HrPayslipsRepository _remote;
 
@@ -70,11 +72,7 @@ class PayslipsCubit extends Cubit<PayslipsState> {
       ),
     );
     try {
-      final page = await _remote.getPayslips(
-        year: y,
-        month: m,
-        pageSize: 100,
-      );
+      final page = await _remote.getPayslips(year: y, month: m, pageSize: 100);
       YearlyPayslipSummaryModel? yearly;
       try {
         yearly = await _remote.getPayslipsYearlySummary(year: y);

@@ -55,17 +55,12 @@ class _MyRequestsFilterSheetState extends State<MyRequestsFilterSheet> {
           state.lookups.requestTypes,
           _requestTypeId,
         );
-        final statusId = _safeIdNameId(
-          state.lookups.statuses,
-          _statusId,
-        );
+        final statusId = _safeIdNameId(state.lookups.statuses, _statusId);
 
         return RequestsFilterSheetShell(
           lookupsLoading: state.lookupsLoading,
-          onReset: () => Navigator.pop(
-            context,
-            const MyRequestsFilterResult(reset: true),
-          ),
+          onReset: () =>
+              Navigator.pop(context, const MyRequestsFilterResult(reset: true)),
           onApply: () => Navigator.pop(
             context,
             MyRequestsFilterResult(

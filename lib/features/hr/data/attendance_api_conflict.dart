@@ -19,7 +19,8 @@ AttendanceApiConflict classifyAttendanceConflict(ApiException error) {
     return AttendanceApiConflict.alreadyCheckedOut;
   }
 
-  final alreadyCheckedIn = blob.contains('already') ||
+  final alreadyCheckedIn =
+      blob.contains('already') ||
       blob.contains('checked in') ||
       blob.contains('check-in') ||
       blob.contains('checkin') ||

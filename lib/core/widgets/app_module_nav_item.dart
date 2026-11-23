@@ -40,11 +40,7 @@ class AppModuleNavItem extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                icon,
-                size: 20,
-                color: selected ? Colors.white : idle,
-              ),
+              Icon(icon, size: 20, color: selected ? Colors.white : idle),
               if (selected) ...[
                 const SizedBox(width: 6),
                 Flexible(

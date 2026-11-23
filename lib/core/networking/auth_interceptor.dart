@@ -14,8 +14,8 @@ class AuthInterceptor extends Interceptor {
     required TokenStorage tokenStorage,
     SharedPreferences? prefs,
     this.onUnauthorized,
-  })  : _tokenStorage = tokenStorage,
-        _prefs = prefs;
+  }) : _tokenStorage = tokenStorage,
+       _prefs = prefs;
 
   final TokenStorage _tokenStorage;
   final SharedPreferences? _prefs;
@@ -39,7 +39,8 @@ class AuthInterceptor extends Interceptor {
     options.headers.putIfAbsent('Accept', () => 'application/json');
 
     final path = options.uri.path.toLowerCase();
-    final currentCompany = options.headers['CompanyId']?.toString().trim() ?? '';
+    final currentCompany =
+        options.headers['CompanyId']?.toString().trim() ?? '';
     if (!path.contains('/api/auth/login') && currentCompany.isEmpty) {
       final savedCompany = _tokenStorage.companyId;
       options.headers['CompanyId'] =
@@ -55,8 +56,7 @@ class AuthInterceptor extends Interceptor {
     if (data is FormData) {
       options.headers[Headers.contentTypeHeader] =
           'multipart/form-data; boundary=${data.boundary}';
-      options.contentType =
-          'multipart/form-data; boundary=${data.boundary}';
+      options.contentType = 'multipart/form-data; boundary=${data.boundary}';
     }
 
     handler.next(options);
@@ -127,7 +127,10 @@ class AuthInterceptor extends Interceptor {
     }
   }
 
-  Future<bool> _saveRefreshed(Map<String, dynamic>? body, String previous) async {
+  Future<bool> _saveRefreshed(
+    Map<String, dynamic>? body,
+    String previous,
+  ) async {
     final tokens = _tokensFrom(body, previous);
     if (tokens == null) return false;
     await _tokenStorage.save(

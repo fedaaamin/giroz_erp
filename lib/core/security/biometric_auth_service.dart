@@ -4,13 +4,7 @@ import 'package:local_auth/local_auth.dart';
 import 'package:local_auth_android/local_auth_android.dart';
 import 'package:local_auth_darwin/local_auth_darwin.dart';
 
-enum BiometricAuthOutcome {
-  success,
-  skipped,
-  failed,
-  unavailable,
-  canceled,
-}
+enum BiometricAuthOutcome { success, skipped, failed, unavailable, canceled }
 
 class BiometricAuthResult {
   const BiometricAuthResult(this.outcome, {this.detail});
@@ -21,7 +15,7 @@ class BiometricAuthResult {
 
 class BiometricAuthService {
   BiometricAuthService({LocalAuthentication? auth})
-      : _auth = auth ?? LocalAuthentication();
+    : _auth = auth ?? LocalAuthentication();
 
   final LocalAuthentication _auth;
 

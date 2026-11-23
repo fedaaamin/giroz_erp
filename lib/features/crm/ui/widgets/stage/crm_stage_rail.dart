@@ -46,8 +46,7 @@ class CrmStageRailState extends State<CrmStageRail> {
     if (box == null || !box.hasSize) return;
 
     final local = box.globalToLocal(globalPosition);
-    final nearRail =
-        local.dx >= -100 && local.dx <= box.size.width + 40;
+    final nearRail = local.dx >= -100 && local.dx <= box.size.width + 40;
     if (!nearRail) {
       stopAutoScroll();
       return;
@@ -68,8 +67,10 @@ class CrmStageRailState extends State<CrmStageRail> {
     _autoScrollTimer?.cancel();
     _autoScrollTimer = Timer.periodic(const Duration(milliseconds: 16), (_) {
       if (!_scrollController.hasClients) return;
-      final next = (_scrollController.offset + (_scrollStep * direction))
-          .clamp(0.0, _scrollController.position.maxScrollExtent);
+      final next = (_scrollController.offset + (_scrollStep * direction)).clamp(
+        0.0,
+        _scrollController.position.maxScrollExtent,
+      );
       if (next == _scrollController.offset) {
         stopAutoScroll();
         return;
@@ -96,9 +97,7 @@ class CrmStageRailState extends State<CrmStageRail> {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.5),
-        ),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
       ),
       child: DragTarget<LeadCard>(
         // Keep receiving drag moves over the whole rail for auto-scroll.
@@ -117,9 +116,7 @@ class CrmStageRailState extends State<CrmStageRail> {
                   count: state.countForStatus(column.id),
                   selected: state.stageFilter == column.id,
                   dragging: state.isDragging,
-                  canAccept: state.isDragging
-                      ? state.canDropOn(column)
-                      : true,
+                  canAccept: state.isDragging ? state.canDropOn(column) : true,
                   willAccept: (card) {
                     final from = state.columnForStatus(card.statusId);
                     if (from == null) return false;

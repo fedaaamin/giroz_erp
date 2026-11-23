@@ -34,6 +34,7 @@ class FavoriteDashboardPage extends StatefulWidget {
 class _FavoriteDashboardPageState extends State<FavoriteDashboardPage> {
   CrmAnalytics? _crmAnalytics;
   bool _loadingCrm = false;
+
   /// False until first CRM sync finishes — blocks demo-data flash.
   bool _crmSyncDone = false;
   late String _companyId;
@@ -62,7 +63,7 @@ class _FavoriteDashboardPageState extends State<FavoriteDashboardPage> {
     final selected = context.read<PreferencesCubit>().state.favoriteWidgets;
     final needsCrm =
         context.read<ClaimsCubit>().allows(GirozClaim.customerleaddashboard) &&
-            selected.any((e) => e.needsCrmAnalytics);
+        selected.any((e) => e.needsCrmAnalytics);
     if (!needsCrm) {
       if (!_crmSyncDone || _crmAnalytics != null || _loadingCrm) {
         setState(() {
@@ -132,81 +133,84 @@ class _FavoriteDashboardPageState extends State<FavoriteDashboardPage> {
           },
           child: BlocListener<ClaimsCubit, ClaimsState>(
             listenWhen: (prev, next) =>
-                prev.claimCodes != next.claimCodes || prev.status != next.status,
+                prev.claimCodes != next.claimCodes ||
+                prev.status != next.status,
             listener: (context, _) => _syncCrm(forceReload: true),
             child: BlocListener<PreferencesCubit, PreferencesState>(
-            listenWhen: (prev, next) =>
-                prev.favoriteWidgets != next.favoriteWidgets,
-            listener: (context, state) => _syncCrm(),
-            child: BlocBuilder<ClaimsCubit, ClaimsState>(
-              buildWhen: (prev, next) =>
-                  prev.claimCodes != next.claimCodes ||
-                  prev.status != next.status,
-              builder: (context, claims) {
-                return BlocBuilder<PreferencesCubit, PreferencesState>(
-              buildWhen: (prev, next) =>
+              listenWhen: (prev, next) =>
                   prev.favoriteWidgets != next.favoriteWidgets,
-              builder: (context, prefs) {
-                final canCrmDashboard =
-                    claims.allows(GirozClaim.customerleaddashboard);
-                final selected = [
-                  for (final widgetType in prefs.favoriteWidgets)
-                    if (!widgetType.needsCrmAnalytics || canCrmDashboard)
-                      widgetType,
-                ];
-                if (selected.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            l10n.favoriteWidgetsEmpty,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
+              listener: (context, state) => _syncCrm(),
+              child: BlocBuilder<ClaimsCubit, ClaimsState>(
+                buildWhen: (prev, next) =>
+                    prev.claimCodes != next.claimCodes ||
+                    prev.status != next.status,
+                builder: (context, claims) {
+                  return BlocBuilder<PreferencesCubit, PreferencesState>(
+                    buildWhen: (prev, next) =>
+                        prev.favoriteWidgets != next.favoriteWidgets,
+                    builder: (context, prefs) {
+                      final canCrmDashboard = claims.allows(
+                        GirozClaim.customerleaddashboard,
+                      );
+                      final selected = [
+                        for (final widgetType in prefs.favoriteWidgets)
+                          if (!widgetType.needsCrmAnalytics || canCrmDashboard)
+                            widgetType,
+                      ];
+                      if (selected.isEmpty) {
+                        return Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  l10n.favoriteWidgetsEmpty,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                FilledButton(
+                                  onPressed: _openMenu,
+                                  child: Text(l10n.customize),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          FilledButton(
-                            onPressed: _openMenu,
-                            child: Text(l10n.customize),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
+                        );
+                      }
 
-                if (selected.any((e) => e.needsCrmAnalytics) &&
-                    _crmAnalytics == null &&
-                    (!_crmSyncDone || _loadingCrm)) {
-                  return const Center(child: CircularProgressIndicator());
-                }
+                      if (selected.any((e) => e.needsCrmAnalytics) &&
+                          _crmAnalytics == null &&
+                          (!_crmSyncDone || _loadingCrm)) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
 
-                return AppPullRefresh(
-                  onRefresh: () => _syncCrm(forceReload: true),
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                    itemCount: selected.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 14),
-                    itemBuilder: (context, index) {
-                      return DetailedFavoriteWidget(
-                        type: selected[index],
-                        metrics: widget.metrics,
-                        crmAnalytics: _crmAnalytics,
+                      return AppPullRefresh(
+                        onRefresh: () => _syncCrm(forceReload: true),
+                        child: ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                          itemCount: selected.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 14),
+                          itemBuilder: (context, index) {
+                            return DetailedFavoriteWidget(
+                              type: selected[index],
+                              metrics: widget.metrics,
+                              crmAnalytics: _crmAnalytics,
+                            );
+                          },
+                        ),
                       );
                     },
-                  ),
-                );
-              },
-            );
-              },
+                  );
+                },
+              ),
             ),
-          ),
           ),
         ),
       ),

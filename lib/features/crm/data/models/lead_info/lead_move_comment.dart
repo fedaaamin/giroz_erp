@@ -39,12 +39,12 @@ class LeadMoveComment extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        text,
-        userName,
-        createdAt,
-        createdAtLabel,
-        historyId,
-        attachments,
-      ];
+    id,
+    text,
+    userName,
+    createdAt,
+    createdAtLabel,
+    historyId,
+    attachments,
+  ];
 }

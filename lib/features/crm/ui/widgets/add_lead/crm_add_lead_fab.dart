@@ -26,11 +26,7 @@ class CrmAddLeadFab extends StatelessWidget {
             child: const SizedBox(
               width: 56,
               height: 56,
-              child: Icon(
-                Icons.add_rounded,
-                color: Colors.white,
-                size: 30,
-              ),
+              child: Icon(Icons.add_rounded, color: Colors.white, size: 30),
             ),
           ),
         ),

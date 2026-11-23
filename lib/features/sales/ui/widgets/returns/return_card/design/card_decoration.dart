@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/sales_order_card/sales_order_status_style.dart';
 
 BoxDecoration cardDecoration(
-    ColorScheme scheme,
-    bool isDark,
-    SalesOrderStatusStyle status,
-    double radius,
-    ) {
+  ColorScheme scheme,
+  bool isDark,
+  SalesOrderStatusStyle status,
+  double radius,
+) {
   return BoxDecoration(
     borderRadius: BorderRadius.circular(radius),
     gradient: LinearGradient(

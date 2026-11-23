@@ -135,12 +135,14 @@ class DashboardQuickActionsRow extends StatelessWidget {
     if (type.category != QuickActionCategory.crm) return true;
     if (!claims.canAccessCrmModule) return false;
     return switch (type) {
-      QuickActionType.crmDashboard =>
-        claims.allows(GirozClaim.customerleaddashboard),
+      QuickActionType.crmDashboard => claims.allows(
+        GirozClaim.customerleaddashboard,
+      ),
       QuickActionType.crmLeads ||
       QuickActionType.newLead => claims.allows(GirozClaim.customerlead),
-      QuickActionType.crmDeletedLeads =>
-        claims.allows(GirozClaim.canSeeDeletedLeads),
+      QuickActionType.crmDeletedLeads => claims.allows(
+        GirozClaim.canSeeDeletedLeads,
+      ),
       _ => true,
     };
   }

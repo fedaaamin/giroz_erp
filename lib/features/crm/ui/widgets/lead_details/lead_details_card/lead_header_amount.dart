@@ -23,8 +23,10 @@ class LeadHeaderAmount extends StatelessWidget {
       children: [
         _money(targeted, emphasized: true),
         if (item.amountClosed > 0)
-          _money('${l10n.crmAmountClosed}\n'
-              ' ${format.format(item.amountClosed)} EGP'),
+          _money(
+            '${l10n.crmAmountClosed}\n'
+            ' ${format.format(item.amountClosed)} EGP',
+          ),
         if (item.closedLoseAmount > 0)
           _money(
             '${l10n.crmAmountLost} ${format.format(item.closedLoseAmount)}',

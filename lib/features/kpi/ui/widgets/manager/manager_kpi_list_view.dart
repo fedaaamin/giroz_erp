@@ -106,10 +106,9 @@ class ManagerKpiListView extends StatelessWidget {
         Expanded(
           child: BlocBuilder<ManagerKpiListCubit, ManagerKpiListState>(
             builder: (context, state) {
-              final hasError =
-                  state.status == ManagerKpiListStatus.failure;
-              final blockingEmpty = state.employees.isEmpty &&
-                  (state.isLoading || hasError);
+              final hasError = state.status == ManagerKpiListStatus.failure;
+              final blockingEmpty =
+                  state.employees.isEmpty && (state.isLoading || hasError);
               final visible = state.employees;
 
               return KpiListStateBody(

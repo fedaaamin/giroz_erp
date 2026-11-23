@@ -72,10 +72,7 @@ class _ManagerKpiFilterSheetState extends State<ManagerKpiFilterSheet> {
                 state.lookups.employees,
                 _employeeId,
               );
-              final statusId = _safeStatusId(
-                state.lookups.statuses,
-                _statusId,
-              );
+              final statusId = _safeStatusId(state.lookups.statuses, _statusId);
               final cycleId = _safeCycleId(state.lookups.cycles, _cycleId);
 
               return ConstrainedBox(
@@ -136,8 +133,7 @@ class _ManagerKpiFilterSheetState extends State<ManagerKpiFilterSheet> {
                         cycleId: cycleId,
                         onEmployeeChanged: (v) =>
                             setState(() => _employeeId = v),
-                        onStatusChanged: (v) =>
-                            setState(() => _statusId = v),
+                        onStatusChanged: (v) => setState(() => _statusId = v),
                         onCycleChanged: (v) => setState(() => _cycleId = v),
                       ),
                     ],
@@ -152,10 +148,7 @@ class _ManagerKpiFilterSheetState extends State<ManagerKpiFilterSheet> {
   }
 }
 
-String? _safeEmployeeId(
-  List<HrDashboardEmployeeLookup> items,
-  String? id,
-) {
+String? _safeEmployeeId(List<HrDashboardEmployeeLookup> items, String? id) {
   if (id == null || id.trim().isEmpty) return null;
   for (final item in items) {
     if (item.id == id) return id;

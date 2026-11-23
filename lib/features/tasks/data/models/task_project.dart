@@ -8,9 +8,12 @@ class TaskProject {
     this.subCount = 0,
     this.startStatusId,
     this.endStatusId,
+    this.startStatusName,
+    this.endStatusName,
     this.statusesIds = const [],
     this.departmentIds = const [],
     this.userIds = const [],
+    this.subProjects = const [],
   });
 
   final int id;
@@ -20,13 +23,16 @@ class TaskProject {
   final int subCount;
   final int? startStatusId;
   final int? endStatusId;
+  final String? startStatusName;
+  final String? endStatusName;
   final List<int> statusesIds;
   final List<int> departmentIds;
   final List<String> userIds;
+  final List<TaskProject> subProjects;
 
   bool get isRoot => parentProjectId == null || parentProjectId == 0;
 
-  bool get hasSubprojects => subCount > 0;
+  bool get hasSubprojects => subCount > 0 || subProjects.isNotEmpty;
 
   factory TaskProject.fromJson(Map<String, dynamic> json) {
     return TaskProject(
@@ -37,9 +43,12 @@ class TaskProject {
       subCount: _asInt(json['SubCount']),
       startStatusId: _asNullableInt(json['StartStatusId']),
       endStatusId: _asNullableInt(json['EndStatusId']),
+      startStatusName: _asNullableString(json['StartStatusName']),
+      endStatusName: _asNullableString(json['EndStatusName']),
       statusesIds: _asIntList(json['StatusesIds']),
       departmentIds: _asIntList(json['DepartmentIds']),
       userIds: _asStringList(json['UserIds']),
+      subProjects: _asProjectList(json['SubProjects']),
     );
   }
 
@@ -55,6 +64,12 @@ class TaskProject {
     return parsed == 0 ? 0 : parsed;
   }
 
+  static String? _asNullableString(Object? value) {
+    if (value == null) return null;
+    final text = value.toString().trim();
+    return text.isEmpty ? null : text;
+  }
+
   static List<int> _asIntList(Object? value) {
     if (value is! List) return const [];
     return [for (final item in value) _asInt(item)];
@@ -65,6 +80,14 @@ class TaskProject {
     return [
       for (final item in value) '${item ?? ''}'.trim(),
     ].where((e) => e.isNotEmpty).toList(growable: false);
+  }
+
+  static List<TaskProject> _asProjectList(Object? value) {
+    if (value is! List) return const [];
+    return [
+      for (final item in value)
+        if (item is Map) TaskProject.fromJson(Map<String, dynamic>.from(item)),
+    ];
   }
 }
 

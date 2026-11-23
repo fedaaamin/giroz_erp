@@ -14,9 +14,7 @@ class TaskSubtasksSection extends StatelessWidget {
     if (list == null || list.isEmpty) {
       return Text(
         AppLocalizations.of(context).noSubtasks,
-        style: TextStyle(
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
+        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
       );
     }
     return Column(

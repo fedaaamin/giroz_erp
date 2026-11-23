@@ -80,7 +80,10 @@ class _CampaignPerformanceState extends State<CampaignPerformance> {
                 onPressed: () => setState(() => _barChartMode = !_barChartMode),
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                constraints: const BoxConstraints.tightFor(
+                  width: 32,
+                  height: 32,
+                ),
                 style: IconButton.styleFrom(
                   minimumSize: const Size(32, 32),
                   maximumSize: const Size(32, 32),

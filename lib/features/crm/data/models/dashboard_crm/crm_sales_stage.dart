@@ -36,6 +36,7 @@ class CrmSalesStage extends Equatable {
     label,
   ];
 }
+
 class StageRow {
   const StageRow({
     required this.id,
@@ -55,6 +56,7 @@ class StageRow {
     );
   }
 }
+
 const stageColors = <int>[
   0xFFF4C7A5,
   0xFFF3A6B8,
@@ -79,4 +81,3 @@ List<CrmSalesStage> mapStages(List<StageRow> rows) {
       ),
   ];
 }
-

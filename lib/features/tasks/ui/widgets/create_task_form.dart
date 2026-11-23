@@ -55,7 +55,10 @@ class CreateTaskForm extends StatelessWidget {
           const SizedBox(height: 6),
           TextFormField(
             controller: titleCtrl,
-            decoration: createTaskFieldDeco(context, hint: l10n.titleExampleHint),
+            decoration: createTaskFieldDeco(
+              context,
+              hint: l10n.titleExampleHint,
+            ),
             validator: (v) =>
                 (v == null || v.trim().isEmpty) ? l10n.required : null,
           ),
@@ -64,7 +67,10 @@ class CreateTaskForm extends StatelessWidget {
           const SizedBox(height: 6),
           TextFormField(
             controller: pathCtrl,
-            decoration: createTaskFieldDeco(context, hint: l10n.categoryPathHint),
+            decoration: createTaskFieldDeco(
+              context,
+              hint: l10n.categoryPathHint,
+            ),
           ),
           const SizedBox(height: 16),
           Row(

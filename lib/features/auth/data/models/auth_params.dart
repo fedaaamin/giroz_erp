@@ -20,6 +20,12 @@ class AuthParams extends Equatable {
   final String? deviceToken;
 
   @override
-  List<Object?> get props =>
-      [identifier, password, companyId, rememberMe, deviceId, deviceToken];
+  List<Object?> get props => [
+    identifier,
+    password,
+    companyId,
+    rememberMe,
+    deviceId,
+    deviceToken,
+  ];
 }

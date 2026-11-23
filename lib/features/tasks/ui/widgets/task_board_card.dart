@@ -24,11 +24,11 @@ class TaskBoardCard extends StatelessWidget {
   final VoidCallback? onDragEnded;
 
   static Color statusColor(TaskBoardStatus s) => switch (s) {
-        TaskBoardStatus.todo => const Color(0xFF767586),
-        TaskBoardStatus.inProgress => AppColors.secondary,
-        TaskBoardStatus.pending => AppColors.accentAmber,
-        TaskBoardStatus.complete => AppColors.accentGreen,
-      };
+    TaskBoardStatus.todo => const Color(0xFF767586),
+    TaskBoardStatus.inProgress => AppColors.secondary,
+    TaskBoardStatus.pending => AppColors.accentAmber,
+    TaskBoardStatus.complete => AppColors.accentGreen,
+  };
 
   static String statusLabel(TaskBoardStatus s, [BuildContext? context]) {
     final l10n = context == null ? null : AppLocalizations.of(context);
@@ -41,11 +41,11 @@ class TaskBoardCard extends StatelessWidget {
   }
 
   static IconData statusIcon(TaskBoardStatus s) => switch (s) {
-        TaskBoardStatus.todo => Icons.radio_button_checked,
-        TaskBoardStatus.inProgress => Icons.sync_rounded,
-        TaskBoardStatus.pending => Icons.pause_circle_outline_rounded,
-        TaskBoardStatus.complete => Icons.check_circle_outline_rounded,
-      };
+    TaskBoardStatus.todo => Icons.radio_button_checked,
+    TaskBoardStatus.inProgress => Icons.sync_rounded,
+    TaskBoardStatus.pending => Icons.pause_circle_outline_rounded,
+    TaskBoardStatus.complete => Icons.check_circle_outline_rounded,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -62,10 +62,7 @@ class TaskBoardCard extends StatelessWidget {
           opacity: 0.35,
           child: SizedBox(
             width: 240,
-            child: TaskBoardCardBody(
-              task: localized,
-              compact: compact,
-            ),
+            child: TaskBoardCardBody(task: localized, compact: compact),
           ),
         ),
       ),

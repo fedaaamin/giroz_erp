@@ -53,8 +53,9 @@ class LeadKanbanCardBody extends StatelessWidget {
     final borderColor = isOverdue
         ? AppColors.danger
         : scheme.outlineVariant.withValues(alpha: 0.45);
-    final stripeColor =
-        isOverdue ? AppColors.danger.withValues(alpha: 0.50) : AppColors.secondary;
+    final stripeColor = isOverdue
+        ? AppColors.danger.withValues(alpha: 0.50)
+        : AppColors.secondary;
 
     return Material(
       color: fillColor,

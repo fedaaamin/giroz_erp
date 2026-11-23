@@ -6,8 +6,8 @@ import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
 
 class ClaimsCubit extends Cubit<ClaimsState> {
   ClaimsCubit({required ClaimsRepository repository})
-      : _repository = repository,
-        super(const ClaimsState());
+    : _repository = repository,
+      super(const ClaimsState());
 
   final ClaimsRepository _repository;
   int _loadRequestId = 0;
@@ -26,12 +26,7 @@ class ClaimsCubit extends Cubit<ClaimsState> {
     try {
       final claimCodes = await _repository.getUserClaimCodes();
       if (isClosed || requestId != _loadRequestId) return;
-      emit(
-        ClaimsState(
-          status: ClaimsStatus.success,
-          claimCodes: claimCodes,
-        ),
-      );
+      emit(ClaimsState(status: ClaimsStatus.success, claimCodes: claimCodes));
     } catch (error) {
       if (isClosed || requestId != _loadRequestId) return;
       emit(

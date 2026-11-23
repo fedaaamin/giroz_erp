@@ -68,16 +68,16 @@ class LeadAttachment extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        path,
-        sizeBytes,
-        addedAt,
-        kind,
-        fileType,
-        createdByUser,
-        createdAtLabel,
-      ];
+    id,
+    name,
+    path,
+    sizeBytes,
+    addedAt,
+    kind,
+    fileType,
+    createdByUser,
+    createdAtLabel,
+  ];
 }
 
 LeadAttachmentKind _kind(String name, String fileType) {

@@ -22,12 +22,12 @@ class QuotationLeadPrefill extends Equatable {
 
   @override
   List<Object?> get props => [
-        leadId,
-        customerId,
-        customerName,
-        leadName,
-        assignedUserId,
-        associatedBy,
-        estimatedAmount,
-      ];
+    leadId,
+    customerId,
+    customerName,
+    leadName,
+    assignedUserId,
+    associatedBy,
+    estimatedAmount,
+  ];
 }

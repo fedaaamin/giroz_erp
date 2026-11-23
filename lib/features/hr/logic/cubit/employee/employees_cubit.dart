@@ -13,12 +13,7 @@ class EmployeesCubit extends Cubit<EmployeesState> {
   final HrEmployeesRepository _repository;
 
   /// Fallback for add form when lookups empty.
-  static const departments = [
-    'Engineering',
-    'Sales',
-    'HR',
-    'Operations',
-  ];
+  static const departments = ['Engineering', 'Sales', 'HR', 'Operations'];
 
   static const positions = ['Manager', 'Lead', 'Architect', 'Specialist'];
   static const statuses = ['Active', 'On Leave', 'Inactive'];

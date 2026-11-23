@@ -129,9 +129,7 @@ class HrEmployeeCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 13,
                           height: 18 / 13,
-                          color: scheme.onSurfaceVariant.withValues(
-                            alpha: 0.8,
-                          ),
+                          color: scheme.onSurfaceVariant.withValues(alpha: 0.8),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -185,7 +183,7 @@ class HrEmployeeCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                 " ${l10n.hiringDate}:",
+                  " ${l10n.hiringDate}:",
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
@@ -202,12 +200,9 @@ class HrEmployeeCard extends StatelessWidget {
                   ),
                 ),
 
-               const SizedBox(
-                 width: 35,
-               ),
+                const SizedBox(width: 35),
                 Expanded(
                   child: Row(
-
                     children: [
                       Icon(
                         Icons.person_outline_rounded,

@@ -1,4 +1,3 @@
-
 // ignore_for_file: file_names
 
 import 'package:equatable/equatable.dart';
@@ -84,17 +83,17 @@ class LeadStageTimeLine extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        from,
-        to,
-        movedBy,
-        movedAt,
-        fromLabel,
-        toLabel,
-        notes,
-        files,
-        comments,
-      ];
+    id,
+    from,
+    to,
+    movedBy,
+    movedAt,
+    fromLabel,
+    toLabel,
+    notes,
+    files,
+    comments,
+  ];
 }
 
 String _movedBy(Map<String, dynamic> json) {

@@ -53,10 +53,10 @@ class _ProfileChangePasswordDialogState
     });
     try {
       await context.read<ProfileCubit>().changePassword(
-            currentPassword: _currentCtrl.text,
-            newPassword: _nextCtrl.text,
-            confirmPassword: _confirmCtrl.text,
-          );
+        currentPassword: _currentCtrl.text,
+        newPassword: _nextCtrl.text,
+        confirmPassword: _confirmCtrl.text,
+      );
       if (!mounted) return;
       _closeWithMessage(l10n.passwordChanged);
     } on ApiException catch (error) {

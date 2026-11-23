@@ -63,13 +63,15 @@ class AttendanceState extends Equatable {
       items: items ?? this.items,
       lookups: lookups ?? this.lookups,
       lookupsLoading: lookupsLoading ?? this.lookupsLoading,
-      departmentId:
-          departmentId != null ? departmentId.value : this.departmentId,
+      departmentId: departmentId != null
+          ? departmentId.value
+          : this.departmentId,
       employeeId: employeeId != null ? employeeId.value : this.employeeId,
       fromDate: fromDate != null ? fromDate.value : this.fromDate,
       toDate: toDate != null ? toDate.value : this.toDate,
-      errorMessage:
-          errorMessage != null ? errorMessage.value : this.errorMessage,
+      errorMessage: errorMessage != null
+          ? errorMessage.value
+          : this.errorMessage,
       pageNumber: pageNumber ?? this.pageNumber,
       hasNextPage: hasNextPage ?? this.hasNextPage,
       loadingMore: loadingMore ?? this.loadingMore,
@@ -78,17 +80,17 @@ class AttendanceState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        items,
-        lookups,
-        lookupsLoading,
-        departmentId,
-        employeeId,
-        fromDate,
-        toDate,
-        errorMessage,
-        pageNumber,
-        hasNextPage,
-        loadingMore,
-      ];
+    status,
+    items,
+    lookups,
+    lookupsLoading,
+    departmentId,
+    employeeId,
+    fromDate,
+    toDate,
+    errorMessage,
+    pageNumber,
+    hasNextPage,
+    loadingMore,
+  ];
 }

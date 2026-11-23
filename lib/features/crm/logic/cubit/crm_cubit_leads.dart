@@ -23,10 +23,7 @@ mixin CrmCubitLeads on Cubit<CrmState>, CrmCubitLookups {
     final requestId = ++_leadsRequestId;
     final keepBoard = soft && state.leads.isNotEmpty;
     emit(
-      state.copyWith(
-        leadsLoading: keepBoard ? false : true,
-        clearError: true,
-      ),
+      state.copyWith(leadsLoading: keepBoard ? false : true, clearError: true),
     );
     try {
       await _ensureBoardStages();

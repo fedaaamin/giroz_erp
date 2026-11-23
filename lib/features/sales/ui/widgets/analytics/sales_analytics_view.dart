@@ -115,8 +115,9 @@ class _SalesAnalyticsViewState extends State<SalesAnalyticsView> {
                 bottomNavigationBar: SalesBottomNav(
                   index: index,
                   visibleTabs: visibleTabs,
-                  onChanged:
-                      context.read<SalesAnalyticsCubit>().setBottomNavIndex,
+                  onChanged: context
+                      .read<SalesAnalyticsCubit>()
+                      .setBottomNavIndex,
                 ),
               ),
             );

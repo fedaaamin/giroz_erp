@@ -9,11 +9,7 @@ import 'package:giroz_erp/features/sales/ui/widgets/returns/return_details/retur
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class ReturnDetailsPage extends StatefulWidget {
-  const ReturnDetailsPage({
-    super.key,
-    required this.returnId,
-    this.onHome,
-  });
+  const ReturnDetailsPage({super.key, required this.returnId, this.onHome});
 
   final String returnId;
   final VoidCallback? onHome;

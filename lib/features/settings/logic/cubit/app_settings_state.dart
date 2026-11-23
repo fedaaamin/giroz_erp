@@ -12,10 +12,7 @@ class AppSettingsState extends Equatable {
 
   bool get isRtl => locale.languageCode == 'ar';
 
-  AppSettingsState copyWith({
-    ThemeMode? themeMode,
-    Locale? locale,
-  }) {
+  AppSettingsState copyWith({ThemeMode? themeMode, Locale? locale}) {
     return AppSettingsState(
       themeMode: themeMode ?? this.themeMode,
       locale: locale ?? this.locale,

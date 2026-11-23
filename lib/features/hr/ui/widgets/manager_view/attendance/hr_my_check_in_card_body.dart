@@ -32,9 +32,7 @@ class HrMyCheckInCardBody extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AppColors.secondary.withValues(alpha: 0.12),
-        ),
+        border: Border.all(color: AppColors.secondary.withValues(alpha: 0.12)),
         boxShadow: [
           BoxShadow(
             color: AppColors.secondary.withValues(alpha: 0.08),
@@ -115,11 +113,13 @@ class HrMyCheckInCardBody extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: busy ? null : onToggle,
               style: FilledButton.styleFrom(
-                backgroundColor:
-                    checkedIn ? AppColors.accentAmber : AppColors.accentGreen,
+                backgroundColor: checkedIn
+                    ? AppColors.accentAmber
+                    : AppColors.accentGreen,
                 foregroundColor: Colors.white,
-                disabledBackgroundColor:
-                    AppColors.accentGreen.withValues(alpha: 0.55),
+                disabledBackgroundColor: AppColors.accentGreen.withValues(
+                  alpha: 0.55,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),

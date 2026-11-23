@@ -21,8 +21,10 @@ class LeadKanbanCardLifetimeBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final lifetimeLabel =
-        NumberFormat('#,##0.00', 'en').format(customerLifetimeTotal);
+    final lifetimeLabel = NumberFormat(
+      '#,##0.00',
+      'en',
+    ).format(customerLifetimeTotal);
 
     return Container(
       width: double.infinity,
@@ -70,10 +72,7 @@ class LeadKanbanCardLifetimeBanner extends StatelessWidget {
             ),
           const SizedBox(height: 4),
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 8,
-              vertical: 3,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
               color: isWin
                   ? Colors.green.withValues(alpha: 0.15)

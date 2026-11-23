@@ -41,8 +41,8 @@ class FavoriteDashboardSettingsCard extends StatelessWidget {
                   child: Text(
                     l10n.favoriteDashboard,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
@@ -50,10 +50,7 @@ class FavoriteDashboardSettingsCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               l10n.favoriteWidgetsHint,
-              style: TextStyle(
-                fontSize: 12,
-                color: scheme.onSurfaceVariant,
-              ),
+              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 12),
             if (prefs.favoriteWidgets.isEmpty)

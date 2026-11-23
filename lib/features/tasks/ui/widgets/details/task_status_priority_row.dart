@@ -34,22 +34,13 @@ class TaskStatusPriorityRow extends StatelessWidget {
                 initialValue: status,
                 decoration: taskFieldDecoration(context),
                 items: [
-                  DropdownMenuItem(
-                    value: 'TODO',
-                    child: Text(l10n.statusTodo),
-                  ),
+                  DropdownMenuItem(value: 'TODO', child: Text(l10n.statusTodo)),
                   DropdownMenuItem(
                     value: 'IN PROGRESS',
                     child: Text(l10n.inProgress),
                   ),
-                  DropdownMenuItem(
-                    value: 'PENDING',
-                    child: Text(l10n.pending),
-                  ),
-                  DropdownMenuItem(
-                    value: 'DONE',
-                    child: Text(l10n.statusDone),
-                  ),
+                  DropdownMenuItem(value: 'PENDING', child: Text(l10n.pending)),
+                  DropdownMenuItem(value: 'DONE', child: Text(l10n.statusDone)),
                 ],
                 onChanged: (v) {
                   if (v != null) onStatusChanged(v);
@@ -71,18 +62,9 @@ class TaskStatusPriorityRow extends StatelessWidget {
                 hint: Text(l10n.chooseTaskPriority),
                 decoration: taskFieldDecoration(context),
                 items: [
-                  DropdownMenuItem(
-                    value: 'Low',
-                    child: Text(l10n.low),
-                  ),
-                  DropdownMenuItem(
-                    value: 'Medium',
-                    child: Text(l10n.medium),
-                  ),
-                  DropdownMenuItem(
-                    value: 'High',
-                    child: Text(l10n.high),
-                  ),
+                  DropdownMenuItem(value: 'Low', child: Text(l10n.low)),
+                  DropdownMenuItem(value: 'Medium', child: Text(l10n.medium)),
+                  DropdownMenuItem(value: 'High', child: Text(l10n.high)),
                 ],
                 onChanged: onPriorityChanged,
               ),

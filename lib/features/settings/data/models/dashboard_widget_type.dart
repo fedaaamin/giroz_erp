@@ -1,9 +1,4 @@
-enum DashboardWidgetCategory {
-  sales,
-  crm,
-  taskManagement,
-  hr,
-}
+enum DashboardWidgetCategory { sales, crm, taskManagement, hr }
 
 /// Selectable Favorite Dashboard mini widgets / charts.
 enum DashboardWidgetType {
@@ -36,46 +31,43 @@ enum DashboardWidgetType {
   payslipAnalysis;
 
   DashboardWidgetCategory get category => switch (this) {
-        DashboardWidgetType.salesNetPerformance ||
-        DashboardWidgetType.salesQuotationsByStatus ||
-        DashboardWidgetType.salesOrdersByStatus ||
-        DashboardWidgetType.salesTopCustomers ||
-        DashboardWidgetType.salesPerformanceRankings =>
-          DashboardWidgetCategory.sales,
-        DashboardWidgetType.targetedKpi ||
-        DashboardWidgetType.closedKpi ||
-        DashboardWidgetType.pipelineKpi ||
-        DashboardWidgetType.rateKpi ||
-        DashboardWidgetType.salesStagesRadial ||
-        DashboardWidgetType.campaignPerformance ||
-        DashboardWidgetType.revenueWinRatio =>
-          DashboardWidgetCategory.crm,
-        DashboardWidgetType.projectOverview ||
-        DashboardWidgetType.totalTasks ||
-        DashboardWidgetType.taskStatus ||
-        DashboardWidgetType.priorityMatrix =>
-          DashboardWidgetCategory.taskManagement,
-        DashboardWidgetType.totalEmployees ||
-        DashboardWidgetType.payrollSummary ||
-        DashboardWidgetType.payrollByDepartment ||
-        DashboardWidgetType.attendanceGauge ||
-        DashboardWidgetType.employeeDistribution ||
-        DashboardWidgetType.leaveRequests ||
-        DashboardWidgetType.payslipAnalysis =>
-          DashboardWidgetCategory.hr,
-      };
+    DashboardWidgetType.salesNetPerformance ||
+    DashboardWidgetType.salesQuotationsByStatus ||
+    DashboardWidgetType.salesOrdersByStatus ||
+    DashboardWidgetType.salesTopCustomers ||
+    DashboardWidgetType.salesPerformanceRankings =>
+      DashboardWidgetCategory.sales,
+    DashboardWidgetType.targetedKpi ||
+    DashboardWidgetType.closedKpi ||
+    DashboardWidgetType.pipelineKpi ||
+    DashboardWidgetType.rateKpi ||
+    DashboardWidgetType.salesStagesRadial ||
+    DashboardWidgetType.campaignPerformance ||
+    DashboardWidgetType.revenueWinRatio => DashboardWidgetCategory.crm,
+    DashboardWidgetType.projectOverview ||
+    DashboardWidgetType.totalTasks ||
+    DashboardWidgetType.taskStatus ||
+    DashboardWidgetType.priorityMatrix =>
+      DashboardWidgetCategory.taskManagement,
+    DashboardWidgetType.totalEmployees ||
+    DashboardWidgetType.payrollSummary ||
+    DashboardWidgetType.payrollByDepartment ||
+    DashboardWidgetType.attendanceGauge ||
+    DashboardWidgetType.employeeDistribution ||
+    DashboardWidgetType.leaveRequests ||
+    DashboardWidgetType.payslipAnalysis => DashboardWidgetCategory.hr,
+  };
 
   bool get needsCrmAnalytics => category == DashboardWidgetCategory.crm;
 
   bool get needsSalesDashboard => switch (this) {
-        DashboardWidgetType.salesNetPerformance ||
-        DashboardWidgetType.salesQuotationsByStatus ||
-        DashboardWidgetType.salesOrdersByStatus ||
-        DashboardWidgetType.salesTopCustomers ||
-        DashboardWidgetType.salesPerformanceRankings =>
-          true,
-        _ => false,
-      };
+    DashboardWidgetType.salesNetPerformance ||
+    DashboardWidgetType.salesQuotationsByStatus ||
+    DashboardWidgetType.salesOrdersByStatus ||
+    DashboardWidgetType.salesTopCustomers ||
+    DashboardWidgetType.salesPerformanceRankings => true,
+    _ => false,
+  };
 
   static DashboardWidgetType? fromCrmKpiId(String id) {
     return switch (id) {

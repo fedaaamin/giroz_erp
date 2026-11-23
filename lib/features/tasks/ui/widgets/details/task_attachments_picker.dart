@@ -27,9 +27,7 @@ class TaskAttachmentsPicker extends StatelessWidget {
           decoration: BoxDecoration(
             color: scheme.surfaceContainerLowest,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: primary.withValues(alpha: 0.3),
-            ),
+            border: Border.all(color: primary.withValues(alpha: 0.3)),
           ),
           child: Row(
             children: [
@@ -69,8 +67,9 @@ class TaskAttachmentsPicker extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 14,
-                      fontStyle:
-                          fileName == null ? FontStyle.italic : FontStyle.normal,
+                      fontStyle: fileName == null
+                          ? FontStyle.italic
+                          : FontStyle.normal,
                       color: scheme.onSurfaceVariant,
                     ),
                   ),

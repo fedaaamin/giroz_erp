@@ -40,60 +40,57 @@ class HrPayrollPeriodDetailView extends StatelessWidget {
           body: state.isLoading && period == null
               ? const Center(child: CircularProgressIndicator())
               : period == null
-                  ? Center(
-                      child: Text(state.errorMessage ?? l10n.errorGeneric),
-                    )
-                  : CustomScrollView(
-                      slivers: [
-                        SliverPadding(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                          sliver: SliverToBoxAdapter(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                HrPayrollPeriodHeroCard(
-                                  period: period,
-                                  money: _money,
-                                  dateFmt: _date,
-                                  l10n: l10n,
-                                  scheme: scheme,
-                                  isDark: isDark,
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  '${l10n.employees}  ·  ${period.lines.length}',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: isDark
-                                        ? scheme.onSurface
-                                        : HrPayrollSoftTones.ink,
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                              ],
+              ? Center(child: Text(state.errorMessage ?? l10n.errorGeneric))
+              : CustomScrollView(
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            HrPayrollPeriodHeroCard(
+                              period: period,
+                              money: _money,
+                              dateFmt: _date,
+                              l10n: l10n,
+                              scheme: scheme,
+                              isDark: isDark,
                             ),
-                          ),
+                            const SizedBox(height: 16),
+                            Text(
+                              '${l10n.employees}  ·  ${period.lines.length}',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: isDark
+                                    ? scheme.onSurface
+                                    : HrPayrollSoftTones.ink,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                          ],
                         ),
-                        SliverPadding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
-                          sliver: SliverList.separated(
-                            itemCount: period.lines.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: 10),
-                            itemBuilder: (context, index) {
-                              return HrPayrollEmployeeLineCard(
-                                line: period.lines[index],
-                                money: _money,
-                                l10n: l10n,
-                                isDark: isDark,
-                                scheme: scheme,
-                              );
-                            },
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+                      sliver: SliverList.separated(
+                        itemCount: period.lines.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) {
+                          return HrPayrollEmployeeLineCard(
+                            line: period.lines[index],
+                            money: _money,
+                            l10n: l10n,
+                            isDark: isDark,
+                            scheme: scheme,
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
         );
       },
     );

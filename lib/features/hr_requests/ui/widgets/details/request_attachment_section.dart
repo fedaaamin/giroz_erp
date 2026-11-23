@@ -84,7 +84,8 @@ class _RequestAttachmentSectionState extends State<RequestAttachmentSection> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final url = widget.url;
     final showImage =
-        url != null && RequestAttachmentDownloader.isImage(url, widget.fileName);
+        url != null &&
+        RequestAttachmentDownloader.isImage(url, widget.fileName);
     final accent = widget.accent ?? AppColors.secondary;
 
     final content = Column(

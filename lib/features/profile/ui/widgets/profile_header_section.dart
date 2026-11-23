@@ -30,11 +30,7 @@ class ProfileHeaderSection extends StatelessWidget {
                 child: CircleAvatar(
                   radius: 48,
                   backgroundColor: profileBlue.withValues(alpha: 0.12),
-                  child: const Icon(
-                    Icons.person,
-                    size: 48,
-                    color: profileBlue,
-                  ),
+                  child: const Icon(Icons.person, size: 48, color: profileBlue),
                 ),
               ),
               const Positioned(
@@ -51,21 +47,15 @@ class ProfileHeaderSection extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             profile.name,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
-          Text(
-            profile.email,
-            style: TextStyle(color: scheme.onSurfaceVariant),
-          ),
+          Text(profile.email, style: TextStyle(color: scheme.onSurfaceVariant)),
           if (_badge.isNotEmpty) ...[
             const SizedBox(height: 8),
             Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 6,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 color: profileBlue,
                 borderRadius: BorderRadius.circular(20),

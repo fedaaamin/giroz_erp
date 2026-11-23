@@ -79,14 +79,14 @@ class QuotationLookupOption extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        code,
-        percentage,
-        deductionPercentage,
-        refRatio,
-        leads,
-      ];
+    id,
+    name,
+    code,
+    percentage,
+    deductionPercentage,
+    refRatio,
+    leads,
+  ];
 }
 
 /// Missing or zero `RefRatio` matches a ratio of 1.

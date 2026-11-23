@@ -83,8 +83,7 @@ class LeadAdvancedFilters extends Equatable {
       }
     }
     if (customer != null && customer!.isNotEmpty) {
-      final byId =
-          card.customerId.isNotEmpty && card.customerId == customer;
+      final byId = card.customerId.isNotEmpty && card.customerId == customer;
       final byName =
           card.customerName.toLowerCase() == customer!.toLowerCase() ||
           card.displayCustomerName.toLowerCase() == customer!.toLowerCase();
@@ -104,9 +103,9 @@ class LeadAdvancedFilters extends Equatable {
       }
     }
     if (fromOther != null && fromOther!.trim().isNotEmpty) {
-      if (!card.fromText
-          .toLowerCase()
-          .contains(fromOther!.trim().toLowerCase())) {
+      if (!card.fromText.toLowerCase().contains(
+        fromOther!.trim().toLowerCase(),
+      )) {
         return false;
       }
     }
@@ -152,12 +151,12 @@ class LeadAdvancedFilters extends Equatable {
   }) {
     return LeadAdvancedFilters(
       query: query ?? this.query,
-      salesPerson:
-          clearSalesPerson ? null : (salesPerson ?? this.salesPerson),
+      salesPerson: clearSalesPerson ? null : (salesPerson ?? this.salesPerson),
       customer: clearCustomer ? null : (customer ?? this.customer),
       sourceId: clearSourceId ? null : (sourceId ?? this.sourceId),
-      campaignName:
-          clearCampaignName ? null : (campaignName ?? this.campaignName),
+      campaignName: clearCampaignName
+          ? null
+          : (campaignName ?? this.campaignName),
       campaignChannelId: clearCampaignChannelId
           ? null
           : (campaignChannelId ?? this.campaignChannelId),
@@ -172,15 +171,15 @@ class LeadAdvancedFilters extends Equatable {
 
   @override
   List<Object?> get props => [
-        query,
-        salesPerson,
-        customer,
-        sourceId,
-        campaignName,
-        campaignChannelId,
-        outsideChannelId,
-        fromOther,
-        fromDate,
-        toDate,
-      ];
+    query,
+    salesPerson,
+    customer,
+    sourceId,
+    campaignName,
+    campaignChannelId,
+    outsideChannelId,
+    fromOther,
+    fromDate,
+    toDate,
+  ];
 }

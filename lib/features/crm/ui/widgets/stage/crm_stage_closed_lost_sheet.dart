@@ -24,8 +24,9 @@ Future<StageMovePayload?> showCrmClosedLostSheet(BuildContext context) {
             child: Container(
               decoration: BoxDecoration(
                 color: scheme.surface,
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(28)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(28),
+                ),
               ),
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
               child: Column(
@@ -65,8 +66,9 @@ Future<StageMovePayload?> showCrmClosedLostSheet(BuildContext context) {
                         label: Text(reason.label),
                         selected: on,
                         onSelected: (_) => setLocal(() => selected = reason),
-                        selectedColor:
-                            AppColors.secondary.withValues(alpha: 0.15),
+                        selectedColor: AppColors.secondary.withValues(
+                          alpha: 0.15,
+                        ),
                       );
                     }).toList(),
                   ),
@@ -74,8 +76,9 @@ Future<StageMovePayload?> showCrmClosedLostSheet(BuildContext context) {
                   TextField(
                     controller: notesCtrl,
                     maxLines: 2,
-                    decoration:
-                        InputDecoration(labelText: l10n.crmFeedbackNotes),
+                    decoration: InputDecoration(
+                      labelText: l10n.crmFeedbackNotes,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   SizedBox(

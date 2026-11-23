@@ -52,8 +52,10 @@ class KpiDetailInputField extends StatelessWidget {
           fillColor: isDark
               ? scheme.surface.withValues(alpha: 0.45)
               : AppColors.background,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 12,
+          ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide(

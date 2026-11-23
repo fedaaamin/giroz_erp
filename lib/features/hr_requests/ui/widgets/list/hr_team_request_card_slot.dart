@@ -34,9 +34,6 @@ class HrTeamRequestCardSlot extends StatelessWidget {
       );
     }
 
-    return HrRequestCard(
-      request: card,
-      onReview: openDetails,
-    );
+    return HrRequestCard(request: card, onReview: openDetails);
   }
 }

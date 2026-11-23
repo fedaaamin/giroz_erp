@@ -8,11 +8,7 @@ import 'package:giroz_erp/features/sales/ui/widgets/delivery/delivery_details/de
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class DeliveryDetailsPage extends StatelessWidget {
-  const DeliveryDetailsPage({
-    super.key,
-    required this.deliveryId,
-    this.onHome,
-  });
+  const DeliveryDetailsPage({super.key, required this.deliveryId, this.onHome});
 
   final String deliveryId;
   final VoidCallback? onHome;

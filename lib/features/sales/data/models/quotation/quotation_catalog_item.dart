@@ -137,7 +137,9 @@ class QuotationCatalogItem extends Equatable {
       isUnitUom: jsonFlag(jsonAt(json, 'IsUnitUOM')),
       hasCategoryBinding: jsonFlag(jsonAt(json, 'HasCategoryBinding')),
       categoryUnitMeasureId: jsonText(jsonAt(json, 'CategoryUnitMeasureId')),
-      categoryUnitMeasureName: jsonText(jsonAt(json, 'CategoryUnitMeasureName')),
+      categoryUnitMeasureName: jsonText(
+        jsonAt(json, 'CategoryUnitMeasureName'),
+      ),
       categoryRefRatio: refRatioOrOne(jsonAt(json, 'CategoryRefRatio')),
       isCategoryUnitDiscrete: jsonFlag(jsonAt(json, 'IsCategoryUnitDiscrete')),
       itemUoms: [
@@ -158,31 +160,31 @@ class QuotationCatalogItem extends Equatable {
 
   @override
   List<Object?> get props => [
-        itemId,
-        displayName,
-        itemNumber,
-        defaultPrice,
-        unitMeasureId,
-        unitMeasureName,
-        taxId,
-        taxPercentage,
-        minSalesLimit,
-        maxSalesLimit,
-        isUnitUom,
-        hasCategoryBinding,
-        categoryUnitMeasureId,
-        categoryUnitMeasureName,
-        categoryRefRatio,
-        isCategoryUnitDiscrete,
-        itemUoms,
-        dimensionsText,
-        priceListPrice,
-        costPrice,
-        sectoralPrice,
-        lastBuyingPrice,
-        averagePrice,
-        permissions,
-      ];
+    itemId,
+    displayName,
+    itemNumber,
+    defaultPrice,
+    unitMeasureId,
+    unitMeasureName,
+    taxId,
+    taxPercentage,
+    minSalesLimit,
+    maxSalesLimit,
+    isUnitUom,
+    hasCategoryBinding,
+    categoryUnitMeasureId,
+    categoryUnitMeasureName,
+    categoryRefRatio,
+    isCategoryUnitDiscrete,
+    itemUoms,
+    dimensionsText,
+    priceListPrice,
+    costPrice,
+    sectoralPrice,
+    lastBuyingPrice,
+    averagePrice,
+    permissions,
+  ];
 }
 
 String _catalogTaxId(Map<String, dynamic> json) {
@@ -192,7 +194,6 @@ String _catalogTaxId(Map<String, dynamic> json) {
   if (tax == null) return '';
   return jsonText(jsonAt(tax, 'Id'));
 }
-
 
 double? _nullableNumber(Object? raw) {
   if (raw == null) return null;

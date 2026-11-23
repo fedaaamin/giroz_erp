@@ -18,7 +18,6 @@ class HrProfileEmployeeBadges extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
-
         color: const Color(0xFFDBE1FF),
         borderRadius: BorderRadius.circular(99),
       ),

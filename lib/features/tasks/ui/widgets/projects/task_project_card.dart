@@ -94,9 +94,7 @@ class TaskProjectCard extends StatelessWidget {
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.2,
-                        color: isDark
-                            ? scheme.onSurface
-                            : AppColors.onSurface,
+                        color: isDark ? scheme.onSurface : AppColors.onSurface,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -104,8 +102,8 @@ class TaskProjectCard extends StatelessWidget {
                       project.description.isNotEmpty
                           ? project.description
                           : (project.hasSubprojects
-                              ? '${project.subCount} ${l10n.subprojects}'
-                              : l10n.allTasks),
+                                ? '${project.subCount} ${l10n.subprojects}'
+                                : l10n.allTasks),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

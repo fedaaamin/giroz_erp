@@ -51,5 +51,3 @@ class AddLeadSectionCard extends StatelessWidget {
     );
   }
 }
-
-

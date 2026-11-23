@@ -78,10 +78,7 @@ class _TasksProjectsListBodyState extends State<TasksProjectsListBody> {
             onRefresh: () => context.read<TasksProjectsCubit>().refresh(),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              children: const [
-                SizedBox(height: 80),
-                TasksProjectsEmpty(),
-              ],
+              children: const [SizedBox(height: 80), TasksProjectsEmpty()],
             ),
           );
         }

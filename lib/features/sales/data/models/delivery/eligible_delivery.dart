@@ -37,15 +37,13 @@ class EligibleDelivery extends Equatable {
 
   @override
   List<Object?> get props => [
-        deliveryId,
-        deliveryNumber,
-        salesOrderNumber,
-        customerId,
-        customerName,
-        deliveryDate,
-        itemsCount,
-        totalAmount,
-      ];
+    deliveryId,
+    deliveryNumber,
+    salesOrderNumber,
+    customerId,
+    customerName,
+    deliveryDate,
+    itemsCount,
+    totalAmount,
+  ];
 }
-
-

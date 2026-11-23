@@ -53,17 +53,15 @@ class LeadCard extends Equatable {
   final String companyCurrencySign;
 
   /// Customer label for cards. Falls back to title.
-  String get displayCustomerName => leadDisplayCustomerName(
-        customerName: customerName,
-        title: title,
-      );
+  String get displayCustomerName =>
+      leadDisplayCustomerName(customerName: customerName, title: title);
 
   /// Campaign → from-source name → free text.
   String get source => leadSourceLabel(
-        campaignName: campaignName,
-        fromSourceName: fromSourceName,
-        fromText: fromText,
-      );
+    campaignName: campaignName,
+    fromSourceName: fromSourceName,
+    fromText: fromText,
+  );
 
   /// Initials of [assignedUserName] for kanban avatars.
   String get ownerInitial => leadOwnerInitials(assignedUserName);

@@ -24,13 +24,15 @@ class KpiScoreDetailsShell extends StatelessWidget {
     KpiScoreDetailModel detail,
     KpiScoreDetailState state,
     KpiScoreDetailCubit cubit,
-  ) listFooter;
+  )
+  listFooter;
   final Widget? Function(
     BuildContext context,
     KpiScoreDetailModel detail,
     KpiScoreDetailState state,
     KpiScoreDetailCubit cubit,
-  )? bottomBar;
+  )?
+  bottomBar;
 
   static final _dateFmt = DateFormat('d MMM yyyy');
 
@@ -126,8 +128,7 @@ class KpiScoreDetailsShell extends StatelessWidget {
                             l10n.notAvailable,
                           ),
                           statusName: detail.statusName ?? l10n.notAvailable,
-                          managerName:
-                              detail.managerName ?? l10n.notAvailable,
+                          managerName: detail.managerName ?? l10n.notAvailable,
                           total: detail.totalScore,
                           employee: detail.totalEmployeeScore,
                           manager: detail.totalManagerScore,
@@ -137,8 +138,9 @@ class KpiScoreDetailsShell extends StatelessWidget {
                         for (final category in detail.categories) ...[
                           KpiCategoryCard(
                             category: category,
-                            expanded: state.expandedCategoryIds
-                                .contains(category.id),
+                            expanded: state.expandedCategoryIds.contains(
+                              category.id,
+                            ),
                             isAr: isAr,
                             isDark: isDark,
                             scheme: scheme,
@@ -150,8 +152,7 @@ class KpiScoreDetailsShell extends StatelessWidget {
                             onManagerCommentChanged: canEdit
                                 ? cubit.updateManagerComment
                                 : null,
-                            onToggle: () =>
-                                cubit.toggleCategory(category.id),
+                            onToggle: () => cubit.toggleCategory(category.id),
                           ),
                           const SizedBox(height: 10),
                         ],

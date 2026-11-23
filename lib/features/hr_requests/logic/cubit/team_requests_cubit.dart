@@ -8,8 +8,8 @@ import 'package:giroz_erp/features/hr_requests/logic/cubit/team_requests_state.d
 
 class TeamRequestsCubit extends Cubit<TeamRequestsState> {
   TeamRequestsCubit({required HrRequestsRepository repository})
-      : _repository = repository,
-        super(const TeamRequestsState());
+    : _repository = repository,
+      super(const TeamRequestsState());
 
   final HrRequestsRepository _repository;
 
@@ -21,10 +21,10 @@ class TeamRequestsCubit extends Cubit<TeamRequestsState> {
     int? statusId,
     bool useStateFilters = true,
   }) async {
-    final resolvedEmployeeId =
-        useStateFilters ? state.employeeId : employeeId;
-    final resolvedRequestTypeId =
-        useStateFilters ? state.requestTypeId : requestTypeId;
+    final resolvedEmployeeId = useStateFilters ? state.employeeId : employeeId;
+    final resolvedRequestTypeId = useStateFilters
+        ? state.requestTypeId
+        : requestTypeId;
     final resolvedStatusId = useStateFilters ? state.statusId : statusId;
 
     emit(
@@ -118,12 +118,7 @@ class TeamRequestsCubit extends Cubit<TeamRequestsState> {
       );
       if (isClosed) return;
       if (page.items.isEmpty) {
-        emit(
-          state.copyWith(
-            hasNextPage: false,
-            loadingMore: false,
-          ),
-        );
+        emit(state.copyWith(hasNextPage: false, loadingMore: false));
         return;
       }
       emit(
@@ -137,12 +132,7 @@ class TeamRequestsCubit extends Cubit<TeamRequestsState> {
       );
     } on ApiException catch (error) {
       if (isClosed) return;
-      emit(
-        state.copyWith(
-          loadingMore: false,
-          errorMessage: error.message,
-        ),
-      );
+      emit(state.copyWith(loadingMore: false, errorMessage: error.message));
     } catch (_) {
       if (isClosed) return;
       emit(
@@ -215,12 +205,7 @@ class TeamRequestsCubit extends Cubit<TeamRequestsState> {
       return true;
     } on ApiException catch (error) {
       if (isClosed) return false;
-      emit(
-        state.copyWith(
-          actionLoading: false,
-          errorMessage: error.message,
-        ),
-      );
+      emit(state.copyWith(actionLoading: false, errorMessage: error.message));
       return false;
     } catch (_) {
       if (isClosed) return false;
@@ -253,12 +238,7 @@ class TeamRequestsCubit extends Cubit<TeamRequestsState> {
       return true;
     } on ApiException catch (error) {
       if (isClosed) return false;
-      emit(
-        state.copyWith(
-          actionLoading: false,
-          errorMessage: error.message,
-        ),
-      );
+      emit(state.copyWith(actionLoading: false, errorMessage: error.message));
       return false;
     } catch (_) {
       if (isClosed) return false;

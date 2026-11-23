@@ -61,9 +61,7 @@ class TaskProjectChildRow extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: isDark
-                            ? scheme.onSurface
-                            : AppColors.onSurface,
+                        color: isDark ? scheme.onSurface : AppColors.onSurface,
                       ),
                     ),
                     if (project.hasSubprojects)
@@ -84,7 +82,7 @@ class TaskProjectChildRow extends StatelessWidget {
                   icon: AnimatedRotation(
                     turns: isExpanded ? 0.5 : 0,
                     duration: const Duration(milliseconds: 180),
-                    child: Icon(
+                    child: const Icon(
                       Icons.expand_more_rounded,
                       color: AppColors.secondary,
                     ),

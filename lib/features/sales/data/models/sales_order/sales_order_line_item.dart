@@ -38,9 +38,9 @@ class SalesOrderLineItem extends Equatable {
     this.apiTotalAmount = 0,
     this.sortOrder = 0,
     this.additionalInfo = '',
-  })  : enteredQuantity = enteredQuantity ?? quantity,
-        enteredUnitMeasureId = enteredUnitMeasureId ?? unitMeasureId,
-        enteredUnitMeasureName = enteredUnitMeasureName ?? unit;
+  }) : enteredQuantity = enteredQuantity ?? quantity,
+       enteredUnitMeasureId = enteredUnitMeasureId ?? unitMeasureId,
+       enteredUnitMeasureName = enteredUnitMeasureName ?? unit;
 
   final String id;
   final String name;
@@ -58,8 +58,10 @@ class SalesOrderLineItem extends Equatable {
   final double categoryRefRatio;
   final double selectedUnitRefRatio;
   final double unitPrice;
+
   /// Discount % of [unitPrice].
   final double discountPercent;
+
   /// Discount amount **per unit** (not line total).
   final double discountValue;
   final String itemId;
@@ -97,16 +99,15 @@ class SalesOrderLineItem extends Equatable {
     final bindingRaw = jsonAt(json, 'HasCategoryBinding');
     final unitUomRaw = jsonAt(json, 'IsUnitUOM');
     final additionalInfo = jsonText(jsonAt(json, 'AdditionalInfo'));
-    final resolvedDescription =
-        notes.isNotEmpty ? notes : descriptionText;
+    final resolvedDescription = notes.isNotEmpty ? notes : descriptionText;
     final lineId = jsonText(jsonAt(json, 'Id'));
     final quotationItemId = jsonText(jsonAt(json, 'QuotationItemId'));
     return SalesOrderLineItem(
       id: lineId.isNotEmpty
           ? lineId
           : (quotationItemId.isNotEmpty
-              ? quotationItemId
-              : jsonText(jsonAt(json, 'LineItemId'))),
+                ? quotationItemId
+                : jsonText(jsonAt(json, 'LineItemId'))),
       name: displayName.isNotEmpty
           ? displayName
           : (descriptionText.isNotEmpty ? descriptionText : notes),
@@ -145,9 +146,7 @@ class SalesOrderLineItem extends Equatable {
       subtotalBeforeDiscount: jsonNumber(
         jsonAt(json, 'SubtotalBeforeDiscount'),
       ),
-      subtotalAfterDiscount: jsonNumber(
-        jsonAt(json, 'SubtotalAfterDiscount'),
-      ),
+      subtotalAfterDiscount: jsonNumber(jsonAt(json, 'SubtotalAfterDiscount')),
       apiTaxAmount: jsonNumber(jsonAt(json, 'TaxAmount')),
       deductionTaxAmount: jsonNumber(jsonAt(json, 'DeductionTaxAmount')),
       apiTotalAmount: jsonNumber(jsonAt(json, 'TotalAmount')),
@@ -182,6 +181,7 @@ class SalesOrderLineItem extends Equatable {
   }
 
   double get lineSubtotal => enteredQuantity * unitPrice;
+
   /// Line discount = per-unit discount × entered quantity.
   double get discountAmount => discountValue * enteredQuantity;
   double get total => lineSubtotal - discountAmount;
@@ -245,8 +245,7 @@ class SalesOrderLineItem extends Equatable {
       quantity: quantity ?? this.quantity,
       unit: unit ?? this.unit,
       enteredQuantity: enteredQuantity ?? this.enteredQuantity,
-      enteredUnitMeasureId:
-          enteredUnitMeasureId ?? this.enteredUnitMeasureId,
+      enteredUnitMeasureId: enteredUnitMeasureId ?? this.enteredUnitMeasureId,
       enteredUnitMeasureName:
           enteredUnitMeasureName ?? this.enteredUnitMeasureName,
       hasCategoryBinding: hasCategoryBinding ?? this.hasCategoryBinding,
@@ -256,8 +255,7 @@ class SalesOrderLineItem extends Equatable {
       categoryUnitMeasureName:
           categoryUnitMeasureName ?? this.categoryUnitMeasureName,
       categoryRefRatio: categoryRefRatio ?? this.categoryRefRatio,
-      selectedUnitRefRatio:
-          selectedUnitRefRatio ?? this.selectedUnitRefRatio,
+      selectedUnitRefRatio: selectedUnitRefRatio ?? this.selectedUnitRefRatio,
       unitPrice: unitPrice ?? this.unitPrice,
       discountPercent: discountPercent ?? this.discountPercent,
       discountValue: discountValue ?? this.discountValue,
@@ -284,39 +282,39 @@ class SalesOrderLineItem extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        sku,
-        description,
-        quantity,
-        unit,
-        enteredQuantity,
-        enteredUnitMeasureId,
-        enteredUnitMeasureName,
-        hasCategoryBinding,
-        isUnitUom,
-        categoryUnitMeasureId,
-        categoryUnitMeasureName,
-        categoryRefRatio,
-        selectedUnitRefRatio,
-        unitPrice,
-        discountPercent,
-        discountValue,
-        itemId,
-        unitMeasureId,
-        taxId,
-        lessPrice,
-        originalPrice,
-        dimensionsText,
-        taxPercentage,
-        deductionPercentage,
-        apiSubtotal,
-        subtotalBeforeDiscount,
-        subtotalAfterDiscount,
-        apiTaxAmount,
-        deductionTaxAmount,
-        apiTotalAmount,
-        sortOrder,
-        additionalInfo,
-      ];
+    id,
+    name,
+    sku,
+    description,
+    quantity,
+    unit,
+    enteredQuantity,
+    enteredUnitMeasureId,
+    enteredUnitMeasureName,
+    hasCategoryBinding,
+    isUnitUom,
+    categoryUnitMeasureId,
+    categoryUnitMeasureName,
+    categoryRefRatio,
+    selectedUnitRefRatio,
+    unitPrice,
+    discountPercent,
+    discountValue,
+    itemId,
+    unitMeasureId,
+    taxId,
+    lessPrice,
+    originalPrice,
+    dimensionsText,
+    taxPercentage,
+    deductionPercentage,
+    apiSubtotal,
+    subtotalBeforeDiscount,
+    subtotalAfterDiscount,
+    apiTaxAmount,
+    deductionTaxAmount,
+    apiTotalAmount,
+    sortOrder,
+    additionalInfo,
+  ];
 }

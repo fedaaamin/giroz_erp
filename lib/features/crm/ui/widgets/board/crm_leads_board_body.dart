@@ -159,8 +159,8 @@ class CrmLeadsBoardBody extends StatelessWidget {
                                   final claims = context
                                       .read<ClaimsCubit>()
                                       .state;
-                                  final stage = stageById[card.statusId]
-                                          ?.stage ??
+                                  final stage =
+                                      stageById[card.statusId]?.stage ??
                                       LeadStage.lead;
                                   return CrmClaimAccess.canEditLeadCard(
                                         claims,

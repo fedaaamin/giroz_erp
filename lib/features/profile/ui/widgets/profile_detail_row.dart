@@ -37,10 +37,7 @@ class ProfileDetailRow extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              Text(
-                value,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
+              Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
             ],
           ),
         ),

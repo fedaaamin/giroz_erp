@@ -53,7 +53,8 @@ class HrDateField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: labelStyle ??
+          style:
+              labelStyle ??
               TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,

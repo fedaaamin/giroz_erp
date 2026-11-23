@@ -5,10 +5,7 @@ import 'package:giroz_erp/features/hr/data/models/dashboard/dashboard_summary_mo
 import 'package:intl/intl.dart';
 
 class HrProfileDashboardHoursBarChart extends StatelessWidget {
-  const HrProfileDashboardHoursBarChart({
-    super.key,
-    required this.points,
-  });
+  const HrProfileDashboardHoursBarChart({super.key, required this.points});
 
   final List<DashboardBarPoint> points;
 
@@ -16,10 +13,7 @@ class HrProfileDashboardHoursBarChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     if (points.isEmpty) {
-      return Text(
-        '—',
-        style: TextStyle(color: scheme.onSurfaceVariant),
-      );
+      return Text('—', style: TextStyle(color: scheme.onSurfaceVariant));
     }
 
     final dayFmt = DateFormat('E');

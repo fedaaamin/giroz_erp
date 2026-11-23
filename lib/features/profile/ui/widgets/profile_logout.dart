@@ -28,7 +28,9 @@ Future<void> confirmProfileLogout(BuildContext context) async {
   if (confirmed == true && context.mounted) {
     await context.read<AuthCubit>().logout();
     if (!context.mounted) return;
-    Navigator.of(context, rootNavigator: true)
-        .popUntil((route) => route.isFirst);
+    Navigator.of(
+      context,
+      rootNavigator: true,
+    ).popUntil((route) => route.isFirst);
   }
 }

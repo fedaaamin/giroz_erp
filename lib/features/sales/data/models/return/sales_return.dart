@@ -142,8 +142,9 @@ class SalesReturn extends Equatable {
       deliveryNumber: deliveryNumber ?? this.deliveryNumber,
       statusInfo: statusInfo ?? this.statusInfo,
       reason: clearReason ? null : (reason ?? this.reason),
-      refundMethod:
-          clearRefundMethod ? null : (refundMethod ?? this.refundMethod),
+      refundMethod: clearRefundMethod
+          ? null
+          : (refundMethod ?? this.refundMethod),
       warehouse: clearWarehouse ? null : (warehouse ?? this.warehouse),
       approvedBy: clearApprovedBy ? null : (approvedBy ?? this.approvedBy),
       phone: clearPhone ? null : (phone ?? this.phone),
@@ -151,8 +152,9 @@ class SalesReturn extends Equatable {
       billingAddress: billingAddress ?? this.billingAddress,
       shippingAddress: shippingAddress ?? this.shippingAddress,
       associatedBy: associatedBy ?? this.associatedBy,
-      pickupAddress:
-          clearPickupAddress ? null : (pickupAddress ?? this.pickupAddress),
+      pickupAddress: clearPickupAddress
+          ? null
+          : (pickupAddress ?? this.pickupAddress),
       notes: clearNotes ? null : (notes ?? this.notes),
       createdAt: createdAt ?? this.createdAt,
       lineItems: lineItems ?? this.lineItems,
@@ -166,34 +168,34 @@ class SalesReturn extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        number,
-        orderNumber,
-        customerName,
-        amount,
-        status,
-        returnDate,
-        deliveryNumber,
-        statusInfo,
-        reason,
-        refundMethod,
-        warehouse,
-        approvedBy,
-        phone,
-        email,
-        billingAddress,
-        shippingAddress,
-        associatedBy,
-        pickupAddress,
-        notes,
-        canConfirm,
-        canReceive,
-        canCancel,
-        canDelete,
-        canEditItems,
-        createdAt,
-        lineItems,
-      ];
+    id,
+    number,
+    orderNumber,
+    customerName,
+    amount,
+    status,
+    returnDate,
+    deliveryNumber,
+    statusInfo,
+    reason,
+    refundMethod,
+    warehouse,
+    approvedBy,
+    phone,
+    email,
+    billingAddress,
+    shippingAddress,
+    associatedBy,
+    pickupAddress,
+    notes,
+    canConfirm,
+    canReceive,
+    canCancel,
+    canDelete,
+    canEditItems,
+    createdAt,
+    lineItems,
+  ];
 }
 
 String _returnCustomerName(
@@ -230,10 +232,7 @@ QuotationStatus? _returnStatus(Map<String, dynamic>? statusMap) {
   );
 }
 
-bool _canEditItems(
-  Map<String, dynamic> json,
-  Map<String, dynamic>? actions,
-) {
+bool _canEditItems(Map<String, dynamic> json, Map<String, dynamic>? actions) {
   if (jsonFlag(jsonAt(json, 'CanEditItems'))) return true;
   return _actionFlag(actions, 'CanEditItems');
 }

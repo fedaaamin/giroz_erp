@@ -29,8 +29,9 @@ Future<StageMovePayload?> showCrmClosedWonDialog(
                   TextField(
                     controller: valueCtrl,
                     keyboardType: TextInputType.number,
-                    decoration:
-                        InputDecoration(labelText: l10n.crmFinalDealValue),
+                    decoration: InputDecoration(
+                      labelText: l10n.crmFinalDealValue,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   ListTile(
@@ -51,8 +52,9 @@ Future<StageMovePayload?> showCrmClosedWonDialog(
                   TextField(
                     controller: notesCtrl,
                     maxLines: 3,
-                    decoration:
-                        InputDecoration(labelText: l10n.crmFeedbackNotes),
+                    decoration: InputDecoration(
+                      labelText: l10n.crmFeedbackNotes,
+                    ),
                   ),
                 ],
               ),

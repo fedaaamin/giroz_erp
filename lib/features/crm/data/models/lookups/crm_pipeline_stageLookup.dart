@@ -1,4 +1,3 @@
-
 // ignore_for_file: file_names
 
 import 'package:equatable/equatable.dart';
@@ -81,16 +80,16 @@ class CrmPipelineStageLookUp extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        title,
-        stage,
-        sortOrder,
-        dueDay,
-        closedLose,
-        isQuotation,
-        confirmQuotation,
-        isSalesOrder,
-      ];
+    id,
+    title,
+    stage,
+    sortOrder,
+    dueDay,
+    closedLose,
+    isQuotation,
+    confirmQuotation,
+    isSalesOrder,
+  ];
 }
 
 /// Stage type from API bool flags only — never from `Text` / language.

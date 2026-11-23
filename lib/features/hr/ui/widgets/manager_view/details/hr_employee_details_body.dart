@@ -9,14 +9,9 @@ import 'package:giroz_erp/features/profile/ui/widgets/profile_format.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class HrEmployeeDetailsBody extends StatelessWidget {
-  const HrEmployeeDetailsBody({
-    super.key,
-    required this.profile,
-
-  });
+  const HrEmployeeDetailsBody({super.key, required this.profile});
 
   final UserProfile profile;
-
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +41,6 @@ class HrEmployeeDetailsBody extends StatelessWidget {
           l10n: l10n,
           isDark: isDark,
           scheme: scheme,
-
         ),
         const SizedBox(height: 16),
         HrEmployeeDetailsEmploymentSection(

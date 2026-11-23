@@ -1,0 +1,71 @@
+import 'package:flutter/material.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_project.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/project_home_state.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/project_details/project_details_subprojects_section.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/project_home/project_home_by_users_section.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/project_home/project_home_dashboard_section.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/project_home/project_home_facts_block.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/project_home/project_home_hero.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/project_home/project_home_pipeline.dart';
+
+class ProjectHomeLoadedBody extends StatelessWidget {
+  const ProjectHomeLoadedBody({
+    super.key,
+    required this.state,
+    required this.onOpenSubproject,
+    required this.onOpenFilter,
+    this.onEditProject,
+    this.onDeleteProject,
+  });
+
+  final ProjectHomeState state;
+  final ValueChanged<TaskProject> onOpenSubproject;
+  final VoidCallback onOpenFilter;
+  final VoidCallback? onEditProject;
+  final VoidCallback? onDeleteProject;
+
+  @override
+  Widget build(BuildContext context) {
+    final project = state.project;
+    if (project == null) return const SizedBox.shrink();
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
+      children: [
+        ProjectHomeHero(
+          project: project,
+          onEdit: onEditProject,
+          onDelete: onDeleteProject,
+        ),
+        const SizedBox(height: 14),
+        ProjectHomePipeline(
+          startLabel: state.startStatusLabel,
+          endLabel: state.endStatusLabel,
+        ),
+        const SizedBox(height: 14),
+        ProjectHomeFactsBlock(
+          statusLabels: state.statusLabels,
+          departmentLabels: state.departmentLabels,
+          userLabels: state.userLabels,
+        ),
+        const SizedBox(height: 14),
+        ProjectHomeDashboardSection(
+          items: state.statusData,
+          isLoading: state.statusDataLoading,
+          onOpenFilter: onOpenFilter,
+        ),
+        const SizedBox(height: 14),
+        ProjectHomeByUsersSection(
+          users: state.statusDataByUsers,
+          isLoading: state.statusDataLoading,
+          onOpenFilter: onOpenFilter,
+        ),
+        const SizedBox(height: 18),
+        ProjectDetailsSubprojectsSection(
+          subProjects: project.subProjects,
+          onOpenSubproject: onOpenSubproject,
+        ),
+      ],
+    );
+  }
+}

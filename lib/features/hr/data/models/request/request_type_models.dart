@@ -26,23 +26,25 @@ class RequestTypeFieldModel {
   final String? pattern;
 
   factory RequestTypeFieldModel.fromJson(Map<String, dynamic> json) {
-    bool asBool(Object? v) => v == true || v?.toString().toLowerCase() == 'true';
+    bool asBool(Object? v) =>
+        v == true || v?.toString().toLowerCase() == 'true';
 
-    final rawType =
-        (json['DataType'] ?? 'text').toString().trim();
+    final rawType = (json['DataType'] ?? 'text').toString().trim();
     final dataType = switch (rawType.toLowerCase()) {
       'text' || 'string' || 'textarea' => RequestFieldDataType.text,
       'date' || 'datetime' => RequestFieldDataType.date,
-      'number' || 'int' || 'integer' || 'decimal' || 'double' =>
-        RequestFieldDataType.number,
+      'number' ||
+      'int' ||
+      'integer' ||
+      'decimal' ||
+      'double' => RequestFieldDataType.number,
       'file' || 'attachment' || 'upload' => RequestFieldDataType.file,
       _ => RequestFieldDataType.unknown,
     };
 
     return RequestTypeFieldModel(
       fieldName: (json['FieldName'] ?? '').toString().trim(),
-      propertyName:
-          (json['PropertyName'] ?? '').toString().trim(),
+      propertyName: (json['PropertyName'] ?? '').toString().trim(),
       dataType: dataType,
       isVisible: asBool(json['IsVisible'] ?? true),
       isRequired: asBool(json['IsRequired'] ?? false),
@@ -77,17 +79,12 @@ class RequestTypeInfoModel {
       fields.where((f) => f.isVisible && f.propertyName.isNotEmpty).toList();
 
   factory RequestTypeInfoModel.fromJson(Map<String, dynamic> json) {
-    bool asBool(Object? v) => v == true || v?.toString().toLowerCase() == 'true';
+    bool asBool(Object? v) =>
+        v == true || v?.toString().toLowerCase() == 'true';
 
-    final id = _asInt(
-          json['Id'],
-        ) ??
-        0;
+    final id = _asInt(json['Id']) ?? 0;
 
-    final name = (json['Name'] ??
-            '')
-        .toString()
-        .trim();
+    final name = (json['Name'] ?? '').toString().trim();
 
     final rawFields = json['Fields'];
     final fields = <RequestTypeFieldModel>[];
@@ -107,9 +104,7 @@ class RequestTypeInfoModel {
       name: name,
       description: (json['Description'])?.toString(),
       fields: fields,
-      requiresDateRange: asBool(
-        json['RequiresDateRange'],
-      ),
+      requiresDateRange: asBool(json['RequiresDateRange']),
       requiresAmount: asBool(json['RequiresAmount']),
       requiresTime: asBool(json['RequiresTime']),
     );
@@ -149,10 +144,11 @@ List<RequestTypeInfoModel> parseRequestTypesResponse(Object? body) {
   if (body is Map) {
     final map = Map<String, dynamic>.from(body);
     final successRaw = map['Success'] ?? map['success'];
-    final explicitFail = successRaw == false ||
-        successRaw?.toString().toLowerCase() == 'false';
+    final explicitFail =
+        successRaw == false || successRaw?.toString().toLowerCase() == 'false';
 
-    data = map['Data'] ??
+    data =
+        map['Data'] ??
         map['data'] ??
         map['Items'] ??
         map['items'] ??
@@ -161,19 +157,19 @@ List<RequestTypeInfoModel> parseRequestTypesResponse(Object? body) {
 
     if (data is Map) {
       final nested = Map<String, dynamic>.from(data);
-      final nestedFail = nested['Success'] == false ||
+      final nestedFail =
+          nested['Success'] == false ||
           nested['success']?.toString().toLowerCase() == 'false';
       if (nestedFail) {
-        final message = (nested['Message'] ??
-                nested['message'] ??
-                'Failed to load request types')
-            .toString();
-        throw ApiException(
-          message: message,
-          errors: _errorsOf(nested),
-        );
+        final message =
+            (nested['Message'] ??
+                    nested['message'] ??
+                    'Failed to load request types')
+                .toString();
+        throw ApiException(message: message, errors: _errorsOf(nested));
       }
-      data = nested['Items'] ??
+      data =
+          nested['Items'] ??
           nested['items'] ??
           nested['\$values'] ??
           nested['Types'] ??
@@ -186,10 +182,7 @@ List<RequestTypeInfoModel> parseRequestTypesResponse(Object? body) {
       final message =
           (map['Message'] ?? map['message'] ?? 'Failed to load request types')
               .toString();
-      throw ApiException(
-        message: message,
-        errors: _errorsOf(map),
-      );
+      throw ApiException(message: message, errors: _errorsOf(map));
     }
   }
 

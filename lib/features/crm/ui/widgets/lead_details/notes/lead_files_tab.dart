@@ -5,10 +5,7 @@ import 'package:giroz_erp/features/crm/ui/widgets/lead_details/timeline/lead_mov
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class LeadFilesTab extends StatelessWidget {
-  const LeadFilesTab({
-    super.key,
-    required this.moves,
-  });
+  const LeadFilesTab({super.key, required this.moves});
 
   final List<LeadStageTimeLine> moves;
 

@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 
 class TaskProjectMetaTag extends StatelessWidget {
-  const TaskProjectMetaTag({
-    super.key,
-    required this.label,
-  });
+  const TaskProjectMetaTag({super.key, required this.label});
 
   final String label;
 

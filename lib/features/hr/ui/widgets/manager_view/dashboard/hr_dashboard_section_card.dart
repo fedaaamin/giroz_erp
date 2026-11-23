@@ -3,9 +3,9 @@ import 'package:giroz_erp/core/widgets/widget_favorite_button.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/settings/data/models/dashboard_widget_type.dart';
 
-
 class HrDashboardSectionCard extends StatelessWidget {
-  const HrDashboardSectionCard({super.key, 
+  const HrDashboardSectionCard({
+    super.key,
     required this.title,
     required this.child,
     required this.isDark,
@@ -80,8 +80,9 @@ class HrDashboardSectionCard extends StatelessWidget {
                           subtitle!,
                           style: TextStyle(
                             fontSize: 12,
-                            color: scheme.onSurfaceVariant
-                                .withValues(alpha: 0.85),
+                            color: scheme.onSurfaceVariant.withValues(
+                              alpha: 0.85,
+                            ),
                           ),
                         ),
                       ],
@@ -95,10 +96,7 @@ class HrDashboardSectionCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: child,
-          ),
+          Padding(padding: const EdgeInsets.only(right: 8), child: child),
         ],
       ),
     );

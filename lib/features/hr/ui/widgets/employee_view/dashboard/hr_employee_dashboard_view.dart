@@ -39,7 +39,8 @@ class HrEmployeeHrDashboardView extends StatelessWidget {
       },
       builder: (context, state) {
         final loading = state.status == EmployeeDashboardStatus.loading;
-        final busy = state.status == EmployeeDashboardStatus.actionLoading ||
+        final busy =
+            state.status == EmployeeDashboardStatus.actionLoading ||
             state.status == EmployeeDashboardStatus.loading;
         final checkedIn = state.isCheckedIn;
         final presentDays = state.attendanceSummary.presentDays > 0
@@ -60,8 +61,7 @@ class HrEmployeeHrDashboardView extends StatelessWidget {
                 initial: initial,
                 greeting: l10n.hiUser(userName),
                 roleLabel: l10n.employee,
-                locationLabel:
-                    state.locationLabel ?? l10n.hrEnableLocation,
+                locationLabel: state.locationLabel ?? l10n.hrEnableLocation,
                 withinZone: state.withinOfficeZone,
               ),
               const SizedBox(height: 14),
@@ -77,24 +77,25 @@ class HrEmployeeHrDashboardView extends StatelessWidget {
                   onPressed: busy
                       ? null
                       : () => context
-                          .read<EmployeeDashboardCubit>()
-                          .toggleCheckInOut(
-                            biometricReason: checkedIn
-                                ? l10n.hrBiometricReasonCheckOut
-                                : l10n.hrBiometricReasonCheckIn,
-                            biometricUnavailableMessage:
-                                l10n.hrBiometricUnavailable,
-                            biometricCanceledMessage:
-                                l10n.hrBiometricCanceled,
-                            biometricFailedMessage: l10n.hrBiometricRequired,
-                          ),
+                            .read<EmployeeDashboardCubit>()
+                            .toggleCheckInOut(
+                              biometricReason: checkedIn
+                                  ? l10n.hrBiometricReasonCheckOut
+                                  : l10n.hrBiometricReasonCheckIn,
+                              biometricUnavailableMessage:
+                                  l10n.hrBiometricUnavailable,
+                              biometricCanceledMessage:
+                                  l10n.hrBiometricCanceled,
+                              biometricFailedMessage: l10n.hrBiometricRequired,
+                            ),
                   style: FilledButton.styleFrom(
                     backgroundColor: checkedIn
                         ? AppColors.accentAmber
                         : AppColors.accentGreen,
                     foregroundColor: Colors.white,
-                    disabledBackgroundColor:
-                        AppColors.accentGreen.withValues(alpha: 0.55),
+                    disabledBackgroundColor: AppColors.accentGreen.withValues(
+                      alpha: 0.55,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -130,8 +131,8 @@ class HrEmployeeHrDashboardView extends StatelessWidget {
                   onPressed: busy
                       ? null
                       : () => context
-                          .read<EmployeeDashboardCubit>()
-                          .forceCheckOut(),
+                            .read<EmployeeDashboardCubit>()
+                            .forceCheckOut(),
                   child: Text(l10n.hrForceCheckOut),
                 ),
               ],

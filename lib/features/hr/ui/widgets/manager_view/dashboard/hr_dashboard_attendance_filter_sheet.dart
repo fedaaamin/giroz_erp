@@ -38,8 +38,9 @@ class _HrDashboardAttendanceFilterSheetState
     if (_seeded) return;
     _seeded = true;
     setState(() {
-      _payrollId ??=
-          lookups.payrolls.isEmpty ? null : lookups.payrolls.first.id;
+      _payrollId ??= lookups.payrolls.isEmpty
+          ? null
+          : lookups.payrolls.first.id;
     });
   }
 

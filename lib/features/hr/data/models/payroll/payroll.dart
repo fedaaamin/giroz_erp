@@ -80,18 +80,18 @@ class PayrollPeriod extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        startDate,
-        endDate,
-        totalGrossSalary,
-        totalTaxes,
-        totalBonuses,
-        totalDeduction,
-        totalNetSalary,
-        cycleType,
-        lines,
-      ];
+    id,
+    name,
+    startDate,
+    endDate,
+    totalGrossSalary,
+    totalTaxes,
+    totalBonuses,
+    totalDeduction,
+    totalNetSalary,
+    cycleType,
+    lines,
+  ];
 }
 
 class PagedPayrollPeriodsModel {
@@ -229,23 +229,23 @@ class PayrollEmployeeLine extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        employeeName,
-        grossSalary,
-        taxes,
-        bonus,
-        deduction,
-        insurance,
-        benefit,
-        netSalary,
-        totalLoans,
-        accountNumber,
-        issuedBankName,
-        paidLoans,
-        unpaidLoans,
-        paymentStatus,
-        confirmed,
-      ];
+    id,
+    employeeName,
+    grossSalary,
+    taxes,
+    bonus,
+    deduction,
+    insurance,
+    benefit,
+    netSalary,
+    totalLoans,
+    accountNumber,
+    issuedBankName,
+    paidLoans,
+    unpaidLoans,
+    paymentStatus,
+    confirmed,
+  ];
 }
 
 /// Legacy single-row payroll (kept for older mock helpers).
@@ -285,6 +285,12 @@ class PayrollRecord extends Equatable {
   }
 
   @override
-  List<Object?> get props =>
-      [id, employeeName, period, grossPay, netPay, status];
+  List<Object?> get props => [
+    id,
+    employeeName,
+    period,
+    grossPay,
+    netPay,
+    status,
+  ];
 }

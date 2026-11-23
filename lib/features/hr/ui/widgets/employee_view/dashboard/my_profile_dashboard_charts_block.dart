@@ -6,10 +6,7 @@ import 'package:giroz_erp/features/hr/ui/widgets/employee_view/dashboard/my_prof
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class MyProfileDashboardChartsBlock extends StatelessWidget {
-  const MyProfileDashboardChartsBlock({
-    super.key,
-    required this.summary,
-  });
+  const MyProfileDashboardChartsBlock({super.key, required this.summary});
 
   final DashboardSummaryModel summary;
 
@@ -20,16 +17,12 @@ class MyProfileDashboardChartsBlock extends StatelessWidget {
       children: [
         MyProfileDashboardChartCard(
           title: l10n.hrWorkHours,
-          child: HrProfileDashboardHoursBarChart(
-            points: summary.barChartData,
-          ),
+          child: HrProfileDashboardHoursBarChart(points: summary.barChartData),
         ),
         const SizedBox(height: 12),
         MyProfileDashboardChartCard(
           title: l10n.attendance,
-          child: HrProfileDashboardAttendancePie(
-            data: summary.pieChartData,
-          ),
+          child: HrProfileDashboardAttendancePie(data: summary.pieChartData),
         ),
       ],
     );

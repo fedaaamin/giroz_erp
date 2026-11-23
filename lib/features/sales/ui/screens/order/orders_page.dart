@@ -34,9 +34,7 @@ class OrdersPage extends StatelessWidget {
       if (!context.mounted) return;
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text('${l10n.errorGeneric}: $error')),
-        );
+        ..showSnackBar(SnackBar(content: Text('${l10n.errorGeneric}: $error')));
     }
   }
 

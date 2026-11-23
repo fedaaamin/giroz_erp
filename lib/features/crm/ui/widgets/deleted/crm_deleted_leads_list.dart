@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/crm/data/models/deleted_lead.dart';
 import 'package:giroz_erp/features/crm/ui/widgets/deleted/deleted_lead_card.dart';
 
-
 import 'empty_deleted_page.dart';
 
 class CrmDeletedLeadsList extends StatelessWidget {
@@ -31,6 +30,4 @@ class CrmDeletedLeadsList extends StatelessWidget {
       itemBuilder: (context, index) => DeletedLeadCard(lead: items[index]),
     );
   }
-
-
 }

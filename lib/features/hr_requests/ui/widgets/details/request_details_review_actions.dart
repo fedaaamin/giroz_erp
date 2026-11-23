@@ -11,10 +11,7 @@ import 'package:giroz_erp/features/hr_requests/ui/widgets/details/request_reject
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class RequestDetailsReviewActions extends StatelessWidget {
-  const RequestDetailsReviewActions({
-    super.key,
-    required this.request,
-  });
+  const RequestDetailsReviewActions({super.key, required this.request});
 
   final EmployeeRequest request;
 
@@ -29,10 +26,14 @@ class RequestDetailsReviewActions extends StatelessWidget {
     final teamState = context.watch<TeamRequestsCubit>().state;
     final leaveTypeIds = leaveTypeIdsFrom(teamState.requestTypes);
     final isLeave = isLeaveRequest(request, leaveTypeIds);
-    final canApprove =
-        HrClaimAccess.canApproveThisRequest(claims, isLeave: isLeave);
-    final canReject =
-        HrClaimAccess.canRejectThisRequest(claims, isLeave: isLeave);
+    final canApprove = HrClaimAccess.canApproveThisRequest(
+      claims,
+      isLeave: isLeave,
+    );
+    final canReject = HrClaimAccess.canRejectThisRequest(
+      claims,
+      isLeave: isLeave,
+    );
 
     if (!canApprove && !canReject) return const SizedBox.shrink();
 
@@ -48,7 +49,7 @@ class RequestDetailsReviewActions extends StatelessWidget {
             if (canReject)
               Expanded(
                 child: SizedBox(
-                  height:52 ,
+                  height: 52,
                   child: FilledButton(
                     onPressed: actionLoading
                         ? null
@@ -56,8 +57,9 @@ class RequestDetailsReviewActions extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.danger,
                       foregroundColor: Colors.white,
-                      disabledBackgroundColor:
-                          AppColors.danger.withValues(alpha: 0.4),
+                      disabledBackgroundColor: AppColors.danger.withValues(
+                        alpha: 0.4,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -87,8 +89,9 @@ class RequestDetailsReviewActions extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.accentGreen,
                       foregroundColor: Colors.white,
-                      disabledBackgroundColor:
-                          AppColors.accentGreen.withValues(alpha: 0.4),
+                      disabledBackgroundColor: AppColors.accentGreen.withValues(
+                        alpha: 0.4,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -122,18 +125,18 @@ class RequestDetailsReviewActions extends StatelessWidget {
     if (!context.mounted) return;
 
     if (ok) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.requestApproved)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.requestApproved)));
       Navigator.of(context).pop();
       return;
     }
 
     final message = cubit.state.errorMessage;
     if (message != null && message.isNotEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -154,18 +157,18 @@ class RequestDetailsReviewActions extends StatelessWidget {
     if (!context.mounted) return;
 
     if (ok) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.requestRejected)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.requestRejected)));
       Navigator.of(context).pop();
       return;
     }
 
     final message = cubit.state.errorMessage;
     if (message != null && message.isNotEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     }
   }
 }

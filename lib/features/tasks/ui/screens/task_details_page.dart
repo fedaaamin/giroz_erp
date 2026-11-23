@@ -22,11 +22,7 @@ class TaskDetailsResult {
 }
 
 class TaskDetailsPage extends StatefulWidget {
-  const TaskDetailsPage({
-    super.key,
-    required this.taskId,
-    this.task,
-  });
+  const TaskDetailsPage({super.key, required this.taskId, this.task});
 
   final String taskId;
   final BoardTask? task;
@@ -144,7 +140,9 @@ class _TaskDetailsPageState extends State<TaskDetailsPage>
     };
     _priority = t?.priority == 'Urgent' ? 'High' : t?.priority;
     _dueDate =
-        t?.dueAt ?? t?.calendarDay ?? DateTime.now().add(const Duration(days: 1));
+        t?.dueAt ??
+        t?.calendarDay ??
+        DateTime.now().add(const Duration(days: 1));
     _startDate = _dueDate.subtract(const Duration(days: 1));
     _assignees = List.of(t?.assignees ?? TaskAssignees.defaults);
   }
@@ -187,7 +185,10 @@ class _TaskDetailsPageState extends State<TaskDetailsPage>
           titleSpacing: 0,
           actions: [
             PopupMenuButton<String>(
-              icon: Icon(Icons.more_vert_rounded, color: scheme.onSurfaceVariant),
+              icon: Icon(
+                Icons.more_vert_rounded,
+                color: scheme.onSurfaceVariant,
+              ),
               onSelected: onMenu,
               itemBuilder: (_) => [
                 PopupMenuItem(value: 'Duplicate', child: Text(l10n.duplicate)),

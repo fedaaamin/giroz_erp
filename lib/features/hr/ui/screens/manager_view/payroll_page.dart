@@ -4,13 +4,8 @@ import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/payroll/payroll_periods_cubit.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/manager_view/payroll/hr_payroll_list_view.dart';
 
-
 class PayrollPage extends StatelessWidget {
-  const PayrollPage({
-    super.key,
-    this.onHome,
-    this.onAvatar,
-  });
+  const PayrollPage({super.key, this.onHome, this.onAvatar});
 
   final VoidCallback? onHome;
   final VoidCallback? onAvatar;

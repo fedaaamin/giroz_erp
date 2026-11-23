@@ -23,13 +23,14 @@ class ApiResponse<T> {
       for (final e in rawErrors) {
         if (e == null) continue;
         if (e is Map) {
-          final msg = (e['Message'] ??
-                  e['message'] ??
-                  e['ErrorMessage'] ??
-                  e['errorMessage'] ??
-                  e['Description'] ??
-                  e['description'])
-              ?.toString();
+          final msg =
+              (e['Message'] ??
+                      e['message'] ??
+                      e['ErrorMessage'] ??
+                      e['errorMessage'] ??
+                      e['Description'] ??
+                      e['description'])
+                  ?.toString();
           if (msg != null && msg.trim().isNotEmpty) {
             errors.add(msg.trim());
             continue;
@@ -43,7 +44,8 @@ class ApiResponse<T> {
     final hasSuccessKey =
         json.containsKey('Success') || json.containsKey('success');
     final successRaw = json['Success'] ?? json['success'];
-    final success = successRaw == true ||
+    final success =
+        successRaw == true ||
         successRaw == 1 ||
         successRaw?.toString().toLowerCase() == 'true' ||
         (!hasSuccessKey && rawData != null);
@@ -53,7 +55,6 @@ class ApiResponse<T> {
       message: (json['Message'] ?? json['message'] ?? '').toString(),
       data: rawData == null || parseData == null ? null : parseData(rawData),
       errors: errors,
-
     );
   }
 }

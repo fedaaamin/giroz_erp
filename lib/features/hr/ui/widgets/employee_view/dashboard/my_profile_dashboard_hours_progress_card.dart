@@ -5,10 +5,7 @@ import 'package:giroz_erp/features/hr/ui/widgets/employee_view/dashboard/my_prof
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class MyProfileDashboardHoursProgressCard extends StatelessWidget {
-  const MyProfileDashboardHoursProgressCard({
-    super.key,
-    required this.summary,
-  });
+  const MyProfileDashboardHoursProgressCard({super.key, required this.summary});
 
   final DashboardSummaryModel summary;
 
@@ -71,7 +68,9 @@ class MyProfileDashboardHoursProgressCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: AppColors.secondary.withValues(alpha: isDark ? 0.18 : 0.08),
+              color: AppColors.secondary.withValues(
+                alpha: isDark ? 0.18 : 0.08,
+              ),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(

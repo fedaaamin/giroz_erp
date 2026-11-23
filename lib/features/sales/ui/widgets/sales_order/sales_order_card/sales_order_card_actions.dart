@@ -35,10 +35,12 @@ class _SalesOrderCardActionsState extends State<SalesOrderCardActions> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final claims = context.watch<ClaimsCubit>().state;
-    final canConfirm = widget.order.canConfirm &&
+    final canConfirm =
+        widget.order.canConfirm &&
         widget.onConfirm != null &&
         SalesClaimAccess.canConfirmOrder(claims);
-    final canDeliver = widget.order.canCreateDelivery &&
+    final canDeliver =
+        widget.order.canCreateDelivery &&
         SalesClaimAccess.canCreateDeliveryFromOrder(claims);
     if (!canConfirm && !canDeliver) return const SizedBox.shrink();
 

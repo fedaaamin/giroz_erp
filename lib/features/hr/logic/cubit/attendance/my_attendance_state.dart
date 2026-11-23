@@ -35,12 +35,12 @@ class MyAttendanceState extends Equatable {
       items: items ?? this.items,
       startDate: startDate != null ? startDate.value : this.startDate,
       endDate: endDate != null ? endDate.value : this.endDate,
-      errorMessage:
-          errorMessage != null ? errorMessage.value : this.errorMessage,
+      errorMessage: errorMessage != null
+          ? errorMessage.value
+          : this.errorMessage,
     );
   }
 
   @override
-  List<Object?> get props =>
-      [status, items, startDate, endDate, errorMessage];
+  List<Object?> get props => [status, items, startDate, endDate, errorMessage];
 }

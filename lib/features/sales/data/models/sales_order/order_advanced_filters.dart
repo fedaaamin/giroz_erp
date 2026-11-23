@@ -1,9 +1,5 @@
 class OrdersAdvancedFilters {
-  const OrdersAdvancedFilters({
-    this.salesRep,
-    this.status,
-    this.query = '',
-  });
+  const OrdersAdvancedFilters({this.salesRep, this.status, this.query = ''});
 
   final String? salesRep;
   final String? status;

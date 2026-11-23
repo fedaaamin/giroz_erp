@@ -13,29 +13,27 @@ class KpiScoreDetailCubit extends Cubit<KpiScoreDetailState> {
       required String id,
       required bool isDraft,
       required List<KpiTeamScoreAttributeUpdate> attributes,
-    })? saveDetail,
+    })?
+    saveDetail,
     Future<void> Function(String id)? confirmDetail,
-    Future<void> Function({
-      required String id,
-      required String feedback,
-    })? submitFeedback,
-  })  : _fetchDetail = fetchDetail,
-        _saveDetail = saveDetail,
-        _confirmDetail = confirmDetail,
-        _submitFeedback = submitFeedback,
-        super(const KpiScoreDetailState());
+    Future<void> Function({required String id, required String feedback})?
+    submitFeedback,
+  }) : _fetchDetail = fetchDetail,
+       _saveDetail = saveDetail,
+       _confirmDetail = confirmDetail,
+       _submitFeedback = submitFeedback,
+       super(const KpiScoreDetailState());
 
   final Future<KpiScoreDetailModel> Function(String id) _fetchDetail;
   final Future<void> Function({
     required String id,
     required bool isDraft,
     required List<KpiTeamScoreAttributeUpdate> attributes,
-  })? _saveDetail;
+  })?
+  _saveDetail;
   final Future<void> Function(String id)? _confirmDetail;
-  final Future<void> Function({
-    required String id,
-    required String feedback,
-  })? _submitFeedback;
+  final Future<void> Function({required String id, required String feedback})?
+  _submitFeedback;
 
   String? _id;
 
@@ -104,8 +102,9 @@ class KpiScoreDetailCubit extends Cubit<KpiScoreDetailState> {
     final score = trimmed.isEmpty ? null : int.tryParse(trimmed);
     final current =
         state.managerDrafts[attributeId] ?? const KpiManagerAttributeDraft();
-    final next =
-        Map<String, KpiManagerAttributeDraft>.from(state.managerDrafts);
+    final next = Map<String, KpiManagerAttributeDraft>.from(
+      state.managerDrafts,
+    );
     next[attributeId] = current.copyWith(
       managerScore: score,
       clearScore: score == null,
@@ -116,8 +115,9 @@ class KpiScoreDetailCubit extends Cubit<KpiScoreDetailState> {
   void updateManagerComment(String attributeId, String raw) {
     final current =
         state.managerDrafts[attributeId] ?? const KpiManagerAttributeDraft();
-    final next =
-        Map<String, KpiManagerAttributeDraft>.from(state.managerDrafts);
+    final next = Map<String, KpiManagerAttributeDraft>.from(
+      state.managerDrafts,
+    );
     next[attributeId] = current.copyWith(managerComment: raw);
     emit(state.copyWith(managerDrafts: next, clearAction: true));
   }
@@ -159,11 +159,8 @@ class KpiScoreDetailCubit extends Cubit<KpiScoreDetailState> {
     if (save == null || id == null || detail == null) return;
     if (!state.canEdit) return;
     await _runMutation(
-      work: () => save(
-        id: id,
-        isDraft: isDraft,
-        attributes: _buildAttributes(detail),
-      ),
+      work: () =>
+          save(id: id, isDraft: isDraft, attributes: _buildAttributes(detail)),
       successMessage: isDraft ? 'Draft saved' : 'Saved',
       failureMessage: 'Failed to save KPI scores',
       reloadAfter: true,
@@ -176,13 +173,7 @@ class KpiScoreDetailCubit extends Cubit<KpiScoreDetailState> {
     required String failureMessage,
     bool reloadAfter = false,
   }) async {
-    emit(
-      state.copyWith(
-        isSaving: true,
-        clearError: true,
-        clearAction: true,
-      ),
-    );
+    emit(state.copyWith(isSaving: true, clearError: true, clearAction: true));
     try {
       await work();
       if (isClosed) return;
@@ -191,28 +182,13 @@ class KpiScoreDetailCubit extends Cubit<KpiScoreDetailState> {
         if (id != null) await load(id);
         if (isClosed) return;
       }
-      emit(
-        state.copyWith(
-          isSaving: false,
-          actionMessage: successMessage,
-        ),
-      );
+      emit(state.copyWith(isSaving: false, actionMessage: successMessage));
     } on ApiException catch (e) {
       if (isClosed) return;
-      emit(
-        state.copyWith(
-          isSaving: false,
-          errorMessage: e.message,
-        ),
-      );
+      emit(state.copyWith(isSaving: false, errorMessage: e.message));
     } catch (_) {
       if (isClosed) return;
-      emit(
-        state.copyWith(
-          isSaving: false,
-          errorMessage: failureMessage,
-        ),
-      );
+      emit(state.copyWith(isSaving: false, errorMessage: failureMessage));
     }
   }
 

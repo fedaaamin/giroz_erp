@@ -49,7 +49,6 @@ class SalesRepository {
   final List<Delivery> _deliveries = [];
   final List<SalesReturn> _returns = [];
 
-
   Future<void> _delay() => Future<void>.delayed(AppConstants.mockLatency);
 
   Future<SalesPagedList<Quotation>> getQuotations({
@@ -60,11 +59,7 @@ class SalesRepository {
     final raw = await _readLookups(
       ApiConfig.quotations,
       emptyMessage: 'Empty quotations response',
-      queryParameters: _pageQuery(
-        pageNumber,
-        pageSize,
-        searchTerm: searchTerm,
-      ),
+      queryParameters: _pageQuery(pageNumber, pageSize, searchTerm: searchTerm),
     );
     return _pagedList(
       raw,
@@ -638,11 +633,7 @@ class SalesRepository {
     final raw = await _readLookups(
       ApiConfig.salesOrders,
       emptyMessage: 'Empty sales orders response',
-      queryParameters: _pageQuery(
-        pageNumber,
-        pageSize,
-        searchTerm: searchTerm,
-      ),
+      queryParameters: _pageQuery(pageNumber, pageSize, searchTerm: searchTerm),
     );
     return _pagedList(
       raw,
@@ -784,11 +775,7 @@ class SalesRepository {
     final raw = await _readLookups(
       ApiConfig.salesDeliveries,
       emptyMessage: 'Empty deliveries response',
-      queryParameters: _pageQuery(
-        pageNumber,
-        pageSize,
-        searchTerm: searchTerm,
-      ),
+      queryParameters: _pageQuery(pageNumber, pageSize, searchTerm: searchTerm),
     );
     return _pagedList(
       raw,
@@ -907,11 +894,7 @@ class SalesRepository {
     final raw = await _readLookups(
       ApiConfig.salesReturns,
       emptyMessage: 'Empty returns response',
-      queryParameters: _pageQuery(
-        pageNumber,
-        pageSize,
-        searchTerm: searchTerm,
-      ),
+      queryParameters: _pageQuery(pageNumber, pageSize, searchTerm: searchTerm),
     );
     return _pagedList(
       raw,
@@ -1209,10 +1192,7 @@ class SalesRepository {
     int pageNumber = 1,
     int pageSize = 20,
   }) async {
-    return getQuotationCustomers(
-      pageNumber: pageNumber,
-      pageSize: pageSize,
-    );
+    return getQuotationCustomers(pageNumber: pageNumber, pageSize: pageSize);
   }
 
   Future<CreatedCustomer> createCustomer(CreateCustomerDraft draft) async {

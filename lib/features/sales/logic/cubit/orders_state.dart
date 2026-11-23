@@ -30,9 +30,7 @@ class OrdersListState extends Equatable {
   bool get isLoading => status == ListStatus.loading;
   bool get hasError => status == ListStatus.failure;
   bool get filtersActive =>
-      query.trim().isNotEmpty ||
-      statusFilter != null ||
-      salesRepFilter != null;
+      query.trim().isNotEmpty || statusFilter != null || salesRepFilter != null;
 
   OrdersListState copyWith({
     ListStatus? status,
@@ -54,10 +52,12 @@ class OrdersListState extends Equatable {
       items: items ?? this.items,
       visibleItems: visibleItems ?? this.visibleItems,
       query: query ?? this.query,
-      statusFilter:
-          clearStatusFilter ? null : (statusFilter ?? this.statusFilter),
-      salesRepFilter:
-          clearSalesRepFilter ? null : (salesRepFilter ?? this.salesRepFilter),
+      statusFilter: clearStatusFilter
+          ? null
+          : (statusFilter ?? this.statusFilter),
+      salesRepFilter: clearSalesRepFilter
+          ? null
+          : (salesRepFilter ?? this.salesRepFilter),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       pageNumber: pageNumber ?? this.pageNumber,
       hasNextPage: hasNextPage ?? this.hasNextPage,
@@ -67,15 +67,15 @@ class OrdersListState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        items,
-        visibleItems,
-        query,
-        statusFilter,
-        salesRepFilter,
-        errorMessage,
-        pageNumber,
-        hasNextPage,
-        loadingMore,
-      ];
+    status,
+    items,
+    visibleItems,
+    query,
+    statusFilter,
+    salesRepFilter,
+    errorMessage,
+    pageNumber,
+    hasNextPage,
+    loadingMore,
+  ];
 }

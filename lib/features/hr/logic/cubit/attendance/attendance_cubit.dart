@@ -9,8 +9,8 @@ import 'package:giroz_erp/features/hr/logic/cubit/attendance/attendance_state.da
 
 class AttendanceCubit extends Cubit<AttendanceState> {
   AttendanceCubit({required HrAttendanceRepository repository})
-      : _repository = repository,
-        super(const AttendanceState());
+    : _repository = repository,
+      super(const AttendanceState());
 
   final HrAttendanceRepository _repository;
 
@@ -179,11 +179,15 @@ class AttendanceCubit extends Cubit<AttendanceState> {
   /// Attendance for [employeeName] in same calendar month as [month].
   List<Attendance> monthHistoryFor(String employeeName, DateTime month) {
     final name = employeeName.trim().toLowerCase();
-    final list = state.items.where((item) {
-      if (item.employeeName.trim().toLowerCase() != name) return false;
-      return item.date.year == month.year && item.date.month == month.month;
-    }).toList(growable: false)
-      ..sort((a, b) => b.date.compareTo(a.date));
+    final list =
+        state.items
+            .where((item) {
+              if (item.employeeName.trim().toLowerCase() != name) return false;
+              return item.date.year == month.year &&
+                  item.date.month == month.month;
+            })
+            .toList(growable: false)
+          ..sort((a, b) => b.date.compareTo(a.date));
     return list;
   }
 
@@ -210,7 +214,8 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       final items = replace ? mapped : _append(mapped);
       items.sort((a, b) => b.date.compareTo(a.date));
 
-      final hasNext = page.hasNextPage ||
+      final hasNext =
+          page.hasNextPage ||
           (page.totalPages > 0 && page.pageNumber < page.totalPages) ||
           mapped.length >= _pageSize;
 
@@ -238,8 +243,9 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       emit(
         state.copyWith(
           status: replace ? ListStatus.failure : state.status,
-          errorMessage:
-              replace ? const Optional('Failed to load attendance') : null,
+          errorMessage: replace
+              ? const Optional('Failed to load attendance')
+              : null,
           loadingMore: false,
         ),
       );
@@ -267,8 +273,9 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     final status = onLeave ? 'On Leave' : (m.status ?? '').trim();
     return Attendance(
       id: '${m.id ?? '${m.employeeId ?? ''}_$date'}',
-      employeeId:
-          (m.employeeId ?? '').trim().isEmpty ? null : m.employeeId!.trim(),
+      employeeId: (m.employeeId ?? '').trim().isEmpty
+          ? null
+          : m.employeeId!.trim(),
       employeeName: (m.employeeName ?? '').trim().isEmpty
           ? '—'
           : m.employeeName!.trim(),

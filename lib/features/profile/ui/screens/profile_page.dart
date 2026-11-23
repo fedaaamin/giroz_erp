@@ -36,7 +36,11 @@ class _ProfileView extends StatelessWidget {
             child: CircleAvatar(
               radius: 16,
               backgroundColor: ProfilePage._blue.withValues(alpha: 0.12),
-              child: const Icon(Icons.person, size: 18, color: ProfilePage._blue),
+              child: const Icon(
+                Icons.person,
+                size: 18,
+                color: ProfilePage._blue,
+              ),
             ),
           ),
         ],

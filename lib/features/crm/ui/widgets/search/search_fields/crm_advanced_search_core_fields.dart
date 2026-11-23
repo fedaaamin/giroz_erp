@@ -54,9 +54,9 @@ class CrmAdvancedSearchCoreFields extends StatelessWidget {
         TextField(
           controller: searchCtrl,
           textInputAction: TextInputAction.next,
-          decoration: fieldDeco(l10n.crmSearchHint).copyWith(
-            suffixIcon: const Icon(Icons.search_rounded),
-          ),
+          decoration: fieldDeco(
+            l10n.crmSearchHint,
+          ).copyWith(suffixIcon: const Icon(Icons.search_rounded)),
         ),
         const SizedBox(height: 12),
         CrmAdvancedSearchFieldLabel(l10n.crmSalesPersons),
@@ -75,10 +75,7 @@ class CrmAdvancedSearchCoreFields extends StatelessWidget {
             ...salesPersons.map(
               (person) => DropdownMenuItem(
                 value: person.id,
-                child: Text(
-                  person.name,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: Text(person.name, overflow: TextOverflow.ellipsis),
               ),
             ),
           ],
@@ -102,10 +99,7 @@ class CrmAdvancedSearchCoreFields extends StatelessWidget {
               ...customers.map(
                 (c) => DropdownMenuItem(
                   value: c.id,
-                  child: Text(
-                    c.name,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  child: Text(c.name, overflow: TextOverflow.ellipsis),
                 ),
               ),
           ],
@@ -130,10 +124,7 @@ class CrmAdvancedSearchCoreFields extends StatelessWidget {
             ...sources.map(
               (item) => DropdownMenuItem(
                 value: item.id,
-                child: Text(
-                  item.name,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: Text(item.name, overflow: TextOverflow.ellipsis),
               ),
             ),
           ],

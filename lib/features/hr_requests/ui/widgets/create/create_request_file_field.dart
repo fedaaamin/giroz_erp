@@ -19,10 +19,7 @@ class CreateRequestFileField extends StatelessWidget {
     return OutlinedButton.icon(
       onPressed: onPressed,
       icon: const Icon(Icons.attach_file_rounded),
-      label: Text(
-        fileName ?? labelText,
-        overflow: TextOverflow.ellipsis,
-      ),
+      label: Text(fileName ?? labelText, overflow: TextOverflow.ellipsis),
       style: OutlinedButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
         alignment: Alignment.centerLeft,

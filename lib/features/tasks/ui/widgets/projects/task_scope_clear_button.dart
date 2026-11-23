@@ -25,7 +25,7 @@ class TaskScopeClearButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
+              const Icon(
                 Icons.undo_rounded,
                 size: 14,
                 color: AppColors.secondary,

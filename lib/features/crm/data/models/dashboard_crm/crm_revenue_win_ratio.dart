@@ -15,6 +15,7 @@ class CrmRevenueWinRatio extends Equatable {
   @override
   List<Object?> get props => [percent, dealsWon, dealsLost];
 }
+
 class ClosedRow {
   const ClosedRow({
     required this.value,

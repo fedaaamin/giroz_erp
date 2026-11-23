@@ -30,7 +30,8 @@ class CategoryUnitEquivalentHint extends StatefulWidget {
       _CategoryUnitEquivalentHintState();
 }
 
-class _CategoryUnitEquivalentHintState extends State<CategoryUnitEquivalentHint> {
+class _CategoryUnitEquivalentHintState
+    extends State<CategoryUnitEquivalentHint> {
   @override
   void initState() {
     super.initState();
@@ -62,7 +63,8 @@ class _CategoryUnitEquivalentHintState extends State<CategoryUnitEquivalentHint>
     )) {
       return const SizedBox.shrink();
     }
-    final quantity = double.tryParse(widget.quantityController.text.trim()) ?? 0;
+    final quantity =
+        double.tryParse(widget.quantityController.text.trim()) ?? 0;
     final equivalent = hintCategoryQuantity(
       quantity: quantity,
       isCategoryUnitDiscrete: widget.isCategoryUnitDiscrete,

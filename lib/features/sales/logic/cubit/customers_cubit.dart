@@ -7,8 +7,8 @@ import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
 
 class CustomersCubit extends Cubit<ListViewState<QuotationLookupOption>> {
   CustomersCubit({required SalesRepository repository})
-      : _repository = repository,
-        super(const ListViewState<QuotationLookupOption>());
+    : _repository = repository,
+      super(const ListViewState<QuotationLookupOption>());
 
   final SalesRepository _repository;
 
@@ -53,12 +53,7 @@ class CustomersCubit extends Cubit<ListViewState<QuotationLookupOption>> {
       );
       _emitPage(page, replace: false);
     } on ApiException catch (error) {
-      emit(
-        state.copyWith(
-          loadingMore: false,
-          errorMessage: error.message,
-        ),
-      );
+      emit(state.copyWith(loadingMore: false, errorMessage: error.message));
     } catch (_) {
       emit(
         state.copyWith(
@@ -87,9 +82,7 @@ class CustomersCubit extends Cubit<ListViewState<QuotationLookupOption>> {
   }
 
   void _emitPage(QuotationLookupPage page, {required bool replace}) {
-    final items = replace
-        ? page.items
-        : _appendCustomers(page.items);
+    final items = replace ? page.items : _appendCustomers(page.items);
     emit(
       state.copyWith(
         status: ListStatus.success,

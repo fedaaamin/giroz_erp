@@ -40,9 +40,9 @@ class _TaskProjectExpandableItemState extends State<TaskProjectExpandableItem> {
 
     if (!next) return;
 
-    await context
-        .read<TasksProjectsCubit>()
-        .ensureChildrenLoaded(widget.project.id);
+    await context.read<TasksProjectsCubit>().ensureChildrenLoaded(
+      widget.project.id,
+    );
     if (!mounted) return;
     setState(() => _loadingChildren = false);
   }
@@ -59,16 +59,18 @@ class _TaskProjectExpandableItemState extends State<TaskProjectExpandableItem> {
             project: widget.project,
             onOpen: () => widget.onOpenProject(widget.project),
             isExpanded: _expanded,
-            onToggleExpand:
-                widget.project.hasSubprojects ? _toggleExpand : null,
+            onToggleExpand: widget.project.hasSubprojects
+                ? _toggleExpand
+                : null,
           )
         else
           TaskProjectChildRow(
             project: widget.project,
             onOpen: () => widget.onOpenProject(widget.project),
             isExpanded: _expanded,
-            onToggleExpand:
-                widget.project.hasSubprojects ? _toggleExpand : null,
+            onToggleExpand: widget.project.hasSubprojects
+                ? _toggleExpand
+                : null,
           ),
         AnimatedSize(
           duration: const Duration(milliseconds: 220),
@@ -77,41 +79,42 @@ class _TaskProjectExpandableItemState extends State<TaskProjectExpandableItem> {
           child: !_expanded
               ? const SizedBox(width: double.infinity)
               : _loadingChildren
-                  ? const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 14),
-                      child: Center(
-                        child: SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      ),
-                    )
-                  : BlocBuilder<TasksProjectsCubit, TasksProjectsState>(
-                      builder: (context, state) {
-                        final children =
-                            state.childrenOf(widget.project.id);
-                        if (children.isEmpty) {
-                          return const SizedBox(width: double.infinity);
-                        }
-                        return TaskProjectChildrenPanel(
-                          child: Column(
-                            children: [
-                              for (var index = 0;
-                                  index < children.length;
-                                  index++) ...[
-                                if (index > 0) const SizedBox(height: 6),
-                                TaskProjectExpandableItem(
-                                  project: children[index],
-                                  onOpenProject: widget.onOpenProject,
-                                  depth: widget.depth + 1,
-                                ),
-                              ],
-                            ],
-                          ),
-                        );
-                      },
+              ? const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 14),
+                  child: Center(
+                    child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
                     ),
+                  ),
+                )
+              : BlocBuilder<TasksProjectsCubit, TasksProjectsState>(
+                  builder: (context, state) {
+                    final children = state.childrenOf(widget.project.id);
+                    if (children.isEmpty) {
+                      return const SizedBox(width: double.infinity);
+                    }
+                    return TaskProjectChildrenPanel(
+                      child: Column(
+                        children: [
+                          for (
+                            var index = 0;
+                            index < children.length;
+                            index++
+                          ) ...[
+                            if (index > 0) const SizedBox(height: 6),
+                            TaskProjectExpandableItem(
+                              project: children[index],
+                              onOpenProject: widget.onOpenProject,
+                              depth: widget.depth + 1,
+                            ),
+                          ],
+                        ],
+                      ),
+                    );
+                  },
+                ),
         ),
       ],
     );

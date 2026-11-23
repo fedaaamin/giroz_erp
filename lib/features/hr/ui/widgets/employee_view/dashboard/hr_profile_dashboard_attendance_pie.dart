@@ -5,10 +5,7 @@ import 'package:giroz_erp/features/hr/data/models/dashboard/dashboard_summary_mo
 import 'package:giroz_erp/features/hr/ui/widgets/employee_view/dashboard/hr_profile_dashboard_pie_legend.dart';
 
 class HrProfileDashboardAttendancePie extends StatelessWidget {
-  const HrProfileDashboardAttendancePie({
-    super.key,
-    required this.data,
-  });
+  const HrProfileDashboardAttendancePie({super.key, required this.data});
 
   final DashboardPieChartData data;
 

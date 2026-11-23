@@ -87,9 +87,7 @@ class _HrMyCheckInCardState extends State<HrMyCheckInCard> {
       final position = await _gps.resolve(required: true);
       if (!mounted) return;
       if (position == null) {
-        _snack(
-          'Enable GPS + location permission, then try check-in again',
-        );
+        _snack('Enable GPS + location permission, then try check-in again');
         return;
       }
 
@@ -129,9 +127,7 @@ class _HrMyCheckInCardState extends State<HrMyCheckInCard> {
         _withinZone = result.isWithinGeofence ?? true;
         _locationLabel = result.isWithinGeofence == true
             ? 'Within office zone'
-            : (result.checkInLocation ??
-                result.checkOutLocation ??
-                locLabel);
+            : (result.checkInLocation ?? result.checkOutLocation ?? locLabel);
       });
       _snack(wantCheckOut ? l10n.hrCheckedOut : l10n.hrCheckedIn);
       unawaited(_loadToday());
@@ -164,9 +160,7 @@ class _HrMyCheckInCardState extends State<HrMyCheckInCard> {
   void _openMyAttendance() {
     Navigator.of(context).push(
       AppPageRoute<void>(
-        builder: (_) => MyAttendancePage(
-          employeeName: _employeeName(),
-        ),
+        builder: (_) => MyAttendancePage(employeeName: _employeeName()),
       ),
     );
   }

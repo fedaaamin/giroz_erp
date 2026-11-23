@@ -40,8 +40,9 @@ class HrPayslipComponentsList extends StatelessWidget {
                           e.description!,
                           style: TextStyle(
                             fontSize: 11,
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       if ((e.type ?? '').isNotEmpty)

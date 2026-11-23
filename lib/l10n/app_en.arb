@@ -1020,6 +1020,30 @@
   "allTasks": "All Tasks",
   "allProjects": "All projects",
   "subprojects": "Subprojects",
+  "projectDetails": "Project details",
+  "createProject": "Create project",
+  "editProject": "Edit project",
+  "parentProject": "Parent project",
+  "noParentProject": "No parent",
+  "noneSelected": "None",
+  "departments": "Departments",
+  "projectCreated": "Project created",
+  "projectUpdated": "Project updated",
+  "projectDeleted": "Project deleted",
+  "confirmDeleteProject": "Delete \"{title}\"? This cannot be undone.",
+  "@confirmDeleteProject": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "startStatus": "Start status",
+  "endStatus": "End status",
+  "projectMembers": "Members",
+  "noSubprojects": "No subprojects",
+  "recentTasks": "Recent",
+  "openedTasks": "Opened",
+  "overdueTasks": "Overdue",
+
   "kanban": "Kanban",
   "calendarTitle": "Calendar",
   "filterByStatus": "FILTER BY STATUS",
@@ -1082,9 +1106,18 @@
   "completed": "COMPLETED",
   "activeLabel": "Active",
   "priority": "Priority",
+  "taskStatuses": "TASK STATUSES",
+  "statusByUsers": "Tasks per User by Status",
+  "tasksByStatus": "Tasks By Status",
+  "taskBreakdownFor": "Task Breakdown for {name}",
+  "@taskBreakdownFor": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
   "taskBreakdown": "TASK BREAKDOWN",
   "priorityFocus": "PRIORITY FOCUS",
-  "urgentPriority": "URGENT PRIORITY",
+  "urgentPriority": "Urgent Priority",
   "noUrgentTasks": "No urgent tasks",
   "duePrefix": "Due: {date}",
   "@duePrefix": {
@@ -1248,7 +1281,7 @@
   "image": "Image",
   "noFileChosen": "No file chosen",
   "chooseFile": "Choose File",
-  "taskStatus": "Task Status",
+  "taskStatus": "Task Statuses",
   "taskPriority": "Task Priority",
   "addDescription": "Add a description...",
   "noSubtasks": "No subtasks",

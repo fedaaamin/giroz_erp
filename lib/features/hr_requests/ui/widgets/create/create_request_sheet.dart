@@ -36,16 +36,16 @@ class _CreateRequestSheetState extends State<CreateRequestSheet> {
   final Map<String, PlatformFile?> _files = {};
 
   RequestTypeInfo get _selected => widget.types.firstWhere(
-        (t) => t.id == _typeId,
-        orElse: () => widget.types.first,
-      );
+    (t) => t.id == _typeId,
+    orElse: () => widget.types.first,
+  );
 
   List<RequestTypeField> get _formFields =>
       CreateRequestFieldBuilder.formFieldsFor(_selected);
 
   Map<String, String> get _textValues => {
-        for (final e in _textCtrls.entries) e.key: e.value.text,
-      };
+    for (final e in _textCtrls.entries) e.key: e.value.text,
+  };
 
   @override
   void initState() {
@@ -105,11 +105,11 @@ class _CreateRequestSheetState extends State<CreateRequestSheet> {
   }
 
   String? _validate() => CreateRequestFieldBuilder.validate(
-        formFields: _formFields,
-        textValues: _textValues,
-        dates: _dates,
-        files: _files,
-      );
+    formFields: _formFields,
+    textValues: _textValues,
+    dates: _dates,
+    files: _files,
+  );
 
   Future<void> _submit() async {
     final err = _validate();

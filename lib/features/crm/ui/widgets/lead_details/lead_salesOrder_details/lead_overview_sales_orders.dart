@@ -20,10 +20,7 @@ class LeadOverviewSalesOrders extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rows = closedWinSalesOrdersForCustomer(
-      sameCustomerLeads,
-      stageById,
-    );
+    final rows = closedWinSalesOrdersForCustomer(sameCustomerLeads, stageById);
     if (rows.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     return Padding(
@@ -32,16 +29,9 @@ class LeadOverviewSalesOrders extends StatelessWidget {
         title: l10n.crmSalesOrders,
         children: [
           for (final row in rows)
-            LeadKeyValueRow(
-              label: row.orderLabel,
-              value: row.leadLabel,
-            ),
+            LeadKeyValueRow(label: row.orderLabel, value: row.leadLabel),
         ],
       ),
     );
   }
 }
-
-
-
-

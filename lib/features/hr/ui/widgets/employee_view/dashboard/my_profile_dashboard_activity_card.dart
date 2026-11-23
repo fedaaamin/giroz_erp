@@ -6,10 +6,7 @@ import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 class MyProfileDashboardActivityCard extends StatelessWidget {
-  const MyProfileDashboardActivityCard({
-    super.key,
-    required this.summary,
-  });
+  const MyProfileDashboardActivityCard({super.key, required this.summary});
 
   final DashboardSummaryModel summary;
 

@@ -21,9 +21,9 @@ class ProfileSecuritySection extends StatelessWidget {
       children: [
         Text(
           l10n.security,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         ProfileCard(
@@ -66,7 +66,6 @@ class ProfileSecuritySection extends StatelessWidget {
                   ),
                 ],
               ),
-
             ],
           ),
         ),

@@ -36,10 +36,7 @@ class TaskLogRow extends StatelessWidget {
             decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
             child: Text(
               letter,
-              style: TextStyle(
-                fontWeight: FontWeight.w800,
-                color: fg,
-              ),
+              style: TextStyle(fontWeight: FontWeight.w800, color: fg),
             ),
           ),
           const SizedBox(width: 12),

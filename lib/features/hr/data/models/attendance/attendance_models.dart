@@ -77,27 +77,16 @@ class AttendanceTodayModel {
       signIn: (json['SignIn'])?.toString(),
       signOut: (json['SignOut'])?.toString(),
       signInStatus: (json['SignInStatus'])?.toString(),
-      signOutStatus:
-          (json['SignOutStatus'])?.toString(),
-      workingHours:
-          (json['WorkingHours'])?.toString(),
-      workingHoursStatus: (json['WorkingHoursStatus'])
-          ?.toString(),
-      isWithinGeofence: asBool(
-        json['IsWithinGeofence'],
-      ),
-      checkInLocation:
-          (json['CheckInLocation'])?.toString(),
-      checkOutLocation:
-          (json['CheckOutLocation'])?.toString(),
-      checkInLatitude:
-          asDouble(json['CheckInLatitude']),
-      checkInLongitude:
-          asDouble(json['CheckInLongitude']),
-      checkOutLatitude:
-          asDouble(json['CheckOutLatitude']),
-      checkOutLongitude:
-          asDouble(json['CheckOutLongitude']),
+      signOutStatus: (json['SignOutStatus'])?.toString(),
+      workingHours: (json['WorkingHours'])?.toString(),
+      workingHoursStatus: (json['WorkingHoursStatus'])?.toString(),
+      isWithinGeofence: asBool(json['IsWithinGeofence']),
+      checkInLocation: (json['CheckInLocation'])?.toString(),
+      checkOutLocation: (json['CheckOutLocation'])?.toString(),
+      checkInLatitude: asDouble(json['CheckInLatitude']),
+      checkInLongitude: asDouble(json['CheckInLongitude']),
+      checkOutLatitude: asDouble(json['CheckOutLatitude']),
+      checkOutLongitude: asDouble(json['CheckOutLongitude']),
     );
   }
 }
@@ -134,10 +123,8 @@ class AttendanceSummaryModel {
       absentDays: asInt(json['AbsentDays']),
       lateDays: asInt(json['LateDays']),
       earlyLeaveDays: asInt(json['EarlyLeaveDays']),
-      totalWorkingHours:
-          (json['TotalWorkingHours'])?.toString(),
-      averageWorkingHours: (json['AverageWorkingHours'])
-          ?.toString(),
+      totalWorkingHours: (json['TotalWorkingHours'])?.toString(),
+      averageWorkingHours: (json['AverageWorkingHours'])?.toString(),
     );
   }
 }
@@ -158,12 +145,9 @@ class GeofenceStatusModel {
   factory GeofenceStatusModel.fromJson(Map<String, dynamic> json) {
     final distance = json['DistanceFromCenterMeters'];
     return GeofenceStatusModel(
-      isWithinGeofence:
-          (json['IsWithinGeofence'] ?? false)
-              as bool,
+      isWithinGeofence: (json['IsWithinGeofence'] ?? false) as bool,
       distanceFromCenterMeters: distance is num ? distance.toDouble() : null,
-      officeLocation:
-          (json['OfficeLocation'])?.toString(),
+      officeLocation: (json['OfficeLocation'])?.toString(),
       message: (json['Message'])?.toString(),
     );
   }
@@ -211,8 +195,7 @@ class PagedAttendanceHistory {
       pageSize: asInt(json['PageSize'] ?? 20),
       totalCount: asInt(json['TotalCount']),
       totalPages: asInt(json['TotalPages']),
-      hasNextPage:
-          (json['HasNextPage'] ?? false) as bool,
+      hasNextPage: (json['HasNextPage'] ?? false) as bool,
     );
   }
 }
@@ -271,18 +254,14 @@ class TeamAttendanceHistoryItem {
       id: asInt(json['Id']),
       employeeId: (json['EmployeeId'])?.toString(),
       employeeName: (json['EmployeeName'])?.toString(),
-      departmentName:
-          (json['DepartmentName'])?.toString(),
+      departmentName: (json['DepartmentName'])?.toString(),
       date: (json['Date'])?.toString(),
       signIn: (json['SignIn'])?.toString(),
       signOut: (json['SignOut'])?.toString(),
       signInStatus: (json['SignInStatus'])?.toString(),
-      signOutStatus:
-          (json['SignOutStatus'])?.toString(),
-      workingHours: (json['WorkingHours'])
-          ?.toString(),
-      expectedHours:
-          (json['ExpectedHours'])?.toString(),
+      signOutStatus: (json['SignOutStatus'])?.toString(),
+      workingHours: (json['WorkingHours'])?.toString(),
+      expectedHours: (json['ExpectedHours'])?.toString(),
       lateMinutes: asInt(json['LateMinutes']),
       isOnLeave: asBool(json['IsOnLeave']),
       status: (json['Status'])?.toString(),
@@ -340,10 +319,8 @@ class PagedTeamAttendanceHistory {
       pageSize: asInt(json['PageSize'] ?? 20),
       totalCount: asInt(json['TotalCount']),
       totalPages: asInt(json['TotalPages']),
-      hasPreviousPage:
-          asBool(json['HasPreviousPage']),
+      hasPreviousPage: asBool(json['HasPreviousPage']),
       hasNextPage: asBool(json['HasNextPage']),
     );
   }
 }
-

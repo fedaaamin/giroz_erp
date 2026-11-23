@@ -58,7 +58,9 @@ class PayrollPeriodsState extends Equatable {
       status: status ?? this.status,
       periods: periods ?? this.periods,
       query: query ?? this.query,
-      errorMessage: errorMessage != null ? errorMessage.value : this.errorMessage,
+      errorMessage: errorMessage != null
+          ? errorMessage.value
+          : this.errorMessage,
     );
   }
 
@@ -68,20 +70,22 @@ class PayrollPeriodsState extends Equatable {
 
 class PayrollPeriodsCubit extends Cubit<PayrollPeriodsState> {
   PayrollPeriodsCubit({required HrPayrollRepository repository})
-      : _repository = repository,
-        super(const PayrollPeriodsState());
+    : _repository = repository,
+      super(const PayrollPeriodsState());
 
   final HrPayrollRepository _repository;
 
   Future<void> load() async {
-    emit(state.copyWith(status: PayrollPeriodsStatus.loading, errorMessage: const Optional(null)));
+    emit(
+      state.copyWith(
+        status: PayrollPeriodsStatus.loading,
+        errorMessage: const Optional(null),
+      ),
+    );
     try {
       final periods = await _repository.getPayrollPeriods();
       emit(
-        state.copyWith(
-          status: PayrollPeriodsStatus.ready,
-          periods: periods,
-        ),
+        state.copyWith(status: PayrollPeriodsStatus.ready, periods: periods),
       );
     } catch (_) {
       emit(

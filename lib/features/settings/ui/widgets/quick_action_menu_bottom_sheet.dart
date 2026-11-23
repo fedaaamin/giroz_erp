@@ -75,9 +75,7 @@ class _QuickActionMenuBottomSheetState
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text(
-              l10n.quickActionsMax(QuickActionType.maxFavorites),
-            ),
+            content: Text(l10n.quickActionsMax(QuickActionType.maxFavorites)),
           ),
         );
       return;
@@ -113,8 +111,7 @@ class _QuickActionMenuBottomSheetState
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    final sheetColor =
-        isDark ? scheme.surface : scheme.surfaceContainerLowest;
+    final sheetColor = isDark ? scheme.surface : scheme.surfaceContainerLowest;
     final headerTint = isDark
         ? AppColors.secondary.withValues(alpha: 0.18)
         : _headerTint;

@@ -83,18 +83,18 @@ class QuotationFormLookups extends Equatable {
 
   @override
   List<Object?> get props => [
-        customers,
-        paymentTerms,
-        salesPersons,
-        currencies,
-        taxes,
-        leads,
-        isLeadRequired,
-        baseCurrencyId,
-        permissions,
-        defaultTaxId,
-        isTaxLocked,
-      ];
+    customers,
+    paymentTerms,
+    salesPersons,
+    currencies,
+    taxes,
+    leads,
+    isLeadRequired,
+    baseCurrencyId,
+    permissions,
+    defaultTaxId,
+    isTaxLocked,
+  ];
 }
 
 List<QuotationLookupOption> _optionsAt(Map<String, dynamic> json, String key) {
@@ -104,7 +104,10 @@ List<QuotationLookupOption> _optionsAt(Map<String, dynamic> json, String key) {
   ];
 }
 
-List<QuotationLookupOption> _taxOptionsAt(Map<String, dynamic> json, String key) {
+List<QuotationLookupOption> _taxOptionsAt(
+  Map<String, dynamic> json,
+  String key,
+) {
   return [
     for (final item in jsonMaps(jsonAt(json, key)))
       QuotationLookupOption.fromTaxJson(item),

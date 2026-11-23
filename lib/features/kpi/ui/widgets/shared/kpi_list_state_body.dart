@@ -36,10 +36,7 @@ class KpiListStateBody extends StatelessWidget {
           children: [
             Text(errorMessage ?? l10n.errorGeneric),
             const SizedBox(height: 12),
-            FilledButton(
-              onPressed: onRetry,
-              child: Text(l10n.retry),
-            ),
+            FilledButton(onPressed: onRetry, child: Text(l10n.retry)),
           ],
         ),
       );

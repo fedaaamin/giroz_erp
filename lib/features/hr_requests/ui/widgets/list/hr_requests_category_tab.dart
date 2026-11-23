@@ -30,9 +30,7 @@ class HrRequestsCategoryTab extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color: selected
-                    ? AppColors.secondary
-                    : scheme.onSurfaceVariant,
+                color: selected ? AppColors.secondary : scheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 5),

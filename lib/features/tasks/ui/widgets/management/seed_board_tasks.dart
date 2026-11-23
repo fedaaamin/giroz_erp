@@ -124,16 +124,14 @@ final seedBoardTasks = <BoardTask>[
   for (var i = 0; i < 9; i++)
     BoardTask(
       id: 'j6-$i',
-      projectId: i.isEven
-          ? SeedMockProjectIds.rootA
-          : SeedMockProjectIds.rootB,
+      projectId: i.isEven ? SeedMockProjectIds.rootA : SeedMockProjectIds.rootB,
       title: 'Sprint item ${i + 1}',
       description: 'Queued work for June 6.',
       status: i % 3 == 0
           ? TaskBoardStatus.todo
           : i % 3 == 1
-              ? TaskBoardStatus.inProgress
-              : TaskBoardStatus.pending,
+          ? TaskBoardStatus.inProgress
+          : TaskBoardStatus.pending,
       dueDate: '06-06-2026',
       dueAt: DateTime(2026, 6, 6),
     ),
@@ -208,8 +206,8 @@ final seedBoardTasks = <BoardTask>[
       projectId: i % 3 == 0
           ? SeedMockProjectIds.rootA
           : i % 3 == 1
-              ? SeedMockProjectIds.rootB
-              : SeedMockProjectIds.subA1,
+          ? SeedMockProjectIds.rootB
+          : SeedMockProjectIds.subA1,
       title: 'Release item ${i + 1}',
       description: 'Queued work for June 20.',
       status: i.isEven ? TaskBoardStatus.todo : TaskBoardStatus.complete,

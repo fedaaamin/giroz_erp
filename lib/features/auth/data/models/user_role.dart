@@ -8,9 +8,9 @@ enum UserRole {
   bool get isEmployee => this == UserRole.employee;
 
   String get label => switch (this) {
-        UserRole.manager => 'Manager',
-        UserRole.employee => 'Employee',
-      };
+    UserRole.manager => 'Manager',
+    UserRole.employee => 'Employee',
+  };
 
   static UserRole? fromPersisted(String? raw) {
     final key = raw?.trim().toLowerCase();
@@ -22,8 +22,7 @@ enum UserRole {
       'super admin' ||
       'system admin' ||
       'hr manager' ||
-      'supervisor' =>
-        UserRole.manager,
+      'supervisor' => UserRole.manager,
       'employee' || 'staff' || 'user' => UserRole.employee,
       _ => null,
     };

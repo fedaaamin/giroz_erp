@@ -5,10 +5,7 @@ import 'package:giroz_erp/features/hr/ui/widgets/employee_view/dashboard/my_prof
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class MyProfileDashboardHighlightRow extends StatelessWidget {
-  const MyProfileDashboardHighlightRow({
-    super.key,
-    required this.summary,
-  });
+  const MyProfileDashboardHighlightRow({super.key, required this.summary});
 
   final DashboardSummaryModel summary;
 

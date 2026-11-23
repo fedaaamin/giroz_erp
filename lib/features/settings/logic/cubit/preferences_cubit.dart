@@ -15,12 +15,13 @@ class PreferencesCubit extends Cubit<PreferencesState> {
   final SharedPreferences _prefs;
 
   void _hydrate() {
-    final favoriteRaw =
-        _prefs.getString(AppConstants.prefsFavoriteDashboardKey);
-    final widgetsRaw =
-        _prefs.getStringList(AppConstants.prefsFavoriteWidgetsKey);
-    final actionsRaw =
-        _prefs.getStringList(AppConstants.prefsQuickActionsKey);
+    final favoriteRaw = _prefs.getString(
+      AppConstants.prefsFavoriteDashboardKey,
+    );
+    final widgetsRaw = _prefs.getStringList(
+      AppConstants.prefsFavoriteWidgetsKey,
+    );
+    final actionsRaw = _prefs.getStringList(AppConstants.prefsQuickActionsKey);
 
     final favorite = FavoriteDashboardType.values.firstWhere(
       (e) => e.name == favoriteRaw,
@@ -32,14 +33,15 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     final actions = actionsRaw == null
         ? QuickActionType.defaults
         : actionsRaw
-            .map(QuickActionType.fromPersistedName)
-            .whereType<QuickActionType>()
-            .toSet()
-            .take(QuickActionType.maxFavorites)
-            .toList(growable: false);
+              .map(QuickActionType.fromPersistedName)
+              .whereType<QuickActionType>()
+              .toSet()
+              .take(QuickActionType.maxFavorites)
+              .toList(growable: false);
 
-    final enabledQuickActions =
-        actions.isEmpty ? QuickActionType.defaults : actions;
+    final enabledQuickActions = actions.isEmpty
+        ? QuickActionType.defaults
+        : actions;
 
     emit(
       state.copyWith(

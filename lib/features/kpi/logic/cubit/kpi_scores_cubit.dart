@@ -39,8 +39,8 @@ class KpiScoresState extends Equatable {
 
 class KpiScoresCubit extends Cubit<KpiScoresState> {
   KpiScoresCubit({required EmployeeKpiRepository repository})
-      : _repository = repository,
-        super(const KpiScoresState());
+    : _repository = repository,
+      super(const KpiScoresState());
 
   final EmployeeKpiRepository _repository;
 
@@ -49,12 +49,7 @@ class KpiScoresCubit extends Cubit<KpiScoresState> {
     try {
       final items = await _repository.getScores();
       if (isClosed) return;
-      emit(
-        state.copyWith(
-          status: KpiScoresStatus.ready,
-          items: items,
-        ),
-      );
+      emit(state.copyWith(status: KpiScoresStatus.ready, items: items));
     } on ApiException catch (e) {
       if (isClosed) return;
       emit(

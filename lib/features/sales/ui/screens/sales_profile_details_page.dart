@@ -13,18 +13,12 @@ void openSalesProfileDetails(
   SalesProfileDetailsArgs args,
 ) {
   Navigator.of(context).push(
-    AppPageRoute<void>(
-      builder: (_) => SalesProfileDetailsPage(args: args),
-    ),
+    AppPageRoute<void>(builder: (_) => SalesProfileDetailsPage(args: args)),
   );
 }
 
 class SalesProfileDetailsPage extends StatelessWidget {
-  const SalesProfileDetailsPage({
-    super.key,
-    required this.args,
-    this.onHome,
-  });
+  const SalesProfileDetailsPage({super.key, required this.args, this.onHome});
 
   final SalesProfileDetailsArgs args;
   final VoidCallback? onHome;
@@ -35,8 +29,9 @@ class SalesProfileDetailsPage extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final money = NumberFormat.currency(locale: 'en_US', symbol: '\$');
-    final initial =
-        args.name.trim().isNotEmpty ? args.name.trim()[0].toUpperCase() : '?';
+    final initial = args.name.trim().isNotEmpty
+        ? args.name.trim()[0].toUpperCase()
+        : '?';
 
     final title = switch (args.kind) {
       SalesProfileKind.customer => l10n.salesCustomerDetails,
@@ -87,8 +82,9 @@ class SalesProfileDetailsPage extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 34,
-                    backgroundColor:
-                        AppColors.secondary.withValues(alpha: 0.12),
+                    backgroundColor: AppColors.secondary.withValues(
+                      alpha: 0.12,
+                    ),
                     child: Text(
                       initial,
                       style: const TextStyle(
@@ -110,8 +106,10 @@ class SalesProfileDetailsPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.secondary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(99),

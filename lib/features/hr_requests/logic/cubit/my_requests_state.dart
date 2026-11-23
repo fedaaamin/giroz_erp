@@ -39,9 +39,7 @@ class MyRequestsState extends Equatable {
   bool get isLoading => status == MyRequestsStatus.loading;
   bool get hasError => status == MyRequestsStatus.failure;
   bool get filtersActive =>
-      fromDate != null ||
-      filterStatusId != null ||
-      filterRequestTypeId != null;
+      fromDate != null || filterStatusId != null || filterRequestTypeId != null;
 
   EmployeeRequest? byId(String id) {
     final n = int.tryParse(id);
@@ -78,8 +76,9 @@ class MyRequestsState extends Equatable {
       lookupsLoading: lookupsLoading ?? this.lookupsLoading,
       lookupsLoaded: lookupsLoaded ?? this.lookupsLoaded,
       fromDate: clearFromDate ? null : (fromDate ?? this.fromDate),
-      filterStatusId:
-          clearStatus ? null : (filterStatusId ?? this.filterStatusId),
+      filterStatusId: clearStatus
+          ? null
+          : (filterStatusId ?? this.filterStatusId),
       filterRequestTypeId: clearRequestType
           ? null
           : (filterRequestTypeId ?? this.filterRequestTypeId),
@@ -92,18 +91,18 @@ class MyRequestsState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        items,
-        requestTypes,
-        lookups,
-        lookupsLoading,
-        lookupsLoaded,
-        fromDate,
-        filterStatusId,
-        filterRequestTypeId,
-        pageNumber,
-        hasNextPage,
-        loadingMore,
-        errorMessage,
-      ];
+    status,
+    items,
+    requestTypes,
+    lookups,
+    lookupsLoading,
+    lookupsLoaded,
+    fromDate,
+    filterStatusId,
+    filterRequestTypeId,
+    pageNumber,
+    hasNextPage,
+    loadingMore,
+    errorMessage,
+  ];
 }

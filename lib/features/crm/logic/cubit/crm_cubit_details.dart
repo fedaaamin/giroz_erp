@@ -76,9 +76,7 @@ mixin CrmCubitDetails on Cubit<CrmState> {
   }
 
   /// `move.id` is `CustomerLeadHistories.Id`, not the `HistoryList` lead id.
-  Future<LeadStageTimeLine> _moveWithApiComments(
-    LeadStageTimeLine move,
-  ) async {
+  Future<LeadStageTimeLine> _moveWithApiComments(LeadStageTimeLine move) async {
     final comments = await _commentsForHistoryLine(move.id);
     if (comments.isEmpty) return move;
     return movesWithComments([move], comments).first;

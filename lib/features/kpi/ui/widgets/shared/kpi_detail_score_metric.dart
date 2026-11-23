@@ -39,7 +39,9 @@ class KpiDetailScoreMetric extends StatelessWidget {
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: isDark ? scheme.onSurfaceVariant : AppColors.onSurfaceVariant,
+            color: isDark
+                ? scheme.onSurfaceVariant
+                : AppColors.onSurfaceVariant,
           ),
         ),
       ],

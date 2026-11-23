@@ -16,9 +16,9 @@ class ReturnLineItem extends Equatable {
     double? enteredQuantity,
     String? enteredUnitMeasureId,
     String? enteredUnitMeasureName,
-  })  : enteredQuantity = enteredQuantity ?? quantity,
-        enteredUnitMeasureId = enteredUnitMeasureId ?? unitMeasureId,
-        enteredUnitMeasureName = enteredUnitMeasureName ?? unit;
+  }) : enteredQuantity = enteredQuantity ?? quantity,
+       enteredUnitMeasureId = enteredUnitMeasureId ?? unitMeasureId,
+       enteredUnitMeasureName = enteredUnitMeasureName ?? unit;
 
   final String id;
   final String itemId;

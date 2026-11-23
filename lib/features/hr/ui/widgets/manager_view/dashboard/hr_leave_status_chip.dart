@@ -14,7 +14,8 @@ class HrLeaveStatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isWarning = statusCode.toLowerCase() == 'warning' ||
+    final isWarning =
+        statusCode.toLowerCase() == 'warning' ||
         status.toLowerCase() == 'pending';
     final color = isWarning ? AppColors.accentAmber : AppColors.accentGreen;
 

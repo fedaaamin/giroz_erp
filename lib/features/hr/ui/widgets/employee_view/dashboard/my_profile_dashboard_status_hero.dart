@@ -4,10 +4,7 @@ import 'package:giroz_erp/features/hr/data/models/dashboard/dashboard_summary_mo
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class MyProfileDashboardStatusHero extends StatelessWidget {
-  const MyProfileDashboardStatusHero({
-    super.key,
-    required this.summary,
-  });
+  const MyProfileDashboardStatusHero({super.key, required this.summary});
 
   final DashboardSummaryModel summary;
 

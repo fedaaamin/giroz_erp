@@ -48,27 +48,29 @@ class EmployeesState extends Equatable {
       status: status ?? this.status,
       items: items ?? this.items,
       query: query ?? this.query,
-      departmentId:
-          departmentId != null ? departmentId.value : this.departmentId,
+      departmentId: departmentId != null
+          ? departmentId.value
+          : this.departmentId,
       positionId: positionId != null ? positionId.value : this.positionId,
       lookups: lookups ?? this.lookups,
       lookupsLoading: lookupsLoading ?? this.lookupsLoading,
       lookupsLoaded: lookupsLoaded ?? this.lookupsLoaded,
-      errorMessage:
-          errorMessage != null ? errorMessage.value : this.errorMessage,
+      errorMessage: errorMessage != null
+          ? errorMessage.value
+          : this.errorMessage,
     );
   }
 
   @override
   List<Object?> get props => [
-        status,
-        items,
-        query,
-        departmentId,
-        positionId,
-        lookups,
-        lookupsLoading,
-        lookupsLoaded,
-        errorMessage,
-      ];
+    status,
+    items,
+    query,
+    departmentId,
+    positionId,
+    lookups,
+    lookupsLoading,
+    lookupsLoaded,
+    errorMessage,
+  ];
 }

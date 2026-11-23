@@ -116,4 +116,3 @@ String? _nameFor(HrDashboardFilterLookups lookups, String? id) {
   }
   return null;
 }
-

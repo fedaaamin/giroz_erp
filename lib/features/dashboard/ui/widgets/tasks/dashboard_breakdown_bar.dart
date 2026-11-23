@@ -48,8 +48,7 @@ class DashboardBreakdownBar extends StatelessWidget {
           child: LinearProgressIndicator(
             value: value.clamp(0.0, 1.0),
             minHeight: 8,
-            backgroundColor:
-                isDark ? Colors.white12 : const Color(0xFFE5E7EB),
+            backgroundColor: isDark ? Colors.white12 : const Color(0xFFE5E7EB),
             color: color,
           ),
         ),

@@ -1,6 +1,5 @@
 import 'package:giroz_erp/features/sales/data/models/return/create_sales_return_item.dart';
 
-
 class CreateSalesReturnRequest {
   const CreateSalesReturnRequest({
     required this.deliveryId,

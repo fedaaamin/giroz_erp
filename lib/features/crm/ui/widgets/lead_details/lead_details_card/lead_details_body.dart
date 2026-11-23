@@ -56,8 +56,7 @@ class LeadDetailsBody extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final tabBarBackground =
-        isDark ? scheme.surface : const Color(0xFFF8F9FF);
+    final tabBarBackground = isDark ? scheme.surface : const Color(0xFFF8F9FF);
 
     final tabBar = TabBar(
       controller: tabs,
@@ -67,10 +66,7 @@ class LeadDetailsBody extends StatelessWidget {
       unselectedLabelColor: scheme.onSurfaceVariant,
       indicatorColor: AppColors.secondary,
       indicatorWeight: 2.5,
-      labelStyle: const TextStyle(
-        fontWeight: FontWeight.w700,
-        fontSize: 14,
-      ),
+      labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
       unselectedLabelStyle: const TextStyle(
         fontWeight: FontWeight.w500,
         fontSize: 14,

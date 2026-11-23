@@ -1,4 +1,4 @@
- import 'package:equatable/equatable.dart';
+import 'package:equatable/equatable.dart';
 
 /// One company from login `Companies` (`SelectListItem`).
 class CompanyOption extends Equatable {
@@ -21,10 +21,10 @@ class CompanyOption extends Equatable {
   }
 
   Map<String, dynamic> toJson() => {
-        'value': value,
-        'text': text,
-        'selected': selected,
-      };
+    'value': value,
+    'text': text,
+    'selected': selected,
+  };
 
   @override
   List<Object?> get props => [value, text, selected];

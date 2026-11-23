@@ -1,7 +1,5 @@
 import 'package:giroz_erp/features/sales/data/models/delivery/delivery_create_item.dart';
 
-
-
 class DeliveryCreateRequest {
   const DeliveryCreateRequest({
     required this.salesOrderId,

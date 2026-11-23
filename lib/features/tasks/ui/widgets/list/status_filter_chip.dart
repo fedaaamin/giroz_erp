@@ -36,7 +36,9 @@ class StatusFilterChip extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: selected ? scheme.onPrimary : AppColors.onSurfaceVariant,
+                  color: selected
+                      ? scheme.onPrimary
+                      : AppColors.onSurfaceVariant,
                 ),
               ),
               const SizedBox(width: 8),

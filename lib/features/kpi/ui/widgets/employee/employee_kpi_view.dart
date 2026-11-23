@@ -37,20 +37,18 @@ class EmployeeKpiView extends StatelessWidget {
 
     return Column(
       children: [
-        HrModuleAppBar(
-          onHome: onHome,
-          title: l10n.kpi,
-          onAvatar: onAvatar,
-        ),
+        HrModuleAppBar(onHome: onHome, title: l10n.kpi, onAvatar: onAvatar),
         Expanded(
           child: BlocBuilder<KpiScoresCubit, KpiScoresState>(
             builder: (context, state) {
               final cycles = List<KpiScoreListItemModel>.from(state.items)
                 ..sort((a, b) {
-                  final aEnd = a.cycleEndDate ??
+                  final aEnd =
+                      a.cycleEndDate ??
                       a.cycleStartDate ??
                       DateTime.fromMillisecondsSinceEpoch(0);
-                  final bEnd = b.cycleEndDate ??
+                  final bEnd =
+                      b.cycleEndDate ??
                       b.cycleStartDate ??
                       DateTime.fromMillisecondsSinceEpoch(0);
                   return bEnd.compareTo(aEnd);

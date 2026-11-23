@@ -1,10 +1,7 @@
 import 'package:giroz_erp/features/hr/data/models/attendance/attendance.dart';
 
 class HrAttendanceDurationInfo {
-  const HrAttendanceDurationInfo({
-    required this.label,
-    required this.flagged,
-  });
+  const HrAttendanceDurationInfo({required this.label, required this.flagged});
 
   final String label;
   final bool flagged;

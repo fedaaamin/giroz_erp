@@ -9,9 +9,9 @@ class HrDashboardCubit extends Cubit<HrDashboardState> {
   HrDashboardCubit({
     required HrDashboardRepository dashboard,
     required HrAttendanceRepository attendance,
-  })  : _dashboard = dashboard,
-        _attendance = attendance,
-        super(const HrDashboardState());
+  }) : _dashboard = dashboard,
+       _attendance = attendance,
+       super(const HrDashboardState());
 
   final HrDashboardRepository _dashboard;
   final HrAttendanceRepository _attendance;
@@ -66,9 +66,7 @@ class HrDashboardCubit extends Cubit<HrDashboardState> {
   }
 
   void toggleDistribution() {
-    emit(
-      state.copyWith(showPieDistribution: !state.showPieDistribution),
-    );
+    emit(state.copyWith(showPieDistribution: !state.showPieDistribution));
   }
 
   Future<void> applyPayrollDateRange({

@@ -53,30 +53,30 @@ class EmployeeRequest extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        requestType,
-        requestTypeName,
-        status,
-        statusName,
-        requestDetails,
-        createdAt,
-        updatedAt,
-        startDate,
-        endDate,
-        daysRequested,
-        loanAmount,
-        monthlyRepaymentAmount,
-        requestedTime,
-        minutes,
-        approvingManagerName,
-        approvingHrName,
-        rejectionReason,
-        rejectedBy,
-        attachmentUrl,
-        attachmentFileName,
-        employeeId,
-        employeeName,
-      ];
+    id,
+    requestType,
+    requestTypeName,
+    status,
+    statusName,
+    requestDetails,
+    createdAt,
+    updatedAt,
+    startDate,
+    endDate,
+    daysRequested,
+    loanAmount,
+    monthlyRepaymentAmount,
+    requestedTime,
+    minutes,
+    approvingManagerName,
+    approvingHrName,
+    rejectionReason,
+    rejectedBy,
+    attachmentUrl,
+    attachmentFileName,
+    employeeId,
+    employeeName,
+  ];
 }
 
 class PagedEmployeeRequests extends Equatable {
@@ -98,11 +98,11 @@ class PagedEmployeeRequests extends Equatable {
 
   @override
   List<Object?> get props => [
-        items,
-        pageNumber,
-        pageSize,
-        totalCount,
-        totalPages,
-        hasNextPage,
-      ];
+    items,
+    pageNumber,
+    pageSize,
+    totalCount,
+    totalPages,
+    hasNextPage,
+  ];
 }

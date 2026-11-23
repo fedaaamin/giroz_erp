@@ -57,8 +57,9 @@ class HrPayslipMonthFilter extends StatelessWidget {
                 labelStyle: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 12,
-                  color:
-                      selected == m ? AppColors.secondary : scheme.onSurfaceVariant,
+                  color: selected == m
+                      ? AppColors.secondary
+                      : scheme.onSurfaceVariant,
                 ),
                 side: BorderSide(
                   color: selected == m

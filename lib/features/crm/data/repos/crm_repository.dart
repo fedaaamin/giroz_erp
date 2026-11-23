@@ -17,7 +17,6 @@ import 'package:giroz_erp/features/crm/data/models/lead_info/lead_details.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_info/lead_move_comment.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_write_request.dart';
 
-
 class CrmRepository {
   CrmRepository(this._client);
 
@@ -33,7 +32,6 @@ class CrmRepository {
     }
     return CrmAnalytics.fromJson(Map<String, dynamic>.from(raw));
   }
-
 
   /// Cards arrive as JSON arrays separated by newlines. Join them into one list.
   Future<List<LeadCard>> getLeads([
@@ -174,8 +172,9 @@ class CrmRepository {
     required String statusId,
     required bool isClosed,
   }) async {
-    final queryCustomerId =
-        isClosed && customerId.trim().isNotEmpty ? customerId : leadId;
+    final queryCustomerId = isClosed && customerId.trim().isNotEmpty
+        ? customerId
+        : leadId;
     final raw = await _read(
       ApiConfig.leadsHistory,
       query: {
@@ -228,8 +227,6 @@ class CrmRepository {
     );
     _throwIfFailed(res.data);
   }
-
-
 
   Future<Object?> _read(
     String path, {

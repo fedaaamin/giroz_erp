@@ -1,16 +1,6 @@
-enum FavoriteDashboardType {
-  sales,
-  hr,
-  crm,
-  inventory,
-}
+enum FavoriteDashboardType { sales, hr, crm, inventory }
 
-enum QuickActionCategory {
-  crm,
-  sales,
-  hr,
-  taskManagement,
-}
+enum QuickActionCategory { crm, sales, hr, taskManagement }
 
 /// Quick Actions = same destinations as module bottom-nav / primary actions.
 enum QuickActionType {
@@ -42,64 +32,60 @@ enum QuickActionType {
   newTask;
 
   QuickActionCategory get category => switch (this) {
-        QuickActionType.crmDashboard ||
-        QuickActionType.crmLeads ||
-        QuickActionType.crmDeletedLeads ||
-        QuickActionType.crmTickets ||
-        QuickActionType.crmFeedback ||
-        QuickActionType.newLead =>
-          QuickActionCategory.crm,
-        QuickActionType.salesDashboard ||
-        QuickActionType.quotations ||
-        QuickActionType.salesOrders ||
-        QuickActionType.deliveries ||
-        QuickActionType.returns ||
-        QuickActionType.newSalesOrder =>
-          QuickActionCategory.sales,
-        QuickActionType.hrDashboard ||
-        QuickActionType.employees ||
-        QuickActionType.attendance ||
-        QuickActionType.kpi ||
-        QuickActionType.hrRequests =>
-          QuickActionCategory.hr,
-        QuickActionType.allTasks ||
-        QuickActionType.kanban ||
-        QuickActionType.calendar ||
-        QuickActionType.taskDashboard ||
-        QuickActionType.newTask =>
-          QuickActionCategory.taskManagement,
-      };
+    QuickActionType.crmDashboard ||
+    QuickActionType.crmLeads ||
+    QuickActionType.crmDeletedLeads ||
+    QuickActionType.crmTickets ||
+    QuickActionType.crmFeedback ||
+    QuickActionType.newLead => QuickActionCategory.crm,
+    QuickActionType.salesDashboard ||
+    QuickActionType.quotations ||
+    QuickActionType.salesOrders ||
+    QuickActionType.deliveries ||
+    QuickActionType.returns ||
+    QuickActionType.newSalesOrder => QuickActionCategory.sales,
+    QuickActionType.hrDashboard ||
+    QuickActionType.employees ||
+    QuickActionType.attendance ||
+    QuickActionType.kpi ||
+    QuickActionType.hrRequests => QuickActionCategory.hr,
+    QuickActionType.allTasks ||
+    QuickActionType.kanban ||
+    QuickActionType.calendar ||
+    QuickActionType.taskDashboard ||
+    QuickActionType.newTask => QuickActionCategory.taskManagement,
+  };
 
   /// HomeShell module index: Sales=1, HR=2, Tasks=3, CRM=4
   int get moduleIndex => switch (category) {
-        QuickActionCategory.sales => 1,
-        QuickActionCategory.hr => 2,
-        QuickActionCategory.taskManagement => 3,
-        QuickActionCategory.crm => 4,
-      };
+    QuickActionCategory.sales => 1,
+    QuickActionCategory.hr => 2,
+    QuickActionCategory.taskManagement => 3,
+    QuickActionCategory.crm => 4,
+  };
 
   /// Bottom-nav / hub tab inside the target module (0-based).
   int get moduleTabIndex => switch (this) {
-        QuickActionType.crmDashboard || QuickActionType.newLead => 0,
-        QuickActionType.crmLeads => 1,
-        QuickActionType.crmDeletedLeads => 2,
-        QuickActionType.crmTickets => 3,
-        QuickActionType.crmFeedback => 4,
-        QuickActionType.salesDashboard => 0,
-        QuickActionType.quotations => 1,
-        QuickActionType.salesOrders || QuickActionType.newSalesOrder => 2,
-        QuickActionType.deliveries => 3,
-        QuickActionType.returns => 4,
-        QuickActionType.hrDashboard => 0,
-        QuickActionType.employees => 1,
-        QuickActionType.attendance => 2,
-        QuickActionType.kpi => 3,
-        QuickActionType.hrRequests => 4,
-        QuickActionType.allTasks || QuickActionType.newTask => 0,
-        QuickActionType.kanban => 1,
-        QuickActionType.calendar => 2,
-        QuickActionType.taskDashboard => 3,
-      };
+    QuickActionType.crmDashboard || QuickActionType.newLead => 0,
+    QuickActionType.crmLeads => 1,
+    QuickActionType.crmDeletedLeads => 2,
+    QuickActionType.crmTickets => 3,
+    QuickActionType.crmFeedback => 4,
+    QuickActionType.salesDashboard => 0,
+    QuickActionType.quotations => 1,
+    QuickActionType.salesOrders || QuickActionType.newSalesOrder => 2,
+    QuickActionType.deliveries => 3,
+    QuickActionType.returns => 4,
+    QuickActionType.hrDashboard => 0,
+    QuickActionType.employees => 1,
+    QuickActionType.attendance => 2,
+    QuickActionType.kpi => 3,
+    QuickActionType.hrRequests => 4,
+    QuickActionType.allTasks || QuickActionType.newTask => 0,
+    QuickActionType.kanban => 1,
+    QuickActionType.calendar => 2,
+    QuickActionType.taskDashboard => 3,
+  };
 
   static const int maxFavorites = 6;
 

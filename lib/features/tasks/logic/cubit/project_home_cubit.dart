@@ -1,0 +1,168 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/core/networking/api_exception.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_project.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_project_filters_lookup.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_status_data_by_user.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_status_data_filter.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_status_data_item.dart';
+import 'package:giroz_erp/features/tasks/data/repos/tasks_dashboard_repository.dart';
+import 'package:giroz_erp/features/tasks/data/repos/tasks_projects_repository.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/project_home_state.dart';
+
+class ProjectHomeCubit extends Cubit<ProjectHomeState> {
+  ProjectHomeCubit({
+    required TasksProjectsRepository projectsRepository,
+    required TasksDashboardRepository dashboardRepository,
+  }) : _projectsRepository = projectsRepository,
+       _dashboardRepository = dashboardRepository,
+       super(const ProjectHomeState());
+
+  final TasksProjectsRepository _projectsRepository;
+  final TasksDashboardRepository _dashboardRepository;
+
+  Future<void> load(int projectId) async {
+    final filter = _defaultFilter(projectId);
+    emit(
+      state.copyWith(
+        status: ProjectHomeStatus.loading,
+        filter: filter,
+        clearError: true,
+      ),
+    );
+
+    try {
+      final projectFuture = _projectsRepository.getProject(projectId);
+      final lookupFuture = _projectsRepository.getFiltersLookup();
+      final statusFuture = _dashboardRepository.getStatusData(filter);
+      final byUsersFuture = _dashboardRepository.getStatusDataByUsers(filter);
+
+      final TaskProject project = await projectFuture;
+      final TaskProjectFiltersLookup lookup = await lookupFuture;
+      final List<TaskStatusDataItem> statusData = await statusFuture;
+      final List<TaskStatusDataByUser> statusDataByUsers = await byUsersFuture;
+      if (isClosed) return;
+
+      final statusById = _mapByValue(lookup.statuses);
+      final departmentById = _mapByValue(lookup.departments);
+      final userById = _mapByValue(lookup.users);
+
+      emit(
+        state.copyWith(
+          status: ProjectHomeStatus.success,
+          project: project,
+          lookup: lookup,
+          filter: filter,
+          statusData: statusData,
+          statusDataByUsers: statusDataByUsers,
+          startStatusLabel: _resolveStatusLabel(
+            apiName: project.startStatusName,
+            statusId: project.startStatusId,
+            statusById: statusById,
+          ),
+          endStatusLabel: _resolveStatusLabel(
+            apiName: project.endStatusName,
+            statusId: project.endStatusId,
+            statusById: statusById,
+          ),
+          statusLabels: _labelsForIds(project.statusesIds, statusById),
+          departmentLabels: _labelsForIds(
+            project.departmentIds,
+            departmentById,
+          ),
+          userLabels: _labelsForStringIds(project.userIds, userById),
+          statusDataLoading: false,
+          clearError: true,
+        ),
+      );
+    } on ApiException catch (error) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          status: ProjectHomeStatus.failure,
+          errorMessage: error.message,
+          statusDataLoading: false,
+        ),
+      );
+    } catch (_) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          status: ProjectHomeStatus.failure,
+          errorMessage: 'Failed to load project home',
+          statusDataLoading: false,
+        ),
+      );
+    }
+  }
+
+  Future<void> applyFilter(TaskStatusDataFilter filter) async {
+    final next = filter.copyWith(projectId: state.filter.projectId);
+    emit(
+      state.copyWith(filter: next, statusDataLoading: true, clearError: true),
+    );
+
+    try {
+      final statusFuture = _dashboardRepository.getStatusData(next);
+      final byUsersFuture = _dashboardRepository.getStatusDataByUsers(next);
+      final statusData = await statusFuture;
+      final statusDataByUsers = await byUsersFuture;
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          statusData: statusData,
+          statusDataByUsers: statusDataByUsers,
+          statusDataLoading: false,
+          clearError: true,
+        ),
+      );
+    } on ApiException catch (error) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(statusDataLoading: false, errorMessage: error.message),
+      );
+    } catch (_) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          statusDataLoading: false,
+          errorMessage: 'Failed to load status data',
+        ),
+      );
+    }
+  }
+
+  TaskStatusDataFilter _defaultFilter(int projectId) {
+    return TaskStatusDataFilter(projectId: projectId);
+  }
+
+  Map<String, String> _mapByValue(List<TaskProjectLookupOption> options) {
+    return {
+      for (final option in options)
+        if (option.value.isNotEmpty) option.value: option.text,
+    };
+  }
+
+  String _resolveStatusLabel({
+    required String? apiName,
+    required int? statusId,
+    required Map<String, String> statusById,
+  }) {
+    if (apiName != null && apiName.isNotEmpty) return apiName;
+    if (statusId == null) return '';
+    return statusById['$statusId'] ?? '';
+  }
+
+  List<String> _labelsForIds(List<int> ids, Map<String, String> byId) {
+    return [
+      for (final id in ids)
+        if ((byId['$id'] ?? '').isNotEmpty) byId['$id']!,
+    ];
+  }
+
+  List<String> _labelsForStringIds(List<String> ids, Map<String, String> byId) {
+    return [
+      for (final id in ids)
+        if ((byId[id] ?? '').isNotEmpty) byId[id]!,
+    ];
+  }
+}

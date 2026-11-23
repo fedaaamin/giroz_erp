@@ -58,9 +58,7 @@ class DashboardStatCard extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.6,
-                    color: isDark
-                        ? Colors.white54
-                        : AppColors.onSurfaceVariant,
+                    color: isDark ? Colors.white54 : AppColors.onSurfaceVariant,
                   ),
                 ),
               ),

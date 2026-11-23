@@ -7,8 +7,8 @@ import 'package:giroz_erp/features/profile/logic/cubit/profile_state.dart';
 
 class ProfileCubit extends Cubit<ProfileState> {
   ProfileCubit({required ProfileRepository repository})
-      : _repository = repository,
-        super(const ProfileState());
+    : _repository = repository,
+      super(const ProfileState());
 
   final ProfileRepository _repository;
 

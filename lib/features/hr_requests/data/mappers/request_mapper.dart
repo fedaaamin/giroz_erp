@@ -3,7 +3,6 @@ import 'package:giroz_erp/features/hr_requests/data/models/hr_request_card_vm.da
 import 'package:intl/intl.dart';
 
 abstract final class RequestMapper {
-
   static HrRequestStatus statusOf(EmployeeRequest m) {
     final name = (m.statusName ?? '').toLowerCase();
     if (name.contains('pending')) return HrRequestStatus.pending;

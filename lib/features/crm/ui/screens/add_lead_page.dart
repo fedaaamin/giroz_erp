@@ -140,8 +140,11 @@ class _AddLeadPageState extends State<AddLeadPage> {
       context.read<ClaimsCubit>().state,
     );
     final ownerEmpty = canChangeOwner && (_ownerId ?? '').isEmpty;
-    final campaignRequired =
-        context.read<CompanyConfigCubit>().state.modules.campaignRequired;
+    final campaignRequired = context
+        .read<CompanyConfigCubit>()
+        .state
+        .modules
+        .campaignRequired;
     final campaignEmpty =
         campaignRequired &&
         LeadSourceLookup.isCampaign(_sourceId) &&

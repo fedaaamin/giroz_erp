@@ -25,18 +25,17 @@ class ManagerKpiMyScoresSection extends StatelessWidget {
     BuildContext context,
     List<KpiScoreListItemModel> items,
   ) async {
-    final scores =
-        items.map(ManagerKpiScore.fromListItem).toList(growable: false);
+    final scores = items
+        .map(ManagerKpiScore.fromListItem)
+        .toList(growable: false);
     final employeeName = items.first.employeeName?.trim().isNotEmpty == true
         ? items.first.employeeName!.trim()
         : l10n.myKpis;
 
     await Navigator.of(context).push(
       AppPageRoute<void>(
-        builder: (_) => ManagerMyKpiCyclesPage(
-          employeeName: employeeName,
-          scores: scores,
-        ),
+        builder: (_) =>
+            ManagerMyKpiCyclesPage(employeeName: employeeName, scores: scores),
       ),
     );
     if (!context.mounted) return;

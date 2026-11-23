@@ -25,44 +25,51 @@ class HrDistributionList extends StatelessWidget {
     }
 
     return Column(
-      children: items.map((row) {
-        final value = (row.percentage / 100).clamp(0.0, 1.0);
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Column(
-            children: [
-              Row(
+      children: items
+          .map((row) {
+            final value = (row.percentage / 100).clamp(0.0, 1.0);
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Column(
                 children: [
-                  Expanded(
-                    child: Text(
-                      row.departmentName.mock(context),
-                      style: TextStyle(fontSize: 14, color: scheme.onSurface),
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          row.departmentName.mock(context),
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        row.displayText,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.secondary,
+                        ),
+                      ),
+                    ],
                   ),
-                  Text(
-                    row.displayText,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                  const SizedBox(height: 6),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                      value: value,
+                      minHeight: 8,
                       color: AppColors.secondary,
+                      backgroundColor: AppColors.secondary.withValues(
+                        alpha: 0.12,
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(99),
-                child: LinearProgressIndicator(
-                  value: value,
-                  minHeight: 8,
-                  color: AppColors.secondary,
-                  backgroundColor: AppColors.secondary.withValues(alpha: 0.12),
-                ),
-              ),
-            ],
-          ),
-        );
-      }).toList(growable: false),
+            );
+          })
+          .toList(growable: false),
     );
   }
 }

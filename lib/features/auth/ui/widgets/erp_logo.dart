@@ -22,9 +22,10 @@ class _ErpLogoState extends State<ErpLogo> with SingleTickerProviderStateMixin {
       vsync: this,
       duration: const Duration(seconds: 6),
     )..repeat(reverse: true);
-    _offset = Tween<double>(begin: 0, end: -10).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _offset = Tween<double>(
+      begin: 0,
+      end: -10,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override

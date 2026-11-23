@@ -65,10 +65,7 @@ class _HrPayslipFilterSheetState extends State<HrPayslipFilterSheet> {
   ) {
     setState(() {
       _dateRangeTypeId = value;
-      if (!isCustomDateRangeType(
-        id: value,
-        name: _nameFor(lookups, value),
-      )) {
+      if (!isCustomDateRangeType(id: value, name: _nameFor(lookups, value))) {
         _fromDate = null;
         _toDate = null;
       }
@@ -76,8 +73,9 @@ class _HrPayslipFilterSheetState extends State<HrPayslipFilterSheet> {
   }
 
   Future<void> _pickDate({required bool from}) async {
-    final initial =
-        from ? (_fromDate ?? DateTime.now()) : (_toDate ?? DateTime.now());
+    final initial = from
+        ? (_fromDate ?? DateTime.now())
+        : (_toDate ?? DateTime.now());
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
@@ -166,10 +164,7 @@ class _HrPayslipFilterSheetState extends State<HrPayslipFilterSheet> {
                     _toDate = null;
                   });
                 },
-                onRight: () => Navigator.pop(
-                  context,
-                  _buildResult(lookups),
-                ),
+                onRight: () => Navigator.pop(context, _buildResult(lookups)),
               ),
             ],
           );

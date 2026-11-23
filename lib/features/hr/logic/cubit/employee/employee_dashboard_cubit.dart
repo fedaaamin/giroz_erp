@@ -17,10 +17,10 @@ class EmployeeDashboardCubit extends Cubit<EmployeeDashboardState> {
     required HrAttendanceRepository attendance,
     required HrDashboardRepository dashboard,
     required BiometricAuthService biometric,
-  })  : _attendance = attendance,
-        _dashboard = dashboard,
-        _biometric = biometric,
-        super(const EmployeeDashboardState());
+  }) : _attendance = attendance,
+       _dashboard = dashboard,
+       _biometric = biometric,
+       super(const EmployeeDashboardState());
 
   final HrAttendanceRepository _attendance;
   final HrDashboardRepository _dashboard;
@@ -64,11 +64,11 @@ class EmployeeDashboardCubit extends Cubit<EmployeeDashboardState> {
             within: status.isWithinGeofence,
             label: status.isWithinGeofence
                 ? (status.officeLocation?.trim().isNotEmpty == true
-                    ? status.officeLocation!.trim()
-                    : 'Within office zone')
+                      ? status.officeLocation!.trim()
+                      : 'Within office zone')
                 : (status.message?.trim().isNotEmpty == true
-                    ? status.message!.trim()
-                    : 'Outside office zone'),
+                      ? status.message!.trim()
+                      : 'Outside office zone'),
           );
         } on ApiException {
           geo = const GeofenceStatusResult(
@@ -159,8 +159,7 @@ class EmployeeDashboardCubit extends Cubit<EmployeeDashboardState> {
             id: state.today?.id,
             date: state.today?.date,
             signIn: state.today?.signIn ?? 'done',
-            signOut:
-                state.today?.signOut ?? DateTime.now().toIso8601String(),
+            signOut: state.today?.signOut ?? DateTime.now().toIso8601String(),
             checkInLocation: state.today?.checkInLocation,
           );
         } else {
@@ -270,15 +269,16 @@ class EmployeeDashboardCubit extends Cubit<EmployeeDashboardState> {
           today: Optional(result),
           summary: state.summary.copyWith(isCheckedIn: result.isCheckedIn),
           actionMessage: Optional(
-              wantCheckOut
-                  ? 'Checked out successfully'
-                  : 'Checked in successfully'),
+            wantCheckOut
+                ? 'Checked out successfully'
+                : 'Checked in successfully',
+          ),
           withinOfficeZone: result.isWithinGeofence ?? state.withinOfficeZone,
           locationLabel: result.isWithinGeofence == true
               ? 'Within office zone'
               : (result.checkInLocation ??
-                  result.checkOutLocation ??
-                  state.locationLabel),
+                    result.checkOutLocation ??
+                    state.locationLabel),
         ),
       );
 

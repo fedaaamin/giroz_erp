@@ -70,9 +70,7 @@ List<LeadStageTimeLine> movesWithComments(
   List<LeadMoveComment> comments,
 ) {
   if (comments.isEmpty) return moves;
-  return [
-    for (final move in moves) _moveWithComments(move, comments),
-  ];
+  return [for (final move in moves) _moveWithComments(move, comments)];
 }
 
 LeadStageTimeLine _moveWithComments(

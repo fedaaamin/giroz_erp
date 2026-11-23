@@ -21,6 +21,12 @@ class User extends Equatable {
   String get primaryEmail => email.trim().isNotEmpty ? email : identifier;
 
   @override
-  List<Object?> get props =>
-      [id, identifier, companyId, displayName, role, email];
+  List<Object?> get props => [
+    id,
+    identifier,
+    companyId,
+    displayName,
+    role,
+    email,
+  ];
 }

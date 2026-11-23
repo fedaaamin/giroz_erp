@@ -192,11 +192,9 @@ const _exact = <String, String>{
   'Create src, assets, and components folders.':
       'إنشاء مجلدات src و assets و components.',
   'Initialize Git': 'تهيئة Git',
-  'Set up .gitignore and first commit.':
-      'إعداد ملف .gitignore وأول commit.',
+  'Set up .gitignore and first commit.': 'إعداد ملف .gitignore وأول commit.',
   'Setup CI/CD': 'إعداد CI/CD',
-  'Configure GitHub Actions workflow.':
-      'ضبط سير عمل GitHub Actions.',
+  'Configure GitHub Actions workflow.': 'ضبط سير عمل GitHub Actions.',
   'Designing initial wireframes.': 'تصميم الإطارات السلكية الأولية.',
   'User Flow Mapping': 'رسم تدفق المستخدم',
   'Sketch out navigation paths.': 'رسم مسارات التنقل.',

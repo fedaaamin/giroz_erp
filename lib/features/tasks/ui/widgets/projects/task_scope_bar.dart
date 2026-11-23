@@ -34,8 +34,8 @@ class TaskScopeBar extends StatelessWidget {
             borderRadius: BorderRadius.circular(11),
             color: isScoped
                 ? (isDark
-                    ? scheme.surfaceContainerHighest
-                    : const Color(0xFFEEF3FB))
+                      ? scheme.surfaceContainerHighest
+                      : const Color(0xFFEEF3FB))
                 : AppColors.secondary,
             border: isScoped
                 ? Border.all(
@@ -87,10 +87,7 @@ class TaskScopeBar extends StatelessWidget {
           ),
         ),
         if (isScoped && onClear != null)
-          TaskScopeClearButton(
-            onPressed: onClear!,
-            tooltip: l10n.allTasks,
-          ),
+          TaskScopeClearButton(onPressed: onClear!, tooltip: l10n.allTasks),
       ],
     );
   }

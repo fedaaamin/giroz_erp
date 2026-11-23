@@ -9,11 +9,7 @@ import 'package:giroz_erp/l10n/app_localizations.dart';
 
 /// Hub tab shell: app bar filter + my check-in + team list (`/attendance/team/history`).
 class AttendanceTabView extends StatelessWidget {
-  const AttendanceTabView({
-    super.key,
-    this.onHome,
-    this.onAvatar,
-  });
+  const AttendanceTabView({super.key, this.onHome, this.onAvatar});
 
   final VoidCallback? onHome;
   final VoidCallback? onAvatar;

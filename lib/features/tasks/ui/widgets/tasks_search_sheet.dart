@@ -60,13 +60,13 @@ class _TasksSearchSheetState extends State<_TasksSearchSheet> {
   }
 
   TasksSearchFilters _build() => TasksSearchFilters(
-        query: _queryCtrl.text.trim(),
-        user: _user,
-        status: _status,
-        priority: _priority,
-        start: _start,
-        end: _end,
-      );
+    query: _queryCtrl.text.trim(),
+    user: _user,
+    status: _status,
+    priority: _priority,
+    start: _start,
+    end: _end,
+  );
 
   void _reset() {
     setState(() {
@@ -116,12 +116,12 @@ class _TasksSearchSheetState extends State<_TasksSearchSheet> {
   }
 
   String _priorityLabel(String p, AppLocalizations l10n) => switch (p) {
-        'Urgent' => l10n.urgent,
-        'High' => l10n.high,
-        'Medium' => l10n.medium,
-        'Low' => l10n.low,
-        _ => p,
-      };
+    'Urgent' => l10n.urgent,
+    'High' => l10n.high,
+    'Medium' => l10n.medium,
+    'Low' => l10n.low,
+    _ => p,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -169,8 +169,9 @@ class _TasksSearchSheetState extends State<_TasksSearchSheet> {
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
-                            color:
-                                isDark ? scheme.onSurface : AppColors.onSurface,
+                            color: isDark
+                                ? scheme.onSurface
+                                : AppColors.onSurface,
                           ),
                         ),
                       ),
@@ -190,8 +191,10 @@ class _TasksSearchSheetState extends State<_TasksSearchSheet> {
                             user: _user,
                             status: _status,
                             priority: _priority,
-                            startLabel:
-                                _formatDateTime(_start, l10n.dateTimeHint),
+                            startLabel: _formatDateTime(
+                              _start,
+                              l10n.dateTimeHint,
+                            ),
                             endLabel: _formatDateTime(_end, l10n.dateTimeHint),
                             startEmpty: _start == null,
                             endEmpty: _end == null,

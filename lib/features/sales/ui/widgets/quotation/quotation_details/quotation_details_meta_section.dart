@@ -47,7 +47,7 @@ class QuotationDetailsMetaSection extends StatelessWidget {
         icon: Icons.play_lesson_outlined,
         label: l10n.lead,
         value: quotation.leadId.toString(),
-      )
+      ),
     ];
 
     final rows = <Widget>[];

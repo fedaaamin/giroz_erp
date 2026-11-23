@@ -15,9 +15,9 @@ class ReturnableDeliveryItem extends Equatable {
     double? enteredQuantity,
     String? enteredUnitMeasureId,
     String? enteredUnitMeasureName,
-  })  : enteredQuantity = enteredQuantity ?? deliveredQuantity,
-        enteredUnitMeasureId = enteredUnitMeasureId ?? unitMeasureId,
-        enteredUnitMeasureName = enteredUnitMeasureName ?? unitMeasureName;
+  }) : enteredQuantity = enteredQuantity ?? deliveredQuantity,
+       enteredUnitMeasureId = enteredUnitMeasureId ?? unitMeasureId,
+       enteredUnitMeasureName = enteredUnitMeasureName ?? unitMeasureName;
 
   final String deliveryItemId;
   final String itemId;
@@ -65,17 +65,17 @@ class ReturnableDeliveryItem extends Equatable {
 
   @override
   List<Object?> get props => [
-        deliveryItemId,
-        itemId,
-        itemDisplayName,
-        deliveredQuantity,
-        alreadyReturnedQuantity,
-        maxReturnableQuantity,
-        unitPrice,
-        unitMeasureName,
-        unitMeasureId,
-        enteredQuantity,
-        enteredUnitMeasureId,
-        enteredUnitMeasureName,
-      ];
+    deliveryItemId,
+    itemId,
+    itemDisplayName,
+    deliveredQuantity,
+    alreadyReturnedQuantity,
+    maxReturnableQuantity,
+    unitPrice,
+    unitMeasureName,
+    unitMeasureId,
+    enteredQuantity,
+    enteredUnitMeasureId,
+    enteredUnitMeasureName,
+  ];
 }

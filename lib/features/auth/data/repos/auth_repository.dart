@@ -22,8 +22,8 @@ class AuthRepository {
     required SharedPreferences prefs,
     required TokenStorage tokenStorage,
   }) : _client = client,
-        _prefs = prefs,
-        _tokenStorage = tokenStorage;
+       _prefs = prefs,
+       _tokenStorage = tokenStorage;
 
   final ApiClient _client;
   final SharedPreferences _prefs;
@@ -72,8 +72,8 @@ class AuthRepository {
 
       final canFallback =
           e.code == AuthFailureCode.network ||
-              e.code == AuthFailureCode.invalidCredentials ||
-              e.code == AuthFailureCode.unknown;
+          e.code == AuthFailureCode.invalidCredentials ||
+          e.code == AuthFailureCode.unknown;
       if (!canFallback) rethrow;
 
       try {
@@ -120,8 +120,9 @@ class AuthRepository {
     try {
       final login = await refresh(previousRefresh);
       if (login.token.isEmpty) return false;
-      final nextRefresh =
-          login.refreshToken.isEmpty ? previousRefresh : login.refreshToken;
+      final nextRefresh = login.refreshToken.isEmpty
+          ? previousRefresh
+          : login.refreshToken;
       await _tokenStorage.save(
         accessToken: login.token,
         refreshToken: nextRefresh,
@@ -139,9 +140,9 @@ class AuthRepository {
   }
 
   Future<void> selectCompany(
-      String companyId,
-      List<CompanyOption> companies,
-      ) async {
+    String companyId,
+    List<CompanyOption> companies,
+  ) async {
     final remember = _rememberMe;
     await _tokenStorage.setCompanyId(companyId, persist: remember);
     if (!remember) return;
@@ -173,9 +174,9 @@ class AuthRepository {
   }
 
   Future<AuthSession> _persistRemoteLogin(
-      LoginResponseModel login,
-      AuthParams params,
-      ) async {
+    LoginResponseModel login,
+    AuthParams params,
+  ) async {
     final companyId = _defaultCompanyId(login);
 
     final baseUrl = login.baseUrl.trim();
@@ -194,8 +195,8 @@ class AuthRepository {
     }
 
     final email = login.email.isEmpty ? params.identifier.trim() : login.email;
-    final role = _isAdminManagerEmail(email) ||
-            _isAdminManagerEmail(params.identifier)
+    final role =
+        _isAdminManagerEmail(email) || _isAdminManagerEmail(params.identifier)
         ? UserRole.manager
         : UserRole.fromApiRolesAndClaims(login.roles, login.claims);
 
@@ -324,18 +325,17 @@ class AuthRepository {
   }
 
   LoginResponseModel _loginFromBody(
-      Map<String, dynamic>? body, {
-        bool useApiMessage = false,
-        bool requireToken = false,
-      }) {
+    Map<String, dynamic>? body, {
+    bool useApiMessage = false,
+    bool requireToken = false,
+  }) {
     if (body == null) {
       throw const AuthFailureException(AuthFailureCode.unknown);
     }
     final parsed = ApiResponse.fromJson(
       body,
-          (raw) => LoginResponseModel.fromJson(
-        Map<String, dynamic>.from(raw as Map),
-      ),
+      (raw) =>
+          LoginResponseModel.fromJson(Map<String, dynamic>.from(raw as Map)),
     );
     if (!parsed.success || parsed.data == null) {
       throw AuthFailureException(
@@ -395,10 +395,12 @@ class AuthRepository {
     final emailKey = identifier.toLowerCase();
     final companyKey = companyId.toLowerCase();
     for (final account in mockAccounts) {
-      final matchEmail = account.email.toLowerCase() == emailKey ||
+      final matchEmail =
+          account.email.toLowerCase() == emailKey ||
           account.email.toLowerCase().split('@').first == emailKey ||
           account.role.name == emailKey;
-      final matchCompany = companyKey.isEmpty ||
+      final matchCompany =
+          companyKey.isEmpty ||
           companyKey == 'giroz' ||
           account.companyId.toLowerCase() == companyKey;
       final matchPassword = account.password == password;
@@ -414,8 +416,9 @@ class AuthRepository {
     final id = _prefs.getString(AppConstants.prefsSessionUserIdKey);
     final identifier = _prefs.getString(AppConstants.prefsSessionIdentifierKey);
     final companyId = _prefs.getString(AppConstants.prefsSessionCompanyIdKey);
-    final displayName =
-    _prefs.getString(AppConstants.prefsSessionDisplayNameKey);
+    final displayName = _prefs.getString(
+      AppConstants.prefsSessionDisplayNameKey,
+    );
     final role = UserRole.fromPersisted(
       _prefs.getString(AppConstants.prefsSessionRoleKey),
     );

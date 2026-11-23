@@ -33,8 +33,9 @@ class CreateRequestDynamicField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label =
-        field.fieldName.isEmpty ? field.propertyName : field.fieldName;
+    final label = field.fieldName.isEmpty
+        ? field.propertyName
+        : field.fieldName;
     final labelText = '$label${field.isRequired ? ' *' : ''}';
     final scheme = Theme.of(context).colorScheme;
 
@@ -56,7 +57,9 @@ class CreateRequestDynamicField extends StatelessWidget {
         return CreateRequestDateField(
           decoration: decoration,
           labelText: labelText,
-          displayText: date == null ? datePlaceholder : dateFormat.format(date!),
+          displayText: date == null
+              ? datePlaceholder
+              : dateFormat.format(date!),
           onTap: onPickDate,
         );
       case RequestFieldDataType.file:

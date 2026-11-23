@@ -20,9 +20,9 @@ class ManagerEmployeeKpisBody extends StatelessWidget {
   final String employeeName;
 
   Future<void> _reload(BuildContext context) {
-    return context
-        .read<KpiEmployeeCyclesCubit>()
-        .reloadEmployeeScores(employeeId);
+    return context.read<KpiEmployeeCyclesCubit>().reloadEmployeeScores(
+      employeeId,
+    );
   }
 
   Future<void> _openCycle(BuildContext context, String scoreId) async {

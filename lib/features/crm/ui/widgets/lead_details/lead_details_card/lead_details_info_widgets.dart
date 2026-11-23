@@ -13,7 +13,9 @@ class LeadInfoCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? scheme.surfaceContainerLow : scheme.surfaceContainerLowest,
+        color: isDark
+            ? scheme.surfaceContainerLow
+            : scheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: scheme.outlineVariant.withValues(alpha: 0.75),
@@ -30,22 +32,15 @@ class LeadInfoCard extends StatelessWidget {
                 : const Color(0xFFEFF4FF),
             child: Text(
               title,
-              style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-              ),
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
           ),
           Padding(
             padding: const EdgeInsets.all(14),
-            child: Column(
-              children: children,
-            ),
+            child: Column(children: children),
           ),
         ],
       ),
     );
   }
 }
-
-

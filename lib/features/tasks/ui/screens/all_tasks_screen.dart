@@ -4,7 +4,6 @@ import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
 import 'package:giroz_erp/features/tasks/ui/screens/task_details_page.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/list/all_task_list_card.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/list/status_filter_chip.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/task_board_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 enum TaskQuickAction { edit, changeStatus, assignUsers, delete }
@@ -50,16 +49,6 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
     return widget.tasks.where((t) => t.status == _filter).toList();
   }
 
-  String _sectionTitle(AppLocalizations l10n) {
-    if (_filter == null) return l10n.allTasks;
-    return TaskBoardCard.statusLabel(_filter!, context);
-  }
-
-  IconData get _sectionIcon {
-    if (_filter == null) return Icons.radio_button_checked;
-    return TaskBoardCard.statusIcon(_filter!);
-  }
-
   Future<void> _openDetails(BoardTask task) async {
     if (widget.onOpenTask != null) {
       await widget.onOpenTask!(task);
@@ -87,7 +76,7 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context);
     final visible = _visible;
 

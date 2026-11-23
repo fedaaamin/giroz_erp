@@ -3,7 +3,6 @@ part of 'crm_cubit.dart';
 // Deleted leads tab + soft delete.
 
 mixin CrmCubitDeleted on Cubit<CrmState>, CrmCubitLookups, CrmCubitLeads {
-
   /// Deleted tab. Skips network when list already in memory.
   Future<void> openDeletedLeads() {
     if (state.deletedLeads.isNotEmpty && !state.deletedLeadsLoading) {
@@ -45,10 +44,7 @@ mixin CrmCubitDeleted on Cubit<CrmState>, CrmCubitLookups, CrmCubitLeads {
       deleteLeadReasonId: deleteReasonIdOf(reason),
       deleteDescription: reason,
     );
-    await Future.wait([
-      reloadLeads(soft: true),
-      loadDeletedLeads(),
-    ]);
+    await Future.wait([reloadLeads(soft: true), loadDeletedLeads()]);
     if (!isClosed) {
       emit(state.copyWith(lastMoveMessage: 'Lead deleted'));
     }

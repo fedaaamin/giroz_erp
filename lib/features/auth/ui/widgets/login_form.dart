@@ -30,11 +30,11 @@ class _LoginFormState extends State<LoginForm> {
 
   void _submit() {
     context.read<AuthCubit>().login(
-          identifier: _identifierController.text,
-          password: _passwordController.text,
-          companyId: _companyIdController.text.trim(),
-          rememberMe: _rememberMe,
-        );
+      identifier: _identifierController.text,
+      password: _passwordController.text,
+      companyId: _companyIdController.text.trim(),
+      rememberMe: _rememberMe,
+    );
   }
 
   @override
@@ -148,8 +148,9 @@ class _LoginFormState extends State<LoginForm> {
             onPressed: isLoading ? null : _submit,
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.secondary,
-              disabledBackgroundColor:
-                  AppColors.secondary.withValues(alpha: 0.7),
+              disabledBackgroundColor: AppColors.secondary.withValues(
+                alpha: 0.7,
+              ),
               foregroundColor: Colors.white,
               disabledForegroundColor: Colors.white,
               shape: RoundedRectangleBorder(

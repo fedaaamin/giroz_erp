@@ -7,11 +7,7 @@ import 'package:giroz_erp/features/hr_requests/ui/widgets/list/shared/request_cr
 import 'package:giroz_erp/features/hr_requests/ui/widgets/list/shared/request_soft_card_decoration.dart';
 
 class HrRequestCard extends StatelessWidget {
-  const HrRequestCard({
-    super.key,
-    required this.request,
-    this.onReview,
-  });
+  const HrRequestCard({super.key, required this.request, this.onReview});
 
   final HrRequestCardVm request;
   final VoidCallback? onReview;

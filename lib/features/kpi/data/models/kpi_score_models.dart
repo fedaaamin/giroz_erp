@@ -169,9 +169,7 @@ class KpiScoreDetailModel {
     if (raw is List) {
       for (final e in raw) {
         if (e is! Map) continue;
-        cats.add(
-          KpiScoreCategoryModel.fromJson(Map<String, dynamic>.from(e)),
-        );
+        cats.add(KpiScoreCategoryModel.fromJson(Map<String, dynamic>.from(e)));
       }
     }
     return KpiScoreDetailModel(
@@ -199,9 +197,7 @@ List<KpiScoreListItemModel> parseKpiScoresList(Object? body) {
 
   Object? data = body;
   if (body is Map) {
-    final map = ApiEnvelope.unwrapNestedResult(
-      Map<String, dynamic>.from(body),
-    );
+    final map = ApiEnvelope.unwrapNestedResult(Map<String, dynamic>.from(body));
     final parsed = ApiResponse.fromJson(map, (raw) => raw);
     if (!parsed.success) {
       throw ApiException(message: parsed.message, errors: parsed.errors);

@@ -12,10 +12,7 @@ import 'package:giroz_erp/l10n/app_localizations.dart';
 export 'package:giroz_erp/features/crm/ui/widgets/search/crm_advanced_search_sheet_show.dart';
 
 class CrmAdvancedSearchSheet extends StatefulWidget {
-  const CrmAdvancedSearchSheet({
-    super.key,
-    required this.initial,
-  });
+  const CrmAdvancedSearchSheet({super.key, required this.initial});
 
   final LeadAdvancedFilters initial;
 
@@ -39,8 +36,9 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
   void initState() {
     super.initState();
     _searchCtrl = TextEditingController(text: widget.initial.query);
-    _fromOtherCtrl =
-        TextEditingController(text: widget.initial.fromOther ?? '');
+    _fromOtherCtrl = TextEditingController(
+      text: widget.initial.fromOther ?? '',
+    );
     _salesPerson = widget.initial.salesPerson;
     _customer = widget.initial.customer;
     _sourceId = widget.initial.sourceId;
@@ -101,13 +99,15 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
       salesPerson: _salesPerson,
       customer: _customer,
       sourceId: _sourceId,
-      campaignName:
-          LeadSourceLookup.isCampaign(_sourceId) ? _campaignName : null,
+      campaignName: LeadSourceLookup.isCampaign(_sourceId)
+          ? _campaignName
+          : null,
       campaignChannelId: LeadSourceLookup.isCampaign(_sourceId)
           ? _campaignChannelId
           : null,
-      outsideChannelId:
-          LeadSourceLookup.isOutside(_sourceId) ? _outsideChannelId : null,
+      outsideChannelId: LeadSourceLookup.isOutside(_sourceId)
+          ? _outsideChannelId
+          : null,
       fromOther: LeadSourceLookup.isOther(_sourceId)
           ? _fromOtherCtrl.text.trim()
           : null,
@@ -231,10 +231,8 @@ class _CrmAdvancedSearchSheetState extends State<CrmAdvancedSearchSheet> {
                     isDark: isDark,
                     scheme: scheme,
                     onApply: () => Navigator.pop(context, _buildFilters()),
-                    onReset: () => Navigator.pop(
-                      context,
-                      LeadAdvancedFilters.empty,
-                    ),
+                    onReset: () =>
+                        Navigator.pop(context, LeadAdvancedFilters.empty),
                   ),
                   SizedBox(height: MediaQuery.paddingOf(context).bottom + 8),
                 ],

@@ -1017,6 +1017,29 @@
   "allTasks": "كل المهام",
   "allProjects": "كل المشاريع",
   "subprojects": "المشاريع الفرعية",
+  "projectDetails": "تفاصيل المشروع",
+  "createProject": "إنشاء مشروع",
+  "editProject": "تعديل المشروع",
+  "parentProject": "المشروع الأب",
+  "noParentProject": "بدون أب",
+  "noneSelected": "لا شيء",
+  "departments": "الأقسام",
+  "projectCreated": "تم إنشاء المشروع",
+  "projectUpdated": "تم تحديث المشروع",
+  "projectDeleted": "تم حذف المشروع",
+  "confirmDeleteProject": "حذف \"{title}\"؟ لا يمكن التراجع.",
+  "@confirmDeleteProject": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "startStatus": "حالة البداية",
+  "endStatus": "حالة النهاية",
+  "projectMembers": "الأعضاء",
+  "noSubprojects": "لا توجد مشاريع فرعية",
+  "recentTasks": "الأخيرة",
+  "openedTasks": "المفتوحة",
+  "overdueTasks": "المتأخرة",
   "kanban": "كانبان",
   "calendarTitle": "التقويم",
   "filterByStatus": "تصفية حسب الحالة",
@@ -1079,7 +1102,16 @@
   "completed": "مكتمل",
   "activeLabel": "نشط",
   "priority": "الأولوية",
-  "taskBreakdown": "توزيع المهام",
+  "taskStatuses": "حالات المهمة",
+  "statusByUsers": "المهام لكل مستخدم حسب الحالة",
+  "tasksByStatus": "المهام حسب الحالة",
+  "taskBreakdownFor": "تفصيل المهام لـ {name}",
+  "@taskBreakdownFor": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "taskBreakdown": "تفصيل المهام",
   "priorityFocus": "التركيز على الأولوية",
   "urgentPriority": "أولوية عاجلة",
   "noUrgentTasks": "لا توجد مهام عاجلة",

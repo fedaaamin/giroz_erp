@@ -14,7 +14,8 @@ abstract final class ApiConfig {
   static const String login = '/api/auth/login';
   static const String refresh = '/api/auth/refresh';
   static const String logout = '/api/auth/logout';
-  static const String companyConfigurations = '/api/auth/company/configurations';
+  static const String companyConfigurations =
+      '/api/auth/company/configurations';
 
   // Profile
   static const String profile = '/api/profile';
@@ -75,6 +76,20 @@ abstract final class ApiConfig {
 
   // Tasks
   static const String tasksProjects = '/api/tasks/projects';
+  static String tasksProjectById(int id) => '/api/tasks/projects/$id';
+  static const String tasksProjectsFiltersLookup =
+      '/api/tasks/projects/filters-lookup';
+  static const String tasksStatuses = '/api/tasks/statuses';
+  static const String tasksDashboardRecent =
+      '/api/tasks/dashboard/widgets/recent';
+  static const String tasksDashboardOpened =
+      '/api/tasks/dashboard/widgets/opened';
+  static const String tasksDashboardOverdue =
+      '/api/tasks/dashboard/widgets/overdue';
+  static const String tasksDashboardStatusData =
+      '/api/tasks/dashboard/status-data';
+  static const String tasksDashboardStatusDataByUsers =
+      '/api/tasks/dashboard/status-data-by-users';
 
   // Claims
   static const String claimsUserClaims = '/api/claims/User/Claims';

@@ -56,14 +56,14 @@ class ManagerKpiScore extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        startDate,
-        endDate,
-        statusName,
-        totalScore,
-        totalEmployeeScore,
-        totalManagerScore,
-      ];
+    id,
+    startDate,
+    endDate,
+    statusName,
+    totalScore,
+    totalEmployeeScore,
+    totalManagerScore,
+  ];
 }
 
 class ManagerKpiEmployee extends Equatable {

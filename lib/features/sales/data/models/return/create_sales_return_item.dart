@@ -1,4 +1,3 @@
-
 class CreateSalesReturnItem {
   const CreateSalesReturnItem({
     required this.deliveryItemId,

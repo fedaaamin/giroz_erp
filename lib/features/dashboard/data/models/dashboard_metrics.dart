@@ -31,19 +31,19 @@ class DashboardMetrics extends Equatable {
 
   @override
   List<Object?> get props => [
-        userName,
-        totalSales,
-        salesGrowthPercent,
-        salesTrend,
-        revenueWinRatio,
-        activeEmployees,
-        attendancePresentRate,
-        leaveRequestsCount,
-        leadsByStage,
-        conversionRate,
-        stockFlow,
-        lowStockItems,
-      ];
+    userName,
+    totalSales,
+    salesGrowthPercent,
+    salesTrend,
+    revenueWinRatio,
+    activeEmployees,
+    attendancePresentRate,
+    leaveRequestsCount,
+    leadsByStage,
+    conversionRate,
+    stockFlow,
+    lowStockItems,
+  ];
 }
 
 class LeadStageMetric extends Equatable {

@@ -15,10 +15,7 @@ class MyRequestsCubit extends Cubit<MyRequestsState> {
 
   Future<void> bootstrap() async {
     emit(state.copyWith(status: MyRequestsStatus.loading, clearError: true));
-    await Future.wait([
-      loadRequestTypes(),
-      loadFilterLookups(),
-    ]);
+    await Future.wait([loadRequestTypes(), loadFilterLookups()]);
     await load();
   }
 
@@ -30,12 +27,7 @@ class MyRequestsCubit extends Cubit<MyRequestsState> {
       emit(state.copyWith(requestTypes: types, clearError: true));
     } on ApiException catch (e) {
       if (isClosed) return;
-      emit(
-        state.copyWith(
-          requestTypes: const [],
-          errorMessage: e.message,
-        ),
-      );
+      emit(state.copyWith(requestTypes: const [], errorMessage: e.message));
     } catch (e) {
       if (isClosed) return;
       emit(
@@ -103,12 +95,7 @@ class MyRequestsCubit extends Cubit<MyRequestsState> {
 
       if (isClosed) return;
       if (append && page.items.isEmpty) {
-        emit(
-          state.copyWith(
-            hasNextPage: false,
-            loadingMore: false,
-          ),
-        );
+        emit(state.copyWith(hasNextPage: false, loadingMore: false));
         return;
       }
       emit(
@@ -173,8 +160,9 @@ class MyRequestsCubit extends Cubit<MyRequestsState> {
     bool clearRequestType = false,
   }) async {
     final nextFromDate = clearFromDate ? null : (fromDate ?? state.fromDate);
-    final nextStatusId =
-        clearStatus ? null : (statusId ?? state.filterStatusId);
+    final nextStatusId = clearStatus
+        ? null
+        : (statusId ?? state.filterStatusId);
     final nextRequestTypeId = clearRequestType
         ? null
         : (requestTypeId ?? state.filterRequestTypeId);
@@ -226,10 +214,7 @@ class MyRequestsCubit extends Cubit<MyRequestsState> {
     required Map<String, dynamic> fields,
   }) async {
     try {
-      await _repository.createRequest(
-        requestType: requestType,
-        fields: fields,
-      );
+      await _repository.createRequest(requestType: requestType, fields: fields);
       await load();
       return null;
     } on ApiException catch (e) {

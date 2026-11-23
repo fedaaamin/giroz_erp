@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class LeadNoteCardActions extends StatelessWidget {
-  const LeadNoteCardActions({
-    super.key,
-    this.onEdit,
-    this.onDelete,
-  });
+  const LeadNoteCardActions({super.key, this.onEdit, this.onDelete});
 
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;

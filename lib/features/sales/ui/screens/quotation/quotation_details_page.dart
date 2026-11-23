@@ -38,8 +38,9 @@ class _QuotationDetailsPageState extends State<QuotationDetailsPage> {
       _error = null;
     });
     try {
-      final detail =
-          await context.read<QuotationsCubit>().fetchDetail(widget.quotationId);
+      final detail = await context.read<QuotationsCubit>().fetchDetail(
+        widget.quotationId,
+      );
       if (!mounted) return;
       setState(() {
         _quotation = detail;

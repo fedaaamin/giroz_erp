@@ -143,7 +143,7 @@ class HrRequestDetailsPage extends StatelessWidget {
         title: Text(
           l10n.requestDetails,
           style: const TextStyle(color: Colors.white),
-         ),
+        ),
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
         elevation: 0,

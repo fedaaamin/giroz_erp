@@ -105,20 +105,11 @@ class HrPayslipDetailsLoadedContent extends StatelessWidget {
           child: Column(
             children: [
               if ((d.employeeName ?? '').isNotEmpty)
-                HrPayslipRowKV(
-                  label: l10n.employee,
-                  value: d.employeeName!,
-                ),
+                HrPayslipRowKV(label: l10n.employee, value: d.employeeName!),
               if ((d.department ?? '').isNotEmpty)
-                HrPayslipRowKV(
-                  label: l10n.department,
-                  value: d.department!,
-                ),
+                HrPayslipRowKV(label: l10n.department, value: d.department!),
               if ((d.currency ?? '').isNotEmpty)
-                HrPayslipRowKV(
-                  label: l10n.currency,
-                  value: d.currency!,
-                ),
+                HrPayslipRowKV(label: l10n.currency, value: d.currency!),
               HrPayslipRowKV(
                 label: l10n.basicSalary,
                 value: money.format(d.basicSalary ?? 0),

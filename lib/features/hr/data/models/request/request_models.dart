@@ -72,35 +72,25 @@ class RequestResponseModel {
     return RequestResponseModel(
       id: asInt(json['Id']),
       requestType: asInt(json['RequestType']),
-      requestTypeName:
-          (json['RequestTypeName'])?.toString(),
+      requestTypeName: (json['RequestTypeName'])?.toString(),
       status: asInt(json['Status']),
       statusName: (json['StatusName'])?.toString(),
-      requestDetails:
-          (json['RequestDetails'])?.toString(),
+      requestDetails: (json['RequestDetails'])?.toString(),
       createdAt: asDate(json['CreatedAt']),
       updatedAt: asDate(json['UpdatedAt']),
       startDate: asDate(json['StartDate']),
       endDate: asDate(json['EndDate']),
       daysRequested: asInt(json['DaysRequested']),
       loanAmount: asDouble(json['LoanAmount']),
-      monthlyRepaymentAmount: asDouble(
-        json['MonthlyRepaymentAmount'],
-      ),
-      requestedTime:
-          (json['RequestedTime'])?.toString(),
+      monthlyRepaymentAmount: asDouble(json['MonthlyRepaymentAmount']),
+      requestedTime: (json['RequestedTime'])?.toString(),
       minutes: asInt(json['Minutes']),
-      approvingManagerName: (json['ApprovingManagerName'])
-          ?.toString(),
-      approvingHrName:
-          (json['ApprovingHrName'])?.toString(),
-      rejectionReason:
-          (json['RejectionReason'])?.toString(),
+      approvingManagerName: (json['ApprovingManagerName'])?.toString(),
+      approvingHrName: (json['ApprovingHrName'])?.toString(),
+      rejectionReason: (json['RejectionReason'])?.toString(),
       rejectedBy: (json['RejectedBy'])?.toString(),
-      attachmentUrl:
-          (json['AttachmentUrl'])?.toString(),
-      attachmentFileName: (json['AttachmentFileName'])
-          ?.toString(),
+      attachmentUrl: (json['AttachmentUrl'])?.toString(),
+      attachmentFileName: (json['AttachmentFileName'])?.toString(),
       employeeId: json['EmployeeId']?.toString(),
       employeeName: json['EmployeeName']?.toString(),
     );
@@ -155,7 +145,8 @@ class PagedRequestsModel {
     final totalCount = asInt(json['TotalCount']);
     final totalPages = asInt(json['TotalPages']);
     final flagged = asBool(json['HasNextPage']);
-    final hasNext = flagged ||
+    final hasNext =
+        flagged ||
         (totalPages > 0 && pageNumber < totalPages) ||
         (totalCount > 0 && pageNumber * pageSize < totalCount) ||
         items.length >= pageSize;
@@ -170,4 +161,3 @@ class PagedRequestsModel {
     );
   }
 }
-

@@ -3,10 +3,7 @@ import 'package:giroz_erp/features/hr/data/models/attendance/attendance_tracking
 import 'package:giroz_erp/features/hr/ui/widgets/manager_view/dashboard/hr_attendance_chart.dart';
 
 class HrAttendanceTrackingSection extends StatelessWidget {
-  const HrAttendanceTrackingSection({
-    super.key,
-    this.points = const [],
-  });
+  const HrAttendanceTrackingSection({super.key, this.points = const []});
 
   final List<AttendanceTrackingPoint> points;
 
@@ -28,10 +25,7 @@ class HrAttendanceTrackingSection extends StatelessWidget {
                     style: TextStyle(color: scheme.onSurfaceVariant),
                   ),
                 )
-              : HrAttendanceChart(
-                  scheme: scheme,
-                  points: points,
-                ),
+              : HrAttendanceChart(scheme: scheme, points: points),
         ),
       ],
     );

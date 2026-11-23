@@ -70,8 +70,7 @@ class _HrPayrollListViewState extends State<HrPayrollListView> {
           BlocBuilder<PayrollPeriodsCubit, PayrollPeriodsState>(
             buildWhen: (previous, next) => previous.query != next.query,
             builder: (context, state) {
-              final searchActive =
-                  _searchOpen || state.query.trim().isNotEmpty;
+              final searchActive = _searchOpen || state.query.trim().isNotEmpty;
               return HrModuleAppBar(
                 onHome: widget.onHome,
                 title: l10n.payroll,

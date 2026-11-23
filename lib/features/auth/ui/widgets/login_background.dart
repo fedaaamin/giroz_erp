@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/themes/app_colors.dart';
 
-
 class LoginBackground extends StatelessWidget {
   const LoginBackground({super.key, required this.child});
 
@@ -11,8 +10,9 @@ class LoginBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final background =
-        isDark ? Theme.of(context).colorScheme.surface : AppColors.background;
+    final background = isDark
+        ? Theme.of(context).colorScheme.surface
+        : AppColors.background;
 
     return Scaffold(
       backgroundColor: background,
@@ -28,9 +28,7 @@ class LoginBackground extends StatelessWidget {
           Positioned(
             bottom: -80,
             left: -80,
-            child: GlowOrb(
-              color: AppColors.secondary.withValues(alpha: 0.08),
-            ),
+            child: GlowOrb(color: AppColors.secondary.withValues(alpha: 0.08)),
           ),
           Positioned(
             top: -80,
@@ -57,10 +55,7 @@ class GlowOrb extends StatelessWidget {
       child: Container(
         width: 256,
         height: 256,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: color,
-        ),
+        decoration: BoxDecoration(shape: BoxShape.circle, color: color),
       ),
     );
   }

@@ -48,20 +48,20 @@ class RequestStatusColors {
   static RequestStatusColors fromHrStatus(HrRequestStatus status) {
     return switch (status) {
       HrRequestStatus.pending => RequestStatusColors(
-          background: AppColors.accentAmber.withValues(alpha: 0.18),
-          foreground: const Color(0xFF92400E),
-          border: AppColors.accentAmber.withValues(alpha: 0.35),
-        ),
+        background: AppColors.accentAmber.withValues(alpha: 0.18),
+        foreground: const Color(0xFF92400E),
+        border: AppColors.accentAmber.withValues(alpha: 0.35),
+      ),
       HrRequestStatus.approved => RequestStatusColors(
-          background: AppColors.accentGreen.withValues(alpha: 0.16),
-          foreground: const Color(0xFF166534),
-          border: AppColors.accentGreen.withValues(alpha: 0.35),
-        ),
+        background: AppColors.accentGreen.withValues(alpha: 0.16),
+        foreground: const Color(0xFF166534),
+        border: AppColors.accentGreen.withValues(alpha: 0.35),
+      ),
       HrRequestStatus.rejected => RequestStatusColors(
-          background: AppColors.danger.withValues(alpha: 0.14),
-          foreground: const Color(0xFF93000A),
-          border: AppColors.danger.withValues(alpha: 0.28),
-        ),
+        background: AppColors.danger.withValues(alpha: 0.14),
+        foreground: const Color(0xFF93000A),
+        border: AppColors.danger.withValues(alpha: 0.28),
+      ),
     };
   }
 }

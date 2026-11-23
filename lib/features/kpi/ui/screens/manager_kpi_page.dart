@@ -6,11 +6,7 @@ import 'package:giroz_erp/features/kpi/logic/cubit/manager_kpi_list_cubit.dart';
 import 'package:giroz_erp/features/kpi/ui/widgets/manager/manager_kpi_list_view.dart';
 
 class ManagerKpiPage extends StatelessWidget {
-  const ManagerKpiPage({
-    super.key,
-    this.onHome,
-    this.onAvatar,
-  });
+  const ManagerKpiPage({super.key, this.onHome, this.onAvatar});
 
   final VoidCallback? onHome;
   final VoidCallback? onAvatar;

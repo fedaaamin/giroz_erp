@@ -106,8 +106,9 @@ class QuotationsPage extends StatelessWidget {
             final cubit = context.read<QuotationsCubit>();
             final canCreate = SalesClaimAccess.canOpenQuotationForm(claims);
             final canConfirm = SalesClaimAccess.canConfirmQuotation(claims);
-            final canConvert =
-                SalesClaimAccess.canConvertQuotationToOrder(claims);
+            final canConvert = SalesClaimAccess.canConvertQuotationToOrder(
+              claims,
+            );
 
             return Scaffold(
               backgroundColor: Colors.transparent,
@@ -139,12 +140,10 @@ class QuotationsPage extends StatelessWidget {
                 onRefresh: cubit.load,
                 onLoadMore: cubit.loadMore,
                 onConfirm: canConfirm
-                    ? (item) =>
-                        _confirmQuotation(context, cubit, item, l10n)
+                    ? (item) => _confirmQuotation(context, cubit, item, l10n)
                     : null,
                 onConvert: canConvert
-                    ? (item) =>
-                        _convertQuotation(context, cubit, item, l10n)
+                    ? (item) => _convertQuotation(context, cubit, item, l10n)
                     : null,
               ),
             );

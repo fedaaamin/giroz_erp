@@ -6,11 +6,7 @@ import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 class HrDateFilterResult {
-  const HrDateFilterResult({
-    this.startDate,
-    this.endDate,
-    this.reset = false,
-  });
+  const HrDateFilterResult({this.startDate, this.endDate, this.reset = false});
 
   final DateTime? startDate;
   final DateTime? endDate;
@@ -18,11 +14,7 @@ class HrDateFilterResult {
 }
 
 class HrDateFilterSheet extends StatefulWidget {
-  const HrDateFilterSheet({
-    super.key,
-    this.startDate,
-    this.endDate,
-  });
+  const HrDateFilterSheet({super.key, this.startDate, this.endDate});
 
   final DateTime? startDate;
   final DateTime? endDate;
@@ -91,10 +83,8 @@ class _HrDateFilterSheetState extends State<HrDateFilterSheet> {
           HrFilterSheetActions(
             leftLabel: l10n.reset,
             rightLabel: l10n.crmApplyFilters,
-            onLeft: () => Navigator.pop(
-              context,
-              const HrDateFilterResult(reset: true),
-            ),
+            onLeft: () =>
+                Navigator.pop(context, const HrDateFilterResult(reset: true)),
             onRight: () => Navigator.pop(
               context,
               HrDateFilterResult(startDate: _start, endDate: _end),

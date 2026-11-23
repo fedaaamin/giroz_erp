@@ -198,8 +198,7 @@ class _KpiAttributeBlockState extends State<KpiAttributeBlock> {
               scheme: scheme,
             ),
             KpiDetailMetaPill(
-              text:
-                  '${l10n.minLabel}: ${attribute.minAcceptedScore ?? empty}',
+              text: '${l10n.minLabel}: ${attribute.minAcceptedScore ?? empty}',
               isDark: isDark,
               scheme: scheme,
             ),

@@ -31,7 +31,10 @@ abstract final class LeadNotes {
 
   static String bodyText(String note) {
     final trimmed = note.trim();
-    final match = RegExp(r'^\[[^\]]+\]\s*(.*)$', dotAll: true).firstMatch(trimmed);
+    final match = RegExp(
+      r'^\[[^\]]+\]\s*(.*)$',
+      dotAll: true,
+    ).firstMatch(trimmed);
     if (match != null) {
       final body = match.group(1)?.trim() ?? '';
       return body.isEmpty ? trimmed : body;

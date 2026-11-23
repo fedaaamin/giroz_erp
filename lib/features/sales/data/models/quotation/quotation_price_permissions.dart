@@ -31,11 +31,11 @@ class QuotationPricePermissions extends Equatable {
 
   @override
   List<Object?> get props => [
-        canSeeUnitPrice,
-        canSeeCostPrice,
-        canSeeAveragePrice,
-        canSeeSectoralPrice,
-        canSeeLastBuyingPrice,
-        canSeePriceListPrice,
-      ];
+    canSeeUnitPrice,
+    canSeeCostPrice,
+    canSeeAveragePrice,
+    canSeeSectoralPrice,
+    canSeeLastBuyingPrice,
+    canSeePriceListPrice,
+  ];
 }

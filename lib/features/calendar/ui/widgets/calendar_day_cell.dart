@@ -37,13 +37,11 @@ class CalendarDayCell extends StatelessWidget {
           color: selected
               ? primary.withValues(alpha: 0.08)
               : (isDark
-                  ? Colors.white.withValues(alpha: 0.04)
-                  : scheme.surfaceContainerLow),
+                    ? Colors.white.withValues(alpha: 0.04)
+                    : scheme.surfaceContainerLow),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: selected
-                ? primary
-                : Colors.black.withValues(alpha: 0.08),
+            color: selected ? primary : Colors.black.withValues(alpha: 0.08),
             width: selected ? 1.5 : 1,
           ),
         ),

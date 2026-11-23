@@ -71,5 +71,3 @@ class ReturnCard extends StatelessWidget {
     );
   }
 }
-
-

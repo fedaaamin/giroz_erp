@@ -31,8 +31,9 @@ class LeadDetailsHeader extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final badge = stageLabel.trim().isEmpty ? '—' : stageLabel.trim();
-    final quotation =
-        quotationNumber.trim().isEmpty ? '—' : quotationNumber.trim();
+    final quotation = quotationNumber.trim().isEmpty
+        ? '—'
+        : quotationNumber.trim();
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),

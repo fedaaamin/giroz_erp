@@ -30,23 +30,26 @@ class TasksSearchFilters {
   List<BoardTask> apply(List<BoardTask> tasks) {
     if (isEmpty) return tasks;
     final q = query.trim().toLowerCase();
-    return tasks.where((t) {
-      if (q.isNotEmpty) {
-        final hay =
-            '${t.title} ${t.description} ${t.categoryPath ?? ''}'.toLowerCase();
-        if (!hay.contains(q)) return false;
-      }
-      if (user != null && !t.assignees.contains(user)) return false;
-      if (status != null && t.status != status) return false;
-      if (priority != null) {
-        final p = t.priority ?? 'Medium';
-        if (p != priority) return false;
-      }
-      final day = t.calendarDay ?? t.dueAt;
-      if (start != null && day != null && day.isBefore(start!)) return false;
-      if (end != null && day != null && day.isAfter(end!)) return false;
-      if ((start != null || end != null) && day == null) return false;
-      return true;
-    }).toList(growable: false);
+    return tasks
+        .where((t) {
+          if (q.isNotEmpty) {
+            final hay = '${t.title} ${t.description} ${t.categoryPath ?? ''}'
+                .toLowerCase();
+            if (!hay.contains(q)) return false;
+          }
+          if (user != null && !t.assignees.contains(user)) return false;
+          if (status != null && t.status != status) return false;
+          if (priority != null) {
+            final p = t.priority ?? 'Medium';
+            if (p != priority) return false;
+          }
+          final day = t.calendarDay ?? t.dueAt;
+          if (start != null && day != null && day.isBefore(start!))
+            return false;
+          if (end != null && day != null && day.isAfter(end!)) return false;
+          if ((start != null || end != null) && day == null) return false;
+          return true;
+        })
+        .toList(growable: false);
   }
 }

@@ -22,8 +22,9 @@ class ProfileDashboardState {
     return ProfileDashboardState(
       status: status ?? this.status,
       summary: summary ?? this.summary,
-      errorMessage:
-          errorMessage != null ? errorMessage.value : this.errorMessage,
+      errorMessage: errorMessage != null
+          ? errorMessage.value
+          : this.errorMessage,
     );
   }
 }

@@ -37,11 +37,7 @@ mixin LeadDetailsPageActions on State<LeadDetailsPage> {
 
   bool get canEditOrDelete {
     final claims = context.read<ClaimsCubit>().state;
-    if (!CrmClaimAccess.canEditLeadCard(
-      claims,
-      card,
-      stage: _itemStage,
-    )) {
+    if (!CrmClaimAccess.canEditLeadCard(claims, card, stage: _itemStage)) {
       return false;
     }
     return canEditOrDeleteByStatusId(item.pipelineStatusId, widget.stages);
@@ -84,10 +80,11 @@ mixin LeadDetailsPageActions on State<LeadDetailsPage> {
 
   Future<void> callLead() async {
     final l10n = AppLocalizations.of(context);
-    final phone = (item.customerPhone.trim().isNotEmpty
-            ? item.customerPhone
-            : (details?.customerPhone ?? ''))
-        .trim();
+    final phone =
+        (item.customerPhone.trim().isNotEmpty
+                ? item.customerPhone
+                : (details?.customerPhone ?? ''))
+            .trim();
     if (phone.isEmpty) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -109,9 +106,7 @@ mixin LeadDetailsPageActions on State<LeadDetailsPage> {
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text('${l10n.crmCalling} $phone')),
-      );
+      ..showSnackBar(SnackBar(content: Text('${l10n.crmCalling} $phone')));
   }
 
   Future<void> openEdit() async {
@@ -159,8 +154,7 @@ mixin LeadDetailsPageActions on State<LeadDetailsPage> {
     );
     if (submitted == null || !mounted) return;
 
-    final historyId =
-        item.moves.isEmpty ? '' : item.moves.first.historyLineId;
+    final historyId = item.moves.isEmpty ? '' : item.moves.first.historyLineId;
     final addComment = widget.onAddComment;
     if (historyId.isEmpty || addComment == null) {
       ScaffoldMessenger.of(context)

@@ -61,8 +61,9 @@ class HrPayrollAppBarSearchField extends StatelessWidget {
             suffixIcon: value.text.isEmpty
                 ? null
                 : IconButton(
-                    tooltip:
-                        MaterialLocalizations.of(context).deleteButtonTooltip,
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).deleteButtonTooltip,
                     onPressed: onClear,
                     icon: Icon(
                       Icons.close_rounded,

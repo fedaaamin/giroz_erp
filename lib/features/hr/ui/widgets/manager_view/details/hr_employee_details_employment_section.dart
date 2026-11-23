@@ -71,11 +71,7 @@ class HrEmployeeDetailsEmploymentSection extends StatelessWidget {
             value: profileDate(profile.contractExpiryDate),
             scheme: scheme,
           ),
-          HrDetailField(
-            label: l10n.status,
-            value: status,
-            scheme: scheme,
-          ),
+          HrDetailField(label: l10n.status, value: status, scheme: scheme),
           // HrDetailField(
           //   label: l10n.sociallyInsured,
           //   value: profileFlag(profile.isSociallyInsured, l10n),

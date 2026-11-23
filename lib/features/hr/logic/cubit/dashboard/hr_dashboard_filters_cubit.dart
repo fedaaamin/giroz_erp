@@ -6,8 +6,8 @@ import 'package:giroz_erp/features/hr/logic/cubit/dashboard/hr_dashboard_filters
 
 class HrDashboardFiltersCubit extends Cubit<HrDashboardFiltersState> {
   HrDashboardFiltersCubit({required HrDashboardRepository repository})
-      : _repository = repository,
-        super(const HrDashboardFiltersState());
+    : _repository = repository,
+      super(const HrDashboardFiltersState());
 
   final HrDashboardRepository _repository;
 

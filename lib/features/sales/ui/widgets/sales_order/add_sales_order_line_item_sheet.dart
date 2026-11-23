@@ -325,7 +325,8 @@ class _AddSalesOrderLineItemSheetState
             '',
         categoryRefRatio:
             catalog?.categoryRefRatio ?? initial?.categoryRefRatio ?? 1,
-        selectedUnitRefRatio: unit?.refRatio ?? initial?.selectedUnitRefRatio ?? 1,
+        selectedUnitRefRatio:
+            unit?.refRatio ?? initial?.selectedUnitRefRatio ?? 1,
         taxId: _taxId ?? '',
         taxPercentage: _taxPercentage,
         deductionPercentage: _deductionPercentage,

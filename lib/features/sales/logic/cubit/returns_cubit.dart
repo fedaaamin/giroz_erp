@@ -10,8 +10,8 @@ import 'package:giroz_erp/features/sales/data/models/delivery/eligible_delivery_
 
 class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
   ReturnsCubit({required SalesRepository repository})
-      : _repository = repository,
-        super(const ListViewState<SalesReturn>());
+    : _repository = repository,
+      super(const ListViewState<SalesReturn>());
 
   final SalesRepository _repository;
 
@@ -44,9 +44,7 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
     );
   }
 
-  Future<List<ReturnableDeliveryItem>> loadReturnableItems(
-    String deliveryId,
-  ) {
+  Future<List<ReturnableDeliveryItem>> loadReturnableItems(String deliveryId) {
     return _repository.getReturnableItems(deliveryId);
   }
 
@@ -98,9 +96,9 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
 
   Future<void> delete(String id) async {
     await _repository.deleteReturn(id);
-    final items = state.items.where((item) => item.id != id).toList(
-      growable: false,
-    );
+    final items = state.items
+        .where((item) => item.id != id)
+        .toList(growable: false);
     emit(
       state.copyWith(
         items: items,
@@ -215,10 +213,7 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
     );
   }
 
-  void applyFilters({
-    required String query,
-    String? status,
-  }) {
+  void applyFilters({required String query, String? status}) {
     emit(
       state.copyWith(
         query: query,
@@ -271,15 +266,19 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
     String? status,
   ) {
     final q = query.trim().toLowerCase();
-    return source.where((item) {
-      final matchesStatus = status == null ||
-          item.status.toLowerCase() == status.toLowerCase();
-      final matchesQuery = q.isEmpty ||
-          item.number.toLowerCase().contains(q) ||
-          item.orderNumber.toLowerCase().contains(q) ||
-          item.customerName.toLowerCase().contains(q) ||
-          item.status.toLowerCase().contains(q);
-      return matchesStatus && matchesQuery;
-    }).toList(growable: false);
+    return source
+        .where((item) {
+          final matchesStatus =
+              status == null ||
+              item.status.toLowerCase() == status.toLowerCase();
+          final matchesQuery =
+              q.isEmpty ||
+              item.number.toLowerCase().contains(q) ||
+              item.orderNumber.toLowerCase().contains(q) ||
+              item.customerName.toLowerCase().contains(q) ||
+              item.status.toLowerCase().contains(q);
+          return matchesStatus && matchesQuery;
+        })
+        .toList(growable: false);
   }
 }

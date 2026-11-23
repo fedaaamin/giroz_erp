@@ -27,9 +27,9 @@ class SettingsBody extends StatelessWidget {
       children: [
         SettingsProfileHeaderCard(
           onTap: () {
-            Navigator.of(context).push(
-              AppPageRoute<void>(builder: (_) => const ProfilePage()),
-            );
+            Navigator.of(
+              context,
+            ).push(AppPageRoute<void>(builder: (_) => const ProfilePage()));
           },
         ),
         const SizedBox(height: 16),
@@ -40,8 +40,9 @@ class SettingsBody extends StatelessWidget {
               ThemeMode.light => l10n.lightMode,
               ThemeMode.system => l10n.systemMode,
             };
-            final languageLabel =
-                settings.locale.languageCode == 'ar' ? l10n.arabic : l10n.english;
+            final languageLabel = settings.locale.languageCode == 'ar'
+                ? l10n.arabic
+                : l10n.english;
 
             return Row(
               children: [

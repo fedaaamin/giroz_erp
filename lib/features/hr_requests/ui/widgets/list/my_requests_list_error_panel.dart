@@ -21,10 +21,7 @@ class MyRequestsListErrorPanel extends StatelessWidget {
         children: [
           Text(message),
           const SizedBox(height: 12),
-          FilledButton(
-            onPressed: onRetry,
-            child: Text(l10n.retry),
-          ),
+          FilledButton(onPressed: onRetry, child: Text(l10n.retry)),
         ],
       ),
     );

@@ -10,10 +10,7 @@ import 'package:giroz_erp/l10n/app_localizations.dart';
 
 /// Manager own cycles: opens employee (self) detail / feedback.
 class ManagerMyKpiCyclesBody extends StatelessWidget {
-  const ManagerMyKpiCyclesBody({
-    super.key,
-    required this.employeeName,
-  });
+  const ManagerMyKpiCyclesBody({super.key, required this.employeeName});
 
   final String employeeName;
 

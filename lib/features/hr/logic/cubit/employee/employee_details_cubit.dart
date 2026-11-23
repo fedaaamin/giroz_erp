@@ -29,7 +29,9 @@ class EmployeeDetailsState extends Equatable {
     return EmployeeDetailsState(
       status: status ?? this.status,
       profile: profile ?? this.profile,
-      errorMessage: errorMessage != null ? errorMessage.value : this.errorMessage,
+      errorMessage: errorMessage != null
+          ? errorMessage.value
+          : this.errorMessage,
     );
   }
 
@@ -39,8 +41,8 @@ class EmployeeDetailsState extends Equatable {
 
 class EmployeeDetailsCubit extends Cubit<EmployeeDetailsState> {
   EmployeeDetailsCubit({required HrEmployeesRepository repository})
-      : _repository = repository,
-        super(const EmployeeDetailsState());
+    : _repository = repository,
+      super(const EmployeeDetailsState());
 
   final HrEmployeesRepository _repository;
   String? _employeeId;
@@ -48,7 +50,10 @@ class EmployeeDetailsCubit extends Cubit<EmployeeDetailsState> {
   Future<void> load(String employeeId) async {
     _employeeId = employeeId;
     emit(
-      state.copyWith(status: EmployeeDetailsStatus.loading, errorMessage: const Optional(null)),
+      state.copyWith(
+        status: EmployeeDetailsStatus.loading,
+        errorMessage: const Optional(null),
+      ),
     );
     try {
       final profile = await _repository.getTeamEmployeeProfile(employeeId);

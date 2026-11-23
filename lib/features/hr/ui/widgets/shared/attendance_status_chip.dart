@@ -16,9 +16,7 @@ class AttendanceStatusChip extends StatelessWidget {
     final background = onLeave
         ? const Color(0xFFFFF7ED)
         : const Color(0xFFEEF2FF);
-    final foreground = onLeave
-        ? const Color(0xFFC2410C)
-        : AppColors.secondary;
+    final foreground = onLeave ? const Color(0xFFC2410C) : AppColors.secondary;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

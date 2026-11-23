@@ -31,11 +31,8 @@ class CustomersPage extends StatelessWidget {
                     final created = await showCreateCustomerDialog(context);
                     if (created == null || !context.mounted) return;
                     context.read<CustomersCubit>().prepend(
-                          QuotationLookupOption(
-                            id: created.id,
-                            name: created.name,
-                          ),
-                        );
+                      QuotationLookupOption(id: created.id, name: created.name),
+                    );
                     ScaffoldMessenger.of(context)
                       ..hideCurrentSnackBar()
                       ..showSnackBar(

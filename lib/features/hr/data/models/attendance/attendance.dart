@@ -72,19 +72,19 @@ class Attendance extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        employeeName,
-        department,
-        date,
-        checkIn,
-        checkOut,
-        status,
-        employeeId,
-        signInStatus,
-        signOutStatus,
-        workingHours,
-        expectedHours,
-        lateMinutes,
-        isOnLeave,
-      ];
+    id,
+    employeeName,
+    department,
+    date,
+    checkIn,
+    checkOut,
+    status,
+    employeeId,
+    signInStatus,
+    signOutStatus,
+    workingHours,
+    expectedHours,
+    lateMinutes,
+    isOnLeave,
+  ];
 }

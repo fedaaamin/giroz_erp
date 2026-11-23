@@ -86,17 +86,14 @@ class HrDashboardState {
       payrollDateRangeTypeId: payrollDateRangeTypeId != null
           ? payrollDateRangeTypeId.value
           : this.payrollDateRangeTypeId,
-      payrollFrom:
-          payrollFrom != null ? payrollFrom.value : this.payrollFrom,
+      payrollFrom: payrollFrom != null ? payrollFrom.value : this.payrollFrom,
       payrollTo: payrollTo != null ? payrollTo.value : this.payrollTo,
       payslipDateRangeTypeId: payslipDateRangeTypeId != null
           ? payslipDateRangeTypeId.value
           : this.payslipDateRangeTypeId,
-      payslipFrom:
-          payslipFrom != null ? payslipFrom.value : this.payslipFrom,
+      payslipFrom: payslipFrom != null ? payslipFrom.value : this.payslipFrom,
       payslipTo: payslipTo != null ? payslipTo.value : this.payslipTo,
-      employeeId:
-          employeeId != null ? employeeId.value : this.employeeId,
+      employeeId: employeeId != null ? employeeId.value : this.employeeId,
       attendancePayrollId: attendancePayrollId != null
           ? attendancePayrollId.value
           : this.attendancePayrollId,

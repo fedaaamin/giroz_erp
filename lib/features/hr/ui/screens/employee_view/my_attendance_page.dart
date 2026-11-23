@@ -11,10 +11,7 @@ import 'package:giroz_erp/l10n/app_localizations.dart';
 
 /// Full-screen "My Attendance" history (pushed from manager check-in card).
 class MyAttendancePage extends StatelessWidget {
-  const MyAttendancePage({
-    super.key,
-    this.employeeName,
-  });
+  const MyAttendancePage({super.key, this.employeeName});
 
   final String? employeeName;
 
@@ -22,15 +19,14 @@ class MyAttendancePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final auth = context.read<AuthCubit>().state;
-    final name = (employeeName ??
-            (auth is AuthSuccess ? auth.user.displayName : ''))
-        .trim();
+    final name =
+        (employeeName ?? (auth is AuthSuccess ? auth.user.displayName : ''))
+            .trim();
 
     return BlocProvider(
-      create: (_) =>
-          sl<MyAttendanceCubit>()
-            ..setEmployeeName(name)
-            ..load(),
+      create: (_) => sl<MyAttendanceCubit>()
+        ..setEmployeeName(name)
+        ..load(),
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.myAttendance),
@@ -44,9 +40,7 @@ class MyAttendancePage extends StatelessWidget {
                   onPressed: () => HrMyAttendanceView.openFilters(context),
                   icon: Icon(
                     Icons.tune_rounded,
-                    color: state.filtersActive
-                        ? AppColors.secondary
-                        : null,
+                    color: state.filtersActive ? AppColors.secondary : null,
                   ),
                 );
               },

@@ -26,8 +26,8 @@ class LeadKanbanCardHeader extends StatelessWidget {
     final title = isTerminal
         ? card.displayCustomerName
         : (card.title.trim().isNotEmpty
-            ? card.title.trim()
-            : card.displayCustomerName);
+              ? card.title.trim()
+              : card.displayCustomerName);
     final customerName = card.customerName.trim();
     final showCustomer =
         !isTerminal && customerName.isNotEmpty && customerName != title;

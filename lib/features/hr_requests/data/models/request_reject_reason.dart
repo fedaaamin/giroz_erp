@@ -1,10 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 class RequestRejectReason extends Equatable {
-  const RequestRejectReason({
-    required this.id,
-    required this.name,
-  });
+  const RequestRejectReason({required this.id, required this.name});
 
   final int id;
   final String name;

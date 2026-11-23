@@ -3,7 +3,6 @@ part of 'crm_cubit.dart';
 // Stage drag / gates / move.
 
 mixin CrmCubitStage on Cubit<CrmState>, CrmCubitLookups, CrmCubitLeads {
-
   void startDrag(LeadCard card) {
     final fromStage = state.stageById[card.statusId]?.stage;
     emit(
@@ -114,7 +113,8 @@ mixin CrmCubitStage on Cubit<CrmState>, CrmCubitLookups, CrmCubitLeads {
       leadId: leadId,
       pipelineStatus: pipelineStatus,
       customerRating: card.rating,
-      confirmQuotation: _companyAllowsConfirmQuotation() &&
+      confirmQuotation:
+          _companyAllowsConfirmQuotation() &&
           (column?.confirmQuotation ?? false) &&
           payload.freezeConfirmed,
     );

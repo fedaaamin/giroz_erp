@@ -42,7 +42,8 @@ class HrTabSpec {
   final Widget Function({
     required VoidCallback? onHome,
     required VoidCallback? onAvatar,
-  }) builder;
+  })
+  builder;
 }
 
 /// Role-based HR module tabs — same hub shell, different options.
@@ -90,40 +91,32 @@ abstract final class HrModuleConfig {
         label: l10n.attendance,
         icon: Icons.access_time_rounded,
         selectedIcon: Icons.access_time_filled_rounded,
-        builder: ({onHome, onAvatar}) => AttendanceTabView(
-          onHome: onHome,
-          onAvatar: onAvatar,
-        ),
+        builder: ({onHome, onAvatar}) =>
+            AttendanceTabView(onHome: onHome, onAvatar: onAvatar),
       ),
       HrTabSpec(
         id: HrTabId.payroll,
         label: l10n.payroll,
         icon: Icons.payments_rounded,
         selectedIcon: Icons.payments_rounded,
-        builder: ({onHome, onAvatar}) => PayrollPage(
-          onHome: onHome,
-          onAvatar: onAvatar,
-        ),
+        builder: ({onHome, onAvatar}) =>
+            PayrollPage(onHome: onHome, onAvatar: onAvatar),
       ),
       HrTabSpec(
         id: HrTabId.kpi,
         label: l10n.hrKpi,
         icon: Icons.bar_chart_rounded,
         selectedIcon: Icons.bar_chart_rounded,
-        builder: ({onHome, onAvatar}) => ManagerKpiPage(
-          onHome: onHome,
-          onAvatar: onAvatar,
-        ),
+        builder: ({onHome, onAvatar}) =>
+            ManagerKpiPage(onHome: onHome, onAvatar: onAvatar),
       ),
       HrTabSpec(
         id: HrTabId.leaveRequests,
         label: l10n.leaveRequests,
         icon: Icons.pending_actions_outlined,
         selectedIcon: Icons.pending_actions_rounded,
-        builder: ({onHome, onAvatar}) => HrRequestsPage(
-          onHome: onHome,
-          onAvatar: onAvatar,
-        ),
+        builder: ({onHome, onAvatar}) =>
+            HrRequestsPage(onHome: onHome, onAvatar: onAvatar),
       ),
     ];
   }
@@ -142,40 +135,32 @@ abstract final class HrModuleConfig {
         label: l10n.employeeRequests,
         icon: Icons.description_outlined,
         selectedIcon: Icons.description_rounded,
-        builder: ({onHome, onAvatar}) => MyRequestsPage(
-          onHome: onHome,
-          onAvatar: onAvatar,
-        ),
+        builder: ({onHome, onAvatar}) =>
+            MyRequestsPage(onHome: onHome, onAvatar: onAvatar),
       ),
       HrTabSpec(
         id: HrTabId.attendance,
         label: l10n.attendance,
         icon: Icons.fingerprint_outlined,
         selectedIcon: Icons.fingerprint,
-        builder: ({onHome, onAvatar}) => MyAttendanceTabView(
-          onHome: onHome,
-          onAvatar: onAvatar,
-        ),
+        builder: ({onHome, onAvatar}) =>
+            MyAttendanceTabView(onHome: onHome, onAvatar: onAvatar),
       ),
       HrTabSpec(
         id: HrTabId.kpi,
         label: l10n.hrKpi,
         icon: Icons.bar_chart_rounded,
         selectedIcon: Icons.bar_chart_rounded,
-        builder: ({onHome, onAvatar}) => EmployeeKpiPage(
-          onHome: onHome,
-          onAvatar: onAvatar,
-        ),
+        builder: ({onHome, onAvatar}) =>
+            EmployeeKpiPage(onHome: onHome, onAvatar: onAvatar),
       ),
       HrTabSpec(
         id: HrTabId.payslips,
         label: l10n.payslips,
         icon: Icons.receipt_long_outlined,
         selectedIcon: Icons.receipt_long_rounded,
-        builder: ({onHome, onAvatar}) => EmployeePayslipsPage(
-          onHome: onHome,
-          onAvatar: onAvatar,
-        ),
+        builder: ({onHome, onAvatar}) =>
+            EmployeePayslipsPage(onHome: onHome, onAvatar: onAvatar),
       ),
     ];
   }

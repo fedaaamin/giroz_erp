@@ -52,8 +52,9 @@ class HrPayslipBars extends StatelessWidget {
         final row = monthlyData[i];
         final values = [row.grossSalary, row.netSalary, row.bonuses];
         final label = row.month > 0
-            ? _monthFmt.format(DateTime(row.year == 0 ? 2026 : row.year, row.month))
-                .toUpperCase()
+            ? _monthFmt
+                  .format(DateTime(row.year == 0 ? 2026 : row.year, row.month))
+                  .toUpperCase()
             : row.monthName;
         return Expanded(
           child: Padding(
@@ -68,8 +69,10 @@ class HrPayslipBars extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: List.generate(3, (j) {
-                          final barW =
-                              (constraints.maxWidth / 3).clamp(4.0, 10.0);
+                          final barW = (constraints.maxWidth / 3).clamp(
+                            4.0,
+                            10.0,
+                          );
                           final factor = (values[j] / maxValue).clamp(0.0, 1.0);
                           return Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 1),
@@ -116,24 +119,24 @@ class HrPayslipLegend extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     Widget item(Color c, String t) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(color: c, shape: BoxShape.circle),
-            ),
-            const SizedBox(width: 4),
-            Text(
-              t,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        );
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 4),
+        Text(
+          t,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: scheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
 
     return Wrap(
       spacing: 16,

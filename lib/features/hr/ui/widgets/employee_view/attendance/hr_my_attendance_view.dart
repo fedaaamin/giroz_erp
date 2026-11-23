@@ -9,7 +9,6 @@ import 'package:intl/intl.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/employee_view/attendance/hr_date_filter_sheet.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/shared/hr_filter_sheet_shell.dart';
 
-
 class HrMyAttendanceView extends StatelessWidget {
   const HrMyAttendanceView({super.key});
 
@@ -18,10 +17,8 @@ class HrMyAttendanceView extends StatelessWidget {
     final state = cubit.state;
     final result = await showHrFilterSheet<HrDateFilterResult>(
       context: context,
-      builder: (_) => HrDateFilterSheet(
-        startDate: state.startDate,
-        endDate: state.endDate,
-      ),
+      builder: (_) =>
+          HrDateFilterSheet(startDate: state.startDate, endDate: state.endDate),
     );
     if (result == null || !context.mounted) return;
     if (result.reset) {
@@ -54,10 +51,7 @@ class HrMyAttendanceView extends StatelessWidget {
               children: [
                 Text(state.errorMessage ?? l10n.errorGeneric),
                 const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: cubit.load,
-                  child: Text(l10n.retry),
-                ),
+                FilledButton(onPressed: cubit.load, child: Text(l10n.retry)),
               ],
             ),
           );

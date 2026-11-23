@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 
 class HrProfileDashboardPieLegend extends StatelessWidget {
-  const HrProfileDashboardPieLegend({
-    super.key,
-    required this.slices,
-  });
+  const HrProfileDashboardPieLegend({super.key, required this.slices});
 
   final List<({String label, int count, Color color})> slices;
 

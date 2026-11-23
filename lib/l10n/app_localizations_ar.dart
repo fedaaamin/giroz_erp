@@ -2360,6 +2360,62 @@ class AppLocalizationsAr extends AppLocalizations {
   String get subprojects => 'المشاريع الفرعية';
 
   @override
+  String get projectDetails => 'تفاصيل المشروع';
+
+  @override
+  String get createProject => 'إنشاء مشروع';
+
+  @override
+  String get editProject => 'تعديل المشروع';
+
+  @override
+  String get parentProject => 'المشروع الأب';
+
+  @override
+  String get noParentProject => 'بدون أب';
+
+  @override
+  String get noneSelected => 'لا شيء';
+
+  @override
+  String get departments => 'الأقسام';
+
+  @override
+  String get projectCreated => 'تم إنشاء المشروع';
+
+  @override
+  String get projectUpdated => 'تم تحديث المشروع';
+
+  @override
+  String get projectDeleted => 'تم حذف المشروع';
+
+  @override
+  String confirmDeleteProject(String title) {
+    return 'حذف \"$title\"؟ لا يمكن التراجع.';
+  }
+
+  @override
+  String get startStatus => 'حالة البداية';
+
+  @override
+  String get endStatus => 'حالة النهاية';
+
+  @override
+  String get projectMembers => 'الأعضاء';
+
+  @override
+  String get noSubprojects => 'لا توجد مشاريع فرعية';
+
+  @override
+  String get recentTasks => 'الأخيرة';
+
+  @override
+  String get openedTasks => 'المفتوحة';
+
+  @override
+  String get overdueTasks => 'المتأخرة';
+
+  @override
   String get kanban => 'كانبان';
 
   @override
@@ -2481,7 +2537,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get priority => 'الأولوية';
 
   @override
-  String get taskBreakdown => 'توزيع المهام';
+  String get taskStatuses => 'حالات المهمة';
+
+  @override
+  String get statusByUsers => 'المهام لكل مستخدم حسب الحالة';
+
+  @override
+  String get tasksByStatus => 'المهام حسب الحالة';
+
+  @override
+  String taskBreakdownFor(String name) {
+    return 'تفصيل المهام لـ $name';
+  }
+
+  @override
+  String get taskBreakdown => 'تفصيل المهام';
 
   @override
   String get priorityFocus => 'التركيز على الأولوية';

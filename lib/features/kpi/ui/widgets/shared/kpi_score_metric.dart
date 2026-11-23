@@ -24,8 +24,9 @@ class KpiScoreMetric extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final align =
-        centered ? CrossAxisAlignment.center : CrossAxisAlignment.start;
+    final align = centered
+        ? CrossAxisAlignment.center
+        : CrossAxisAlignment.start;
     return Column(
       crossAxisAlignment: align,
       children: [
@@ -37,8 +38,9 @@ class KpiScoreMetric extends StatelessWidget {
             fontSize: 10,
             fontWeight: FontWeight.w700,
             letterSpacing: centered ? 1.0 : 0.5,
-            color: (labelColor ?? scheme.onSurfaceVariant)
-                .withValues(alpha: centered ? 0.65 : 1),
+            color: (labelColor ?? scheme.onSurfaceVariant).withValues(
+              alpha: centered ? 0.65 : 1,
+            ),
           ),
         ),
         const SizedBox(height: 4),

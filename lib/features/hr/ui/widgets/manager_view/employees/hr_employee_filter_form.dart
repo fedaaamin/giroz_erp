@@ -75,10 +75,7 @@ class HrEmployeeFilterForm extends StatelessWidget {
             for (final department in lookups.departments)
               DropdownMenuItem<int>(
                 value: department.id,
-                child: Text(
-                  department.name,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: Text(department.name, overflow: TextOverflow.ellipsis),
               ),
           ],
           onChanged: onDepartmentChanged,
@@ -104,10 +101,7 @@ class HrEmployeeFilterForm extends StatelessWidget {
             for (final position in lookups.positions)
               DropdownMenuItem<int>(
                 value: position.id,
-                child: Text(
-                  position.name,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: Text(position.name, overflow: TextOverflow.ellipsis),
               ),
           ],
           onChanged: onPositionChanged,
@@ -119,10 +113,7 @@ class HrEmployeeFilterForm extends StatelessWidget {
               child: OutlinedButton(
                 onPressed: () => Navigator.pop(
                   context,
-                  const HrEmployeeFilterResult(
-                    query: '',
-                    reset: true,
-                  ),
+                  const HrEmployeeFilterResult(query: '', reset: true),
                 ),
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),

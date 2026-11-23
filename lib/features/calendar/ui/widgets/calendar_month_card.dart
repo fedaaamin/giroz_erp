@@ -37,14 +37,20 @@ class CalendarMonthCard extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final monthFmt = DateFormat('MMMM yyyy', locale);
     final weekdays = List.generate(7, (i) {
-      return DateFormat('EEE', locale)
-          .format(DateTime(2024, 1, 1 + i))
-          .toUpperCase();
+      return DateFormat(
+        'EEE',
+        locale,
+      ).format(DateTime(2024, 1, 1 + i)).toUpperCase();
     });
-    final daysInMonth =
-        DateUtils.getDaysInMonth(focusedMonth.year, focusedMonth.month);
-    final firstWeekday =
-        DateTime(focusedMonth.year, focusedMonth.month, 1).weekday;
+    final daysInMonth = DateUtils.getDaysInMonth(
+      focusedMonth.year,
+      focusedMonth.month,
+    );
+    final firstWeekday = DateTime(
+      focusedMonth.year,
+      focusedMonth.month,
+      1,
+    ).weekday;
     final leading = firstWeekday - 1;
     final cellCount = leading + daysInMonth;
     final rows = (cellCount / 7).ceil();
@@ -93,10 +99,7 @@ class CalendarMonthCard extends StatelessWidget {
                 onPressed: onPrevMonth,
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(
-                  minWidth: 32,
-                  minHeight: 32,
-                ),
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                 icon: const Icon(Icons.chevron_left_rounded, size: 22),
               ),
               Material(
@@ -125,10 +128,7 @@ class CalendarMonthCard extends StatelessWidget {
                 onPressed: onNextMonth,
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(
-                  minWidth: 32,
-                  minHeight: 32,
-                ),
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                 icon: const Icon(Icons.chevron_right_rounded, size: 22),
               ),
             ],
@@ -180,12 +180,9 @@ class CalendarMonthCard extends StatelessWidget {
                 );
               }
               final day = index - leading + 1;
-              final date = DateTime(
-                focusedMonth.year,
-                focusedMonth.month,
-                day,
-              );
-              final selected = date.year == selectedDay.year &&
+              final date = DateTime(focusedMonth.year, focusedMonth.month, day);
+              final selected =
+                  date.year == selectedDay.year &&
                   date.month == selectedDay.month &&
                   date.day == selectedDay.day;
               return CalendarDayCell(

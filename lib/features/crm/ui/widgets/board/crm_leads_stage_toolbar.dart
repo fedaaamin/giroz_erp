@@ -27,8 +27,9 @@ class CrmLeadsStageToolbar extends StatelessWidget {
               backgroundColor: stageTitle == null
                   ? AppColors.secondaryBright
                   : scheme.surfaceContainerHigh,
-              foregroundColor:
-                  stageTitle == null ? Colors.white : scheme.onSurface,
+              foregroundColor: stageTitle == null
+                  ? Colors.white
+                  : scheme.onSurface,
             ),
             icon: const Icon(Icons.apps_rounded, size: 18),
             label: Text(l10n.crmAllLeads),

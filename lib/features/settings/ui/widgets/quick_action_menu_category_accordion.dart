@@ -83,8 +83,9 @@ class QuickActionMenuCategoryAccordion extends StatelessWidget {
               }).toList(),
             ),
           ),
-          crossFadeState:
-              expanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+          crossFadeState: expanded
+              ? CrossFadeState.showSecond
+              : CrossFadeState.showFirst,
           duration: const Duration(milliseconds: 200),
         ),
       ],

@@ -27,10 +27,7 @@ Future<RejectRequestResult?> showRequestRejectSheet({
 }
 
 class RequestRejectSheet extends StatefulWidget {
-  const RequestRejectSheet({
-    super.key,
-    required this.loadReasons,
-  });
+  const RequestRejectSheet({super.key, required this.loadReasons});
 
   final Future<List<RequestRejectReason>> Function() loadReasons;
 
@@ -84,9 +81,7 @@ class _RequestRejectSheetState extends State<RequestRejectSheet> {
     final scheme = Theme.of(context).colorScheme;
 
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
-      ),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Container(
         decoration: BoxDecoration(
           color: scheme.surface,
@@ -110,10 +105,7 @@ class _RequestRejectSheetState extends State<RequestRejectSheet> {
             const SizedBox(height: 16),
             Text(
               l10n.rejectRequest,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-              ),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 14),
             if (_loading)
@@ -134,17 +126,12 @@ class _RequestRejectSheetState extends State<RequestRejectSheet> {
                 key: ValueKey('reject-reason-$_selectedReasonId'),
                 initialValue: _selectedReasonId,
                 isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: l10n.selectRejectReason,
-                ),
+                decoration: InputDecoration(labelText: l10n.selectRejectReason),
                 items: [
                   for (final reason in _reasons)
                     DropdownMenuItem(
                       value: reason.id,
-                      child: Text(
-                        reason.name,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      child: Text(reason.name, overflow: TextOverflow.ellipsis),
                     ),
                 ],
                 onChanged: (value) {

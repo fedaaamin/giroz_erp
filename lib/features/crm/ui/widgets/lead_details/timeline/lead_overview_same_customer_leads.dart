@@ -57,10 +57,7 @@ class LeadOverviewSameCustomerLeads extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             l10n.crmAllCustomerLeadsDetailsHint,
-            style: TextStyle(
-              fontSize: 13,
-              color: scheme.onSurfaceVariant,
-            ),
+            style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 12),
           for (final sibling in sameCustomerLeads) ...[
@@ -69,8 +66,7 @@ class LeadOverviewSameCustomerLeads extends StatelessWidget {
               stageLabel: _stageLabel(sibling),
               stage: _stage(sibling),
               isCurrent: sibling.id == item.id,
-              onOpen:
-                  sibling.id == item.id ? null : () => onOpenLead(sibling),
+              onOpen: sibling.id == item.id ? null : () => onOpenLead(sibling),
             ),
             const SizedBox(height: 12),
           ],
@@ -83,10 +79,7 @@ class LeadOverviewSameCustomerLeads extends StatelessWidget {
       children: [
         Text(
           l10n.crmSameCustomerLeadsClosedHint,
-          style: TextStyle(
-            fontSize: 12,
-            color: scheme.onSurfaceVariant,
-          ),
+          style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
         ),
         const SizedBox(height: 10),
         ...List.generate(sameCustomerLeads.length, (index) {

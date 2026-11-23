@@ -3,11 +3,7 @@ import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class LeadKanbanCardActions extends StatelessWidget {
-  const LeadKanbanCardActions({
-    super.key,
-    this.onEdit,
-    this.onDelete,
-  });
+  const LeadKanbanCardActions({super.key, this.onEdit, this.onDelete});
 
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;

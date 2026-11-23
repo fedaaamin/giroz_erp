@@ -16,7 +16,8 @@ List<Map<String, dynamic>> jsonMaps(Object? raw) {
   Object? payload = raw;
   if (payload is Map) {
     final map = Map<String, dynamic>.from(payload);
-    payload = jsonAt(map, 'Items') ??
+    payload =
+        jsonAt(map, 'Items') ??
         jsonAt(map, 'Data') ??
         jsonAt(map, 'Result') ??
         payload;

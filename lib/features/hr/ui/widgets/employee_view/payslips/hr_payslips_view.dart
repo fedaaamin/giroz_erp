@@ -132,8 +132,7 @@ class HrPayslipsView extends StatelessWidget {
                               onTap: () {
                                 Navigator.of(context).push(
                                   AppPageRoute<void>(
-                                    builder: (_) =>
-                                        EmployeePayslipDetailsPage(
+                                    builder: (_) => EmployeePayslipDetailsPage(
                                       payslipId: item.id,
                                     ),
                                   ),

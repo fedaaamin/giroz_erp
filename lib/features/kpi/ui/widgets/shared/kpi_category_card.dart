@@ -29,7 +29,7 @@ class KpiCategoryCard extends StatelessWidget {
   final bool canEditManagerScores;
   final void Function(String attributeId, String value)? onManagerScoreChanged;
   final void Function(String attributeId, String value)?
-      onManagerCommentChanged;
+  onManagerCommentChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -37,9 +37,7 @@ class KpiCategoryCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? scheme.surfaceContainerHigh : Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.4),
-        ),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.4)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -89,9 +87,7 @@ class KpiCategoryCard extends StatelessWidget {
                             ),
                           ),
                           Icon(
-                            expanded
-                                ? Icons.remove_rounded
-                                : Icons.add_rounded,
+                            expanded ? Icons.remove_rounded : Icons.add_rounded,
                             size: 20,
                             color: AppColors.secondary,
                           ),
@@ -130,15 +126,15 @@ class KpiCategoryCard extends StatelessWidget {
                       onManagerScoreChanged: onManagerScoreChanged == null
                           ? null
                           : (value) => onManagerScoreChanged!(
-                                category.attributes[i].id,
-                                value,
-                              ),
+                              category.attributes[i].id,
+                              value,
+                            ),
                       onManagerCommentChanged: onManagerCommentChanged == null
                           ? null
                           : (value) => onManagerCommentChanged!(
-                                category.attributes[i].id,
-                                value,
-                              ),
+                              category.attributes[i].id,
+                              value,
+                            ),
                     ),
                   ],
                 ],

@@ -36,10 +36,7 @@ class CrmModuleAppBar extends StatelessWidget implements PreferredSizeWidget {
           : IconButton(
               tooltip: l10n.home,
               onPressed: onHome,
-              icon: Icon(
-                Icons.home_outlined,
-                color: scheme.onSurface,
-              ),
+              icon: Icon(Icons.home_outlined, color: scheme.onSurface),
             ),
       title: Text(
         l10n.crm,
@@ -57,9 +54,9 @@ class CrmModuleAppBar extends StatelessWidget implements PreferredSizeWidget {
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: () {
-                Navigator.of(context).push(
-                  AppPageRoute<void>(builder: (_) => const ProfilePage()),
-                );
+                Navigator.of(
+                  context,
+                ).push(AppPageRoute<void>(builder: (_) => const ProfilePage()));
               },
               child: Container(
                 width: 36,

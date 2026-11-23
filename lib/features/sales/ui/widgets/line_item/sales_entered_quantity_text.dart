@@ -3,11 +3,7 @@ import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order_lin
 import 'package:giroz_erp/features/sales/logic/sales_line_quantity_text.dart';
 
 class SalesEnteredQuantityText extends StatelessWidget {
-  const SalesEnteredQuantityText({
-    super.key,
-    required this.item,
-    this.style,
-  });
+  const SalesEnteredQuantityText({super.key, required this.item, this.style});
 
   final SalesOrderLineItem item;
   final TextStyle? style;

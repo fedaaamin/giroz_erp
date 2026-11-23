@@ -98,10 +98,7 @@ class HrRequestsRepository {
     required int requestType,
     required Map<String, dynamic> fields,
   }) async {
-    final model = await _postRequest(
-      requestType: requestType,
-      fields: fields,
-    );
+    final model = await _postRequest(requestType: requestType, fields: fields);
     return EmployeeRequestMapper.fromModel(model);
   }
 
@@ -310,5 +307,4 @@ class HrRequestsRepository {
     }
     return parsed.data ?? empty;
   }
-
 }

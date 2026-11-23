@@ -3,10 +3,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 /// JWT + refresh token store (secure disk + in-memory cache).
 class TokenStorage {
   TokenStorage({FlutterSecureStorage? storage})
-      : _storage = storage ??
-      const FlutterSecureStorage(
-        aOptions: AndroidOptions(),
-      );
+    : _storage =
+          storage ?? const FlutterSecureStorage(aOptions: AndroidOptions());
 
   static const _accessKey = 'hr_access_token';
   static const _refreshKey = 'hr_refresh_token';
@@ -69,7 +67,10 @@ class TokenStorage {
       await _storage.write(key: _refreshKey, value: refreshToken);
     }
     if (expiresAt != null) {
-      await _storage.write(key: _expiresKey, value: expiresAt.toIso8601String());
+      await _storage.write(
+        key: _expiresKey,
+        value: expiresAt.toIso8601String(),
+      );
     }
     if (_companyId != null && _companyId!.isNotEmpty) {
       await _storage.write(key: _companyKey, value: _companyId);
@@ -87,7 +88,6 @@ class TokenStorage {
       await _storage.write(key: _companyKey, value: companyId);
     }
   }
-
 
   Future<void> setBaseUrl(String baseUrl, {bool persist = true}) async {
     if (baseUrl.isEmpty) return;

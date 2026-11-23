@@ -30,10 +30,7 @@ class CreateRequestTypeDropdown extends StatelessWidget {
         for (final t in types)
           DropdownMenuItem(
             value: t.id,
-            child: Text(
-              t.name,
-              overflow: TextOverflow.ellipsis,
-            ),
+            child: Text(t.name, overflow: TextOverflow.ellipsis),
           ),
       ],
       onChanged: lockType

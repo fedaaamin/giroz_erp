@@ -7,11 +7,7 @@ import 'package:giroz_erp/features/hr_requests/logic/cubit/my_requests_cubit.dar
 import 'package:giroz_erp/features/hr_requests/ui/widgets/my_requests_view.dart';
 
 class MyRequestsPage extends StatelessWidget {
-  const MyRequestsPage({
-    super.key,
-    this.onHome,
-    this.onAvatar,
-  });
+  const MyRequestsPage({super.key, this.onHome, this.onAvatar});
 
   final VoidCallback? onHome;
   final VoidCallback? onAvatar;

@@ -24,8 +24,9 @@ class LeadOverviewCustomerDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final phone =
-        item.customerPhone.trim().isEmpty ? '+20 —' : item.customerPhone;
+    final phone = item.customerPhone.trim().isEmpty
+        ? '+20 —'
+        : item.customerPhone;
     final amountFmt = NumberFormat('#,##0.00', 'en');
 
     return LeadInfoCard(

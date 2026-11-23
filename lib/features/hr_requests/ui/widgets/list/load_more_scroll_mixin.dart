@@ -63,8 +63,8 @@ mixin LoadMoreScrollMixin<T extends StatefulWidget> on State<T> {
     if (!metrics.hasContentDimensions) return;
     if (!canLoadMore) return;
 
-    final nearEnd = metrics.maxScrollExtent > 0 &&
-        metrics.extentAfter <= _nearEndDistance;
+    final nearEnd =
+        metrics.maxScrollExtent > 0 && metrics.extentAfter <= _nearEndDistance;
     final shortList = metrics.maxScrollExtent <= 0;
     if (!nearEnd && !shortList) return;
 

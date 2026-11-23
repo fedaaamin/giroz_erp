@@ -1,9 +1,4 @@
-enum AuthFailureCode {
-  emptyFields,
-  invalidCredentials,
-  network,
-  unknown,
-}
+enum AuthFailureCode { emptyFields, invalidCredentials, network, unknown }
 
 class AuthFailureException implements Exception {
   const AuthFailureException(this.code, [this.message]);

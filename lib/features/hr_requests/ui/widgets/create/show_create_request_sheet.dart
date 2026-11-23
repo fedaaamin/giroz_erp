@@ -4,10 +4,7 @@ import 'package:giroz_erp/features/hr_requests/ui/widgets/create/create_request_
 
 /// Result of create-request sheet: type id + multipart field map.
 class CreateRequestDraft {
-  const CreateRequestDraft({
-    required this.requestTypeId,
-    required this.fields,
-  });
+  const CreateRequestDraft({required this.requestTypeId, required this.fields});
 
   final int requestTypeId;
   final Map<String, dynamic> fields;

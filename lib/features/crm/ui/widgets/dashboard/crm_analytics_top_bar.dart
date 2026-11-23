@@ -23,59 +23,59 @@ class CrmAnalyticsTopBar extends StatelessWidget {
     return AppBar(
       backgroundColor: Colors.transparent,
 
-       leading:  IconButton(
-         onPressed: onHome,
-         icon: Icon(
-           Icons.home_outlined,
-           color: isDark ? scheme.onSurface : AppColors.onSurface,
-         ),
-       ),
-       title:  Text(
-         l10n.crm,
-         style: TextStyle(
-           fontSize: 22,
-           height: 30 / 22,
-           letterSpacing: -0.44,
-           fontWeight: FontWeight.w700,
-           color: isDark ? scheme.onSurface : AppColors.onSurface,
-         ),
-       ),
-     actions: [
-       IconButton(
-         tooltip: l10n.notifications,
-         onPressed: onNotifications,
-         icon: Icon(
-           Icons.notifications_outlined,
-           color: scheme.onSurfaceVariant,
-         ),
-       ),
-       const SizedBox(width: 4),
-       InkWell(
-         onTap: onAvatar,
-         customBorder: const CircleBorder(),
-         child: Container(
-           width: 36,
-           height: 36,
-           decoration: BoxDecoration(
-             shape: BoxShape.circle,
-             color: AppColors.secondary.withValues(alpha: 0.12),
-             border: Border.all(color: Colors.white, width: 2),
-             boxShadow: [
-               BoxShadow(
-                 color: Colors.black.withValues(alpha: 0.06),
-                 blurRadius: 4,
-               ),
-             ],
-           ),
-           child: const Icon(
-             Icons.person,
-             size: 20,
-             color: AppColors.secondary,
-           ),
-         ),
-       ),
-       const SizedBox(width: 10),
-     ],
+      leading: IconButton(
+        onPressed: onHome,
+        icon: Icon(
+          Icons.home_outlined,
+          color: isDark ? scheme.onSurface : AppColors.onSurface,
+        ),
+      ),
+      title: Text(
+        l10n.crm,
+        style: TextStyle(
+          fontSize: 22,
+          height: 30 / 22,
+          letterSpacing: -0.44,
+          fontWeight: FontWeight.w700,
+          color: isDark ? scheme.onSurface : AppColors.onSurface,
+        ),
+      ),
+      actions: [
+        IconButton(
+          tooltip: l10n.notifications,
+          onPressed: onNotifications,
+          icon: Icon(
+            Icons.notifications_outlined,
+            color: scheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(width: 4),
+        InkWell(
+          onTap: onAvatar,
+          customBorder: const CircleBorder(),
+          child: Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.secondary.withValues(alpha: 0.12),
+              border: Border.all(color: Colors.white, width: 2),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.06),
+                  blurRadius: 4,
+                ),
+              ],
+            ),
+            child: const Icon(
+              Icons.person,
+              size: 20,
+              color: AppColors.secondary,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+      ],
     );
   }
 }

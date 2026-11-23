@@ -29,7 +29,6 @@ class HrPayrollPeriodCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-
     return InkWell(
       borderRadius: BorderRadius.circular(22),
       onTap: onTap,
@@ -50,11 +49,11 @@ class HrPayrollPeriodCard extends StatelessWidget {
           border: Border.all(
             color: isLatest
                 ? (isDark
-                    ? HrPayrollSoftTones.latestFg.withValues(alpha: 0.45)
-                    : HrPayrollSoftTones.latestBorder)
+                      ? HrPayrollSoftTones.latestFg.withValues(alpha: 0.45)
+                      : HrPayrollSoftTones.latestBorder)
                 : (isDark
-                    ? Colors.white.withValues(alpha: 0.05)
-                    : HrPayrollSoftTones.border),
+                      ? Colors.white.withValues(alpha: 0.05)
+                      : HrPayrollSoftTones.border),
             width: isLatest ? 1.4 : 1,
           ),
           boxShadow: [
@@ -78,9 +77,7 @@ class HrPayrollPeriodCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: isDark
-                          ? scheme.onSurface
-                          : HrPayrollSoftTones.ink,
+                      color: isDark ? scheme.onSurface : HrPayrollSoftTones.ink,
                     ),
                   ),
                 ),
@@ -92,9 +89,7 @@ class HrPayrollPeriodCard extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: isDark
-                          ? HrPayrollSoftTones.latestFg.withValues(
-                              alpha: 0.22,
-                            )
+                          ? HrPayrollSoftTones.latestFg.withValues(alpha: 0.22)
                           : HrPayrollSoftTones.mistLatest,
                       borderRadius: BorderRadius.circular(999),
                     ),
@@ -140,9 +135,7 @@ class HrPayrollPeriodCard extends StatelessWidget {
                     fontSize: 21,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.3,
-                    color: isDark
-                        ? Colors.white
-                        : HrPayrollSoftTones.ink,
+                    color: isDark ? Colors.white : HrPayrollSoftTones.ink,
                   ),
                 ),
               ],

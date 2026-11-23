@@ -50,7 +50,11 @@ import 'package:giroz_erp/features/sales/logic/cubit/orders_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/quotations_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/returns_cubit.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/sales_analytics_cubit.dart';
+import 'package:giroz_erp/features/tasks/data/repos/tasks_dashboard_repository.dart';
 import 'package:giroz_erp/features/tasks/data/repos/tasks_projects_repository.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/project_details_cubit.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/project_home_cubit.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/tasks_dashboard_cubit.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/tasks_projects_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -78,6 +82,12 @@ Future<void> initDependencies() async {
 void _registerTasks() {
   sl.registerLazySingleton(() => TasksProjectsRepository(sl()));
   sl.registerFactory(() => TasksProjectsCubit(repository: sl()));
+  sl.registerFactory(() => ProjectDetailsCubit(repository: sl()));
+  sl.registerLazySingleton(() => TasksDashboardRepository(sl()));
+  sl.registerFactory(() => TasksDashboardCubit(repository: sl()));
+  sl.registerFactory(
+    () => ProjectHomeCubit(projectsRepository: sl(), dashboardRepository: sl()),
+  );
 }
 
 void _registerNetwork() {
@@ -140,9 +150,7 @@ void _registerHr() {
   sl.registerFactory(() => EmployeesCubit(repository: sl()));
   sl.registerFactory(() => EmployeeDetailsCubit(repository: sl()));
   sl.registerFactory(() => AttendanceCubit(repository: sl()));
-  sl.registerFactory(
-    () => HrDashboardCubit(dashboard: sl(), attendance: sl()),
-  );
+  sl.registerFactory(() => HrDashboardCubit(dashboard: sl(), attendance: sl()));
   sl.registerFactory(() => HrDashboardFiltersCubit(repository: sl()));
   sl.registerFactory(
     () => EmployeeDashboardCubit(

@@ -4598,6 +4598,114 @@ abstract class AppLocalizations {
   /// **'Subprojects'**
   String get subprojects;
 
+  /// No description provided for @projectDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Project details'**
+  String get projectDetails;
+
+  /// No description provided for @createProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Create project'**
+  String get createProject;
+
+  /// No description provided for @editProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit project'**
+  String get editProject;
+
+  /// No description provided for @parentProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent project'**
+  String get parentProject;
+
+  /// No description provided for @noParentProject.
+  ///
+  /// In en, this message translates to:
+  /// **'No parent'**
+  String get noParentProject;
+
+  /// No description provided for @noneSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get noneSelected;
+
+  /// No description provided for @departments.
+  ///
+  /// In en, this message translates to:
+  /// **'Departments'**
+  String get departments;
+
+  /// No description provided for @projectCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Project created'**
+  String get projectCreated;
+
+  /// No description provided for @projectUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Project updated'**
+  String get projectUpdated;
+
+  /// No description provided for @projectDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Project deleted'**
+  String get projectDeleted;
+
+  /// No description provided for @confirmDeleteProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{title}\"? This cannot be undone.'**
+  String confirmDeleteProject(String title);
+
+  /// No description provided for @startStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Start status'**
+  String get startStatus;
+
+  /// No description provided for @endStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'End status'**
+  String get endStatus;
+
+  /// No description provided for @projectMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get projectMembers;
+
+  /// No description provided for @noSubprojects.
+  ///
+  /// In en, this message translates to:
+  /// **'No subprojects'**
+  String get noSubprojects;
+
+  /// No description provided for @recentTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get recentTasks;
+
+  /// No description provided for @openedTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened'**
+  String get openedTasks;
+
+  /// No description provided for @overdueTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get overdueTasks;
+
   /// No description provided for @kanban.
   ///
   /// In en, this message translates to:
@@ -4820,6 +4928,30 @@ abstract class AppLocalizations {
   /// **'Priority'**
   String get priority;
 
+  /// No description provided for @taskStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'TASK STATUSES'**
+  String get taskStatuses;
+
+  /// No description provided for @statusByUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks per User by Status'**
+  String get statusByUsers;
+
+  /// No description provided for @tasksByStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks By Status'**
+  String get tasksByStatus;
+
+  /// No description provided for @taskBreakdownFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Task Breakdown for {name}'**
+  String taskBreakdownFor(String name);
+
   /// No description provided for @taskBreakdown.
   ///
   /// In en, this message translates to:
@@ -4835,7 +4967,7 @@ abstract class AppLocalizations {
   /// No description provided for @urgentPriority.
   ///
   /// In en, this message translates to:
-  /// **'URGENT PRIORITY'**
+  /// **'Urgent Priority'**
   String get urgentPriority;
 
   /// No description provided for @noUrgentTasks.
@@ -5693,7 +5825,7 @@ abstract class AppLocalizations {
   /// No description provided for @taskStatus.
   ///
   /// In en, this message translates to:
-  /// **'Task Status'**
+  /// **'Task Statuses'**
   String get taskStatus;
 
   /// No description provided for @taskPriority.

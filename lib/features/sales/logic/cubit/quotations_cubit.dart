@@ -11,8 +11,8 @@ import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
 
 class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
   QuotationsCubit({required SalesRepository repository})
-      : _repository = repository,
-        super(const ListViewState<Quotation>());
+    : _repository = repository,
+      super(const ListViewState<Quotation>());
 
   final SalesRepository _repository;
 
@@ -185,8 +185,8 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
     final hasItem = state.items.any((item) => item.id == detail.id);
     final items = hasItem
         ? state.items
-            .map((item) => item.id == detail.id ? detail : item)
-            .toList(growable: false)
+              .map((item) => item.id == detail.id ? detail : item)
+              .toList(growable: false)
         : [detail, ...state.items];
     emit(
       state.copyWith(
@@ -253,8 +253,9 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
 
   Future<void> delete(String id) async {
     await _repository.deleteQuotation(id);
-    final items =
-        state.items.where((item) => item.id != id).toList(growable: false);
+    final items = state.items
+        .where((item) => item.id != id)
+        .toList(growable: false);
     emit(
       state.copyWith(
         items: items,
@@ -308,15 +309,18 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
     String? associatedBy,
   ) {
     final q = query.trim().toLowerCase();
-    return source.where((item) {
-      final matchesStatus = status == null || item.status == status;
-      final matchesUser =
-          associatedBy == null || item.associatedBy == associatedBy;
-      final matchesQuery = q.isEmpty ||
-          item.number.toLowerCase().contains(q) ||
-          item.customerName.toLowerCase().contains(q) ||
-          item.status.toLowerCase().contains(q);
-      return matchesStatus && matchesUser && matchesQuery;
-    }).toList(growable: false);
+    return source
+        .where((item) {
+          final matchesStatus = status == null || item.status == status;
+          final matchesUser =
+              associatedBy == null || item.associatedBy == associatedBy;
+          final matchesQuery =
+              q.isEmpty ||
+              item.number.toLowerCase().contains(q) ||
+              item.customerName.toLowerCase().contains(q) ||
+              item.status.toLowerCase().contains(q);
+          return matchesStatus && matchesUser && matchesQuery;
+        })
+        .toList(growable: false);
   }
 }

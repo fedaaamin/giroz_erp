@@ -31,10 +31,7 @@ class CalendarDayAgenda extends StatelessWidget {
     }
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => TaskDetailsPage(
-          taskId: task.id,
-          task: task,
-        ),
+        builder: (_) => TaskDetailsPage(taskId: task.id, task: task),
       ),
     );
   }

@@ -3,11 +3,7 @@ import 'package:giroz_erp/core/themes/app_colors.dart';
 
 /// Check-in status pill used by employee dash + manager check-in card.
 class HrStatusPill extends StatelessWidget {
-  const HrStatusPill({
-    super.key,
-    required this.checkedIn,
-    required this.label,
-  });
+  const HrStatusPill({super.key, required this.checkedIn, required this.label});
 
   final bool checkedIn;
   final String label;

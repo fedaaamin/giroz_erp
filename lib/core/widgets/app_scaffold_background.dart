@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../themes/app_colors.dart';
 
-
 /// Soft gradient atmosphere for modern screens.
 class AppScaffoldBackground extends StatelessWidget {
   const AppScaffoldBackground({
@@ -30,7 +29,9 @@ class AppScaffoldBackground extends StatelessWidget {
               top: -110,
               right: -70,
               child: _Orb(
-                color: AppColors.secondary.withValues(alpha: isDark ? 0.16 : 0.1),
+                color: AppColors.secondary.withValues(
+                  alpha: isDark ? 0.16 : 0.1,
+                ),
                 size: 260,
               ),
             ),
@@ -48,7 +49,9 @@ class AppScaffoldBackground extends StatelessWidget {
               bottom: -120,
               left: -50,
               child: _Orb(
-                color: AppColors.accentGreen.withValues(alpha: isDark ? 0.12 : 0.08),
+                color: AppColors.accentGreen.withValues(
+                  alpha: isDark ? 0.12 : 0.08,
+                ),
                 size: 260,
               ),
             ),
@@ -74,9 +77,7 @@ class _Orb extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: RadialGradient(
-            colors: [color, color.withValues(alpha: 0)],
-          ),
+          gradient: RadialGradient(colors: [color, color.withValues(alpha: 0)]),
         ),
       ),
     );

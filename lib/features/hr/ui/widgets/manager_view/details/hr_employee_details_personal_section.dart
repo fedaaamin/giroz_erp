@@ -12,14 +12,12 @@ class HrEmployeeDetailsPersonalSection extends StatelessWidget {
     required this.l10n,
     required this.isDark,
     required this.scheme,
-
   });
 
   final UserProfile profile;
   final AppLocalizations l10n;
   final bool isDark;
   final ColorScheme scheme;
-
 
   @override
   Widget build(BuildContext context) {

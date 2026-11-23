@@ -25,15 +25,15 @@ class RequestTypeField extends Equatable {
 
   @override
   List<Object?> get props => [
-        fieldName,
-        propertyName,
-        dataType,
-        isVisible,
-        isRequired,
-        minValue,
-        maxValue,
-        pattern,
-      ];
+    fieldName,
+    propertyName,
+    dataType,
+    isVisible,
+    isRequired,
+    minValue,
+    maxValue,
+    pattern,
+  ];
 }
 
 class RequestTypeInfo extends Equatable {
@@ -60,12 +60,12 @@ class RequestTypeInfo extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        description,
-        fields,
-        requiresDateRange,
-        requiresAmount,
-        requiresTime,
-      ];
+    id,
+    name,
+    description,
+    fields,
+    requiresDateRange,
+    requiresAmount,
+    requiresTime,
+  ];
 }

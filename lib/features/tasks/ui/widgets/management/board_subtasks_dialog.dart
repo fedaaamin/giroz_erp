@@ -27,9 +27,7 @@ class BoardSubtasksDialog extends StatelessWidget {
             ),
           ];
     return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(28),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       insetPadding: const EdgeInsets.symmetric(horizontal: 24),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 16, 12, 20),
@@ -67,9 +65,7 @@ class BoardSubtasksDialog extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: const Color(0xFFEFF4FF),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border(
-                        left: BorderSide(color: color, width: 4),
-                      ),
+                      border: Border(left: BorderSide(color: color, width: 4)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,17 +105,15 @@ class BoardSubtasksDialog extends StatelessWidget {
                           children: [
                             const Icon(Icons.calendar_today_rounded, size: 14),
                             const SizedBox(width: 4),
-                            Text(
-                              st.date,
-                              style: const TextStyle(fontSize: 11),
-                            ),
+                            Text(st.date, style: const TextStyle(fontSize: 11)),
                             const Spacer(),
                             Text(
                               '${st.priority} Priority',
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w800,
-                                color: st.priority == 'Urgent' ||
+                                color:
+                                    st.priority == 'Urgent' ||
                                         st.priority == 'High'
                                     ? AppColors.danger
                                     : AppColors.onSurfaceVariant,

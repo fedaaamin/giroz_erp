@@ -23,6 +23,7 @@ class HrModuleAppBar extends StatelessWidget {
 
   final VoidCallback? onHome;
   final String? title;
+
   /// Replaces the title text when set (e.g. inline search field).
   final Widget? center;
   final VoidCallback? onAvatar;
@@ -79,7 +80,8 @@ class HrModuleAppBar extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: center ??
+                child:
+                    center ??
                     Text(
                       title ?? l10n.hrOverview,
                       maxLines: 1,
@@ -110,6 +112,13 @@ class HrModuleAppBar extends StatelessWidget {
                   icon: Icons.tune_rounded,
                   showBadge: filterActive,
                 ),
+              if (onAdd != null)
+                HrBarAction(
+                  active: false,
+                  tooltip: l10n.add,
+                  onTap: onAdd!,
+                  icon: Icons.add_rounded,
+                ),
               if (onDashboard != null)
                 HrBarAction(
                   active: false,
@@ -118,12 +127,11 @@ class HrModuleAppBar extends StatelessWidget {
                   icon: Icons.dashboard_customize_rounded,
                 ),
               InkWell(
-                onTap: onAvatar ??
+                onTap:
+                    onAvatar ??
                     () {
                       Navigator.of(context).push(
-                        AppPageRoute<void>(
-                          builder: (_) => const ProfilePage(),
-                        ),
+                        AppPageRoute<void>(builder: (_) => const ProfilePage()),
                       );
                     },
                 customBorder: const CircleBorder(),

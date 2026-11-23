@@ -5,11 +5,7 @@ import 'package:giroz_erp/features/profile/ui/screens/profile_page.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class AddLeadAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const AddLeadAppBar({
-    super.key,
-    required this.isEditing,
-    this.onHome,
-  });
+  const AddLeadAppBar({super.key, required this.isEditing, this.onHome});
 
   final bool isEditing;
   final VoidCallback? onHome;
@@ -57,9 +53,9 @@ class AddLeadAppBar extends StatelessWidget implements PreferredSizeWidget {
           padding: const EdgeInsetsDirectional.only(end: 12),
           child: InkWell(
             onTap: () {
-              Navigator.of(context).push(
-                AppPageRoute<void>(builder: (_) => const ProfilePage()),
-              );
+              Navigator.of(
+                context,
+              ).push(AppPageRoute<void>(builder: (_) => const ProfilePage()));
             },
             customBorder: const CircleBorder(),
             child: CircleAvatar(

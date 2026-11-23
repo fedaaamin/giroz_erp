@@ -43,9 +43,9 @@ class CrmCampaignLookup extends Equatable {
   }
 
   factory CrmCampaignLookup._fromRow(
-      Map<String, dynamic> json,
-      Map<String, List<CrmLookupModel>> channelsByCampaignId,
-      ) {
+    Map<String, dynamic> json,
+    Map<String, List<CrmLookupModel>> channelsByCampaignId,
+  ) {
     final id = jsonText(jsonAt(json, 'Value'));
     return CrmCampaignLookup(
       id: id,

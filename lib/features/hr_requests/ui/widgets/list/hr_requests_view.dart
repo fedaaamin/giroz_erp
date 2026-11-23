@@ -72,9 +72,9 @@ class _HrRequestsViewState extends State<HrRequestsView> {
       fallback();
       return;
     }
-    Navigator.of(context).push(
-      AppPageRoute<void>(builder: (_) => const ProfilePage()),
-    );
+    Navigator.of(
+      context,
+    ).push(AppPageRoute<void>(builder: (_) => const ProfilePage()));
   }
 
   @override
@@ -100,9 +100,7 @@ class _HrRequestsViewState extends State<HrRequestsView> {
           value: _category,
           onChanged: (next) => setState(() => _category = next),
         ),
-        Expanded(
-          child: HrRequestsListBody(category: _category),
-        ),
+        Expanded(child: HrRequestsListBody(category: _category)),
       ],
     );
   }

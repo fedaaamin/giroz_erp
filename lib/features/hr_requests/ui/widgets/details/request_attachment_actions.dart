@@ -35,10 +35,7 @@ class RequestAttachmentActions extends StatelessWidget {
                 side: BorderSide(color: accent.withValues(alpha: 0.45)),
               ),
               icon: const Icon(Icons.fullscreen_rounded, size: 18),
-              label: Text(
-                l10n.viewImage,
-                style: const TextStyle(fontSize: 11),
-              ),
+              label: Text(l10n.viewImage, style: const TextStyle(fontSize: 11)),
             ),
           ),
         if (showViewImage) const SizedBox(width: 10),

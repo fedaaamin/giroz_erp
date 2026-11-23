@@ -189,9 +189,7 @@ class HrEmployeesView extends StatelessWidget {
                         onMail: () async {
                           final email = employee.email.trim();
                           if (email.isEmpty) return;
-                          await launchUrl(
-                            Uri(scheme: 'mailto', path: email),
-                          );
+                          await launchUrl(Uri(scheme: 'mailto', path: email));
                         },
                         onTap: () => _openEmployeeDetails(context, employee),
                       );

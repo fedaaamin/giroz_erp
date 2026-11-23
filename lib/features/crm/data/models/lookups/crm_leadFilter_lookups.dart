@@ -1,4 +1,3 @@
-
 // ignore_for_file: file_names
 
 import 'package:equatable/equatable.dart';
@@ -12,7 +11,7 @@ class CrmLeadFilterLookups extends Equatable {
     this.customers = const [],
     this.salesUsers = const [],
     this.deleteReasons = const [],
-    this.leadSourceLookUp=const [],
+    this.leadSourceLookUp = const [],
   });
 
   static const empty = CrmLeadFilterLookups();
@@ -32,9 +31,9 @@ class CrmLeadFilterLookups extends Equatable {
           CrmLookupModel.fromJson(item),
       ],
       leadSourceLookUp: [
-        for(final item in jsonMaps(jsonAt(json,'LeadSourceLookUp')))
+        for (final item in jsonMaps(jsonAt(json, 'LeadSourceLookUp')))
           CrmLookupModel.fromJson(item),
-      ]
+      ],
     );
   }
 
@@ -45,5 +44,11 @@ class CrmLeadFilterLookups extends Equatable {
   final List<CrmLookupModel> leadSourceLookUp;
 
   @override
-  List<Object?> get props => [stages, customers, salesUsers, deleteReasons,leadSourceLookUp];
+  List<Object?> get props => [
+    stages,
+    customers,
+    salesUsers,
+    deleteReasons,
+    leadSourceLookUp,
+  ];
 }

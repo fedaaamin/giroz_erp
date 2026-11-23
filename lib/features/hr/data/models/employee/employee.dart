@@ -58,32 +58,36 @@ class Employee extends Equatable {
       'status',
     ]);
     final statusLower = status.toLowerCase();
-    final terminated = statusLower.contains('terminat') ||
-        statusLower == 'inactive';
+    final terminated =
+        statusLower.contains('terminat') || statusLower == 'inactive';
 
     return Employee(
-      id: _firstText(json, const [
-        'EmployeeId',
-        'employeeId',
-        'Id',
-        'id',
-      ]),
+      id: _firstText(json, const ['EmployeeId', 'employeeId', 'Id', 'id']),
       name: _firstText(json, const ['Name', 'name']),
       department: department,
       departmentLabel: department,
       position: position.isEmpty ? '—' : position,
       email: _firstText(json, const ['Email', 'email']),
       phone: () {
-        final p = _firstText(json, const ['PhoneNumber', 'phoneNumber', 'Phone']);
+        final p = _firstText(json, const [
+          'PhoneNumber',
+          'phoneNumber',
+          'Phone',
+        ]);
         return p.isEmpty ? null : p;
       }(),
       status: status.isEmpty ? '—' : status,
-      hireDate: jsonDate(jsonAt(json, 'HireDate')) ??
+      hireDate:
+          jsonDate(jsonAt(json, 'HireDate')) ??
           jsonDate(jsonAt(json, 'hireDate')) ??
           DateTime.now(),
       terminated: terminated,
       avatarUrl: () {
-        final a = _firstText(json, const ['AvatarUrl', 'avatarUrl', 'ProfilePictureUrl']);
+        final a = _firstText(json, const [
+          'AvatarUrl',
+          'avatarUrl',
+          'ProfilePictureUrl',
+        ]);
         return a.isEmpty ? null : a;
       }(),
       managerName: () {
@@ -93,7 +97,8 @@ class Employee extends Equatable {
       isDirectReport: _asBool(
         jsonAt(json, 'IsDirectReport') ?? jsonAt(json, 'isDirectReport'),
       ),
-      contractExpiryDate: jsonDate(jsonAt(json, 'ContractExpiryDate')) ??
+      contractExpiryDate:
+          jsonDate(jsonAt(json, 'ContractExpiryDate')) ??
           jsonDate(jsonAt(json, 'contractExpiryDate')),
     );
   }
@@ -140,24 +145,24 @@ class Employee extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        department,
-        departmentLabel,
-        position,
-        email,
-        phone,
-        status,
-        hireDate,
-        contractType,
-        terminated,
-        leaveTaken,
-        leaveBalance,
-        avatarUrl,
-        managerName,
-        isDirectReport,
-        contractExpiryDate,
-      ];
+    id,
+    name,
+    department,
+    departmentLabel,
+    position,
+    email,
+    phone,
+    status,
+    hireDate,
+    contractType,
+    terminated,
+    leaveTaken,
+    leaveBalance,
+    avatarUrl,
+    managerName,
+    isDirectReport,
+    contractExpiryDate,
+  ];
 }
 
 String _firstText(Map<String, dynamic> json, List<String> keys) {

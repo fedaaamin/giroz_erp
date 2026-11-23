@@ -43,22 +43,26 @@ class KpiEmployeeCyclesCubit extends Cubit<KpiEmployeeCyclesState> {
     required EmployeeKpiRepository employeeRepository,
     required ManagerKpiRepository managerRepository,
     required List<ManagerKpiScore> initialScores,
-  })  : _employeeRepository = employeeRepository,
-        _managerRepository = managerRepository,
-        super(KpiEmployeeCyclesState(scores: initialScores));
+  }) : _employeeRepository = employeeRepository,
+       _managerRepository = managerRepository,
+       super(KpiEmployeeCyclesState(scores: initialScores));
 
   final EmployeeKpiRepository _employeeRepository;
   final ManagerKpiRepository _managerRepository;
 
   Future<void> reloadMyScores() async {
-    emit(state.copyWith(status: KpiEmployeeCyclesStatus.loading, clearError: true));
+    emit(
+      state.copyWith(status: KpiEmployeeCyclesStatus.loading, clearError: true),
+    );
     try {
       final items = await _employeeRepository.getScores();
       if (isClosed) return;
       emit(
         state.copyWith(
           status: KpiEmployeeCyclesStatus.ready,
-          scores: items.map(ManagerKpiScore.fromListItem).toList(growable: false),
+          scores: items
+              .map(ManagerKpiScore.fromListItem)
+              .toList(growable: false),
         ),
       );
     } on ApiException catch (e) {
@@ -81,7 +85,9 @@ class KpiEmployeeCyclesCubit extends Cubit<KpiEmployeeCyclesState> {
   }
 
   Future<void> reloadEmployeeScores(String employeeId) async {
-    emit(state.copyWith(status: KpiEmployeeCyclesStatus.loading, clearError: true));
+    emit(
+      state.copyWith(status: KpiEmployeeCyclesStatus.loading, clearError: true),
+    );
     try {
       final employees = await _managerRepository.getEmployees();
       if (isClosed) return;
@@ -96,10 +102,7 @@ class KpiEmployeeCyclesCubit extends Cubit<KpiEmployeeCyclesState> {
         return;
       }
       emit(
-        state.copyWith(
-          status: KpiEmployeeCyclesStatus.ready,
-          scores: const [],
-        ),
+        state.copyWith(status: KpiEmployeeCyclesStatus.ready, scores: const []),
       );
     } on ApiException catch (e) {
       if (isClosed) return;

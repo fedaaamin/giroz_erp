@@ -51,7 +51,10 @@ class EditTaskSheet extends StatelessWidget {
             children: [
               Text(
                 l10n.editTask,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 12),
               TextField(

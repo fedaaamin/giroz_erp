@@ -36,9 +36,7 @@ class KpiTeamScoreUpdateRequest {
   Map<String, dynamic> toJson() {
     return {
       'IsDraft': isDraft,
-      'Attributes': [
-        for (final attribute in attributes) attribute.toJson(),
-      ],
+      'Attributes': [for (final attribute in attributes) attribute.toJson()],
     };
   }
 }

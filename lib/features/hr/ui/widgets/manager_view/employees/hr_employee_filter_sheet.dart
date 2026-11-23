@@ -51,8 +51,9 @@ class _HrEmployeeFilterSheetState extends State<HrEmployeeFilterSheet> {
       child: BlocBuilder<EmployeesCubit, EmployeesState>(
         builder: (context, state) {
           final departmentId = safeSelectedId(
-            existingIds:
-                state.lookups.departments.map((department) => department.id),
+            existingIds: state.lookups.departments.map(
+              (department) => department.id,
+            ),
             id: _departmentId,
           );
           final positionId = safeSelectedId(

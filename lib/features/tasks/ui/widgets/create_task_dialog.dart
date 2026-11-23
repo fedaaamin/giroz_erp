@@ -62,11 +62,11 @@ class _CreateTaskDialogBodyState extends State<_CreateTaskDialogBody> {
   }
 
   TaskBoardStatus get _statusEnum => switch (_status) {
-        'TODO' => TaskBoardStatus.todo,
-        'PENDING' => TaskBoardStatus.pending,
-        'DONE' => TaskBoardStatus.complete,
-        _ => TaskBoardStatus.inProgress,
-      };
+    'TODO' => TaskBoardStatus.todo,
+    'PENDING' => TaskBoardStatus.pending,
+    'DONE' => TaskBoardStatus.complete,
+    _ => TaskBoardStatus.inProgress,
+  };
 
   Future<void> _pickDate({required bool start}) async {
     final initial = start ? _startDate : _dueDate;
@@ -82,8 +82,13 @@ class _CreateTaskDialogBodyState extends State<_CreateTaskDialogBody> {
       initialTime: TimeOfDay.fromDateTime(initial),
     );
     if (time == null || !mounted) return;
-    final next =
-        DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    final next = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      time.hour,
+      time.minute,
+    );
     setState(() {
       if (start) {
         _startDate = next;
@@ -119,8 +124,9 @@ class _CreateTaskDialogBodyState extends State<_CreateTaskDialogBody> {
         dueAt: _dueDate,
         priority: _priority,
         assignees: _assignees.toList(growable: false),
-        categoryPath:
-            _pathCtrl.text.trim().isEmpty ? null : _pathCtrl.text.trim(),
+        categoryPath: _pathCtrl.text.trim().isEmpty
+            ? null
+            : _pathCtrl.text.trim(),
       ),
     );
   }

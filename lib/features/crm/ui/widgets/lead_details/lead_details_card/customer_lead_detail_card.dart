@@ -28,17 +28,17 @@ class CustomerLeadDetailCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final amount =
-        NumberFormat('#,##0.00', 'en').format(item.amountTargeted);
-    final phone =
-        item.customerPhone.trim().isEmpty ? '—' : item.customerPhone;
-    final badge =
-        stageLabel.trim().isEmpty ? stage.badgeLabel : stageLabel.trim();
+    final amount = NumberFormat('#,##0.00', 'en').format(item.amountTargeted);
+    final phone = item.customerPhone.trim().isEmpty ? '—' : item.customerPhone;
+    final badge = stageLabel.trim().isEmpty
+        ? stage.badgeLabel
+        : stageLabel.trim();
 
     return Container(
       decoration: BoxDecoration(
-        color:
-            isDark ? scheme.surfaceContainerLow : scheme.surfaceContainerLowest,
+        color: isDark
+            ? scheme.surfaceContainerLow
+            : scheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: isCurrent
@@ -59,10 +59,11 @@ class CustomerLeadDetailCard extends StatelessWidget {
                 color: isCurrent
                     ? AppColors.secondary.withValues(alpha: 0.08)
                     : (isDark
-                        ? scheme.surfaceContainerHigh.withValues(alpha: 0.35)
-                        : const Color(0xFFEFF4FF)),
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(14)),
+                          ? scheme.surfaceContainerHigh.withValues(alpha: 0.35)
+                          : const Color(0xFFEFF4FF)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(14),
+                ),
               ),
               child: Row(
                 children: [
@@ -86,8 +87,8 @@ class CustomerLeadDetailCard extends StatelessWidget {
                             color: stage == LeadStage.closedWon
                                 ? AppColors.accentGreen
                                 : stage == LeadStage.closedLost
-                                    ? scheme.error
-                                    : AppColors.secondary,
+                                ? scheme.error
+                                : AppColors.secondary,
                           ),
                         ),
                       ],
@@ -119,10 +120,7 @@ class CustomerLeadDetailCard extends StatelessWidget {
                   value: item.assignedUserName,
                 ),
                 LeadKeyValueRow(label: l10n.crmSource, value: item.source),
-                LeadKeyValueRow(
-                  label: l10n.crmAmount,
-                  value: '$amount EGP',
-                ),
+                LeadKeyValueRow(label: l10n.crmAmount, value: '$amount EGP'),
                 if (stage == LeadStage.closedWon &&
                     item.salesOrders.isNotEmpty) ...[
                   const SizedBox(height: 8),

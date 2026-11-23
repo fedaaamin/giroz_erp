@@ -1,4 +1,4 @@
-﻿import 'package:equatable/equatable.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/features/kpi/data/models/kpi_filter_lookups.dart';
 import 'package:giroz_erp/features/kpi/data/models/manager_kpi.dart';
@@ -70,23 +70,23 @@ class ManagerKpiListState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        employees,
-        query,
-        employeeId,
-        statusId,
-        cycleId,
-        lookups,
-        lookupsLoading,
-        lookupsLoaded,
-        errorMessage,
-      ];
+    status,
+    employees,
+    query,
+    employeeId,
+    statusId,
+    cycleId,
+    lookups,
+    lookupsLoading,
+    lookupsLoaded,
+    errorMessage,
+  ];
 }
 
 class ManagerKpiListCubit extends Cubit<ManagerKpiListState> {
   ManagerKpiListCubit({required ManagerKpiRepository repository})
-      : _repository = repository,
-        super(const ManagerKpiListState());
+    : _repository = repository,
+      super(const ManagerKpiListState());
 
   final ManagerKpiRepository _repository;
 

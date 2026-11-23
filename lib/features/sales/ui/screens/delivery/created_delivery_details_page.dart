@@ -30,7 +30,8 @@ class CreatedDeliveryDetailsPage extends StatefulWidget {
       _CreatedDeliveryDetailsPageState();
 }
 
-class _CreatedDeliveryDetailsPageState extends State<CreatedDeliveryDetailsPage> {
+class _CreatedDeliveryDetailsPageState
+    extends State<CreatedDeliveryDetailsPage> {
   late Delivery _delivery;
   bool _downloadingPdf = false;
   bool _savingDate = false;
@@ -43,6 +44,7 @@ class _CreatedDeliveryDetailsPageState extends State<CreatedDeliveryDetailsPage>
     super.initState();
     _delivery = widget.delivery;
   }
+
   Future<void> _confirm() async {
     if (_confirming || !_delivery.canMarkDelivered) return;
     final messenger = ScaffoldMessenger.of(context);
@@ -138,10 +140,10 @@ class _CreatedDeliveryDetailsPageState extends State<CreatedDeliveryDetailsPage>
   }
 
   Future<void> _openPdf(
-      String path,
-      ScaffoldMessengerState messenger,
-      AppLocalizations l10n,
-      ) async {
+    String path,
+    ScaffoldMessengerState messenger,
+    AppLocalizations l10n,
+  ) async {
     final result = await OpenFilex.open(path, type: 'application/pdf');
     if (!mounted) return;
     if (result.type == ResultType.fileNotFound ||
@@ -216,14 +218,15 @@ class _CreatedDeliveryDetailsPageState extends State<CreatedDeliveryDetailsPage>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final claims = context.watch<ClaimsCubit>().state;
-    final canConfirm = _delivery.canMarkDelivered &&
+    final canConfirm =
+        _delivery.canMarkDelivered &&
         SalesClaimAccess.canChangeDeliveryStatus(claims);
     final canDelete =
         _delivery.canDelete && SalesClaimAccess.canDeleteDelivery(claims);
     final canUpdateDate = SalesClaimAccess.canUpdateDeliveryDate(claims);
     final canDownloadPdf = SalesClaimAccess.canDownloadDeliveryPdf(claims);
-    final canCancel = _delivery.canCancel &&
-        SalesClaimAccess.canChangeDeliveryStatus(claims);
+    final canCancel =
+        _delivery.canCancel && SalesClaimAccess.canChangeDeliveryStatus(claims);
 
     return AppScaffoldBackground(
       child: Scaffold(
@@ -251,8 +254,9 @@ class _CreatedDeliveryDetailsPageState extends State<CreatedDeliveryDetailsPage>
             Expanded(
               child: CreatedDeliveryDetailsBody(
                 delivery: _delivery,
-                onEditDeliveryDate:
-                    _savingDate || !canUpdateDate ? null : _editShipDate,
+                onEditDeliveryDate: _savingDate || !canUpdateDate
+                    ? null
+                    : _editShipDate,
               ),
             ),
           ],

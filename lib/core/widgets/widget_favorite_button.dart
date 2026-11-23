@@ -5,7 +5,6 @@ import 'package:giroz_erp/features/settings/logic/cubit/preferences_state.dart';
 import 'package:giroz_erp/features/settings/data/models/dashboard_widget_type.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
-
 /// Card-level heart toggle bound to [PreferencesCubit].
 class WidgetFavoriteButton extends StatelessWidget {
   const WidgetFavoriteButton({
@@ -56,10 +55,12 @@ class WidgetFavoriteButton extends StatelessWidget {
                 SnackBar(
                   content: Text(
                     !ok
-                        ? l10n.favoriteWidgetsMax(DashboardWidgetType.maxFavorites)
+                        ? l10n.favoriteWidgetsMax(
+                            DashboardWidgetType.maxFavorites,
+                          )
                         : wasFavorite
-                            ? l10n.chartRemovedFromHome
-                            : l10n.chartAddedToHome,
+                        ? l10n.chartRemovedFromHome
+                        : l10n.chartAddedToHome,
                   ),
                   duration: const Duration(seconds: 2),
                 ),
@@ -71,7 +72,7 @@ class WidgetFavoriteButton extends StatelessWidget {
             color: isFavorite
                 ? const Color(0xFFE11D48)
                 : inactiveColor ??
-                    Theme.of(context).colorScheme.onSurfaceVariant,
+                      Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         );
       },

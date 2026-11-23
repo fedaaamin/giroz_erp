@@ -35,15 +35,9 @@ class TaskDateRangeRow extends StatelessWidget {
                 child: InputDecorator(
                   decoration: taskFieldDecoration(
                     context,
-                    suffix: const Icon(
-                      Icons.calendar_today_rounded,
-                      size: 20,
-                    ),
+                    suffix: const Icon(Icons.calendar_today_rounded, size: 20),
                   ),
-                  child: Text(
-                    startLabel,
-                    style: const TextStyle(fontSize: 13),
-                  ),
+                  child: Text(startLabel, style: const TextStyle(fontSize: 13)),
                 ),
               ),
             ],

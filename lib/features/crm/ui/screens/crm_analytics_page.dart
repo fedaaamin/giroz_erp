@@ -29,7 +29,10 @@ class CrmAnalyticsPage extends StatelessWidget {
       create: (_) {
         final cubit = sl<CrmCubit>()..load();
         final claims = context.read<ClaimsCubit>().state;
-        final tab = CrmNavAccess.resolveTab(claims, ModuleDeepLink.consumeCrm());
+        final tab = CrmNavAccess.resolveTab(
+          claims,
+          ModuleDeepLink.consumeCrm(),
+        );
         if (tab != 0) cubit.setBottomNavIndex(tab);
         return cubit;
       },
@@ -52,7 +55,10 @@ class _CrmAnalyticsView extends StatelessWidget {
           prev.claimCodes != next.claimCodes || prev.status != next.status,
       listener: (context, claims) {
         final crm = context.read<CrmCubit>();
-        final resolved = CrmNavAccess.resolveTab(claims, crm.state.bottomNavIndex);
+        final resolved = CrmNavAccess.resolveTab(
+          claims,
+          crm.state.bottomNavIndex,
+        );
         if (resolved != crm.state.bottomNavIndex) {
           crm.setBottomNavIndex(resolved);
         }
@@ -65,7 +71,10 @@ class _CrmAnalyticsView extends StatelessWidget {
 
           return BlocBuilder<CrmCubit, CrmState>(
             builder: (context, state) {
-              final index = CrmNavAccess.resolveTab(claims, state.bottomNavIndex);
+              final index = CrmNavAccess.resolveTab(
+                claims,
+                state.bottomNavIndex,
+              );
 
               return AppScaffoldBackground(
                 child: Scaffold(
@@ -74,44 +83,37 @@ class _CrmAnalyticsView extends StatelessWidget {
                     child: KeyedSubtree(
                       key: ValueKey<int>(index),
                       child: switch (index) {
-                        CrmNavAccess.leadsTab => CrmLeadsPage(
-                            onHome: onBack,
-                          ),
+                        CrmNavAccess.leadsTab => CrmLeadsPage(onHome: onBack),
                         CrmNavAccess.deletedLeadsTab => CrmDeletedLeadsPage(
-                            onHome: onBack,
-                            onBackToCrm: () => context
-                                .read<CrmCubit>()
-                                .setBottomNavIndex(
-                                  CrmNavAccess.resolveTab(
-                                    claims,
-                                    CrmNavAccess.leadsTab,
-                                  ),
+                          onHome: onBack,
+                          onBackToCrm: () =>
+                              context.read<CrmCubit>().setBottomNavIndex(
+                                CrmNavAccess.resolveTab(
+                                  claims,
+                                  CrmNavAccess.leadsTab,
                                 ),
-                          ),
+                              ),
+                        ),
                         _ => Column(
-                            children: [
-                              CrmAnalyticsTopBar(
-                                onHome: onBack,
-                                onNotifications: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(l10n.notifications),
-                                    ),
-                                  );
-                                },
-                                onAvatar: () {
-                                  Navigator.of(context).push(
-                                    AppPageRoute<void>(
-                                      builder: (_) => const ProfilePage(),
-                                    ),
-                                  );
-                                },
-                              ),
-                              Expanded(
-                                child: CrmAnalyticsBody(state: state),
-                              ),
-                            ],
-                          ),
+                          children: [
+                            CrmAnalyticsTopBar(
+                              onHome: onBack,
+                              onNotifications: () {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text(l10n.notifications)),
+                                );
+                              },
+                              onAvatar: () {
+                                Navigator.of(context).push(
+                                  AppPageRoute<void>(
+                                    builder: (_) => const ProfilePage(),
+                                  ),
+                                );
+                              },
+                            ),
+                            Expanded(child: CrmAnalyticsBody(state: state)),
+                          ],
+                        ),
                       },
                     ),
                   ),

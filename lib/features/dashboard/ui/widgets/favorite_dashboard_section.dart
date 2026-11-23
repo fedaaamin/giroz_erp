@@ -27,6 +27,7 @@ class FavoriteDashboardSection extends StatefulWidget {
 
   final DashboardMetrics metrics;
   final String companyId;
+
   /// Bump on pull-to-refresh so CRM favorites reload for the selected company.
   final int reloadToken;
 
@@ -38,6 +39,7 @@ class FavoriteDashboardSection extends StatefulWidget {
 class _FavoriteDashboardSectionState extends State<FavoriteDashboardSection> {
   CrmAnalytics? _crmAnalytics;
   bool _loadingCrm = false;
+
   /// False until first CRM sync finishes — blocks demo-data flash on startup.
   bool _crmSyncDone = false;
 
@@ -65,7 +67,7 @@ class _FavoriteDashboardSectionState extends State<FavoriteDashboardSection> {
     final selected = context.read<PreferencesCubit>().state.favoriteWidgets;
     final needsCrm =
         context.read<ClaimsCubit>().allows(GirozClaim.customerleaddashboard) &&
-            selected.any((e) => e.needsCrmAnalytics);
+        selected.any((e) => e.needsCrmAnalytics);
     if (!needsCrm) {
       if (!_crmSyncDone || _crmAnalytics != null || _loadingCrm) {
         setState(() {
@@ -128,102 +130,108 @@ class _FavoriteDashboardSectionState extends State<FavoriteDashboardSection> {
           prev.claimCodes != next.claimCodes || prev.status != next.status,
       listener: (context, _) => _syncCrm(forceReload: true),
       child: BlocListener<PreferencesCubit, PreferencesState>(
-      listenWhen: (prev, next) => prev.favoriteWidgets != next.favoriteWidgets,
-      listener: (context, state) => _syncCrm(),
-      child: BlocBuilder<ClaimsCubit, ClaimsState>(
-        buildWhen: (prev, next) =>
-            prev.claimCodes != next.claimCodes || prev.status != next.status,
-        builder: (context, claims) {
-          return BlocBuilder<PreferencesCubit, PreferencesState>(
-        buildWhen: (prev, next) => prev.favoriteWidgets != next.favoriteWidgets,
-        builder: (context, prefs) {
-          final canCrmDashboard =
-              claims.allows(GirozClaim.customerleaddashboard);
-          final selected = [
-            for (final widgetType in prefs.favoriteWidgets)
-              if (!widgetType.needsCrmAnalytics || canCrmDashboard) widgetType,
-          ];
-          final visible = selected
-              .take(DashboardWidgetType.maxVisibleOnHome)
-              .toList();
-          final hasMore =
-              selected.length > DashboardWidgetType.maxVisibleOnHome;
+        listenWhen: (prev, next) =>
+            prev.favoriteWidgets != next.favoriteWidgets,
+        listener: (context, state) => _syncCrm(),
+        child: BlocBuilder<ClaimsCubit, ClaimsState>(
+          buildWhen: (prev, next) =>
+              prev.claimCodes != next.claimCodes || prev.status != next.status,
+          builder: (context, claims) {
+            return BlocBuilder<PreferencesCubit, PreferencesState>(
+              buildWhen: (prev, next) =>
+                  prev.favoriteWidgets != next.favoriteWidgets,
+              builder: (context, prefs) {
+                final canCrmDashboard = claims.allows(
+                  GirozClaim.customerleaddashboard,
+                );
+                final selected = [
+                  for (final widgetType in prefs.favoriteWidgets)
+                    if (!widgetType.needsCrmAnalytics || canCrmDashboard)
+                      widgetType,
+                ];
+                final visible = selected
+                    .take(DashboardWidgetType.maxVisibleOnHome)
+                    .toList();
+                final hasMore =
+                    selected.length > DashboardWidgetType.maxVisibleOnHome;
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.favoriteDashboard,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 18,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () =>
-                        hasMore ? _openFullDashboard() : _openMenu(context),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.secondary,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      visualDensity: VisualDensity.compact,
-                      textStyle: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                      ),
-                    ),
-                    child: Text(hasMore ? l10n.showMore : l10n.customize),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              if (visible.isEmpty)
-                Text(
-                  l10n.favoriteWidgetsEmpty,
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                )
-              else if (visible.any((e) => e.needsCrmAnalytics) &&
-                  _crmAnalytics == null &&
-                  (!_crmSyncDone || _loadingCrm))
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              else
-                Column(
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (var i = 0; i < visible.length; i++) ...[
-                      if (i > 0) const SizedBox(height: 14),
-                      DetailedFavoriteWidget(
-                        type: visible[i],
-                        metrics: widget.metrics,
-                        crmAnalytics: _crmAnalytics,
-                      ),
-                    ],
-                    if (hasMore) ...[
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton(
-                          onPressed: _openFullDashboard,
-                          child: Text(l10n.showMore),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.favoriteDashboard,
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 18,
+                                  letterSpacing: -0.3,
+                                ),
+                          ),
                         ),
+                        TextButton(
+                          onPressed: () => hasMore
+                              ? _openFullDashboard()
+                              : _openMenu(context),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.secondary,
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            visualDensity: VisualDensity.compact,
+                            textStyle: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
+                          ),
+                          child: Text(hasMore ? l10n.showMore : l10n.customize),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    if (visible.isEmpty)
+                      Text(
+                        l10n.favoriteWidgetsEmpty,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      )
+                    else if (visible.any((e) => e.needsCrmAnalytics) &&
+                        _crmAnalytics == null &&
+                        (!_crmSyncDone || _loadingCrm))
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 24),
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    else
+                      Column(
+                        children: [
+                          for (var i = 0; i < visible.length; i++) ...[
+                            if (i > 0) const SizedBox(height: 14),
+                            DetailedFavoriteWidget(
+                              type: visible[i],
+                              metrics: widget.metrics,
+                              crmAnalytics: _crmAnalytics,
+                            ),
+                          ],
+                          if (hasMore) ...[
+                            const SizedBox(height: 12),
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton(
+                                onPressed: _openFullDashboard,
+                                child: Text(l10n.showMore),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
-                    ],
                   ],
-                ),
-            ],
-          );
-        },
-          );
-        },
-      ),
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

@@ -4,10 +4,8 @@ import 'package:giroz_erp/features/claims/logic/cubit/claims_state.dart';
 /// Claim checks for Sales module actions.
 abstract final class SalesClaimAccess {
   // --- Quotations ---
-  static bool canListQuotations(ClaimsState claims) => claims.allowsAll(const [
-        GirozClaim.quotation,
-        GirozClaim.quotationlist,
-      ]);
+  static bool canListQuotations(ClaimsState claims) =>
+      claims.allowsAll(const [GirozClaim.quotation, GirozClaim.quotationlist]);
 
   static bool canOpenQuotationForm(ClaimsState claims) =>
       claims.allows(GirozClaim.quotationform);
@@ -38,9 +36,9 @@ abstract final class SalesClaimAccess {
 
   // --- Sales orders ---
   static bool canListOrders(ClaimsState claims) => claims.allowsAll(const [
-        GirozClaim.salesorder,
-        GirozClaim.salesorderlist,
-      ]);
+    GirozClaim.salesorder,
+    GirozClaim.salesorderlist,
+  ]);
 
   static bool canOpenOrderForm(ClaimsState claims) =>
       claims.allows(GirozClaim.salesorderform);
@@ -67,10 +65,8 @@ abstract final class SalesClaimAccess {
       claims.allows(GirozClaim.salesorderViewall);
 
   // --- Deliveries ---
-  static bool canListDeliveries(ClaimsState claims) => claims.allowsAll(const [
-        GirozClaim.delivery,
-        GirozClaim.deliverylist,
-      ]);
+  static bool canListDeliveries(ClaimsState claims) =>
+      claims.allowsAll(const [GirozClaim.delivery, GirozClaim.deliverylist]);
 
   static bool canOpenDelivery(ClaimsState claims) =>
       claims.allows(GirozClaim.deliveryListViewAction);
@@ -98,9 +94,9 @@ abstract final class SalesClaimAccess {
 
   // --- Returns ---
   static bool canListReturns(ClaimsState claims) => claims.allowsAll(const [
-        GirozClaim.salesreturn,
-        GirozClaim.salesreturnlist,
-      ]);
+    GirozClaim.salesreturn,
+    GirozClaim.salesreturnlist,
+  ]);
 
   static bool canOpenReturnForm(ClaimsState claims) =>
       claims.allows(GirozClaim.salesreturnform);
@@ -149,10 +145,8 @@ abstract final class SalesClaimAccess {
   static bool canCreateCustomer(ClaimsState claims) =>
       claims.allows(GirozClaim.customerform);
 
-  static bool canListCustomers(ClaimsState claims) => claims.allowsAll(const [
-        GirozClaim.customer,
-        GirozClaim.customerlist,
-      ]);
+  static bool canListCustomers(ClaimsState claims) =>
+      claims.allowsAll(const [GirozClaim.customer, GirozClaim.customerlist]);
 
   static bool canEditCustomer(ClaimsState claims) =>
       claims.allows(GirozClaim.customerEdit);
@@ -163,11 +157,9 @@ abstract final class SalesClaimAccess {
   static bool canManageCustomerCategory(ClaimsState claims) =>
       claims.allows(GirozClaim.customercategory);
 
-  static bool canManageCustomerContacts(ClaimsState claims) =>
-      claims.allowsAll(const [
-        GirozClaim.customercontact,
-        GirozClaim.customercontactlist,
-      ]);
+  static bool canManageCustomerContacts(ClaimsState claims) => claims.allowsAll(
+    const [GirozClaim.customercontact, GirozClaim.customercontactlist],
+  );
 
   static bool canOpenCustomerContactForm(ClaimsState claims) =>
       claims.allows(GirozClaim.customercontactform);

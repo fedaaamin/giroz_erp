@@ -2,10 +2,11 @@ import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/features/hr/data/attendance_api_conflict.dart';
 import 'package:giroz_erp/features/hr/data/models/attendance/attendance_models.dart';
 
-typedef AttendanceLatLngCall = Future<AttendanceTodayModel> Function({
-  required double latitude,
-  required double longitude,
-});
+typedef AttendanceLatLngCall =
+    Future<AttendanceTodayModel> Function({
+      required double latitude,
+      required double longitude,
+    });
 
 class AttendanceCheckInOutResult {
   const AttendanceCheckInOutResult({
@@ -38,20 +39,13 @@ class AttendanceCheckInOutAction {
       );
     } on ApiException catch (error) {
       final conflict = classifyAttendanceConflict(error);
-      if (wantCheckOut ||
-          conflict != AttendanceApiConflict.alreadyCheckedIn) {
+      if (wantCheckOut || conflict != AttendanceApiConflict.alreadyCheckedIn) {
         rethrow;
       }
 
       await checkOut(latitude: latitude, longitude: longitude);
-      final result = await checkIn(
-        latitude: latitude,
-        longitude: longitude,
-      );
-      return AttendanceCheckInOutResult(
-        today: result,
-        didCheckOut: false,
-      );
+      final result = await checkIn(latitude: latitude, longitude: longitude);
+      return AttendanceCheckInOutResult(today: result, didCheckOut: false);
     }
   }
 }

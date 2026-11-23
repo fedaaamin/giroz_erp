@@ -11,10 +11,7 @@ class HrPayrollRepository {
   Future<List<PayrollPeriod>> getPayrollPeriods() async {
     final res = await _client.get<Map<String, dynamic>>(
       ApiConfig.payslipsTeam,
-      queryParameters: {
-        'PageNumber': 1,
-        'PageSize': 50,
-      },
+      queryParameters: {'PageNumber': 1, 'PageSize': 50},
     );
     final page = hrRequireData(
       res.data,

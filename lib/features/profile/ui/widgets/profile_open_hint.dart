@@ -27,11 +27,7 @@ class ProfileOpenHint extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 2),
-            const Icon(
-              Icons.expand_more_rounded,
-              size: 18,
-              color: profileBlue,
-            ),
+            const Icon(Icons.expand_more_rounded, size: 18, color: profileBlue),
           ],
         ),
       ),

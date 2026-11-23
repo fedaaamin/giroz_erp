@@ -22,8 +22,9 @@ class HrDashboardFiltersState {
     return HrDashboardFiltersState(
       status: status ?? this.status,
       lookups: lookups ?? this.lookups,
-      errorMessage:
-          errorMessage != null ? errorMessage.value : this.errorMessage,
+      errorMessage: errorMessage != null
+          ? errorMessage.value
+          : this.errorMessage,
     );
   }
 }

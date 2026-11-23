@@ -30,10 +30,7 @@ class CustomersPageBody extends StatelessWidget {
               children: [
                 Text(state.errorMessage ?? l10n.errorGeneric),
                 const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: cubit.load,
-                  child: Text(l10n.retry),
-                ),
+                FilledButton(onPressed: cubit.load, child: Text(l10n.retry)),
               ],
             ),
           );

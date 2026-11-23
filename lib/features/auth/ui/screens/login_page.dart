@@ -65,10 +65,10 @@ class _LoginView extends StatelessWidget {
                   Text(
                     l10n.appTitle,
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.4,
-                          color: scheme.onSurface,
-                        ),
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.4,
+                      color: scheme.onSurface,
+                    ),
                   ),
                   const SizedBox(height: 28),
                   DecoratedBox(
@@ -91,9 +91,7 @@ class _LoginView extends StatelessWidget {
                         children: [
                           Text(
                             l10n.welcomeBack,
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineSmall
+                            style: Theme.of(context).textTheme.headlineSmall
                                 ?.copyWith(
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: -0.5,
@@ -103,7 +101,6 @@ class _LoginView extends StatelessWidget {
                           const SizedBox(height: 22),
                           const LoginForm(),
                           const SizedBox(height: 16),
-
                         ],
                       ),
                     ),

@@ -8,11 +8,7 @@ import 'package:giroz_erp/features/sales/ui/widgets/sales_order/order_details/or
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class OrderDetailsPage extends StatefulWidget {
-  const OrderDetailsPage({
-    super.key,
-    required this.orderId,
-    this.onHome,
-  });
+  const OrderDetailsPage({super.key, required this.orderId, this.onHome});
 
   final String orderId;
   final VoidCallback? onHome;
@@ -38,8 +34,9 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
       _error = null;
     });
     try {
-      final detail =
-          await context.read<OrdersCubit>().fetchDetail(widget.orderId);
+      final detail = await context.read<OrdersCubit>().fetchDetail(
+        widget.orderId,
+      );
       if (!mounted) return;
       setState(() {
         _order = detail;

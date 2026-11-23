@@ -7,8 +7,8 @@ import 'package:giroz_erp/features/sales/data/models/delivery/delivery_create_re
 
 class DeliveriesCubit extends Cubit<ListViewState<Delivery>> {
   DeliveriesCubit({required SalesRepository repository})
-      : _repository = repository,
-        super(const ListViewState<Delivery>());
+    : _repository = repository,
+      super(const ListViewState<Delivery>());
 
   final SalesRepository _repository;
 
@@ -141,10 +141,7 @@ class DeliveriesCubit extends Cubit<ListViewState<Delivery>> {
     );
   }
 
-  void applyFilters({
-    required String query,
-    String? status,
-  }) {
+  void applyFilters({required String query, String? status}) {
     emit(
       state.copyWith(
         query: query,
@@ -209,15 +206,19 @@ class DeliveriesCubit extends Cubit<ListViewState<Delivery>> {
     String? status,
   ) {
     final q = query.trim().toLowerCase();
-    return source.where((item) {
-      final matchesStatus = status == null ||
-          item.status.toLowerCase() == status.toLowerCase();
-      final matchesQuery = q.isEmpty ||
-          item.number.toLowerCase().contains(q) ||
-          item.orderNumber.toLowerCase().contains(q) ||
-          item.customerName.toLowerCase().contains(q) ||
-          item.status.toLowerCase().contains(q);
-      return matchesStatus && matchesQuery;
-    }).toList(growable: false);
+    return source
+        .where((item) {
+          final matchesStatus =
+              status == null ||
+              item.status.toLowerCase() == status.toLowerCase();
+          final matchesQuery =
+              q.isEmpty ||
+              item.number.toLowerCase().contains(q) ||
+              item.orderNumber.toLowerCase().contains(q) ||
+              item.customerName.toLowerCase().contains(q) ||
+              item.status.toLowerCase().contains(q);
+          return matchesStatus && matchesQuery;
+        })
+        .toList(growable: false);
   }
 }

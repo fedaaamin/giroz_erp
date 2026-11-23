@@ -45,10 +45,7 @@ class DeliverableItemCard extends StatelessWidget {
           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 4),
-        Text(
-          orderedLabel,
-          style: TextStyle(color: scheme.onSurfaceVariant),
-        ),
+        Text(orderedLabel, style: TextStyle(color: scheme.onSurfaceVariant)),
         const SizedBox(height: 12),
         DeliverableQuantityField(controller: controller, unitName: storedUnit),
       ],

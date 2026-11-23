@@ -17,10 +17,7 @@ class CustomerCreateCubit extends Cubit<CustomerCreateState> {
 
   Future<void> loadLookups() async {
     emit(state.copyWith(loadingLookups: true));
-    await Future.wait([
-      loadPaymentTermsPage(1),
-      loadCountriesPage(1),
-    ]);
+    await Future.wait([loadPaymentTermsPage(1), loadCountriesPage(1)]);
     if (isClosed) return;
     emit(state.copyWith(loadingLookups: false));
   }
@@ -79,7 +76,9 @@ class CustomerCreateCubit extends Cubit<CustomerCreateState> {
     if (pageNumber == 1 && !isClosed) {
       emit(
         state.copyWith(
-          paymentTerms: clearPaymentTerms ? const <QuotationLookupOption>[] : null,
+          paymentTerms: clearPaymentTerms
+              ? const <QuotationLookupOption>[]
+              : null,
           paymentTermsHasNext: clearPaymentTerms ? false : null,
           countries: clearCountries ? const <CustomerCountry>[] : null,
           countriesHasNext: clearCountries ? false : null,

@@ -29,8 +29,9 @@ class RequestAttachmentDownloader {
       return trimmed;
     }
     final base = ApiConfig.baseUrl;
-    final baseWithoutSlash =
-        base.endsWith('/') ? base.substring(0, base.length - 1) : base;
+    final baseWithoutSlash = base.endsWith('/')
+        ? base.substring(0, base.length - 1)
+        : base;
     final path = trimmed.startsWith('/') ? trimmed : '/$trimmed';
     return '$baseWithoutSlash$path';
   }
@@ -59,10 +60,7 @@ class RequestAttachmentDownloader {
     final directory = Directory(p.join(root.path, 'hr_request_attachments'));
     if (!await directory.exists()) await directory.create(recursive: true);
 
-    final savePath = p.join(
-      directory.path,
-      _safeFileName(fileName, requestId),
-    );
+    final savePath = p.join(directory.path, _safeFileName(fileName, requestId));
     await _client.dio.download(url, savePath);
     return savePath;
   }

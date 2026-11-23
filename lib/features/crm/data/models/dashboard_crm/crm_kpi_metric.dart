@@ -1,12 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-
 class CrmKpiMetric extends Equatable {
-  const CrmKpiMetric({
-    required this.id,
-    required this.value,
-
-  });
+  const CrmKpiMetric({required this.id, required this.value});
 
   /// targeted | closed | pipeline | rate
   final String id;

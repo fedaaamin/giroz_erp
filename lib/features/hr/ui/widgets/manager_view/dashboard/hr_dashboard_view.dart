@@ -36,8 +36,7 @@ class HrDashboardView extends StatelessWidget {
   Future<void> _openAttendanceFilter(BuildContext context) async {
     final cubit = context.read<HrDashboardCubit>();
     final state = cubit.state;
-    final result =
-        await showHrFilterSheet<HrDashboardAttendanceFilterResult>(
+    final result = await showHrFilterSheet<HrDashboardAttendanceFilterResult>(
       context: context,
       builder: (ctx) => HrDashboardAttendanceFilterSheet(
         initialPayrollId: state.attendancePayrollId,

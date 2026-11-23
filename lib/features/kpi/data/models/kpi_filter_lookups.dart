@@ -1,10 +1,7 @@
 import 'package:giroz_erp/features/hr/data/models/dashboard/hr_dashboard_filter_lookups.dart';
 
 class KpiFilterCycleLookup {
-  const KpiFilterCycleLookup({
-    required this.id,
-    required this.name,
-  });
+  const KpiFilterCycleLookup({required this.id, required this.name});
 
   final String id;
   final String name;

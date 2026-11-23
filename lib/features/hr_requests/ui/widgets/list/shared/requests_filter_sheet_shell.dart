@@ -68,10 +68,7 @@ class RequestsFilterSheetShell extends StatelessWidget {
                           ),
                         ),
                       ),
-                      TextButton(
-                        onPressed: onReset,
-                        child: Text(l10n.reset),
-                      ),
+                      TextButton(onPressed: onReset, child: Text(l10n.reset)),
                     ],
                   ),
                   const SizedBox(height: 12),

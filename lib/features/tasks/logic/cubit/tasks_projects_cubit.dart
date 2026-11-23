@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
+import 'package:giroz_erp/features/tasks/data/models/create_task_project_request.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_project.dart';
 import 'package:giroz_erp/features/tasks/data/repos/tasks_projects_repository.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/tasks_projects_state.dart';
@@ -17,10 +18,114 @@ class TasksProjectsCubit extends Cubit<TasksProjectsState> {
   Future<void> load() async {
     _loadedParentIds.clear();
     await _loadPage(pageNumber: 1);
-    await _ensureRootsLoaded();
+    if (!state.isSearching) {
+      await _ensureRootsLoaded();
+    }
   }
 
   Future<void> refresh() => load();
+
+  /// Applies SearchQuery and reloads page 1.
+  Future<void> search(String query) async {
+    final trimmed = query.trim();
+    if (trimmed == state.searchQuery) return;
+
+    emit(state.copyWith(searchQuery: trimmed, clearError: true));
+    _loadedParentIds.clear();
+    await _loadPage(pageNumber: 1);
+    if (!state.isSearching) {
+      await _ensureRootsLoaded();
+    }
+  }
+
+  /// Creates a project then reloads the list. Returns false on failure.
+  Future<bool> createProject(CreateTaskProjectRequest request) async {
+    emit(state.copyWith(clearError: true));
+
+    try {
+      await _repository.createProject(request);
+      if (isClosed) return false;
+      return await _reloadAfterWrite(request.parentProjectId);
+    } on ApiException catch (error) {
+      if (isClosed) return false;
+      emit(state.copyWith(errorMessage: error.message));
+      return false;
+    } catch (_) {
+      if (isClosed) return false;
+      emit(state.copyWith(errorMessage: 'Failed to create project'));
+      return false;
+    }
+  }
+
+  /// Updates a project then reloads the list. Returns false on failure.
+  Future<bool> updateProject({
+    required int projectId,
+    required CreateTaskProjectRequest request,
+  }) async {
+    emit(state.copyWith(clearError: true));
+
+    try {
+      await _repository.updateProject(
+        projectId: projectId,
+        request: request,
+      );
+      if (isClosed) return false;
+      return await _reloadAfterWrite(request.parentProjectId);
+    } on ApiException catch (error) {
+      if (isClosed) return false;
+      emit(state.copyWith(errorMessage: error.message));
+      return false;
+    } catch (_) {
+      if (isClosed) return false;
+      emit(state.copyWith(errorMessage: 'Failed to update project'));
+      return false;
+    }
+  }
+
+  /// Deletes a project then reloads the list. Returns false on failure.
+  Future<bool> deleteProject(TaskProject project) async {
+    emit(state.copyWith(clearError: true));
+
+    try {
+      await _repository.deleteProject(project.id);
+      if (isClosed) return false;
+
+      final parentId = project.parentProjectId ?? 0;
+      if (parentId > 0) {
+        _loadedParentIds.remove(parentId);
+      }
+      _loadedParentIds.remove(project.id);
+
+      await refresh();
+      if (isClosed) return false;
+      if (parentId > 0) {
+        await ensureChildrenLoaded(parentId);
+      }
+      return !isClosed;
+    } on ApiException catch (error) {
+      if (isClosed) return false;
+      emit(state.copyWith(errorMessage: error.message));
+      return false;
+    } catch (_) {
+      if (isClosed) return false;
+      emit(state.copyWith(errorMessage: 'Failed to delete project'));
+      return false;
+    }
+  }
+
+  Future<bool> _reloadAfterWrite(int parentId) async {
+    if (parentId > 0) {
+      _loadedParentIds.remove(parentId);
+    }
+
+    await refresh();
+    if (isClosed) return false;
+
+    if (parentId > 0) {
+      await ensureChildrenLoaded(parentId);
+    }
+    return !isClosed;
+  }
 
   Future<void> loadMore() async {
     if (!state.hasNextPage || state.loadingMore || state.isLoading) return;
@@ -65,9 +170,7 @@ class TasksProjectsCubit extends Cubit<TasksProjectsState> {
       }
     } on ApiException catch (error) {
       if (isClosed) return;
-      emit(
-        state.copyWith(loadingMore: false, errorMessage: error.message),
-      );
+      emit(state.copyWith(loadingMore: false, errorMessage: error.message));
     } catch (_) {
       if (isClosed) return;
       emit(
@@ -128,6 +231,7 @@ class TasksProjectsCubit extends Cubit<TasksProjectsState> {
       final page = await _repository.getProjects(
         pageNumber: pageNumber,
         pageSize: _pageSize,
+        searchQuery: state.searchQuery,
       );
       if (isClosed) return;
 

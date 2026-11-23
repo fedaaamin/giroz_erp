@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/constants/app_claims.dart';
@@ -14,10 +16,12 @@ import 'package:giroz_erp/features/hr/ui/widgets/shared/hr_module_app_bar.dart';
 import 'package:giroz_erp/features/profile/ui/screens/profile_page.dart';
 import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_project.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/tasks_dashboard_cubit.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/tasks_projects_cubit.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/tasks_projects_state.dart';
 import 'package:giroz_erp/features/tasks/ui/screens/all_tasks_screen.dart';
 import 'package:giroz_erp/features/tasks/ui/screens/task_details_page.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/project_home/project_home_body.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/create_task_dialog.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/details/assign_users_sheet.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/management/board_subtasks_dialog.dart';
@@ -26,7 +30,9 @@ import 'package:giroz_erp/features/tasks/ui/widgets/management/edit_task_sheet.d
 import 'package:giroz_erp/features/tasks/ui/widgets/management/seed_board_tasks.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/management/status_tasks_sheet.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/management/task_board_pane.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_sheet.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/task_scope_bar.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/projects/tasks_projects_app_bar_search_field.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/tasks_projects_list_body.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/task_board_card.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/task_bottom_nav.dart';
@@ -41,8 +47,11 @@ class TaskManagementPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<TasksProjectsCubit>()..load(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => sl<TasksProjectsCubit>()..load()),
+        BlocProvider(create: (_) => sl<TasksDashboardCubit>()..load()),
+      ],
       child: _TaskManagementBody(onHome: onHome, project: project),
     );
   }
@@ -63,6 +72,10 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
   String? _draggingId;
   TasksSearchFilters _filters = TasksSearchFilters.empty;
   TaskProject? _selectedProject;
+  bool _projectsSearchOpen = false;
+  final _projectsSearchController = TextEditingController();
+  final _projectsSearchFocusNode = FocusNode();
+  Timer? _projectsSearchDebounce;
 
   late List<BoardTask> _tasks;
 
@@ -84,12 +97,64 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
     super.initState();
     _tab = ModuleDeepLink.consumeTasks().clamp(0, 4);
     _selectedProject = widget.project;
+    if (widget.project != null) _tab = 0;
     _tasks = List.of(seedBoardTasks);
     if (ModuleDeepLink.consumeTaskCreate()) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _addTask();
       });
     }
+  }
+
+  @override
+  void dispose() {
+    _projectsSearchDebounce?.cancel();
+    _projectsSearchController.dispose();
+    _projectsSearchFocusNode.dispose();
+    super.dispose();
+  }
+
+  void _setTab(int index) {
+    if (_tab == index) return;
+    if (_tab == 1 && index != 1) {
+      _closeProjectsSearch(clearQuery: true);
+    }
+    setState(() => _tab = index);
+  }
+
+  void _toggleProjectsSearch() {
+    if (_projectsSearchOpen) {
+      _closeProjectsSearch(clearQuery: true);
+      return;
+    }
+    setState(() => _projectsSearchOpen = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _projectsSearchFocusNode.requestFocus();
+    });
+  }
+
+  void _closeProjectsSearch({required bool clearQuery}) {
+    _projectsSearchDebounce?.cancel();
+    setState(() => _projectsSearchOpen = false);
+    if (!clearQuery) return;
+    if (_projectsSearchController.text.isNotEmpty) {
+      _projectsSearchController.clear();
+    }
+    context.read<TasksProjectsCubit>().search('');
+  }
+
+  void _onProjectsSearchChanged(String value) {
+    _projectsSearchDebounce?.cancel();
+    _projectsSearchDebounce = Timer(const Duration(milliseconds: 350), () {
+      if (!mounted) return;
+      context.read<TasksProjectsCubit>().search(value);
+    });
+  }
+
+  void _clearProjectsSearchField() {
+    _projectsSearchController.clear();
+    _projectsSearchDebounce?.cancel();
+    context.read<TasksProjectsCubit>().search('');
   }
 
   int _count(TaskBoardStatus status) =>
@@ -104,6 +169,15 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
 
   void _clearProjectScope() {
     setState(() => _selectedProject = null);
+    context.read<TasksDashboardCubit>().load();
+  }
+
+  void _onProjectDeleted() {
+    setState(() {
+      _selectedProject = null;
+      _tab = 1;
+    });
+    context.read<TasksDashboardCubit>().load();
   }
 
   void _openProject(TaskProject project) {
@@ -253,27 +327,94 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
     setState(() => _tasks = [scoped, ..._tasks]);
   }
 
+  Future<void> _openCreateProject() async {
+    final roots = context.read<TasksProjectsCubit>().state.roots;
+    final created = await showCreateProjectSheet(
+      context: context,
+      parentOptions: roots,
+    );
+    if (created != true || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context).projectCreated)),
+    );
+  }
+
+  Widget _fabButton({required VoidCallback onPressed, String? tooltip}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: FloatingActionButton(
+        heroTag: null,
+        tooltip: tooltip,
+        onPressed: onPressed,
+        backgroundColor: AppColors.secondaryBright,
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: const Icon(Icons.add_rounded, size: 28),
+      ),
+    );
+  }
+
+  Widget? _buildFloatingActionButton(bool canCreateProject) {
+    if (_tab == 1 && canCreateProject) {
+      return _fabButton(
+        onPressed: _openCreateProject,
+        tooltip: AppLocalizations.of(context).createProject,
+      );
+    }
+    if (_tab == 3 && canCreateProject) {
+      return _fabButton(onPressed: _addTask);
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final canCreateProject = context.watch<ClaimsCubit>().allows(
+      GirozClaim.taskmanagementprojectcreate,
+    );
 
     return AppScaffoldBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: Column(
           children: [
-            HrModuleAppBar(
-              onHome: widget.onHome ?? () => Navigator.of(context).maybePop(),
-              center: TaskScopeBar(
-                projectTitle: _selectedProject?.title,
-                fallbackTitle: l10n.allTasks,
-                onClear: _selectedProject == null ? null : _clearProjectScope,
-              ),
-              onSearch: _tab == 1 ? null : _openSearch,
-              onAvatar: () {
-                Navigator.of(
-                  context,
-                ).push(AppPageRoute<void>(builder: (_) => const ProfilePage()));
+            BlocBuilder<TasksProjectsCubit, TasksProjectsState>(
+              buildWhen: (previous, next) =>
+                  previous.searchQuery != next.searchQuery,
+              builder: (context, projectsState) {
+                final projectsSearchActive =
+                    _tab == 1 &&
+                    (_projectsSearchOpen ||
+                        projectsState.searchQuery.trim().isNotEmpty);
+                return HrModuleAppBar(
+                  onHome:
+                      widget.onHome ?? () => Navigator.of(context).maybePop(),
+                  center: _tab == 1 && _projectsSearchOpen
+                      ? TasksProjectsAppBarSearchField(
+                          controller: _projectsSearchController,
+                          focusNode: _projectsSearchFocusNode,
+                          hintText: l10n.search,
+                          onChanged: _onProjectsSearchChanged,
+                          onClear: _clearProjectsSearchField,
+                        )
+                      : TaskScopeBar(
+                          projectTitle: _selectedProject?.title,
+                          fallbackTitle: l10n.allTasks,
+                          onClear: _selectedProject == null
+                              ? null
+                              : _clearProjectScope,
+                        ),
+                  onSearch: _tab == 1 ? _toggleProjectsSearch : _openSearch,
+                  searchActive: _tab == 1
+                      ? projectsSearchActive
+                      : _filters.isEmpty == false,
+                  onAvatar: () {
+                    Navigator.of(context).push(
+                      AppPageRoute<void>(builder: (_) => const ProfilePage()),
+                    );
+                  },
+                );
               },
             ),
             Expanded(
@@ -281,14 +422,23 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
                 child: KeyedSubtree(
                   key: ValueKey<int>(_tab),
                   child: switch (_tab) {
-                    0 => DashboardScreen(
-                      tasks: _visibleTasks,
-                      onOpenTask: _openDetails,
-                    ),
+                    0 =>
+                      _selectedProject == null
+                          ? DashboardScreen(
+                              tasks: _visibleTasks,
+                              onOpenTask: _openDetails,
+                              useApiWidgets: true,
+                            )
+                          : ProjectHomeBody(
+                              projectId: _selectedProject!.id,
+                              onOpenSubproject: _selectProject,
+                              onProjectDeleted: _onProjectDeleted,
+                              onProjectUpdated: _selectProject,
+                            ),
                     1 => BlocBuilder<TasksProjectsCubit, TasksProjectsState>(
                       builder: (context, state) {
                         return TasksProjectsListBody(
-                          projects: state.roots,
+                          projects: state.visibleProjects,
                           onOpenProject: _openProject,
                         );
                       },
@@ -328,28 +478,11 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
             ),
           ],
         ),
-        floatingActionButton:
-            _tab == 3 &&
-                context.watch<ClaimsCubit>().allows(
-                  GirozClaim.taskmanagementprojectcreate,
-                )
-            ? Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: FloatingActionButton(
-                  heroTag: null,
-                  onPressed: _addTask,
-                  backgroundColor: AppColors.secondaryBright,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Icon(Icons.add_rounded, size: 28),
-                ),
-              )
-            : null,
+        floatingActionButton: _buildFloatingActionButton(canCreateProject),
         bottomNavigationBar: TaskBottomNav(
           index: _tab,
-          onChanged: (index) => setState(() => _tab = index),
+          projectScoped: _selectedProject != null,
+          onChanged: _setTab,
         ),
       ),
     );

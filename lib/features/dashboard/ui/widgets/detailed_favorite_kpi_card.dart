@@ -28,9 +28,6 @@ class DetailedFavoriteKpiCard extends StatelessWidget {
         }
       }
     }
-    return SizedBox(
-      height: 148,
-      child: CrmKpiCard(metric: metric),
-    );
+    return SizedBox(height: 148, child: CrmKpiCard(metric: metric));
   }
 }

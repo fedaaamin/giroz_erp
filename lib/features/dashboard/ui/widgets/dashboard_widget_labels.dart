@@ -7,11 +7,11 @@ String dashboardWidgetLabel(BuildContext context, DashboardWidgetType type) {
   return switch (type) {
     DashboardWidgetType.salesNetPerformance => l10n.widgetSalesNetPerformance,
     DashboardWidgetType.salesQuotationsByStatus =>
-        l10n.widgetSalesQuotationsByStatus,
+      l10n.widgetSalesQuotationsByStatus,
     DashboardWidgetType.salesOrdersByStatus => l10n.widgetSalesOrdersByStatus,
     DashboardWidgetType.salesTopCustomers => l10n.widgetSalesTopCustomers,
     DashboardWidgetType.salesPerformanceRankings =>
-        l10n.widgetSalesPerformanceRankings,
+      l10n.widgetSalesPerformanceRankings,
     DashboardWidgetType.targetedKpi => l10n.widgetTargetedKpi,
     DashboardWidgetType.closedKpi => l10n.widgetClosedKpi,
     DashboardWidgetType.pipelineKpi => l10n.widgetPipelineKpi,

@@ -5,14 +5,11 @@ import 'package:giroz_erp/features/hr/data/models/dashboard/hr_dashboard_filter_
 import 'package:giroz_erp/features/hr/logic/cubit/dashboard/hr_dashboard_filters_cubit.dart';
 import 'package:giroz_erp/features/hr/logic/cubit/dashboard/hr_dashboard_filters_state.dart';
 
-typedef HrDashboardFiltersReady = void Function(
-  HrDashboardFilterLookups lookups,
-);
+typedef HrDashboardFiltersReady =
+    void Function(HrDashboardFilterLookups lookups);
 
-typedef HrDashboardFiltersBuilder = Widget Function(
-  BuildContext context,
-  HrDashboardFilterLookups lookups,
-);
+typedef HrDashboardFiltersBuilder =
+    Widget Function(BuildContext context, HrDashboardFilterLookups lookups);
 
 /// Loads [HrDashboardFiltersCubit] and exposes lookups when ready.
 class HrDashboardFiltersGate extends StatefulWidget {

@@ -32,18 +32,14 @@ class QuickActionsSettingsCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.bolt_outlined,
-                  color: scheme.primary,
-                  size: 18,
-                ),
+                Icon(Icons.bolt_outlined, color: scheme.primary, size: 18),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     l10n.quickActions,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
@@ -51,10 +47,7 @@ class QuickActionsSettingsCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               l10n.quickActionsHint,
-              style: TextStyle(
-                fontSize: 12,
-                color: scheme.onSurfaceVariant,
-              ),
+              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 12),
             if (prefs.enabledQuickActions.isEmpty)

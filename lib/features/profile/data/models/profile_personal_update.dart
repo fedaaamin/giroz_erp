@@ -10,10 +10,6 @@ class ProfilePersonalUpdate {
   final String phoneNumber;
 
   Map<String, dynamic> toJson() {
-    return {
-      'Name': name,
-      'Address': address,
-      'PhoneNumber': phoneNumber,
-    };
+    return {'Name': name, 'Address': address, 'PhoneNumber': phoneNumber};
   }
 }

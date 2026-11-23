@@ -3,11 +3,11 @@ import 'package:giroz_erp/core/widgets/widget_favorite_button.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/settings/data/models/dashboard_widget_type.dart';
 
-
 // ─── Cards / charts ─────────────────────────────────────────────────────────
 
 class HrMetricCard extends StatelessWidget {
-  const HrMetricCard({super.key, 
+  const HrMetricCard({
+    super.key,
     required this.icon,
     required this.title,
     required this.value,
@@ -30,10 +30,7 @@ class HrMetricCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
       decoration: BoxDecoration(
-        gradient: AppColors.softCardGradient(
-          AppColors.secondary,
-          dark: isDark,
-        ),
+        gradient: AppColors.softCardGradient(AppColors.secondary, dark: isDark),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isDark

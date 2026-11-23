@@ -9,10 +9,12 @@ class TaskBottomNav extends StatelessWidget {
     super.key,
     required this.index,
     required this.onChanged,
+    this.projectScoped = false,
   });
 
   final int index;
   final ValueChanged<int> onChanged;
+  final bool projectScoped;
 
   @override
   Widget build(BuildContext context) {
@@ -24,9 +26,11 @@ class TaskBottomNav extends StatelessWidget {
       tabs: [
         AppModuleNavTab(
           id: 0,
-          icon: Icons.dashboard_outlined,
-          selectedIcon: Icons.dashboard_rounded,
-          label: l10n.dashboard,
+          icon: projectScoped ? Icons.home_outlined : Icons.dashboard_outlined,
+          selectedIcon: projectScoped
+              ? Icons.home_rounded
+              : Icons.dashboard_rounded,
+          label: projectScoped ? l10n.home : l10n.dashboard,
         ),
         AppModuleNavTab(
           id: 1,

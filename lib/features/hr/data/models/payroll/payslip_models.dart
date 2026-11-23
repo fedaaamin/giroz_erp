@@ -31,17 +31,10 @@ class PayslipComponentModel {
 
   factory PayslipComponentModel.fromJson(Map<String, dynamic> json) {
     return PayslipComponentModel(
-      name: (json['Name'] ??
-              '')
-          .toString()
-          .trim(),
-      description: (json['Description'])
-          ?.toString(),
-      amount: _asDouble(
-        json['Amount'],
-      ),
-      type: (json['Type'])
-          ?.toString(),
+      name: (json['Name'] ?? '').toString().trim(),
+      description: (json['Description'])?.toString(),
+      amount: _asDouble(json['Amount']),
+      type: (json['Type'])?.toString(),
     );
   }
 }
@@ -76,14 +69,11 @@ class PayslipListItemModel {
       payrollDate: _asDate(json['PayrollDate']),
       grossSalary: _asDouble(json['GrossSalary']),
       netSalary: _asDouble(json['NetSalary']),
-      totalBonus: _asDouble(
-        json['TotalBonus'],
-      ),
-      totalDeductions: _asDouble(
-        json['TotalDeductions'],
-      ),
+      totalBonus: _asDouble(json['TotalBonus']),
+      totalDeductions: _asDouble(json['TotalDeductions']),
       status: (json['Status'])?.toString(),
-      isCurrent: json['IsCurrent'] == true ||
+      isCurrent:
+          json['IsCurrent'] == true ||
           json['IsCurrent']?.toString().toLowerCase() == 'true',
     );
   }
@@ -112,8 +102,9 @@ class PagedPayslipsModel {
     if (raw is List) {
       for (final e in raw) {
         if (e is! Map) continue;
-        final item =
-            PayslipListItemModel.fromJson(Map<String, dynamic>.from(e));
+        final item = PayslipListItemModel.fromJson(
+          Map<String, dynamic>.from(e),
+        );
         if (item.id <= 0) continue;
         items.add(item);
       }
@@ -124,7 +115,8 @@ class PagedPayslipsModel {
       pageSize: _asInt(json['PageSize']) ?? 20,
       totalCount: _asInt(json['TotalCount']) ?? 0,
       totalPages: _asInt(json['TotalPages']) ?? 0,
-      hasNextPage: json['HasNextPage'] == true ||
+      hasNextPage:
+          json['HasNextPage'] == true ||
           json['HasNextPage']?.toString().toLowerCase() == 'true',
     );
   }
@@ -214,9 +206,7 @@ class PayslipDetailModel {
 
   factory PayslipDetailModel.fromJson(Map<String, dynamic> json) {
     final earnings = _components(json['Earnings']);
-    final bonusList = _components(
-      json['Bonuses'],
-    );
+    final bonusList = _components(json['Bonuses']);
     return PayslipDetailModel(
       id: _asInt(json['Id']) ?? 0,
       periodName: (json['PeriodName'])?.toString(),
@@ -225,37 +215,27 @@ class PayslipDetailModel {
       grossSalary: _asDouble(json['GrossSalary']),
       earnings: earnings,
       bonuses: bonusList,
-      totalBonus: _asDouble(
-        json['TotalBonus'],
-      ),
-      totalDeductions:
-          _asDouble(json['TotalDeductions']),
+      totalBonus: _asDouble(json['TotalBonus']),
+      totalDeductions: _asDouble(json['TotalDeductions']),
       deductions: _components(json['Deductions']),
       taxes: _asDouble(json['Taxes']),
-      insuranceAmount:
-          _asDouble(json['InsuranceAmount']),
+      insuranceAmount: _asDouble(json['InsuranceAmount']),
       loanDeduction: _asDouble(json['LoanDeduction']),
-      remainingLoanAmount: _asDouble(
-        json['RemainingLoanAmount'],
-      ),
+      remainingLoanAmount: _asDouble(json['RemainingLoanAmount']),
       netSalary: _asDouble(json['NetSalary']),
       status: (json['Status'])?.toString(),
-      isConfirmed: json['IsConfirmed'] == true ||
+      isConfirmed:
+          json['IsConfirmed'] == true ||
           json['IsConfirmed']?.toString().toLowerCase() == 'true',
       workingDays: _asInt(json['WorkingDays']),
       presentDays: _asInt(json['PresentDays']),
       absentDays: _asInt(json['AbsentDays']),
       overtimeHours: _asDouble(json['OvertimeHours']),
-      overtimeAmount: _asDouble(
-        json['OvertimeAmount'],
-      ),
+      overtimeAmount: _asDouble(json['OvertimeAmount']),
       currency: (json['Currency'])?.toString(),
-      employeeName: (json['EmployeeName'])
-          ?.toString(),
-      department: (json['Department'])
-          ?.toString(),
-      notes: (json['Notes'])
-          ?.toString(),
+      employeeName: (json['EmployeeName'])?.toString(),
+      department: (json['Department'])?.toString(),
+      notes: (json['Notes'])?.toString(),
     );
   }
 }
@@ -280,7 +260,8 @@ class MonthlyPayslipSummaryModel {
       month: _asInt(json['Month']),
       monthName: (json['MonthName'])?.toString(),
       netSalary: _asDouble(json['NetSalary']),
-      hasPayslip: json['HasPayslip'] == true ||
+      hasPayslip:
+          json['HasPayslip'] == true ||
           json['HasPayslip']?.toString().toLowerCase() == 'true',
       payslipId: _asInt(json['PayslipId']),
     );
@@ -323,22 +304,13 @@ class YearlyPayslipSummaryModel {
     }
     return YearlyPayslipSummaryModel(
       year: _asInt(json['Year']),
-      totalGrossSalary:
-          _asDouble(json['TotalGrossSalary']),
-      totalNetSalary:
-          _asDouble(json['TotalNetSalary']),
+      totalGrossSalary: _asDouble(json['TotalGrossSalary']),
+      totalNetSalary: _asDouble(json['TotalNetSalary']),
       totalTaxes: _asDouble(json['TotalTaxes']),
-      totalInsurance:
-          _asDouble(json['TotalInsurance']),
-      totalLoanRepayments: _asDouble(
-        json['TotalLoanRepayments'],
-      ),
-      totalBonus: _asDouble(
-        json['TotalBonus'],
-      ),
-      totalDeductions: _asDouble(
-        json['TotalDeductions'],
-      ),
+      totalInsurance: _asDouble(json['TotalInsurance']),
+      totalLoanRepayments: _asDouble(json['TotalLoanRepayments']),
+      totalBonus: _asDouble(json['TotalBonus']),
+      totalDeductions: _asDouble(json['TotalDeductions']),
       monthlySummaries: months,
     );
   }

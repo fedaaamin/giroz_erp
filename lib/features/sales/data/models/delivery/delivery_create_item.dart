@@ -1,4 +1,3 @@
-
 class DeliveryCreateItem {
   const DeliveryCreateItem({
     required this.salesOrderItemId,

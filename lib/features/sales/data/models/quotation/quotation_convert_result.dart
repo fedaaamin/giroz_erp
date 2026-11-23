@@ -32,9 +32,9 @@ class QuotationConvertResult extends Equatable {
 
   @override
   List<Object?> get props => [
-        quotationId,
-        salesOrderId,
-        salesOrderNumber,
-        message,
-      ];
+    quotationId,
+    salesOrderId,
+    salesOrderNumber,
+    message,
+  ];
 }

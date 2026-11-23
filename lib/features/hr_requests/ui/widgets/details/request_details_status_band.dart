@@ -88,11 +88,7 @@ class RequestDetailsStatusBand extends StatelessWidget {
               color: Colors.white,
             ),
           ),
-          const SizedBox(
-            height: 24,
-
-          )
-
+          const SizedBox(height: 24),
         ],
       ),
     );

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
-
 class HrEmployeesFiltersChip extends StatelessWidget {
   const HrEmployeesFiltersChip({super.key, required this.onTap});
 
@@ -54,9 +53,9 @@ class HrEmployeesFiltersChip extends StatelessWidget {
   }
 }
 
-
 class HrDeptChip extends StatelessWidget {
-  const HrDeptChip({super.key, 
+  const HrDeptChip({
+    super.key,
     required this.label,
     required this.selected,
     required this.onTap,
@@ -99,7 +98,9 @@ class HrDeptChip extends StatelessWidget {
               fontWeight: FontWeight.w700,
               color: selected
                   ? Colors.white
-                  : (isDark ? scheme.onSurfaceVariant : AppColors.onSurfaceVariant),
+                  : (isDark
+                        ? scheme.onSurfaceVariant
+                        : AppColors.onSurfaceVariant),
             ),
           ),
         ),

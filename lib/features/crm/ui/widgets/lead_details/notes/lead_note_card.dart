@@ -41,7 +41,9 @@ class LeadNoteCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(child: Text(text, style: const TextStyle(height: 1.4))),
+                Expanded(
+                  child: Text(text, style: const TextStyle(height: 1.4)),
+                ),
                 LeadNoteCardActions(onEdit: onEdit, onDelete: onDelete),
               ],
             ),
@@ -49,10 +51,7 @@ class LeadNoteCard extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 meta,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: scheme.onSurfaceVariant,
-                ),
+                style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
               ),
             ],
           ],

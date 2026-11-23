@@ -89,11 +89,11 @@ mixin TaskDetailsPageActions on State<TaskDetailsPage> {
   }
 
   TaskBoardStatus get statusEnum => switch (status) {
-        'TODO' => TaskBoardStatus.todo,
-        'PENDING' => TaskBoardStatus.pending,
-        'DONE' => TaskBoardStatus.complete,
-        _ => TaskBoardStatus.inProgress,
-      };
+    'TODO' => TaskBoardStatus.todo,
+    'PENDING' => TaskBoardStatus.pending,
+    'DONE' => TaskBoardStatus.complete,
+    _ => TaskBoardStatus.inProgress,
+  };
 
   BoardTask builtTask({String? id, String? title}) {
     final source = widget.task;
@@ -168,7 +168,9 @@ mixin TaskDetailsPageActions on State<TaskDetailsPage> {
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.danger,
+                ),
                 child: Text(l10n.delete),
               ),
             ],
@@ -187,10 +189,7 @@ mixin TaskDetailsPageActions on State<TaskDetailsPage> {
   }
 
   Future<void> pickAssignees() async {
-    final result = await AssignUsersSheet.show(
-      context,
-      initial: assignees,
-    );
+    final result = await AssignUsersSheet.show(context, initial: assignees);
     if (result == null || !mounted) return;
     setState(() => assignees = result);
   }
@@ -198,8 +197,9 @@ mixin TaskDetailsPageActions on State<TaskDetailsPage> {
   void submitComment() {
     final text = commentCtrl.text.trim();
     if (text.isEmpty) return;
-    final author =
-        assignees.isNotEmpty ? assignees.first : TaskAssignees.defaults.first;
+    final author = assignees.isNotEmpty
+        ? assignees.first
+        : TaskAssignees.defaults.first;
     setState(() {
       comments.insert(
         0,

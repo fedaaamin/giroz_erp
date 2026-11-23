@@ -19,10 +19,9 @@ BoxDecoration requestSoftCardDecoration({
     ),
     borderRadius: BorderRadius.circular(radius),
     border: Border.all(
-      color: borderColor ??
-          (isDark
-              ? scheme.outline.withValues(alpha: 0.28)
-              : Colors.white),
+      color:
+          borderColor ??
+          (isDark ? scheme.outline.withValues(alpha: 0.28) : Colors.white),
     ),
     boxShadow: boxShadow ?? HrUi.softShadow,
   );

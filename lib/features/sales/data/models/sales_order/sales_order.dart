@@ -96,8 +96,9 @@ class SalesOrder extends Equatable {
 
   static List<SalesOrderLineItem> _parseOrderItems(Map<String, dynamic> json) {
     final lineItems = jsonMaps(jsonAt(json, 'LineItems'));
-    final rows =
-        lineItems.isNotEmpty ? lineItems : jsonMaps(jsonAt(json, 'Items'));
+    final rows = lineItems.isNotEmpty
+        ? lineItems
+        : jsonMaps(jsonAt(json, 'Items'));
     return [for (final row in rows) SalesOrderLineItem.fromJson(row)];
   }
 
@@ -244,12 +245,14 @@ class SalesOrder extends Equatable {
       status: status ?? this.status,
       statusSeverity: statusSeverity ?? this.statusSeverity,
       orderDate: orderDate ?? this.orderDate,
-      quotationNumber:
-          clearQuotation ? null : (quotationNumber ?? this.quotationNumber),
+      quotationNumber: clearQuotation
+          ? null
+          : (quotationNumber ?? this.quotationNumber),
       currency: currency ?? this.currency,
       salesRep: clearSalesRep ? null : (salesRep ?? this.salesRep),
-      paymentTerms:
-          clearPaymentTerms ? null : (paymentTerms ?? this.paymentTerms),
+      paymentTerms: clearPaymentTerms
+          ? null
+          : (paymentTerms ?? this.paymentTerms),
       expectedDelivery: clearExpectedDelivery
           ? null
           : (expectedDelivery ?? this.expectedDelivery),
@@ -287,40 +290,40 @@ class SalesOrder extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        number,
-        customerName,
-        amount,
-        status,
-        statusSeverity,
-        orderDate,
-        quotationNumber,
-        currency,
-        salesRep,
-        paymentTerms,
-        expectedDelivery,
-        notes,
-        lineItems,
-        primaryContact,
-        customerEmail,
-        customerId,
-        currencyId,
-        paymentTermId,
-        salesPersonId,
-        billingAddress,
-        shippingAddress,
-        subtotal,
-        taxAmountValue,
-        deductionTax,
-        taxPercent,
-        shippingFee,
-        canConfirm,
-        canCancel,
-        canCreateDelivery,
-        canDownloadPdf,
-        canDelete,
-        canEdit,
-      ];
+    id,
+    number,
+    customerName,
+    amount,
+    status,
+    statusSeverity,
+    orderDate,
+    quotationNumber,
+    currency,
+    salesRep,
+    paymentTerms,
+    expectedDelivery,
+    notes,
+    lineItems,
+    primaryContact,
+    customerEmail,
+    customerId,
+    currencyId,
+    paymentTermId,
+    salesPersonId,
+    billingAddress,
+    shippingAddress,
+    subtotal,
+    taxAmountValue,
+    deductionTax,
+    taxPercent,
+    shippingFee,
+    canConfirm,
+    canCancel,
+    canCreateDelivery,
+    canDownloadPdf,
+    canDelete,
+    canEdit,
+  ];
 }
 
 bool _orderFlag(

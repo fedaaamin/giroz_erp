@@ -113,10 +113,7 @@ class TaskDetailsPageForm extends StatelessWidget {
           estimateController: estimateCtrl,
         ),
         const SizedBox(height: 16),
-        TaskAssigneesField(
-          assignees: assignees,
-          onTap: onPickAssignees,
-        ),
+        TaskAssigneesField(assignees: assignees, onTap: onPickAssignees),
         const SizedBox(height: 16),
         TaskFieldLabel(l10n.descriptionLabel),
         const SizedBox(height: 6),
@@ -143,18 +140,12 @@ class TaskDetailsPageForm extends StatelessWidget {
             ),
           ],
         ),
-        Divider(
-          height: 1,
-          color: scheme.outlineVariant.withValues(alpha: 0.6),
-        ),
+        Divider(height: 1, color: scheme.outlineVariant.withValues(alpha: 0.6)),
         const SizedBox(height: 14),
         if (tab == 0)
           TaskSubtasksSection(subtasks: task?.subtasks)
         else
-          TaskAttachmentsPicker(
-            fileName: fileName,
-            onPickFile: onPickFile,
-          ),
+          TaskAttachmentsPicker(fileName: fileName, onPickFile: onPickFile),
         const SizedBox(height: 24),
         TaskActivityPanel(
           comments: comments,

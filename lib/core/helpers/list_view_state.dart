@@ -46,8 +46,9 @@ class ListViewState<T> extends Equatable {
       items: items ?? this.items,
       visibleItems: visibleItems ?? this.visibleItems,
       query: query ?? this.query,
-      statusFilter:
-          clearStatusFilter ? null : (statusFilter ?? this.statusFilter),
+      statusFilter: clearStatusFilter
+          ? null
+          : (statusFilter ?? this.statusFilter),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       pageNumber: pageNumber ?? this.pageNumber,
       hasNextPage: hasNextPage ?? this.hasNextPage,
@@ -57,14 +58,14 @@ class ListViewState<T> extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        items,
-        visibleItems,
-        query,
-        statusFilter,
-        errorMessage,
-        pageNumber,
-        hasNextPage,
-        loadingMore,
-      ];
+    status,
+    items,
+    visibleItems,
+    query,
+    statusFilter,
+    errorMessage,
+    pageNumber,
+    hasNextPage,
+    loadingMore,
+  ];
 }

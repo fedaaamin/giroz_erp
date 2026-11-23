@@ -18,10 +18,9 @@ class HrSectionLoadingWrap extends StatelessWidget {
         if (isLoading)
           Positioned.fill(
             child: ColoredBox(
-              color: Theme.of(context)
-                  .colorScheme
-                  .surface
-                  .withValues(alpha: 0.55),
+              color: Theme.of(
+                context,
+              ).colorScheme.surface.withValues(alpha: 0.55),
               child: const Center(
                 child: SizedBox(
                   width: 28,

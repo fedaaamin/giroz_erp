@@ -170,7 +170,8 @@ class _QuotationDetailsViewState extends State<QuotationDetailsView> {
         _quotation.canDelete && SalesClaimAccess.canDeleteQuotation(claims);
     final canConfirm =
         _quotation.canConfirm && SalesClaimAccess.canConfirmQuotation(claims);
-    final canDownloadPdf = _quotation.canDownloadPdf &&
+    final canDownloadPdf =
+        _quotation.canDownloadPdf &&
         SalesClaimAccess.canDownloadQuotationPdf(claims);
     final showBottomBar = canDownloadPdf || canConfirm;
 

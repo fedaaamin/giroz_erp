@@ -27,10 +27,8 @@ class DeliveriesPage extends StatelessWidget {
       navigator.pop();
       navigator.push(
         AppPageRoute<void>(
-          builder: (_) => CreatedDeliveryDetailsPage(
-            delivery: delivery,
-            cubit: cubit,
-          ),
+          builder: (_) =>
+              CreatedDeliveryDetailsPage(delivery: delivery, cubit: cubit),
         ),
       );
     } catch (error) {
@@ -56,10 +54,7 @@ class DeliveriesPage extends StatelessWidget {
     if (result.query.isEmpty && result.status == null) {
       cubit.resetFilters();
     } else {
-      cubit.applyFilters(
-        query: result.query,
-        status: result.status,
-      );
+      cubit.applyFilters(query: result.query, status: result.status);
     }
   }
 

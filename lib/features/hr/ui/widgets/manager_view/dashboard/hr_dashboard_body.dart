@@ -72,10 +72,7 @@ class HrDashboardBody extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
-              FilledButton(
-                onPressed: onRetry,
-                child: Text(l10n.retry),
-              ),
+              FilledButton(onPressed: onRetry, child: Text(l10n.retry)),
             ],
           ),
         ),
@@ -85,8 +82,8 @@ class HrDashboardBody extends StatelessWidget {
     final metrics = overview.metrics;
     final employeeLabel = selectedEmployee.trim().isEmpty
         ? (overview.payslipsAnalysis.employeeName.isEmpty
-            ? l10n.employee
-            : overview.payslipsAnalysis.employeeName)
+              ? l10n.employee
+              : overview.payslipsAnalysis.employeeName)
         : selectedEmployee;
 
     return AppPullRefresh(
@@ -143,8 +140,7 @@ class HrDashboardBody extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           HrDashboardSectionCard(
-            title:
-                l10n.hrDashboardAttendancePerDept,
+            title: l10n.hrDashboardAttendancePerDept,
             subtitle: l10n.hrDashboardMonthlyTracking,
             isDark: isDark,
             scheme: scheme,
@@ -205,9 +201,7 @@ class HrDashboardBody extends StatelessWidget {
             isDark: isDark,
             scheme: scheme,
             favoriteType: DashboardWidgetType.leaveRequests,
-            child: HrLeaveRequestsPreview(
-              items: overview.recentLeaveRequests,
-            ),
+            child: HrLeaveRequestsPreview(items: overview.recentLeaveRequests),
           ),
           const SizedBox(height: 16),
           HrDashboardSectionCard(

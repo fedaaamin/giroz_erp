@@ -1,12 +1,10 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_info/lead_card.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_info/lead_details.dart';
 import 'package:giroz_erp/features/crm/data/models/lead_info/lead_details_item.dart';
-import 'package:giroz_erp/features/crm/data/models/lead_stage.dart' ;
+import 'package:giroz_erp/features/crm/data/models/lead_stage.dart';
 import 'package:giroz_erp/features/crm/data/models/lookups/crm_pipeline_stageLookup.dart';
 import 'package:giroz_erp/features/crm/logic/crm_lead_helpers.dart';
 import 'package:giroz_erp/features/crm/logic/lead_history_mapping.dart';
@@ -96,8 +94,7 @@ class LeadDetailsPageState extends State<LeadDetailsPage>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final amount =
-    NumberFormat('#,##0.00', 'en').format(item.amountTargeted);
+    final amount = NumberFormat('#,##0.00', 'en').format(item.amountTargeted);
     final siblings = details?.leads.isNotEmpty == true
         ? details!.leads
         : <LeadDetailsItem>[item];

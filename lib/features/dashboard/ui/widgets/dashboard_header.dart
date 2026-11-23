@@ -6,7 +6,6 @@ import 'package:giroz_erp/features/auth/logic/cubit/auth_state.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/dashboard_companies_dialog.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
-
 class DashboardHeader extends StatelessWidget {
   const DashboardHeader({
     super.key,
@@ -92,9 +91,9 @@ class DashboardHeader extends StatelessWidget {
               ),
               Text(
                 l10n.hiUser(name),
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

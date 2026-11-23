@@ -2365,6 +2365,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subprojects => 'Subprojects';
 
   @override
+  String get projectDetails => 'Project details';
+
+  @override
+  String get createProject => 'Create project';
+
+  @override
+  String get editProject => 'Edit project';
+
+  @override
+  String get parentProject => 'Parent project';
+
+  @override
+  String get noParentProject => 'No parent';
+
+  @override
+  String get noneSelected => 'None';
+
+  @override
+  String get departments => 'Departments';
+
+  @override
+  String get projectCreated => 'Project created';
+
+  @override
+  String get projectUpdated => 'Project updated';
+
+  @override
+  String get projectDeleted => 'Project deleted';
+
+  @override
+  String confirmDeleteProject(String title) {
+    return 'Delete \"$title\"? This cannot be undone.';
+  }
+
+  @override
+  String get startStatus => 'Start status';
+
+  @override
+  String get endStatus => 'End status';
+
+  @override
+  String get projectMembers => 'Members';
+
+  @override
+  String get noSubprojects => 'No subprojects';
+
+  @override
+  String get recentTasks => 'Recent';
+
+  @override
+  String get openedTasks => 'Opened';
+
+  @override
+  String get overdueTasks => 'Overdue';
+
+  @override
   String get kanban => 'Kanban';
 
   @override
@@ -2486,13 +2542,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get priority => 'Priority';
 
   @override
+  String get taskStatuses => 'TASK STATUSES';
+
+  @override
+  String get statusByUsers => 'Tasks per User by Status';
+
+  @override
+  String get tasksByStatus => 'Tasks By Status';
+
+  @override
+  String taskBreakdownFor(String name) {
+    return 'Task Breakdown for $name';
+  }
+
+  @override
   String get taskBreakdown => 'TASK BREAKDOWN';
 
   @override
   String get priorityFocus => 'PRIORITY FOCUS';
 
   @override
-  String get urgentPriority => 'URGENT PRIORITY';
+  String get urgentPriority => 'Urgent Priority';
 
   @override
   String get noUrgentTasks => 'No urgent tasks';
@@ -2930,7 +3000,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseFile => 'Choose File';
 
   @override
-  String get taskStatus => 'Task Status';
+  String get taskStatus => 'Task Statuses';
 
   @override
   String get taskPriority => 'Task Priority';

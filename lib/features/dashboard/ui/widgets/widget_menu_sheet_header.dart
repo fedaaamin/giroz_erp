@@ -42,10 +42,7 @@ class WidgetMenuSheetHeader extends StatelessWidget {
               ),
               IconButton(
                 onPressed: onClose,
-                icon: Icon(
-                  Icons.close_rounded,
-                  color: scheme.onSurfaceVariant,
-                ),
+                icon: Icon(Icons.close_rounded, color: scheme.onSurfaceVariant),
               ),
             ],
           ),

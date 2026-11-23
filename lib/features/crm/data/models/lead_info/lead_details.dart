@@ -78,8 +78,6 @@ class LeadDetails extends Equatable {
   ];
 }
 
-
-
 LeadDetailsItem? _detailsItem(Object? raw) {
   final map = jsonMap(raw);
   if (map == null) return null;

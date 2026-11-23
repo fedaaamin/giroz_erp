@@ -36,10 +36,7 @@ class HrAttendanceRepository {
   }) async {
     final res = await _client.get<Map<String, dynamic>>(
       ApiConfig.attendanceTracking,
-      queryParameters: {
-        'PayrollId': ?payrollId,
-        'DepartmentId': ?departmentId,
-      },
+      queryParameters: {'PayrollId': ?payrollId, 'DepartmentId': ?departmentId},
     );
     return hrRequireData(
       res.data,

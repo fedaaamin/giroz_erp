@@ -44,4 +44,3 @@ class LeadDetailsPage extends StatefulWidget {
   @override
   State<LeadDetailsPage> createState() => LeadDetailsPageState();
 }
-

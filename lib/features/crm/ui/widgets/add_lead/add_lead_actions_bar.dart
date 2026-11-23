@@ -41,8 +41,9 @@ class AddLeadActionsBar extends StatelessWidget {
                 child: SizedBox(
                   height: 48,
                   child: OutlinedButton(
-                    onPressed:
-                        saving ? null : () => Navigator.of(context).pop(),
+                    onPressed: saving
+                        ? null
+                        : () => Navigator.of(context).pop(),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: scheme.onSurface,
                       side: BorderSide(color: scheme.outlineVariant),

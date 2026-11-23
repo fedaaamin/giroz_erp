@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
 
 class CustomerListCard extends StatelessWidget {
-  const CustomerListCard({
-    super.key,
-    required this.customer,
-    this.onTap,
-  });
+  const CustomerListCard({super.key, required this.customer, this.onTap});
 
   final QuotationLookupOption customer;
   final VoidCallback? onTap;

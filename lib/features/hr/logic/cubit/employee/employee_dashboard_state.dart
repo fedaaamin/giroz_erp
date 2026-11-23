@@ -49,22 +49,24 @@ class EmployeeDashboardState extends Equatable {
       attendanceSummary: attendanceSummary ?? this.attendanceSummary,
       withinOfficeZone: withinOfficeZone ?? this.withinOfficeZone,
       locationLabel: locationLabel ?? this.locationLabel,
-      errorMessage:
-          errorMessage != null ? errorMessage.value : this.errorMessage,
-      actionMessage:
-          actionMessage != null ? actionMessage.value : this.actionMessage,
+      errorMessage: errorMessage != null
+          ? errorMessage.value
+          : this.errorMessage,
+      actionMessage: actionMessage != null
+          ? actionMessage.value
+          : this.actionMessage,
     );
   }
 
   @override
   List<Object?> get props => [
-        status,
-        summary,
-        today,
-        attendanceSummary,
-        withinOfficeZone,
-        locationLabel,
-        errorMessage,
-        actionMessage,
-      ];
+    status,
+    summary,
+    today,
+    attendanceSummary,
+    withinOfficeZone,
+    locationLabel,
+    errorMessage,
+    actionMessage,
+  ];
 }

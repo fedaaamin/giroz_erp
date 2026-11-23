@@ -39,12 +39,12 @@ class QuotationItemsPage extends Equatable {
 
   @override
   List<Object?> get props => [
-        items,
-        pageNumber,
-        pageSize,
-        totalCount,
-        totalPages,
-        hasPreviousPage,
-        hasNextPage,
-      ];
+    items,
+    pageNumber,
+    pageSize,
+    totalCount,
+    totalPages,
+    hasPreviousPage,
+    hasNextPage,
+  ];
 }

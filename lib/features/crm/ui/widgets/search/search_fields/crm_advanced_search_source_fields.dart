@@ -57,7 +57,8 @@ class CrmAdvancedSearchSourceFields extends StatelessWidget {
     }
 
     if (LeadSourceLookup.isOutside(sourceId)) {
-      final selectedId = outsideChannels.any((item) => item.id == outsideChannelId)
+      final selectedId =
+          outsideChannels.any((item) => item.id == outsideChannelId)
           ? outsideChannelId
           : null;
       return Column(
@@ -74,18 +75,12 @@ class CrmAdvancedSearchSourceFields extends StatelessWidget {
             items: [
               DropdownMenuItem(
                 value: null,
-                child: Text(
-                  l10n.pleaseSelect,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: Text(l10n.pleaseSelect, overflow: TextOverflow.ellipsis),
               ),
               ...outsideChannels.map(
                 (item) => DropdownMenuItem(
                   value: item.id,
-                  child: Text(
-                    item.name,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  child: Text(item.name, overflow: TextOverflow.ellipsis),
                 ),
               ),
             ],

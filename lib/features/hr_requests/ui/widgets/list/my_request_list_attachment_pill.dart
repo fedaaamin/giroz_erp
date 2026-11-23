@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 
 class MyRequestListAttachmentPill extends StatelessWidget {
-  const MyRequestListAttachmentPill({
-    super.key,
-    required this.fileName,
-  });
+  const MyRequestListAttachmentPill({super.key, required this.fileName});
 
   final String fileName;
 
@@ -17,9 +14,7 @@ class MyRequestListAttachmentPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.7),
-        ),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.7)),
         color: isDark
             ? scheme.surface.withValues(alpha: 0.25)
             : Colors.white.withValues(alpha: 0.7),
@@ -37,10 +32,7 @@ class MyRequestListAttachmentPill extends StatelessWidget {
               fileName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12,
-                color: scheme.onSurfaceVariant,
-              ),
+              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
             ),
           ),
         ],

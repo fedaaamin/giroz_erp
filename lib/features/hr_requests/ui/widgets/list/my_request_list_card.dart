@@ -140,10 +140,7 @@ class MyRequestListCard extends StatelessWidget {
               MyRequestListAttachmentPill(fileName: fileName),
             ],
             const SizedBox(height: 12),
-            RequestCreatedOnLine(
-              dateLabel: applied ?? '',
-              fontSize: 12,
-            ),
+            RequestCreatedOnLine(dateLabel: applied ?? '', fontSize: 12),
           ],
         ),
       ),
