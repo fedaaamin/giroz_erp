@@ -7,62 +7,65 @@ class TaskDetailsBottomBar extends StatelessWidget {
     super.key,
     required this.onClose,
     required this.onSave,
+    this.isEditing = false,
   });
 
   final VoidCallback onClose;
   final VoidCallback onSave;
+  final bool isEditing;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    if (!isEditing) return const SizedBox.shrink();
+
     return Material(
-      color: scheme.surface.withValues(alpha: 0.92),
-      elevation: 12,
+      color: isDark ? const Color(0xFF121820) : Colors.white,
+      elevation: 8,
+      shadowColor: Colors.black26,
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: Row(
             children: [
-              Expanded(
-                child: FilledButton(
-                  onPressed: onClose,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: scheme.onSurfaceVariant,
-                    foregroundColor: scheme.onPrimary,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+              IconButton.outlined(
+                onPressed: onClose,
+                tooltip: l10n.close,
+                style: IconButton.styleFrom(
+                  foregroundColor: isDark
+                      ? Colors.white70
+                      : AppColors.onSurfaceVariant,
+                  side: BorderSide(
+                    color: isDark ? Colors.white24 : const Color(0xFFD5DEEA),
                   ),
-                  child: Text(
-                    l10n.close,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
+                icon: const Icon(Icons.close_rounded),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
-                flex: 2,
-                child: FilledButton(
-                  onPressed: onSave,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.secondary,
-                    foregroundColor: scheme.onPrimary,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  height: 52,
+                  child: FilledButton(
+                    onPressed: onSave,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.secondary,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                     ),
-                  ),
-                  child: Text(
-                    l10n.saveChanges,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
+                    child: Text(
+                      l10n.saveChanges,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ),

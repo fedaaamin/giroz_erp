@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_project.dart';
+import 'package:giroz_erp/features/tasks/data/models/create_task_project_request.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_project_filters_lookup.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_multi_option_dropdown.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_option_dropdown.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_parent_dropdown.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_status_chips.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_subprojects_input.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_text_field.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
@@ -15,19 +14,16 @@ class CreateProjectSheetForm extends StatelessWidget {
     required this.formKey,
     required this.titleController,
     required this.descriptionController,
-    required this.parentOptions,
-    required this.parentProjectId,
     required this.startStatusId,
     required this.endStatusId,
-    required this.departmentId,
+    required this.departmentIds,
     required this.statusIds,
     required this.subProjects,
     required this.lookup,
     required this.submitting,
-    required this.onParentChanged,
     required this.onStartStatusChanged,
     required this.onEndStatusChanged,
-    required this.onDepartmentChanged,
+    required this.onToggleDepartment,
     required this.onToggleStatus,
     required this.onSubProjectsChanged,
     required this.onSubmit,
@@ -36,21 +32,18 @@ class CreateProjectSheetForm extends StatelessWidget {
   final GlobalKey<FormState> formKey;
   final TextEditingController titleController;
   final TextEditingController descriptionController;
-  final List<TaskProject> parentOptions;
-  final int? parentProjectId;
   final String startStatusId;
   final String endStatusId;
-  final String departmentId;
+  final Set<String> departmentIds;
   final Set<String> statusIds;
-  final List<String> subProjects;
+  final List<CreateTaskProjectNestedRequest> subProjects;
   final TaskProjectFiltersLookup lookup;
   final bool submitting;
-  final ValueChanged<int?> onParentChanged;
   final ValueChanged<String> onStartStatusChanged;
   final ValueChanged<String> onEndStatusChanged;
-  final ValueChanged<String> onDepartmentChanged;
+  final ValueChanged<String> onToggleDepartment;
   final ValueChanged<String> onToggleStatus;
-  final ValueChanged<List<String>> onSubProjectsChanged;
+  final ValueChanged<List<CreateTaskProjectNestedRequest>> onSubProjectsChanged;
   final VoidCallback onSubmit;
 
   @override
@@ -81,14 +74,6 @@ class CreateProjectSheetForm extends StatelessWidget {
             textInputAction: TextInputAction.newline,
           ),
           const SizedBox(height: 14),
-          CreateProjectParentDropdown(
-            label: l10n.parentProject,
-            noneLabel: l10n.noParentProject,
-            projects: parentOptions,
-            value: parentProjectId,
-            onChanged: onParentChanged,
-          ),
-          const SizedBox(height: 14),
           CreateProjectOptionDropdown(
             label: l10n.startStatus,
             options: lookup.statuses,
@@ -105,23 +90,25 @@ class CreateProjectSheetForm extends StatelessWidget {
             onChanged: onEndStatusChanged,
           ),
           const SizedBox(height: 14),
-          CreateProjectOptionDropdown(
+          CreateProjectMultiOptionDropdown(
             label: l10n.department,
             options: lookup.departments,
-            value: departmentId,
+            selectedValues: departmentIds,
             noneLabel: l10n.noneSelected,
-            onChanged: onDepartmentChanged,
+            onToggle: onToggleDepartment,
           ),
           const SizedBox(height: 14),
-          CreateProjectStatusChips(
+          CreateProjectMultiOptionDropdown(
             label: l10n.taskStatuses,
             options: lookup.statuses,
             selectedValues: statusIds,
+            noneLabel: l10n.noneSelected,
             onToggle: onToggleStatus,
           ),
           const SizedBox(height: 14),
           CreateProjectSubprojectsInput(
-            names: subProjects,
+            subProjects: subProjects,
+            lookup: lookup,
             onChanged: onSubProjectsChanged,
           ),
           const SizedBox(height: 20),

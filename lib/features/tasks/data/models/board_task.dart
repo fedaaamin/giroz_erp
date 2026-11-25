@@ -6,11 +6,13 @@ class TaskSubItem {
   const TaskSubItem({
     required this.title,
     required this.description,
+    this.id = '',
     this.status = TaskBoardStatus.todo,
     this.priority = 'Medium',
     this.date = '08-06-2026',
   });
 
+  final String id;
   final String title;
   final String description;
   final TaskBoardStatus status;
@@ -32,6 +34,10 @@ class BoardTask {
     this.subtasks = const [],
     this.categoryPath,
     this.projectId,
+    this.statusBackGroundColor = '',
+    this.statusFontColor = '',
+    this.statusName = '',
+    this.subTaskCount = 0,
   });
 
   final String id;
@@ -46,8 +52,18 @@ class BoardTask {
   final List<TaskSubItem> subtasks;
   final String? categoryPath;
   final int? projectId;
+  /// API `StatusBackGroundColor` hex when present.
+  final String statusBackGroundColor;
+  /// API `StatusFontColor` hex when present.
+  final String statusFontColor;
+  final String statusName;
+  /// API `SubTaskCount` when present.
+  final int subTaskCount;
 
-  int get subtasksCount => subtasks.isEmpty ? 0 : subtasks.length;
+  int get subtasksCount {
+    if (subtasks.isNotEmpty) return subtasks.length;
+    return subTaskCount;
+  }
 
   DateTime? get calendarDay {
     if (dueAt != null) {
@@ -84,6 +100,10 @@ class BoardTask {
     List<String>? assignees,
     String? categoryPath,
     int? projectId,
+    String? statusBackGroundColor,
+    String? statusFontColor,
+    String? statusName,
+    int? subTaskCount,
   }) {
     return BoardTask(
       id: id,
@@ -98,6 +118,11 @@ class BoardTask {
       subtasks: subtasks ?? this.subtasks,
       categoryPath: categoryPath ?? this.categoryPath,
       projectId: projectId ?? this.projectId,
+      statusBackGroundColor:
+          statusBackGroundColor ?? this.statusBackGroundColor,
+      statusFontColor: statusFontColor ?? this.statusFontColor,
+      statusName: statusName ?? this.statusName,
+      subTaskCount: subTaskCount ?? this.subTaskCount,
     );
   }
 }

@@ -53,16 +53,28 @@ class ProjectHomeView extends StatelessWidget {
   final VoidCallback? onProjectDeleted;
   final ValueChanged<TaskProject>? onProjectUpdated;
 
-  Future<void> _openFilter(BuildContext context) async {
+  Future<void> _openStatusFilter(BuildContext context) async {
     final cubit = context.read<ProjectHomeCubit>();
     final state = cubit.state;
     final result = await showProjectHomeFilterSheet(
       context: context,
-      filter: state.filter,
+      filter: state.statusFilter,
       lookup: state.lookup,
     );
     if (result == null || !context.mounted) return;
-    await cubit.applyFilter(result);
+    await cubit.applyStatusFilter(result);
+  }
+
+  Future<void> _openByUsersFilter(BuildContext context) async {
+    final cubit = context.read<ProjectHomeCubit>();
+    final state = cubit.state;
+    final result = await showProjectHomeFilterSheet(
+      context: context,
+      filter: state.byUsersFilter,
+      lookup: state.lookup,
+    );
+    if (result == null || !context.mounted) return;
+    await cubit.applyByUsersFilter(result);
   }
 
   Future<void> _editProject(BuildContext context, TaskProject project) async {
@@ -101,7 +113,7 @@ class ProjectHomeView extends StatelessWidget {
           return ProjectDetailsErrorBody(
             message: state.errorMessage ?? l10n.projectDetails,
             onRetry: () =>
-                context.read<ProjectHomeCubit>().load(state.filter.projectId),
+                context.read<ProjectHomeCubit>().load(state.projectId),
           );
         }
 
@@ -109,7 +121,8 @@ class ProjectHomeView extends StatelessWidget {
         return ProjectHomeLoadedBody(
           state: state,
           onOpenSubproject: onOpenSubproject,
-          onOpenFilter: () => _openFilter(context),
+          onOpenStatusFilter: () => _openStatusFilter(context),
+          onOpenByUsersFilter: () => _openByUsersFilter(context),
           onEditProject: canEdit && project != null
               ? () => _editProject(context, project)
               : null,

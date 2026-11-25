@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/details/task_field_decoration.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/details/task_field_label.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/details/task_details_meta_tile.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class TaskDateRangeRow extends StatelessWidget {
@@ -11,68 +10,42 @@ class TaskDateRangeRow extends StatelessWidget {
     required this.dueLabel,
     required this.onPickStart,
     required this.onPickDue,
+    this.isEditing = false,
   });
 
   final String startLabel;
   final String dueLabel;
   final VoidCallback onPickStart;
   final VoidCallback onPickDue;
+  final bool isEditing;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TaskFieldLabel(l10n.startDate),
-              const SizedBox(height: 6),
-              InkWell(
-                onTap: onPickStart,
-                borderRadius: BorderRadius.circular(8),
-                child: InputDecorator(
-                  decoration: taskFieldDecoration(
-                    context,
-                    suffix: const Icon(Icons.calendar_today_rounded, size: 20),
-                  ),
-                  child: Text(startLabel, style: const TextStyle(fontSize: 13)),
-                ),
-              ),
-            ],
+          child: TaskDetailsMetaTile(
+            icon: Icons.calendar_today_outlined,
+            label: l10n.startDate,
+            value: startLabel,
+            accent: AppColors.secondary,
+            enabled: isEditing,
+            onTap: onPickStart,
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 10),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TaskFieldLabel(l10n.dueDate),
-              const SizedBox(height: 6),
-              InkWell(
-                onTap: onPickDue,
-                borderRadius: BorderRadius.circular(8),
-                child: InputDecorator(
-                  decoration: taskFieldDecoration(
-                    context,
-                    errorStyle: true,
-                    suffix: const Icon(
-                      Icons.event_busy_rounded,
-                      size: 20,
-                      color: AppColors.danger,
-                    ),
-                  ),
-                  child: Text(
-                    dueLabel,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppColors.danger,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+          child: TaskDetailsMetaTile(
+            icon: Icons.event_outlined,
+            label: l10n.dueDate,
+            value: dueLabel,
+            accent: AppColors.danger,
+            valueColor: AppColors.danger,
+            enabled: isEditing,
+            onTap: onPickDue,
           ),
         ),
       ],

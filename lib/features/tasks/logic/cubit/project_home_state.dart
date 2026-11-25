@@ -17,9 +17,11 @@ class ProjectHomeState {
     this.userLabels = const [],
     this.statusData = const [],
     this.statusDataByUsers = const [],
-    this.filter = const TaskStatusDataFilter(projectId: 0),
+    this.statusFilter = const TaskStatusDataFilter(projectId: 0),
+    this.byUsersFilter = const TaskStatusDataFilter(projectId: 0),
     this.lookup = const TaskProjectFiltersLookup(),
     this.statusDataLoading = false,
+    this.byUsersLoading = false,
     this.errorMessage,
   });
 
@@ -32,10 +34,14 @@ class ProjectHomeState {
   final List<String> userLabels;
   final List<TaskStatusDataItem> statusData;
   final List<TaskStatusDataByUser> statusDataByUsers;
-  final TaskStatusDataFilter filter;
+  final TaskStatusDataFilter statusFilter;
+  final TaskStatusDataFilter byUsersFilter;
   final TaskProjectFiltersLookup lookup;
   final bool statusDataLoading;
+  final bool byUsersLoading;
   final String? errorMessage;
+
+  int get projectId => statusFilter.projectId;
 
   bool get isLoading => status == ProjectHomeStatus.loading;
 
@@ -53,9 +59,11 @@ class ProjectHomeState {
     List<String>? userLabels,
     List<TaskStatusDataItem>? statusData,
     List<TaskStatusDataByUser>? statusDataByUsers,
-    TaskStatusDataFilter? filter,
+    TaskStatusDataFilter? statusFilter,
+    TaskStatusDataFilter? byUsersFilter,
     TaskProjectFiltersLookup? lookup,
     bool? statusDataLoading,
+    bool? byUsersLoading,
     String? errorMessage,
     bool clearError = false,
   }) {
@@ -69,9 +77,11 @@ class ProjectHomeState {
       userLabels: userLabels ?? this.userLabels,
       statusData: statusData ?? this.statusData,
       statusDataByUsers: statusDataByUsers ?? this.statusDataByUsers,
-      filter: filter ?? this.filter,
+      statusFilter: statusFilter ?? this.statusFilter,
+      byUsersFilter: byUsersFilter ?? this.byUsersFilter,
       lookup: lookup ?? this.lookup,
       statusDataLoading: statusDataLoading ?? this.statusDataLoading,
+      byUsersLoading: byUsersLoading ?? this.byUsersLoading,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }

@@ -8,57 +8,59 @@ class StatusFilterChip extends StatelessWidget {
     required this.count,
     required this.selected,
     required this.onTap,
+    this.accent,
   });
 
   final String label;
   final int count;
   final bool selected;
   final VoidCallback onTap;
-
-  static const _primary = AppColors.secondary;
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tone = accent ?? AppColors.secondary;
+
     return Material(
-      color: selected ? _primary : scheme.surfaceContainerHigh,
-      borderRadius: BorderRadius.circular(99),
+      color: selected
+          ? tone
+          : (isDark
+                ? Colors.white.withValues(alpha: 0.06)
+                : Colors.white),
+      borderRadius: BorderRadius.circular(14),
+      elevation: selected || isDark ? 0 : 0.5,
+      shadowColor: Colors.black.withValues(alpha: 0.06),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.circular(14),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
-          child: Row(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+          child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                label,
+                '$count',
                 style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  height: 1,
                   color: selected
-                      ? scheme.onPrimary
-                      : AppColors.onSurfaceVariant,
+                      ? Colors.white
+                      : (isDark ? Colors.white : AppColors.onSurface),
                 ),
               ),
-              const SizedBox(width: 8),
-              Container(
-                constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
                   color: selected
-                      ? scheme.onSurfaceVariant
-                      : scheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Text(
-                  '$count',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: selected ? _primary : AppColors.onSurfaceVariant,
-                  ),
+                      ? Colors.white.withValues(alpha: 0.9)
+                      : (isDark
+                            ? Colors.white54
+                            : AppColors.onSurfaceVariant),
                 ),
               ),
             ],

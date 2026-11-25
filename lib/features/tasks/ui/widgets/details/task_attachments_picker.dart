@@ -1,92 +1,51 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/details/task_field_label.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_attachment.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/details/task_file_row.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/details/task_tab_empty_state.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/details/task_tab_section_header.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class TaskAttachmentsPicker extends StatelessWidget {
   const TaskAttachmentsPicker({
     super.key,
-    required this.fileName,
+    required this.attachments,
     required this.onPickFile,
+    this.isEditing = false,
+    this.onDeleteFile,
   });
 
-  final String? fileName;
+  final List<TaskAttachment> attachments;
   final VoidCallback onPickFile;
+  final bool isEditing;
+  final ValueChanged<int>? onDeleteFile;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    const primary = AppColors.secondary;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TaskFieldLabel(l10n.image),
-        const SizedBox(height: 6),
-        Container(
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerLowest,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: primary.withValues(alpha: 0.3)),
-          ),
-          child: Row(
-            children: [
-              Material(
-                color: scheme.surfaceContainerHigh,
-                child: InkWell(
-                  onTap: onPickFile,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    decoration: BoxDecoration(
-                      border: Border(
-                        right: BorderSide(
-                          color: primary.withValues(alpha: 0.3),
-                        ),
-                      ),
-                    ),
-                    child: Text(
-                      l10n.chooseFile,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: Text(
-                    fileName ?? l10n.noFileChosen,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontStyle: fileName == null
-                          ? FontStyle.italic
-                          : FontStyle.normal,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: Icon(
-                  Icons.check_circle_rounded,
-                  color: fileName == null
-                      ? scheme.outlineVariant
-                      : AppColors.accentGreen,
-                ),
-              ),
-            ],
-          ),
+        TaskTabSectionHeader(
+          title: l10n.attachments,
+          actionLabel: l10n.chooseFile,
+          actionIcon: Icons.add_rounded,
+          onAction: isEditing ? onPickFile : null,
         ),
+        const SizedBox(height: 16),
+        if (attachments.isEmpty)
+          TaskTabEmptyState(
+            icon: Icons.attach_file_rounded,
+            message: l10n.crmNoFiles,
+          )
+        else
+          for (var i = 0; i < attachments.length; i++)
+            TaskFileRow(
+              attachment: attachments[i],
+              onDelete: isEditing && onDeleteFile != null
+                  ? () => onDeleteFile!(i)
+                  : null,
+            ),
       ],
     );
   }

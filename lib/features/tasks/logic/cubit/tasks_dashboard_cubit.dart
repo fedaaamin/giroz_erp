@@ -1,6 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_dashboard_widget_item.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_status_summary.dart';
 import 'package:giroz_erp/features/tasks/data/repos/tasks_dashboard_repository.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/tasks_dashboard_state.dart';
@@ -12,9 +11,18 @@ class TasksDashboardCubit extends Cubit<TasksDashboardState> {
 
   final TasksDashboardRepository _repository;
 
-  Future<void> load() async {
+  static const defaultWidgetCount = 5;
+  static const widgetCountStep = 5;
+  static const maxWidgetCount = 50;
+
+  Future<void> load({int? count}) async {
+    final widgetCount = count ?? state.widgetCount;
     emit(
-      state.copyWith(status: TasksDashboardStatus.loading, clearError: true),
+      state.copyWith(
+        status: TasksDashboardStatus.loading,
+        widgetCount: widgetCount,
+        clearError: true,
+      ),
     );
 
     try {
@@ -22,24 +30,21 @@ class TasksDashboardCubit extends Cubit<TasksDashboardState> {
         pageNumber: 1,
         pageSize: 50,
       );
-      final recentFuture = _repository.getRecent();
-      final openedFuture = _repository.getOpened();
-      final overdueFuture = _repository.getOverdue();
+      final widgetsFuture = _repository.getWidgets(count: widgetCount);
 
       final PagedTaskStatusSummaries statusesPage = await statusesFuture;
-      final List<TaskDashboardWidgetItem> recent = await recentFuture;
-      final List<TaskDashboardWidgetItem> opened = await openedFuture;
-      final List<TaskDashboardWidgetItem> overdue = await overdueFuture;
+      final widgets = await widgetsFuture;
 
       if (isClosed) return;
 
       emit(
         state.copyWith(
           status: TasksDashboardStatus.ready,
+          widgetCount: widgetCount,
           statuses: statusesPage.items,
-          recent: recent,
-          opened: opened,
-          overdue: overdue,
+          recent: widgets.recent,
+          opened: widgets.opened,
+          overdue: widgets.overdue,
           clearError: true,
         ),
       );
@@ -62,5 +67,28 @@ class TasksDashboardCubit extends Cubit<TasksDashboardState> {
     }
   }
 
-  Future<void> refresh() => load();
+  Future<void> refresh() => load(count: state.widgetCount);
+
+  Future<void> increaseWidgetCount() async {
+    final next = (state.widgetCount + widgetCountStep).clamp(
+      defaultWidgetCount,
+      maxWidgetCount,
+    );
+    if (next == state.widgetCount) return;
+    await load(count: next);
+  }
+
+  Future<void> decreaseWidgetCount() async {
+    final next = (state.widgetCount - widgetCountStep).clamp(
+      defaultWidgetCount,
+      maxWidgetCount,
+    );
+    if (next == state.widgetCount) return;
+    await load(count: next);
+  }
+
+  Future<void> resetWidgetCount() async {
+    if (state.widgetCount <= defaultWidgetCount) return;
+    await load(count: defaultWidgetCount);
+  }
 }

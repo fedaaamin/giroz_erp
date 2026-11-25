@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_activity_log.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_attachment.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/details/activity_note.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/details/task_activity_panel.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/details/task_assignees_field.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/details/task_attachments_picker.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/details/task_date_range_row.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/details/task_detail_tab.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/details/task_details_breadcrumb.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/details/task_details_hero.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/details/task_details_panel.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/details/task_details_segment_tabs.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/details/task_field_decoration.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/details/task_field_label.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/details/task_status_priority_row.dart';
@@ -21,18 +25,19 @@ class TaskDetailsPageForm extends StatelessWidget {
     required this.titleCtrl,
     required this.descCtrl,
     required this.estimateCtrl,
-    required this.commentCtrl,
     required this.status,
     required this.priority,
     required this.startLabel,
     required this.dueLabel,
     required this.assignees,
-    required this.fileName,
+    required this.attachments,
     required this.comments,
+    this.activityLogs = const [],
     required this.tab,
     required this.tracking,
     required this.timerLabel,
     required this.subCount,
+    required this.isEditing,
     required this.onStatusChanged,
     required this.onPriorityChanged,
     required this.onPickStart,
@@ -41,25 +46,29 @@ class TaskDetailsPageForm extends StatelessWidget {
     required this.onPickAssignees,
     required this.onPickFile,
     required this.onTabChanged,
-    required this.onSubmitComment,
+    required this.onAddNote,
+    this.onEditNote,
+    this.onDeleteNote,
+    this.onDeleteFile,
   });
 
   final BoardTask? task;
   final TextEditingController titleCtrl;
   final TextEditingController descCtrl;
   final TextEditingController estimateCtrl;
-  final TextEditingController commentCtrl;
   final String status;
   final String? priority;
   final String startLabel;
   final String dueLabel;
   final List<String> assignees;
-  final String? fileName;
+  final List<TaskAttachment> attachments;
   final List<ActivityNote> comments;
+  final List<TaskActivityLog> activityLogs;
   final int tab;
   final bool tracking;
   final String timerLabel;
   final int subCount;
+  final bool isEditing;
   final ValueChanged<String> onStatusChanged;
   final ValueChanged<String?> onPriorityChanged;
   final VoidCallback onPickStart;
@@ -68,89 +77,138 @@ class TaskDetailsPageForm extends StatelessWidget {
   final VoidCallback onPickAssignees;
   final VoidCallback onPickFile;
   final ValueChanged<int> onTabChanged;
-  final VoidCallback onSubmitComment;
+  final VoidCallback onAddNote;
+  final ValueChanged<int>? onEditNote;
+  final ValueChanged<int>? onDeleteNote;
+  final ValueChanged<int>? onDeleteFile;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
+      padding: const EdgeInsets.fromLTRB(0, 0, 0, 120),
       children: [
-        TaskDetailsBreadcrumb(
-          parentLabel: 'test sub 1',
-          taskTitle: task?.title ?? 'task s 1',
-        ),
-        TaskFieldLabel(l10n.titleLabel),
-        const SizedBox(height: 6),
-        TextFormField(
-          controller: titleCtrl,
-          style: const TextStyle(fontSize: 16),
-          validator: (v) =>
-              (v == null || v.trim().isEmpty) ? l10n.required : null,
-          decoration: taskFieldDecoration(context),
-        ),
-        const SizedBox(height: 20),
-        TaskStatusPriorityRow(
-          status: status,
-          priority: priority,
-          onStatusChanged: onStatusChanged,
-          onPriorityChanged: onPriorityChanged,
-        ),
-        const SizedBox(height: 16),
-        TaskDateRangeRow(
-          startLabel: startLabel,
-          dueLabel: dueLabel,
-          onPickStart: onPickStart,
-          onPickDue: onPickDue,
-        ),
-        const SizedBox(height: 16),
-        TaskTimeTrackingRow(
-          timerLabel: timerLabel,
-          tracking: tracking,
-          onToggleTimer: onToggleTimer,
-          estimateController: estimateCtrl,
-        ),
-        const SizedBox(height: 16),
-        TaskAssigneesField(assignees: assignees, onTap: onPickAssignees),
-        const SizedBox(height: 16),
-        TaskFieldLabel(l10n.descriptionLabel),
-        const SizedBox(height: 6),
-        TextFormField(
-          controller: descCtrl,
-          maxLines: 4,
-          decoration: taskFieldDecoration(context, hint: l10n.addDescription),
-        ),
-        const SizedBox(height: 20),
-        Divider(color: scheme.outlineVariant.withValues(alpha: 0.6)),
-        Row(
-          children: [
-            TaskDetailTab(
-              label: l10n.subtasks,
-              badge: '$subCount',
-              selected: tab == 0,
-              onTap: () => onTabChanged(0),
-            ),
-            const SizedBox(width: 20),
-            TaskDetailTab(
-              label: l10n.attachments,
-              selected: tab == 1,
-              onTap: () => onTabChanged(1),
-            ),
-          ],
-        ),
-        Divider(height: 1, color: scheme.outlineVariant.withValues(alpha: 0.6)),
-        const SizedBox(height: 14),
-        if (tab == 0)
-          TaskSubtasksSection(subtasks: task?.subtasks)
-        else
-          TaskAttachmentsPicker(fileName: fileName, onPickFile: onPickFile),
-        const SizedBox(height: 24),
-        TaskActivityPanel(
-          comments: comments,
-          commentController: commentCtrl,
-          onSubmitComment: onSubmitComment,
+        TaskDetailsHero(task: task, titleCtrl: titleCtrl, isEditing: isEditing),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TaskDetailsPanel(
+                child: Column(
+                  children: [
+                    TaskStatusPriorityRow(
+                      task: task,
+                      status: status,
+                      priority: priority,
+                      onStatusChanged: onStatusChanged,
+                      onPriorityChanged: onPriorityChanged,
+                    ),
+                    const SizedBox(height: 14),
+                    TaskDateRangeRow(
+                      startLabel: startLabel,
+                      dueLabel: dueLabel,
+                      onPickStart: onPickStart,
+                      onPickDue: onPickDue,
+                      isEditing: isEditing,
+                    ),
+                    const SizedBox(height: 14),
+                    TaskTimeTrackingRow(
+                      timerLabel: timerLabel,
+                      tracking: tracking,
+                      onToggleTimer: onToggleTimer,
+                      estimateController: estimateCtrl,
+                      isEditing: isEditing,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              TaskDetailsPanel(
+                child: TaskAssigneesField(
+                  assignees: assignees,
+                  onTap: onPickAssignees,
+                  isEditing: isEditing,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TaskDetailsPanel(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TaskFieldLabel(l10n.descriptionLabel),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: descCtrl,
+                      maxLines: 5,
+                      readOnly: !isEditing,
+                      decoration:
+                          taskFieldDecoration(
+                            context,
+                            hint: l10n.addDescription,
+                          ).copyWith(
+                            fillColor: isDark
+                                ? Colors.white.withValues(alpha: 0.05)
+                                : AppColors.backgroundDeep,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              borderSide: BorderSide.none,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              borderSide: BorderSide.none,
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              borderSide: const BorderSide(
+                                color: AppColors.secondary,
+                                width: 1.4,
+                              ),
+                            ),
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              TaskDetailsPanel(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TaskDetailsSegmentTabs(
+                      subtasksLabel: l10n.subtasks,
+                      activityLabel: l10n.crmTabTimeline,
+                      attachmentsLabel: l10n.attachments,
+                      subCount: subCount,
+                      selectedIndex: tab,
+                      onChanged: onTabChanged,
+                    ),
+                    const SizedBox(height: 14),
+                    if (tab == 0)
+                      TaskSubtasksSection(subtasks: task?.subtasks)
+                    else if (tab == 1)
+                      TaskActivityPanel(
+                        comments: comments,
+                        activityLogs: activityLogs,
+                        isEditing: isEditing,
+                        onAddNote: onAddNote,
+                        onEditNote: onEditNote,
+                        onDeleteNote: onDeleteNote,
+                      )
+                    else
+                      TaskAttachmentsPicker(
+                        attachments: attachments,
+                        onPickFile: onPickFile,
+                        isEditing: isEditing,
+                        onDeleteFile: onDeleteFile,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );

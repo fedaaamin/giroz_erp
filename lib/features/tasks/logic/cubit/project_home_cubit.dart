@@ -25,7 +25,8 @@ class ProjectHomeCubit extends Cubit<ProjectHomeState> {
     emit(
       state.copyWith(
         status: ProjectHomeStatus.loading,
-        filter: filter,
+        statusFilter: filter,
+        byUsersFilter: filter,
         clearError: true,
       ),
     );
@@ -51,7 +52,8 @@ class ProjectHomeCubit extends Cubit<ProjectHomeState> {
           status: ProjectHomeStatus.success,
           project: project,
           lookup: lookup,
-          filter: filter,
+          statusFilter: filter,
+          byUsersFilter: filter,
           statusData: statusData,
           statusDataByUsers: statusDataByUsers,
           startStatusLabel: _resolveStatusLabel(
@@ -71,6 +73,7 @@ class ProjectHomeCubit extends Cubit<ProjectHomeState> {
           ),
           userLabels: _labelsForStringIds(project.userIds, userById),
           statusDataLoading: false,
+          byUsersLoading: false,
           clearError: true,
         ),
       );
@@ -81,6 +84,7 @@ class ProjectHomeCubit extends Cubit<ProjectHomeState> {
           status: ProjectHomeStatus.failure,
           errorMessage: error.message,
           statusDataLoading: false,
+          byUsersLoading: false,
         ),
       );
     } catch (_) {
@@ -90,27 +94,28 @@ class ProjectHomeCubit extends Cubit<ProjectHomeState> {
           status: ProjectHomeStatus.failure,
           errorMessage: 'Failed to load project home',
           statusDataLoading: false,
+          byUsersLoading: false,
         ),
       );
     }
   }
 
-  Future<void> applyFilter(TaskStatusDataFilter filter) async {
-    final next = filter.copyWith(projectId: state.filter.projectId);
+  Future<void> applyStatusFilter(TaskStatusDataFilter filter) async {
+    final next = filter.copyWith(projectId: state.projectId);
     emit(
-      state.copyWith(filter: next, statusDataLoading: true, clearError: true),
+      state.copyWith(
+        statusFilter: next,
+        statusDataLoading: true,
+        clearError: true,
+      ),
     );
 
     try {
-      final statusFuture = _dashboardRepository.getStatusData(next);
-      final byUsersFuture = _dashboardRepository.getStatusDataByUsers(next);
-      final statusData = await statusFuture;
-      final statusDataByUsers = await byUsersFuture;
+      final statusData = await _dashboardRepository.getStatusData(next);
       if (isClosed) return;
       emit(
         state.copyWith(
           statusData: statusData,
-          statusDataByUsers: statusDataByUsers,
           statusDataLoading: false,
           clearError: true,
         ),
@@ -118,7 +123,10 @@ class ProjectHomeCubit extends Cubit<ProjectHomeState> {
     } on ApiException catch (error) {
       if (isClosed) return;
       emit(
-        state.copyWith(statusDataLoading: false, errorMessage: error.message),
+        state.copyWith(
+          statusDataLoading: false,
+          errorMessage: error.message,
+        ),
       );
     } catch (_) {
       if (isClosed) return;
@@ -126,6 +134,43 @@ class ProjectHomeCubit extends Cubit<ProjectHomeState> {
         state.copyWith(
           statusDataLoading: false,
           errorMessage: 'Failed to load status data',
+        ),
+      );
+    }
+  }
+
+  Future<void> applyByUsersFilter(TaskStatusDataFilter filter) async {
+    final next = filter.copyWith(projectId: state.projectId);
+    emit(
+      state.copyWith(
+        byUsersFilter: next,
+        byUsersLoading: true,
+        clearError: true,
+      ),
+    );
+
+    try {
+      final statusDataByUsers =
+          await _dashboardRepository.getStatusDataByUsers(next);
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          statusDataByUsers: statusDataByUsers,
+          byUsersLoading: false,
+          clearError: true,
+        ),
+      );
+    } on ApiException catch (error) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(byUsersLoading: false, errorMessage: error.message),
+      );
+    } catch (_) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          byUsersLoading: false,
+          errorMessage: 'Failed to load status by users',
         ),
       );
     }

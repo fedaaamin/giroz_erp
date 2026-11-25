@@ -75,17 +75,18 @@ abstract final class ApiConfig {
   static String kpiScoreFeedback(String id) => '/api/kpi-scores/$id/feedback';
 
   // Tasks
+  /// Static files base for task attachments (`FilePath` from API).
+  static const String taskFilesBaseUrl =
+      'https://dev.girozerp.com/taskManagmentsystemmodule';
+  static const String tasksList = '/api/tasks/list';
+  static String taskById(int id) => '/api/tasks/$id';
+  static String taskAttachments(int id) => '/api/tasks/$id/attachments';
   static const String tasksProjects = '/api/tasks/projects';
   static String tasksProjectById(int id) => '/api/tasks/projects/$id';
   static const String tasksProjectsFiltersLookup =
       '/api/tasks/projects/filters-lookup';
   static const String tasksStatuses = '/api/tasks/statuses';
-  static const String tasksDashboardRecent =
-      '/api/tasks/dashboard/widgets/recent';
-  static const String tasksDashboardOpened =
-      '/api/tasks/dashboard/widgets/opened';
-  static const String tasksDashboardOverdue =
-      '/api/tasks/dashboard/widgets/overdue';
+  static const String tasksDashboardWidgets = '/api/tasks/dashboard/widgets';
   static const String tasksDashboardStatusData =
       '/api/tasks/dashboard/status-data';
   static const String tasksDashboardStatusDataByUsers =

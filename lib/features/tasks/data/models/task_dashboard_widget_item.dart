@@ -1,6 +1,8 @@
 import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_activity_log.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_attachment.dart';
 
-/// Task row from dashboard widget endpoints (recent / opened / overdue).
+/// Task row from dashboard / list / details endpoints.
 class TaskDashboardWidgetItem {
   const TaskDashboardWidgetItem({
     required this.id,
@@ -8,6 +10,7 @@ class TaskDashboardWidgetItem {
     this.description = '',
     this.type = 0,
     this.priority = 0,
+    this.priorityName = '',
     this.startDate,
     this.dueDate,
     this.timeEstimate = 0,
@@ -20,6 +23,9 @@ class TaskDashboardWidgetItem {
     this.statusFontColor = '',
     this.assignees = const [],
     this.subTaskCount = 0,
+    this.subTasks = const [],
+    this.attachments = const [],
+    this.activityLogs = const [],
   });
 
   final int id;
@@ -27,6 +33,7 @@ class TaskDashboardWidgetItem {
   final String description;
   final int type;
   final int priority;
+  final String priorityName;
   final DateTime? startDate;
   final DateTime? dueDate;
   final int timeEstimate;
@@ -39,6 +46,9 @@ class TaskDashboardWidgetItem {
   final String statusFontColor;
   final List<String> assignees;
   final int subTaskCount;
+  final List<TaskDashboardWidgetItem> subTasks;
+  final List<TaskAttachment> attachments;
+  final List<TaskActivityLog> activityLogs;
 
   factory TaskDashboardWidgetItem.fromJson(Map<String, dynamic> json) {
     return TaskDashboardWidgetItem(
@@ -47,6 +57,7 @@ class TaskDashboardWidgetItem {
       description: '${json['Description'] ?? ''}'.trim(),
       type: _asInt(json['Type']),
       priority: _asInt(json['Priority']),
+      priorityName: '${json['PriorityName'] ?? ''}'.trim(),
       startDate: _asDate(json['StartDate']),
       dueDate: _asDate(json['DueDate']),
       timeEstimate: _asInt(json['TimeEstimate']),
@@ -59,7 +70,21 @@ class TaskDashboardWidgetItem {
       statusFontColor: '${json['StatusFontColor'] ?? ''}'.trim(),
       assignees: _assigneeNames(json['Assignees']),
       subTaskCount: _asInt(json['SubTaskCount']),
+      subTasks: _nestedTasks(json['SubTasks']),
+      attachments: _attachments(json['Attachments']),
+      activityLogs: _activityLogs(json['ActivityLogs']),
     );
+  }
+
+  /// `Data` may be the task map or a paged `{ Items: [...] }` wrapper.
+  factory TaskDashboardWidgetItem.fromDataJson(Map<String, dynamic> json) {
+    final items = json['Items'];
+    if (items is List && items.isNotEmpty && items.first is Map) {
+      return TaskDashboardWidgetItem.fromJson(
+        Map<String, dynamic>.from(items.first as Map),
+      );
+    }
+    return TaskDashboardWidgetItem.fromJson(json);
   }
 
   BoardTask toBoardTask() {
@@ -74,20 +99,47 @@ class TaskDashboardWidgetItem {
       id: '$id',
       title: title,
       description: description,
-      status: _mapStatus(statusName),
+      status: mapStatus(statusName),
       dueDate: dueLabel.isEmpty ? '—' : dueLabel,
       dueAt: due,
-      priority: _mapPriority(priority),
+      priority: priorityName.isNotEmpty
+          ? priorityName
+          : mapPriority(priority),
       assignees: assignees,
       projectId: projectId == 0 ? null : projectId,
+      statusBackGroundColor: statusBackGroundColor,
+      statusFontColor: statusFontColor,
+      statusName: statusName,
+      subTaskCount: subTaskCount,
+      subtasks: [
+        for (final sub in subTasks)
+          TaskSubItem(
+            id: '${sub.id}',
+            title: sub.title,
+            description: sub.description,
+            status: mapStatus(sub.statusName),
+            priority: sub.priorityName.isNotEmpty
+                ? sub.priorityName
+                : mapPriority(sub.priority),
+            date: _formatDueLabel(sub.dueDate),
+          ),
+      ],
     );
   }
 
-  static TaskBoardStatus _mapStatus(String name) {
+  static String _formatDueLabel(DateTime? due) {
+    if (due == null) return '';
+    return '${due.day.toString().padLeft(2, '0')}-'
+        '${due.month.toString().padLeft(2, '0')}-'
+        '${due.year}';
+  }
+
+  static TaskBoardStatus mapStatus(String name) {
     final lower = name.toLowerCase();
     if (lower.contains('complete') ||
         lower.contains('done') ||
-        lower.contains('closed')) {
+        lower.contains('closed') ||
+        lower.contains('cancel')) {
       return TaskBoardStatus.complete;
     }
     if (lower.contains('progress') || lower.contains('active')) {
@@ -99,7 +151,7 @@ class TaskDashboardWidgetItem {
     return TaskBoardStatus.todo;
   }
 
-  static String _mapPriority(int value) {
+  static String mapPriority(int value) {
     return switch (value) {
       1 => 'Low',
       2 => 'Medium',
@@ -107,6 +159,22 @@ class TaskDashboardWidgetItem {
       4 => 'Urgent',
       _ => 'Medium',
     };
+  }
+
+  static String detailsStatusValue(String statusName) {
+    return switch (mapStatus(statusName)) {
+      TaskBoardStatus.todo => 'TODO',
+      TaskBoardStatus.inProgress => 'IN PROGRESS',
+      TaskBoardStatus.pending => 'PENDING',
+      TaskBoardStatus.complete => 'DONE',
+    };
+  }
+
+  static String? detailsPriorityValue(String priorityName, int priority) {
+    final name = priorityName.isNotEmpty ? priorityName : mapPriority(priority);
+    if (name == 'Urgent') return 'High';
+    if (name == 'Low' || name == 'Medium' || name == 'High') return name;
+    return 'Medium';
   }
 
   static int _asInt(Object? value) {
@@ -126,5 +194,37 @@ class TaskDashboardWidgetItem {
       for (final entry in raw)
         if (entry is Map) '${entry['UserName'] ?? ''}'.trim(),
     ].where((name) => name.isNotEmpty).toList(growable: false);
+  }
+
+  static List<TaskDashboardWidgetItem> _nestedTasks(Object? raw) {
+    if (raw is! List) return const [];
+    return [
+      for (final entry in raw)
+        if (entry is Map)
+          TaskDashboardWidgetItem.fromJson(Map<String, dynamic>.from(entry)),
+    ];
+  }
+
+  static List<TaskAttachment> _attachments(Object? raw) {
+    if (raw is! List) return const [];
+    return [
+      for (final entry in raw)
+        if (entry is Map)
+          TaskAttachment.fromJson(Map<String, dynamic>.from(entry)),
+    ]
+        .where(
+          (item) =>
+              item.displayName.isNotEmpty || item.preferredPath.isNotEmpty,
+        )
+        .toList(growable: false);
+  }
+
+  static List<TaskActivityLog> _activityLogs(Object? raw) {
+    if (raw is! List) return const [];
+    return [
+      for (final entry in raw)
+        if (entry is Map)
+          TaskActivityLog.fromJson(Map<String, dynamic>.from(entry)),
+    ];
   }
 }

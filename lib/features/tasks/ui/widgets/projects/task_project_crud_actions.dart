@@ -11,7 +11,6 @@ Future<bool> editTaskProject({
   required BuildContext context,
   required TaskProject project,
 }) async {
-  final cubit = context.read<TasksProjectsCubit>();
   var editing = project;
 
   try {
@@ -21,14 +20,8 @@ Future<bool> editTaskProject({
   }
   if (!context.mounted) return false;
 
-  final parentOptions = [
-    for (final root in cubit.state.roots)
-      if (root.id != editing.id) root,
-  ];
-
   final updated = await showCreateProjectSheet(
     context: context,
-    parentOptions: parentOptions,
     editingProject: editing,
   );
   if (updated != true || !context.mounted) return false;

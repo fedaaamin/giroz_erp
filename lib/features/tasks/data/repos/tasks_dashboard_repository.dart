@@ -4,7 +4,7 @@ import 'package:giroz_erp/core/networking/api_envelope.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/core/networking/api_response.dart';
 import 'package:giroz_erp/features/hr/data/repos/hr_repo_helpers.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_dashboard_widget_item.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_dashboard_widgets_data.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_status_data_by_user.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_status_data_filter.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_status_data_item.dart';
@@ -30,14 +30,17 @@ class TasksDashboardRepository {
     );
   }
 
-  Future<List<TaskDashboardWidgetItem>> getRecent() =>
-      _getWidgetList(ApiConfig.tasksDashboardRecent);
-
-  Future<List<TaskDashboardWidgetItem>> getOpened() =>
-      _getWidgetList(ApiConfig.tasksDashboardOpened);
-
-  Future<List<TaskDashboardWidgetItem>> getOverdue() =>
-      _getWidgetList(ApiConfig.tasksDashboardOverdue);
+  Future<TaskDashboardWidgetsData> getWidgets({int count = 5}) async {
+    final res = await _client.get<Map<String, dynamic>>(
+      ApiConfig.tasksDashboardWidgets,
+      queryParameters: {'count': count},
+    );
+    return hrRequireData(
+      res.data,
+      TaskDashboardWidgetsData.fromJson,
+      empty: const TaskDashboardWidgetsData(),
+    );
+  }
 
   Future<List<TaskStatusDataItem>> getStatusData(
     TaskStatusDataFilter filter,
@@ -90,25 +93,5 @@ class TasksDashboardRepository {
       throw ApiException(message: parsed.message, errors: parsed.errors);
     }
     return List.unmodifiable(parsed.data ?? const <TaskStatusDataItem>[]);
-  }
-
-  Future<List<TaskDashboardWidgetItem>> _getWidgetList(String path) async {
-    final res = await _client.get<Map<String, dynamic>>(path);
-    final body = res.data;
-    if (body == null) return const [];
-
-    final envelope = ApiEnvelope.unwrapNestedResult(body);
-    final parsed = ApiResponse.fromJson(envelope, (raw) {
-      if (raw is! List) return const <TaskDashboardWidgetItem>[];
-      return [
-        for (final entry in raw)
-          if (entry is Map)
-            TaskDashboardWidgetItem.fromJson(Map<String, dynamic>.from(entry)),
-      ];
-    });
-    if (!parsed.success) {
-      throw ApiException(message: parsed.message, errors: parsed.errors);
-    }
-    return List.unmodifiable(parsed.data ?? const <TaskDashboardWidgetItem>[]);
   }
 }

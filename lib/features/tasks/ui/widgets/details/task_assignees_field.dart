@@ -10,73 +10,110 @@ class TaskAssigneesField extends StatelessWidget {
     super.key,
     required this.assignees,
     required this.onTap,
+    this.isEditing = false,
   });
 
   final List<String> assignees;
   final VoidCallback onTap;
+  final bool isEditing;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TaskFieldLabel(l10n.assignedTo),
         const SizedBox(height: 6),
-        InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerLowest,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: scheme.outlineVariant),
-            ),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 72,
-                  height: 32,
-                  child: Stack(
-                    children: [
-                      for (var i = 0; i < assignees.take(2).length; i++)
-                        Positioned(
-                          left: i * 20.0,
-                          child: TaskAssigneeChip(
-                            TaskAssignees.initials(assignees[i]),
-                            i.isEven
-                                ? AppColors.secondary
-                                : AppColors.secondaryBright,
-                            Colors.white,
-                          ),
-                        ),
-                      Positioned(
-                        left: 40,
-                        child: TaskAssigneeChip(
-                          '+',
-                          scheme.onSurfaceVariant,
-                          Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
+        Material(
+          color: isDark ? const Color(0xFF1E2632) : Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          child: InkWell(
+            onTap: isEditing ? onTap : null,
+            borderRadius: BorderRadius.circular(18),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.07)
+                      : const Color(0xFFEBEEF5),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    assignees.join(', '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: scheme.onSurfaceVariant,
+                boxShadow: isDark
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.03),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 30,
+                    height: 30,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppColors.secondary.withValues(
+                        alpha: isDark ? 0.2 : 0.1,
+                      ),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.people_outline_rounded,
+                      size: 16,
+                      color: AppColors.secondary,
                     ),
                   ),
-                ),
-                Icon(Icons.expand_more_rounded, color: scheme.onSurfaceVariant),
-              ],
+                  const SizedBox(width: 12),
+                  SizedBox(
+                    width: 52,
+                    height: 28,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        for (var i = 0; i < assignees.take(2).length; i++)
+                          Positioned(
+                            left: i * 16.0,
+                            child: TaskAssigneeChip(
+                              TaskAssignees.initials(assignees[i]),
+                              i.isEven
+                                  ? AppColors.secondary
+                                  : AppColors.secondaryBright,
+                              Colors.white,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      assignees.isEmpty ? '—' : assignees.join(', '),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: isDark ? Colors.white : AppColors.onSurface,
+                      ),
+                    ),
+                  ),
+                  if (isEditing)
+                    Icon(
+                      Icons.edit_outlined,
+                      size: 15,
+                      color: isDark
+                          ? Colors.white30
+                          : const Color(0xFFB7BFC9),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

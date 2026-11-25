@@ -12,7 +12,6 @@ import 'package:giroz_erp/l10n/app_localizations.dart';
 
 Future<bool?> showCreateProjectSheet({
   required BuildContext context,
-  required List<TaskProject> parentOptions,
   TaskProject? editingProject,
 }) {
   return showModalBottomSheet<bool>(
@@ -22,22 +21,14 @@ Future<bool?> showCreateProjectSheet({
     backgroundColor: Colors.transparent,
     builder: (_) => BlocProvider.value(
       value: context.read<TasksProjectsCubit>(),
-      child: CreateProjectSheet(
-        parentOptions: parentOptions,
-        editingProject: editingProject,
-      ),
+      child: CreateProjectSheet(editingProject: editingProject),
     ),
   );
 }
 
 class CreateProjectSheet extends StatefulWidget {
-  const CreateProjectSheet({
-    super.key,
-    required this.parentOptions,
-    this.editingProject,
-  });
+  const CreateProjectSheet({super.key, this.editingProject});
 
-  final List<TaskProject> parentOptions;
   final TaskProject? editingProject;
 
   @override
@@ -54,12 +45,11 @@ class _CreateProjectSheetState extends State<CreateProjectSheet> {
   bool _loadingLookup = true;
   bool _submitting = false;
 
-  int? _parentProjectId;
   String _startStatusId = '';
   String _endStatusId = '';
-  String _departmentId = '';
+  final Set<String> _departmentIds = {};
   final Set<String> _statusIds = {};
-  List<String> _subProjects = const [];
+  List<CreateTaskProjectNestedRequest> _subProjects = const [];
 
   bool get _isEditing => widget.editingProject != null;
 
@@ -76,23 +66,29 @@ class _CreateProjectSheetState extends State<CreateProjectSheet> {
 
     _titleController.text = project.title;
     _descriptionController.text = project.description;
-    final parentId = project.parentProjectId;
-    _parentProjectId = (parentId == null || parentId == 0) ? null : parentId;
     _startStatusId = project.startStatusId == null || project.startStatusId == 0
         ? ''
         : '${project.startStatusId}';
     _endStatusId = project.endStatusId == null || project.endStatusId == 0
         ? ''
         : '${project.endStatusId}';
-    _departmentId = project.departmentIds.isEmpty
-        ? ''
-        : '${project.departmentIds.first}';
+    _departmentIds.addAll([
+      for (final id in project.departmentIds) '$id',
+    ]);
     _statusIds.addAll([
       for (final id in project.statusesIds) '$id',
     ]);
     _subProjects = [
       for (final child in project.subProjects)
-        if (child.title.trim().isNotEmpty) child.title.trim(),
+        if (child.title.trim().isNotEmpty)
+          CreateTaskProjectNestedRequest(
+            title: child.title.trim(),
+            description: child.description,
+            startStatusId: child.startStatusId ?? 0,
+            endStatusId: child.endStatusId ?? 0,
+            departmentIds: child.departmentIds,
+            statusesIds: child.statusesIds,
+          ),
     ];
   }
 
@@ -146,16 +142,18 @@ class _CreateProjectSheetState extends State<CreateProjectSheet> {
     if (_submitting) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
+    final startStatusId = _parseId(_startStatusId);
+    final endStatusId = _parseId(_endStatusId);
+    final departmentIds = _parseIds(_departmentIds);
+    final statusesIds = _parseIds(_statusIds);
+
     final request = CreateTaskProjectRequest(
       title: _titleController.text.trim(),
       description: _descriptionController.text.trim(),
-      parentProjectId: _parentProjectId ?? 0,
-      startStatusId: _parseId(_startStatusId),
-      endStatusId: _parseId(_endStatusId),
-      departmentIds: _departmentId.isEmpty
-          ? const []
-          : [_parseId(_departmentId)],
-      statusesIds: _parseIds(_statusIds),
+      startStatusId: startStatusId,
+      endStatusId: endStatusId,
+      departmentIds: departmentIds,
+      statusesIds: statusesIds,
       subProjects: _subProjects,
     );
 
@@ -230,27 +228,23 @@ class _CreateProjectSheetState extends State<CreateProjectSheet> {
                             formKey: _formKey,
                             titleController: _titleController,
                             descriptionController: _descriptionController,
-                            parentOptions: widget.parentOptions,
-                            parentProjectId: _parentProjectId,
                             startStatusId: _startStatusId,
                             endStatusId: _endStatusId,
-                            departmentId: _departmentId,
+                            departmentIds: _departmentIds,
                             statusIds: _statusIds,
                             subProjects: _subProjects,
                             lookup: lookup,
                             submitting: _submitting,
-                            onParentChanged: (value) =>
-                                setState(() => _parentProjectId = value),
                             onStartStatusChanged: (value) =>
                                 setState(() => _startStatusId = value),
                             onEndStatusChanged: (value) =>
                                 setState(() => _endStatusId = value),
-                            onDepartmentChanged: (value) =>
-                                setState(() => _departmentId = value),
+                            onToggleDepartment: (value) =>
+                                _toggle(_departmentIds, value),
                             onToggleStatus: (value) =>
                                 _toggle(_statusIds, value),
-                            onSubProjectsChanged: (names) =>
-                                setState(() => _subProjects = names),
+                            onSubProjectsChanged: (items) =>
+                                setState(() => _subProjects = items),
                             onSubmit: _submit,
                           ),
                   ),

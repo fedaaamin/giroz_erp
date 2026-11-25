@@ -17,10 +17,12 @@ import 'package:giroz_erp/features/profile/ui/screens/profile_page.dart';
 import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_project.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/tasks_dashboard_cubit.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/tasks_list_cubit.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/tasks_projects_cubit.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/tasks_projects_state.dart';
 import 'package:giroz_erp/features/tasks/ui/screens/all_tasks_screen.dart';
 import 'package:giroz_erp/features/tasks/ui/screens/task_details_page.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/list/project_scoped_all_tasks_body.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/project_home/project_home_body.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/create_task_dialog.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/details/assign_users_sheet.dart';
@@ -49,8 +51,9 @@ class TaskManagementPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => sl<TasksProjectsCubit>()..load()),
+        BlocProvider(create: (_) => sl<TasksProjectsCubit>()),
         BlocProvider(create: (_) => sl<TasksDashboardCubit>()..load()),
+        BlocProvider(create: (_) => sl<TasksListCubit>()),
       ],
       child: _TaskManagementBody(onHome: onHome, project: project),
     );
@@ -99,11 +102,11 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
     _selectedProject = widget.project;
     if (widget.project != null) _tab = 0;
     _tasks = List.of(seedBoardTasks);
-    if (ModuleDeepLink.consumeTaskCreate()) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _addTask();
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _loadProjectsIfNeeded(_tab);
+      if (ModuleDeepLink.consumeTaskCreate()) _addTask();
+    });
   }
 
   @override
@@ -120,6 +123,21 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
       _closeProjectsSearch(clearQuery: true);
     }
     setState(() => _tab = index);
+    _loadProjectsIfNeeded(index);
+    _loadProjectTasksIfNeeded(index);
+  }
+
+  void _loadProjectsIfNeeded(int tabIndex) {
+    if (tabIndex != 1) return;
+    final cubit = context.read<TasksProjectsCubit>();
+    if (cubit.state.status != TasksProjectsStatus.initial) return;
+    cubit.load();
+  }
+
+  void _loadProjectTasksIfNeeded(int tabIndex) {
+    final project = _selectedProject;
+    if (tabIndex != 2 || project == null) return;
+    context.read<TasksListCubit>().load(project.id);
   }
 
   void _toggleProjectsSearch() {
@@ -169,6 +187,7 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
 
   void _clearProjectScope() {
     setState(() => _selectedProject = null);
+    context.read<TasksListCubit>().clear();
     context.read<TasksDashboardCubit>().load();
   }
 
@@ -177,7 +196,9 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
       _selectedProject = null;
       _tab = 1;
     });
+    context.read<TasksListCubit>().clear();
     context.read<TasksDashboardCubit>().load();
+    _loadProjectsIfNeeded(1);
   }
 
   void _openProject(TaskProject project) {
@@ -328,11 +349,7 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
   }
 
   Future<void> _openCreateProject() async {
-    final roots = context.read<TasksProjectsCubit>().state.roots;
-    final created = await showCreateProjectSheet(
-      context: context,
-      parentOptions: roots,
-    );
+    final created = await showCreateProjectSheet(context: context);
     if (created != true || !mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(AppLocalizations.of(context).projectCreated)),
@@ -463,15 +480,25 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
                       onAdd: _addTask,
                       onOpenTask: _openDetails,
                     ),
-                    _ => AllTasksScreen(
-                      tasks: _visibleTasks,
-                      onAdd: _addTask,
-                      onEdit: _editTask,
-                      onChangeStatus: _changeTaskStatus,
-                      onAssignUsers: _assignUsers,
-                      onDelete: _confirmDeleteTask,
-                      onOpenTask: _openDetails,
-                    ),
+                    _ => _selectedProject == null
+                        ? AllTasksScreen(
+                            tasks: _visibleTasks,
+                            onAdd: _addTask,
+                            onEdit: _editTask,
+                            onChangeStatus: _changeTaskStatus,
+                            onAssignUsers: _assignUsers,
+                            onDelete: _confirmDeleteTask,
+                            onOpenTask: _openDetails,
+                          )
+                        : ProjectScopedAllTasksBody(
+                            filters: _filters,
+                            onAdd: _addTask,
+                            onEdit: _editTask,
+                            onChangeStatus: _changeTaskStatus,
+                            onAssignUsers: _assignUsers,
+                            onDelete: _confirmDeleteTask,
+                            onOpenTask: _openDetails,
+                          ),
                   },
                 ),
               ),

@@ -5,6 +5,7 @@ import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/dashboard_stat_card.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_api_pulse_card.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_statuses_card.dart';
+import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_widget_count_bar.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_widget_section.dart';
 import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_dashboard_widget_item.dart';
@@ -142,12 +143,25 @@ class TaskApiDashboardBody extends StatelessWidget {
               const SizedBox(height: 16),
               TaskDashboardStatusesCard(statuses: state.statusesSorted),
               const SizedBox(height: 16),
+              TaskDashboardWidgetCountBar(
+                count: state.widgetCount,
+                canIncrease:
+                    state.widgetCount < TasksDashboardCubit.maxWidgetCount,
+                canDecrease:
+                    state.widgetCount > TasksDashboardCubit.defaultWidgetCount,
+                onIncrease: () =>
+                    context.read<TasksDashboardCubit>().increaseWidgetCount(),
+                onDecrease: () =>
+                    context.read<TasksDashboardCubit>().decreaseWidgetCount(),
+                onReset: () =>
+                    context.read<TasksDashboardCubit>().resetWidgetCount(),
+              ),
+              const SizedBox(height: 12),
               TaskDashboardWidgetSection(
                 title: l10n.recentTasks,
                 items: state.recent,
                 accent: AppColors.secondary,
                 icon: Icons.history_rounded,
-                previewLimit: 3,
                 onOpenItem: (item) => _openItem(context, item),
               ),
               const SizedBox(height: 16),
@@ -156,7 +170,6 @@ class TaskApiDashboardBody extends StatelessWidget {
                 items: state.opened,
                 accent: AppColors.secondaryBright,
                 icon: Icons.sync_rounded,
-                previewLimit: 3,
                 onOpenItem: (item) => _openItem(context, item),
               ),
               const SizedBox(height: 16),
@@ -165,7 +178,6 @@ class TaskApiDashboardBody extends StatelessWidget {
                 items: state.overdue,
                 accent: AppColors.danger,
                 icon: Icons.warning_amber_rounded,
-                previewLimit: 3,
                 onOpenItem: (item) => _openItem(context, item),
               ),
             ],

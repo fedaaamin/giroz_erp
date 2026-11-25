@@ -33,106 +33,101 @@ class TaskProjectCard extends StatelessWidget {
     final memberCount = project.userIds.length;
     final canExpand = project.hasSubprojects && onToggleExpand != null;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onOpen,
-        borderRadius: BorderRadius.circular(20),
-        child: Ink(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isDark
-                  ? [scheme.surfaceContainerHigh, scheme.surface]
-                  : [Colors.white, const Color(0xFFF7FAFF)],
-            ),
+    return InkWell(
+      onTap: onOpen,
+      borderRadius: BorderRadius.circular(20),
+      child: Ink(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: isDark
+                ? [scheme.surfaceContainerHigh, scheme.surface]
+                : [Colors.white, const Color(0xFFF7FAFF)],
+          ),
+          color: isDark ? scheme.surfaceContainerHigh : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
             color: isDark
-                ? scheme.surfaceContainerHigh.withValues(alpha: 0.75)
-                : Colors.white.withValues(alpha: 0.92),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: isDark
-                  ? scheme.outline.withValues(alpha: 0.28)
-                  : Colors.white,
+                ? scheme.outline.withValues(alpha: 0.28)
+                : Colors.white,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF004AC6).withValues(alpha: 0.07),
+              blurRadius: 22,
+              offset: const Offset(0, 8),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF004AC6).withValues(alpha: 0.07),
-                blurRadius: 22,
-                offset: const Offset(0, 8),
+          ],
+        ),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 22,
+              backgroundColor: AppColors.secondary.withValues(
+                alpha: isDark ? 0.28 : 0.12,
               ),
-            ],
-          ),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: AppColors.secondary.withValues(
-                  alpha: isDark ? 0.28 : 0.12,
+              child: Text(
+                _initial,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: isDark ? scheme.onSurface : AppColors.secondary,
                 ),
-                child: Text(
-                  _initial,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: isDark ? scheme.onSurface : AppColors.secondary,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.2,
+                      color: isDark ? scheme.onSurface : AppColors.onSurface,
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                  const SizedBox(height: 3),
+                  Text(
+                    project.description.isNotEmpty
+                        ? project.description
+                        : (project.hasSubprojects
+                              ? '${project.subCount} ${l10n.subprojects}'
+                              : l10n.allTasks),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  if (memberCount > 0) ...[
+                    const SizedBox(height: 6),
                     Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      '$memberCount',
                       style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.2,
-                        color: isDark ? scheme.onSurface : AppColors.onSurface,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.secondary.withValues(alpha: 0.9),
                       ),
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      project.description.isNotEmpty
-                          ? project.description
-                          : (project.hasSubprojects
-                                ? '${project.subCount} ${l10n.subprojects}'
-                                : l10n.allTasks),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                    if (memberCount > 0) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        '$memberCount',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.secondary.withValues(alpha: 0.9),
-                        ),
-                      ),
-                    ],
                   ],
-                ),
+                ],
               ),
-              const SizedBox(width: 4),
-              TaskProjectCardAction(
-                hasSubprojects: project.hasSubprojects,
-                isExpanded: isExpanded,
-                onToggleExpand: canExpand ? onToggleExpand : null,
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 4),
+            TaskProjectCardAction(
+              hasSubprojects: project.hasSubprojects,
+              isExpanded: isExpanded,
+              onToggleExpand: canExpand ? onToggleExpand : null,
+            ),
+          ],
         ),
       ),
     );

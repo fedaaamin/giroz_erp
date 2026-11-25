@@ -52,6 +52,7 @@ class _TaskProjectExpandableItemState extends State<TaskProjectExpandableItem> {
     final isRootLevel = widget.depth == 0;
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (isRootLevel)
@@ -72,13 +73,8 @@ class _TaskProjectExpandableItemState extends State<TaskProjectExpandableItem> {
                 ? _toggleExpand
                 : null,
           ),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOutCubic,
-          alignment: Alignment.topCenter,
-          child: !_expanded
-              ? const SizedBox(width: double.infinity)
-              : _loadingChildren
+        if (_expanded)
+          _loadingChildren
               ? const Padding(
                   padding: EdgeInsets.symmetric(vertical: 14),
                   child: Center(
@@ -93,10 +89,11 @@ class _TaskProjectExpandableItemState extends State<TaskProjectExpandableItem> {
                   builder: (context, state) {
                     final children = state.childrenOf(widget.project.id);
                     if (children.isEmpty) {
-                      return const SizedBox(width: double.infinity);
+                      return const SizedBox.shrink();
                     }
                     return TaskProjectChildrenPanel(
                       child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           for (
                             var index = 0;
@@ -105,6 +102,7 @@ class _TaskProjectExpandableItemState extends State<TaskProjectExpandableItem> {
                           ) ...[
                             if (index > 0) const SizedBox(height: 6),
                             TaskProjectExpandableItem(
+                              key: ValueKey<int>(children[index].id),
                               project: children[index],
                               onOpenProject: widget.onOpenProject,
                               depth: widget.depth + 1,
@@ -115,7 +113,6 @@ class _TaskProjectExpandableItemState extends State<TaskProjectExpandableItem> {
                     );
                   },
                 ),
-        ),
       ],
     );
   }

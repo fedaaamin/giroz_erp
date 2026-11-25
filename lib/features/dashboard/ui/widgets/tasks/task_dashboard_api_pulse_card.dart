@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_completion_ring.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 /// Blue gradient pulse header for All-tasks API dashboard.
@@ -72,24 +73,9 @@ class TaskDashboardApiPulseCard extends StatelessWidget {
               ],
             ),
           ),
-          Container(
-            width: 58,
-            height: 58,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.16),
-            ),
-            child: Text(
-              totalTasks == 0
-                  ? '0%'
-                  : '${((doneTasks / totalTasks) * 100).round()}%',
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                fontSize: 14,
-              ),
-            ),
+          TaskDashboardCompletionRing(
+            doneTasks: doneTasks,
+            totalTasks: totalTasks,
           ),
         ],
       ),

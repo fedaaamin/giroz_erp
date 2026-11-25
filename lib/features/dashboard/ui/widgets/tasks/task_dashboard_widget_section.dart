@@ -4,7 +4,7 @@ import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_wid
 import 'package:giroz_erp/features/tasks/data/models/task_dashboard_widget_item.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
-/// Priority-focus style section for Recent / Opened / Overdue.
+/// Ticket-style Recent / Opened / Overdue section.
 class TaskDashboardWidgetSection extends StatefulWidget {
   const TaskDashboardWidgetSection({
     super.key,
@@ -45,49 +45,68 @@ class _TaskDashboardWidgetSectionState
         : widget.items;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Icon(widget.icon, color: widget.accent, size: 20),
+            Icon(widget.icon, color: widget.accent, size: 22),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                widget.title.toUpperCase(),
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.8,
-                  fontSize: 12,
-                  color: isDark ? Colors.white70 : AppColors.onSurfaceVariant,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.title,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 17,
+                      letterSpacing: -0.2,
+                      color: isDark ? Colors.white : AppColors.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Container(
+                    height: 3,
+                    width: 36,
+                    decoration: BoxDecoration(
+                      color: widget.accent,
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                  ),
+                ],
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
               decoration: BoxDecoration(
-                color: widget.accent.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(99),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: widget.accent.withValues(alpha: 0.35),
+                ),
               ),
               child: Text(
                 '${widget.items.length}',
                 style: TextStyle(
                   color: widget.accent,
                   fontWeight: FontWeight.w800,
-                  fontSize: 11,
+                  fontSize: 12,
                 ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         if (widget.items.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 20),
+            padding: const EdgeInsets.symmetric(vertical: 24),
             child: Center(
               child: Text(
                 l10n.noTasks,
                 style: TextStyle(
-                  color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.4),
+                  color: isDark
+                      ? Colors.white38
+                      : AppColors.onSurfaceVariant.withValues(alpha: 0.7),
                   fontStyle: FontStyle.italic,
                 ),
               ),
@@ -96,7 +115,7 @@ class _TaskDashboardWidgetSectionState
         else ...[
           for (final item in visible)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: 10),
               child: TaskDashboardWidgetTile(
                 item: item,
                 onTap: widget.onOpenItem == null

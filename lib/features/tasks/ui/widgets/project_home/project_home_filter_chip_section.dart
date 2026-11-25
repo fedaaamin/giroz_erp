@@ -35,15 +35,32 @@ class ProjectHomeFilterChipSection extends StatelessWidget {
           children: [
             for (final option in options)
               FilterChip(
-                label: Text(option.text.isEmpty ? option.value : option.text),
+                label: Text(
+                  option.text.isEmpty ? option.value : option.text,
+                ),
                 selected: selectedValues.contains(option.value),
                 onSelected: (_) => onToggle(option.value),
-                selectedColor: AppColors.secondary.withValues(alpha: 0.18),
-                checkmarkColor: AppColors.secondary,
+                showCheckmark: true,
+                selectedColor: AppColors.secondary,
+                backgroundColor: isDark
+                    ? Colors.white.withValues(alpha: 0.06)
+                    : Colors.white,
+                checkmarkColor: Colors.white,
+                side: BorderSide(
+                  color: selectedValues.contains(option.value)
+                      ? AppColors.secondary
+                      : (isDark
+                            ? Colors.white24
+                            : AppColors.onSurfaceVariant.withValues(
+                                alpha: 0.28,
+                              )),
+                ),
                 labelStyle: TextStyle(
                   fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? scheme.onSurface : AppColors.onSurface,
+                  fontWeight: FontWeight.w700,
+                  color: selectedValues.contains(option.value)
+                      ? Colors.white
+                      : (isDark ? scheme.onSurface : AppColors.onSurface),
                 ),
               ),
           ],

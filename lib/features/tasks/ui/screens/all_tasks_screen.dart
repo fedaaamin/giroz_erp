@@ -3,12 +3,14 @@ import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
 import 'package:giroz_erp/features/tasks/ui/screens/task_details_page.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/list/all_task_list_card.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/list/all_tasks_empty_state.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/list/status_filter_chip.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/task_board_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 enum TaskQuickAction { edit, changeStatus, assignUsers, delete }
 
-/// Filtered list view — horizontal status chips + compact task rows.
+/// Filtered list view — count tiles + timeline rows.
 class AllTasksScreen extends StatefulWidget {
   const AllTasksScreen({
     super.key,
@@ -76,16 +78,32 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
 
   @override
   Widget build(BuildContext context) {
-    Theme.of(context).brightness == Brightness.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context);
     final visible = _visible;
 
-    final filters = <(TaskBoardStatus?, String)>[
-      (null, l10n.allTasks),
-      (TaskBoardStatus.inProgress, l10n.inProgress),
-      (TaskBoardStatus.pending, l10n.pending),
-      (TaskBoardStatus.todo, l10n.statusTodo),
-      (TaskBoardStatus.complete, l10n.statusComplete),
+    final filters = <(TaskBoardStatus?, String, Color?)>[
+      (null, l10n.allTasks, AppColors.secondary),
+      (
+        TaskBoardStatus.inProgress,
+        l10n.inProgress,
+        TaskBoardCard.statusColor(TaskBoardStatus.inProgress),
+      ),
+      (
+        TaskBoardStatus.pending,
+        l10n.pending,
+        TaskBoardCard.statusColor(TaskBoardStatus.pending),
+      ),
+      (
+        TaskBoardStatus.todo,
+        l10n.statusTodo,
+        TaskBoardCard.statusColor(TaskBoardStatus.todo),
+      ),
+      (
+        TaskBoardStatus.complete,
+        l10n.statusComplete,
+        TaskBoardCard.statusColor(TaskBoardStatus.complete),
+      ),
     ];
 
     return Stack(
@@ -94,23 +112,9 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Padding(
-            //   padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            //   child: Text(
-            //     l10n.filterByStatus,
-            //     style: TextStyle(
-            //       fontSize: 11,
-            //       fontWeight: FontWeight.w700,
-            //       letterSpacing: 0.8,
-            //       color: isDark
-            //           ? Colors.white54
-            //           : AppColors.onSurfaceVariant.withValues(alpha: 0.75),
-            //     ),
-            //   ),
-            // ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             SizedBox(
-              height: 40,
+              height: 58,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -119,71 +123,40 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
                 itemBuilder: (context, i) {
                   final status = filters[i].$1;
                   final label = filters[i].$2;
-                  final selected = _filter == status;
-                  final count = _count(status);
+                  final accent = filters[i].$3;
                   return StatusFilterChip(
                     label: label,
-                    count: count,
-                    selected: selected,
+                    count: _count(status),
+                    selected: _filter == status,
+                    accent: accent,
                     onTap: () => setState(() => _filter = status),
                   );
                 },
               ),
             ),
-            const SizedBox(height: 14),
-            // Padding(
-            //   padding: const EdgeInsets.symmetric(horizontal: 16),
-            //   child: Row(
-            //     children: [
-            //       Icon(
-            //         _sectionIcon,
-            //         size: 20,
-            //         color: _filter == null
-            //             ? _primary
-            //             : TaskBoardCard.statusColor(_filter!),
-            //       ),
-            //       const SizedBox(width: 8),
-            //       // Expanded(
-            //       //   child: Text(
-            //       //     _sectionTitle(l10n),
-            //       //     style: TextStyle(
-            //       //       fontSize: 17,
-            //       //       fontWeight: FontWeight.w800,
-            //       //       color: isDark ? Colors.white : AppColors.onSurface,
-            //       //     ),
-            //       //   ),
-            //       // ),
-            //       Text(
-            //         l10n.tasksCount(visible.length),
-            //         style: TextStyle(
-            //           fontSize: 13,
-            //           fontWeight: FontWeight.w600,
-            //           color: isDark
-            //               ? Colors.white54
-            //               : AppColors.onSurfaceVariant,
-            //         ),
-            //       ),
-            //     ],
-            //   ),
-            // ),
-            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+              child: Text(
+                l10n.tasksCount(visible.length),
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                  color: isDark
+                      ? Colors.white38
+                      : AppColors.onSurfaceVariant.withValues(alpha: 0.75),
+                ),
+              ),
+            ),
             Expanded(
               child: visible.isEmpty
-                  ? Center(
-                      child: Text(
-                        l10n.noTasks,
-                        style: TextStyle(
-                          color: Colors.black.withValues(alpha: 0.4),
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
-                    )
+                  ? const AllTasksEmptyState()
                   : ListView.separated(
                       key: ValueKey(_filter),
                       padding: EdgeInsets.fromLTRB(
-                        16,
                         0,
-                        16,
+                        4,
+                        0,
                         widget.onAdd != null ? 88 : 24,
                       ),
                       itemCount: visible.length,

@@ -140,10 +140,9 @@ class TasksProjectsCubit extends Cubit<TasksProjectsState> {
   }
 
   /// Load subprojects via `ParentId` query (not by paging all roots).
+  /// Does not touch [TasksProjectsState.loadingMore] (that flag is list pagination only).
   Future<void> ensureChildrenLoaded(int parentId) async {
     if (_loadedParentIds.contains(parentId)) return;
-
-    emit(state.copyWith(loadingMore: true, clearError: true));
 
     try {
       final page = await _repository.getProjects(
@@ -160,7 +159,6 @@ class TasksProjectsCubit extends Cubit<TasksProjectsState> {
         state.copyWith(
           status: TasksProjectsStatus.ready,
           items: merged,
-          loadingMore: false,
           clearError: true,
         ),
       );
@@ -170,15 +168,10 @@ class TasksProjectsCubit extends Cubit<TasksProjectsState> {
       }
     } on ApiException catch (error) {
       if (isClosed) return;
-      emit(state.copyWith(loadingMore: false, errorMessage: error.message));
+      emit(state.copyWith(errorMessage: error.message));
     } catch (_) {
       if (isClosed) return;
-      emit(
-        state.copyWith(
-          loadingMore: false,
-          errorMessage: 'Failed to load subprojects',
-        ),
-      );
+      emit(state.copyWith(errorMessage: 'Failed to load subprojects'));
     }
   }
 
@@ -210,10 +203,31 @@ class TasksProjectsCubit extends Cubit<TasksProjectsState> {
     required int parentId,
     required List<TaskProject> children,
   }) {
-    final withoutParentKids = state.items
-        .where((project) => project.parentProjectId != parentId)
-        .toList();
-    return [...withoutParentKids, ...children];
+    // Force parent id so children never show up as roots after expand fetch.
+    final normalized = [
+      for (final child in children)
+        TaskProject(
+          id: child.id,
+          title: child.title,
+          description: child.description,
+          parentProjectId: parentId,
+          subCount: child.subCount,
+          startStatusId: child.startStatusId,
+          endStatusId: child.endStatusId,
+          startStatusName: child.startStatusName,
+          endStatusName: child.endStatusName,
+          statusesIds: child.statusesIds,
+          departmentIds: child.departmentIds,
+          userIds: child.userIds,
+          subProjects: child.subProjects,
+        ),
+    ];
+    final childIds = {for (final child in normalized) child.id};
+    final kept = state.items.where(
+      (project) =>
+          project.parentProjectId != parentId && !childIds.contains(project.id),
+    );
+    return [...kept, ...normalized];
   }
 
   Future<void> _loadPage({required int pageNumber, bool append = false}) async {

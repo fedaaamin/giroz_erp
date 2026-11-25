@@ -4,10 +4,7 @@ import 'package:giroz_erp/features/tasks/ui/widgets/project_details/project_deta
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_field_deco.dart';
 
 class CreateProjectSelectOption {
-  const CreateProjectSelectOption({
-    required this.value,
-    required this.label,
-  });
+  const CreateProjectSelectOption({required this.value, required this.label});
 
   final String value;
   final String label;
@@ -83,48 +80,62 @@ class _CreateProjectSelectFieldState extends State<CreateProjectSelectField> {
         ),
         if (_open) ...[
           const SizedBox(height: 6),
-          Container(
-            constraints: const BoxConstraints(maxHeight: 200),
-            decoration: BoxDecoration(
-              color: isDark
-                  ? scheme.surfaceContainerHigh
-                  : const Color(0xFFF5F8FF),
+          Material(
+            color: isDark
+                ? scheme.surfaceContainerHigh
+                : const Color(0xFFF5F8FF),
+            shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(
+              side: BorderSide(
                 color: scheme.outlineVariant.withValues(alpha: 0.55),
               ),
             ),
-            child: ListView.separated(
-              shrinkWrap: true,
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              itemCount: widget.options.length,
-              separatorBuilder: (_, __) => Divider(
-                height: 1,
-                color: scheme.outlineVariant.withValues(alpha: 0.35),
-              ),
-              itemBuilder: (context, index) {
-                final option = widget.options[index];
-                final selected = option.value == widget.value;
-                return ListTile(
-                  dense: true,
-                  title: Text(
-                    option.label,
-                    style: textStyle?.copyWith(
-                      fontWeight:
-                          selected ? FontWeight.w700 : FontWeight.w500,
-                      color: selected ? AppColors.secondary : null,
+            clipBehavior: Clip.antiAlias,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 200),
+              child: ListView.separated(
+                shrinkWrap: true,
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                itemCount: widget.options.length,
+                separatorBuilder: (_, _) => Divider(
+                  height: 1,
+                  color: scheme.outlineVariant.withValues(alpha: 0.35),
+                ),
+                itemBuilder: (context, index) {
+                  final option = widget.options[index];
+                  final selected = option.value == widget.value;
+                  return InkWell(
+                    onTap: () => _pick(option.value),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              option.label,
+                              style: textStyle?.copyWith(
+                                fontWeight: selected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: selected ? AppColors.secondary : null,
+                              ),
+                            ),
+                          ),
+                          if (selected)
+                            const Icon(
+                              Icons.check_rounded,
+                              size: 18,
+                              color: AppColors.secondary,
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                  trailing: selected
-                      ? const Icon(
-                          Icons.check_rounded,
-                          size: 18,
-                          color: AppColors.secondary,
-                        )
-                      : null,
-                  onTap: () => _pick(option.value),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
         ],

@@ -13,14 +13,16 @@ class ProjectHomeLoadedBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.onOpenSubproject,
-    required this.onOpenFilter,
+    required this.onOpenStatusFilter,
+    required this.onOpenByUsersFilter,
     this.onEditProject,
     this.onDeleteProject,
   });
 
   final ProjectHomeState state;
   final ValueChanged<TaskProject> onOpenSubproject;
-  final VoidCallback onOpenFilter;
+  final VoidCallback onOpenStatusFilter;
+  final VoidCallback onOpenByUsersFilter;
   final VoidCallback? onEditProject;
   final VoidCallback? onDeleteProject;
 
@@ -52,13 +54,13 @@ class ProjectHomeLoadedBody extends StatelessWidget {
         ProjectHomeDashboardSection(
           items: state.statusData,
           isLoading: state.statusDataLoading,
-          onOpenFilter: onOpenFilter,
+          onOpenFilter: onOpenStatusFilter,
         ),
         const SizedBox(height: 14),
         ProjectHomeByUsersSection(
           users: state.statusDataByUsers,
-          isLoading: state.statusDataLoading,
-          onOpenFilter: onOpenFilter,
+          isLoading: state.byUsersLoading,
+          onOpenFilter: onOpenByUsersFilter,
         ),
         const SizedBox(height: 18),
         ProjectDetailsSubprojectsSection(

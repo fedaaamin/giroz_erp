@@ -1,98 +1,85 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/tasks/data/models/create_task_project_request.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_project_filters_lookup.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/project_details/project_details_section_label.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_field_deco.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_subproject_editor_sheet.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_subproject_tile.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
-class CreateProjectSubprojectsInput extends StatefulWidget {
+class CreateProjectSubprojectsInput extends StatelessWidget {
   const CreateProjectSubprojectsInput({
     super.key,
-    required this.names,
+    required this.subProjects,
+    required this.lookup,
     required this.onChanged,
   });
 
-  final List<String> names;
-  final ValueChanged<List<String>> onChanged;
+  final List<CreateTaskProjectNestedRequest> subProjects;
+  final TaskProjectFiltersLookup lookup;
+  final ValueChanged<List<CreateTaskProjectNestedRequest>> onChanged;
 
-  @override
-  State<CreateProjectSubprojectsInput> createState() =>
-      _CreateProjectSubprojectsInputState();
-}
-
-class _CreateProjectSubprojectsInputState
-    extends State<CreateProjectSubprojectsInput> {
-  final _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+  Future<void> _add(BuildContext context) async {
+    final created = await showCreateProjectSubprojectEditor(
+      context: context,
+      lookup: lookup,
+    );
+    if (created == null) return;
+    onChanged([...subProjects, created]);
   }
 
-  void _addName() {
-    final name = _controller.text.trim();
-    if (name.isEmpty) return;
-    if (widget.names.contains(name)) {
-      _controller.clear();
-      return;
-    }
-    widget.onChanged([...widget.names, name]);
-    _controller.clear();
+  Future<void> _edit(BuildContext context, int index) async {
+    final updated = await showCreateProjectSubprojectEditor(
+      context: context,
+      lookup: lookup,
+      initial: subProjects[index],
+    );
+    if (updated == null) return;
+    onChanged([
+      for (var i = 0; i < subProjects.length; i++)
+        if (i == index) updated else subProjects[i],
+    ]);
   }
 
-  void _removeName(String name) {
-    widget.onChanged([
-      for (final item in widget.names)
-        if (item != name) item,
+  void _remove(int index) {
+    onChanged([
+      for (var i = 0; i < subProjects.length; i++)
+        if (i != index) subProjects[i],
     ]);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ProjectDetailsSectionLabel(label: l10n.subprojects),
-        const SizedBox(height: 8),
         Row(
           children: [
             Expanded(
-              child: TextField(
-                controller: _controller,
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _addName(),
-                decoration: createProjectFieldDeco(scheme, isDark),
-              ),
+              child: ProjectDetailsSectionLabel(label: l10n.subprojects),
             ),
-            const SizedBox(width: 8),
-            IconButton(
-              tooltip: l10n.add,
-              onPressed: _addName,
-              style: IconButton.styleFrom(
-                backgroundColor: AppColors.secondary.withValues(alpha: 0.12),
+            TextButton.icon(
+              onPressed: () => _add(context),
+              icon: const Icon(Icons.add_rounded, size: 18),
+              label: Text(l10n.add),
+              style: TextButton.styleFrom(
                 foregroundColor: AppColors.secondary,
               ),
-              icon: const Icon(Icons.add_rounded),
             ),
           ],
         ),
-        if (widget.names.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final name in widget.names)
-                InputChip(
-                  label: Text(name),
-                  onDeleted: () => _removeName(name),
-                ),
-            ],
-          ),
+        if (subProjects.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          for (var index = 0; index < subProjects.length; index++) ...[
+            if (index > 0) const SizedBox(height: 8),
+            CreateProjectSubprojectTile(
+              subProject: subProjects[index],
+              onEdit: () => _edit(context, index),
+              onRemove: () => _remove(index),
+            ),
+          ],
         ],
       ],
     );

@@ -16,20 +16,25 @@ class TaskProjectLookupOption {
 /// `GET /api/tasks/projects/filters-lookup` Data payload.
 class TaskProjectFiltersLookup {
   const TaskProjectFiltersLookup({
-    this.users = const [],
     this.departments = const [],
     this.statuses = const [],
+    this.priorities = const [],
+    this.users = const [],
   });
 
-  final List<TaskProjectLookupOption> users;
   final List<TaskProjectLookupOption> departments;
   final List<TaskProjectLookupOption> statuses;
+  final List<TaskProjectLookupOption> priorities;
+
+  /// Kept for older screens; API may omit `Users`.
+  final List<TaskProjectLookupOption> users;
 
   factory TaskProjectFiltersLookup.fromJson(Map<String, dynamic> json) {
     return TaskProjectFiltersLookup(
-      users: _options(json['Users']),
       departments: _options(json['Departments']),
       statuses: _options(json['Statuses']),
+      priorities: _options(json['Priorities']),
+      users: _options(json['Users']),
     );
   }
 

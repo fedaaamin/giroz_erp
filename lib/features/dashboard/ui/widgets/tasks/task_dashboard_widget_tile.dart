@@ -4,7 +4,6 @@ import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_col
 import 'package:giroz_erp/features/tasks/data/models/task_dashboard_widget_item.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
-/// Same list-card chrome as mock priority focus rows.
 class TaskDashboardWidgetTile extends StatelessWidget {
   const TaskDashboardWidgetTile({super.key, required this.item, this.onTap});
 
@@ -14,11 +13,14 @@ class TaskDashboardWidgetTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = parseTaskApiColor(
+    final statusColor = parseTaskApiColor(
       item.statusBackGroundColor,
       fallback: AppColors.secondary,
+    );
+    final statusFontColor = parseTaskApiColor(
+      item.statusFontColor,
+      fallback: Colors.white,
     );
     final due = item.dueDate;
     final dueLabel = due == null
@@ -28,68 +30,167 @@ class TaskDashboardWidgetTile extends StatelessWidget {
               '${due.year}';
 
     return Material(
-      color: isDark
-          ? scheme.surfaceContainerHigh
-          : scheme.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(12),
+      color: isDark ? const Color(0xFF18222E) : Colors.white,
+      elevation: isDark ? 0 : 1.5,
+      shadowColor: Colors.black.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.06),
+        borderRadius: BorderRadius.circular(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              height: 6,
+              color: statusColor,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 15,
-                        color: isDark ? Colors.white : AppColors.onSurface,
-                      ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      if (item.statusName.trim().isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: statusColor,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            item.statusName.trim(),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              color: statusFontColor,
+                            ),
+                          ),
+                        ),
+                      const Spacer(),
+                      if (item.priorityName.trim().isNotEmpty)
+                        Text(
+                          item.priorityName.trim().toUpperCase(),
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.4,
+                            color: isDark
+                                ? Colors.white54
+                                : AppColors.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    item.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      height: 1.25,
+                      letterSpacing: -0.2,
+                      color: isDark ? Colors.white : AppColors.onSurface,
                     ),
-                    const SizedBox(height: 4),
+                  ),
+                  if (item.description.trim().isNotEmpty) ...[
+                    const SizedBox(height: 6),
                     Text(
-                      [
-                        if (item.statusName.isNotEmpty) item.statusName,
-                        if (dueLabel.isNotEmpty) l10n.duePrefix(dueLabel),
-                      ].join('  ·  '),
-                      maxLines: 1,
+                      item.description.trim(),
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 13,
+                        height: 1.35,
                         color: isDark
                             ? Colors.white54
                             : AppColors.onSurfaceVariant,
                       ),
                     ),
                   ],
-                ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.05)
+                          : AppColors.background,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        if (dueLabel.isNotEmpty) ...[
+                          Icon(
+                            Icons.calendar_today_rounded,
+                            size: 13,
+                            color: statusColor,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            l10n.duePrefix(dueLabel),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: isDark
+                                  ? Colors.white70
+                                  : AppColors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                        if (item.subTaskCount > 0) ...[
+                          if (dueLabel.isNotEmpty) const SizedBox(width: 12),
+                          Icon(
+                            Icons.account_tree_outlined,
+                            size: 14,
+                            color: isDark
+                                ? Colors.white54
+                                : AppColors.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${item.subTaskCount}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: isDark
+                                  ? Colors.white54
+                                  : AppColors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                        const Spacer(),
+                        if (item.assignees.isNotEmpty)
+                          Flexible(
+                            child: Text(
+                              item.assignees.take(2).join(', '),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.end,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: isDark
+                                    ? Colors.white54
+                                    : AppColors.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: accent.withValues(alpha: 0.7),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

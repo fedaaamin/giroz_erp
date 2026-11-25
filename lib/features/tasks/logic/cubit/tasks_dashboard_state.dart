@@ -6,6 +6,7 @@ enum TasksDashboardStatus { initial, loading, ready, failure }
 class TasksDashboardState {
   const TasksDashboardState({
     this.status = TasksDashboardStatus.initial,
+    this.widgetCount = 5,
     this.statuses = const [],
     this.recent = const [],
     this.opened = const [],
@@ -14,6 +15,7 @@ class TasksDashboardState {
   });
 
   final TasksDashboardStatus status;
+  final int widgetCount;
   final List<TaskStatusSummary> statuses;
   final List<TaskDashboardWidgetItem> recent;
   final List<TaskDashboardWidgetItem> opened;
@@ -32,6 +34,7 @@ class TasksDashboardState {
 
   TasksDashboardState copyWith({
     TasksDashboardStatus? status,
+    int? widgetCount,
     List<TaskStatusSummary>? statuses,
     List<TaskDashboardWidgetItem>? recent,
     List<TaskDashboardWidgetItem>? opened,
@@ -41,6 +44,7 @@ class TasksDashboardState {
   }) {
     return TasksDashboardState(
       status: status ?? this.status,
+      widgetCount: widgetCount ?? this.widgetCount,
       statuses: statuses ?? this.statuses,
       recent: recent ?? this.recent,
       opened: opened ?? this.opened,

@@ -44,8 +44,9 @@ class TasksSearchFilters {
             if (p != priority) return false;
           }
           final day = t.calendarDay ?? t.dueAt;
-          if (start != null && day != null && day.isBefore(start!))
+          if (start != null && day != null && day.isBefore(start!)) {
             return false;
+          }
           if (end != null && day != null && day.isAfter(end!)) return false;
           if ((start != null || end != null) && day == null) return false;
           return true;
