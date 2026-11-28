@@ -22,7 +22,10 @@ class TaskDashboardWidgetItem {
     this.statusBackGroundColor = '',
     this.statusFontColor = '',
     this.assignees = const [],
+    this.assigneeUserIds = const [],
     this.subTaskCount = 0,
+    this.commentsCount = 0,
+    this.projectTitle = '',
     this.subTasks = const [],
     this.attachments = const [],
     this.activityLogs = const [],
@@ -37,6 +40,7 @@ class TaskDashboardWidgetItem {
   final DateTime? startDate;
   final DateTime? dueDate;
   final int timeEstimate;
+  /// API `TrackedTime` in seconds.
   final int trackedTime;
   final int projectId;
   final int parentTaskId;
@@ -45,7 +49,11 @@ class TaskDashboardWidgetItem {
   final String statusBackGroundColor;
   final String statusFontColor;
   final List<String> assignees;
+  final List<String> assigneeUserIds;
   final int subTaskCount;
+  final int commentsCount;
+  /// API `ProjectTitle` when present (e.g. `/api/tasks/all`).
+  final String projectTitle;
   final List<TaskDashboardWidgetItem> subTasks;
   final List<TaskAttachment> attachments;
   final List<TaskActivityLog> activityLogs;
@@ -69,7 +77,10 @@ class TaskDashboardWidgetItem {
       statusBackGroundColor: '${json['StatusBackGroundColor'] ?? ''}'.trim(),
       statusFontColor: '${json['StatusFontColor'] ?? ''}'.trim(),
       assignees: _assigneeNames(json['Assignees']),
+      assigneeUserIds: _assigneeUserIds(json['Assignees']),
       subTaskCount: _asInt(json['SubTaskCount']),
+      commentsCount: _asInt(json['CommentsCount']),
+      projectTitle: '${json['ProjectTitle'] ?? ''}'.trim(),
       subTasks: _nestedTasks(json['SubTasks']),
       attachments: _attachments(json['Attachments']),
       activityLogs: _activityLogs(json['ActivityLogs']),
@@ -89,11 +100,9 @@ class TaskDashboardWidgetItem {
 
   BoardTask toBoardTask() {
     final due = dueDate;
-    final dueLabel = due == null
-        ? ''
-        : '${due.day.toString().padLeft(2, '0')}-'
-              '${due.month.toString().padLeft(2, '0')}-'
-              '${due.year}';
+    final start = startDate;
+    final dueLabel = _formatDueLabel(due);
+    final startLabel = _formatDueLabel(start);
 
     return BoardTask(
       id: '$id',
@@ -102,15 +111,20 @@ class TaskDashboardWidgetItem {
       status: mapStatus(statusName),
       dueDate: dueLabel.isEmpty ? '—' : dueLabel,
       dueAt: due,
+      startDate: startLabel,
+      startAt: start,
       priority: priorityName.isNotEmpty
           ? priorityName
           : mapPriority(priority),
       assignees: assignees,
       projectId: projectId == 0 ? null : projectId,
+      projectTitle: projectTitle,
+      statusId: statusId,
       statusBackGroundColor: statusBackGroundColor,
       statusFontColor: statusFontColor,
       statusName: statusName,
       subTaskCount: subTaskCount,
+      commentsCount: commentsCount,
       subtasks: [
         for (final sub in subTasks)
           TaskSubItem(
@@ -194,6 +208,14 @@ class TaskDashboardWidgetItem {
       for (final entry in raw)
         if (entry is Map) '${entry['UserName'] ?? ''}'.trim(),
     ].where((name) => name.isNotEmpty).toList(growable: false);
+  }
+
+  static List<String> _assigneeUserIds(Object? raw) {
+    if (raw is! List) return const [];
+    return [
+      for (final entry in raw)
+        if (entry is Map) '${entry['UserId'] ?? ''}'.trim(),
+    ].where((id) => id.isNotEmpty).toList(growable: false);
   }
 
   static List<TaskDashboardWidgetItem> _nestedTasks(Object? raw) {

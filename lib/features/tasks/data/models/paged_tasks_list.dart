@@ -48,12 +48,13 @@ class PagedTasksList {
     final pageSize = asInt(json['PageSize'] ?? 20);
     final totalCount = asInt(json['TotalCount']);
     final totalPages = asInt(json['TotalPages']);
+    final hasFlag = json.containsKey('HasNextPage');
     final flagged = asBool(json['HasNextPage']);
-    final hasNext =
-        flagged ||
-        (totalPages > 0 && pageNumber < totalPages) ||
-        (totalCount > 0 && pageNumber * pageSize < totalCount) ||
-        items.length >= pageSize;
+    final hasNext = hasFlag
+        ? flagged
+        : (totalPages > 0 && pageNumber < totalPages) ||
+              (totalCount > 0 && pageNumber * pageSize < totalCount) ||
+              items.length >= pageSize;
 
     return PagedTasksList(
       items: items,

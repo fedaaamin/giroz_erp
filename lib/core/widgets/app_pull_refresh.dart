@@ -8,11 +8,15 @@ class AppPullRefresh extends StatefulWidget {
     required this.onRefresh,
     required this.child,
     this.refreshing = false,
+    this.showProgressLine = true,
   });
 
   final Future<void> Function() onRefresh;
   final Widget child;
   final bool refreshing;
+
+  /// When false, only [RefreshIndicator] shows (host puts line under app bar).
+  final bool showProgressLine;
 
   @override
   State<AppPullRefresh> createState() => _AppPullRefreshState();
@@ -23,9 +27,12 @@ class _AppPullRefreshState extends State<AppPullRefresh> {
 
   @override
   Widget build(BuildContext context) {
+    final refresh = RefreshIndicator(onRefresh: _refresh, child: widget.child);
+    if (!widget.showProgressLine) return refresh;
+
     return Stack(
       children: [
-        RefreshIndicator(onRefresh: _refresh, child: widget.child),
+        refresh,
         if (_showLine)
           const Positioned(
             top: 0,

@@ -32,8 +32,11 @@ class TaskStatusSummary {
       isDefault: _asBool(json['IsDefault']),
       isEnd: _asBool(json['IsEnd']),
       isStart: _asBool(json['IsStart']),
-      backGroundColor: '${json['BackGroundColor'] ?? ''}'.trim(),
-      fontColor: '${json['FontColor'] ?? ''}'.trim(),
+      backGroundColor:
+          '${json['StatusBackGroundColor'] ?? json['BackGroundColor'] ?? ''}'
+              .trim(),
+      fontColor:
+          '${json['StatusFontColor'] ?? json['FontColor'] ?? ''}'.trim(),
       sortOrder: _asInt(json['SortOrder']),
       tasksCount: _asInt(json['TasksCount']),
     );

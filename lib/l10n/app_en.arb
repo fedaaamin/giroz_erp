@@ -1270,6 +1270,7 @@
   "sick": "Sick",
   "unpaid": "Unpaid",
   "trackTime": "Track Time",
+  "trackingPrefix": "Tracking",
   "timeEstimate": "Time Estimate",
   "assignedTo": "Assigned To",
   "usersAssigned": "{count} Users assigned",
@@ -1285,6 +1286,21 @@
   "taskPriority": "Task Priority",
   "addDescription": "Add a description...",
   "noSubtasks": "No subtasks",
+  "comments": "Comments",
+  "noComments": "No comments",
+  "reply": "Reply",
+  "addReply": "Add Reply",
+  "editReply": "Edit Reply",
+  "replyHint": "Write your reply...",
+  "postReply": "Post Reply",
+  "viewReplies": "View replies ({count})",
+  "@viewReplies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "historyAndActivity": "History & Activity",
   "kpiUpdatedWeight": "updated weight",
   "kpiUpdatedTarget": "updated target",

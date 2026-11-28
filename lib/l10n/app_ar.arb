@@ -1266,6 +1266,7 @@
   "sick": "مرضية",
   "unpaid": "غير مدفوعة",
   "trackTime": "تتبع الوقت",
+  "trackingPrefix": "تتبع",
   "timeEstimate": "تقدير الوقت",
   "assignedTo": "المسند إليه",
   "usersAssigned": "{count} مستخدمين مسندين",
@@ -1281,6 +1282,21 @@
   "taskPriority": "أولوية المهمة",
   "addDescription": "أضف وصفاً...",
   "noSubtasks": "لا توجد مهام فرعية",
+  "comments": "التعليقات",
+  "noComments": "لا توجد تعليقات",
+  "reply": "رد",
+  "addReply": "إضافة رد",
+  "editReply": "تعديل الرد",
+  "replyHint": "اكتب ردك...",
+  "postReply": "نشر الرد",
+  "viewReplies": "عرض الردود ({count})",
+  "@viewReplies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "historyAndActivity": "السجل والنشاط",
   "kpiUpdatedWeight": "حدّث الوزن",
   "kpiUpdatedTarget": "حدّث الهدف",

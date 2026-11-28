@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
 import 'package:giroz_erp/features/tasks/data/models/tasks_search_filters.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/tasks_list_cubit.dart';
@@ -10,7 +11,6 @@ class ProjectScopedAllTasksBody extends StatelessWidget {
   const ProjectScopedAllTasksBody({
     super.key,
     required this.filters,
-    this.onAdd,
     this.onEdit,
     this.onChangeStatus,
     this.onAssignUsers,
@@ -19,36 +19,60 @@ class ProjectScopedAllTasksBody extends StatelessWidget {
   });
 
   final TasksSearchFilters filters;
-  final VoidCallback? onAdd;
   final ValueChanged<BoardTask>? onEdit;
   final ValueChanged<BoardTask>? onChangeStatus;
   final ValueChanged<BoardTask>? onAssignUsers;
   final ValueChanged<BoardTask>? onDelete;
   final Future<void> Function(BoardTask task)? onOpenTask;
 
+  Future<void> _reload(BuildContext context, TasksListState state) {
+    return context.read<TasksListCubit>().reload();
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<TasksListCubit, TasksListState>(
       builder: (context, state) {
-        if (state.isLoading || state.status == TasksListStatus.initial) {
+        final showInitialLoader =
+            state.status == TasksListStatus.initial ||
+            (state.isLoading && state.tasks.isEmpty && !state.hasError);
+
+        if (showInitialLoader) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (state.hasError) {
-          return Center(
-            child: Text(
-              state.errorMessage ?? 'Failed to load tasks',
-              textAlign: TextAlign.center,
+
+        if (state.hasError && state.tasks.isEmpty) {
+          return AppPullRefresh(
+            onRefresh: () => _reload(context, state),
+            refreshing: state.isLoading,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(24),
+              children: [
+                const SizedBox(height: 80),
+                Text(
+                  state.errorMessage ?? 'Failed to load tasks',
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ),
           );
         }
+
         return AllTasksScreen(
           tasks: filters.apply(state.tasks),
-          onAdd: onAdd,
+          statuses: state.statuses,
+          statusesTotalCount: state.statusesTotalCount,
           onEdit: onEdit,
           onChangeStatus: onChangeStatus,
           onAssignUsers: onAssignUsers,
           onDelete: onDelete,
           onOpenTask: onOpenTask,
+          refreshing: state.isLoading && !state.isLoadingMore,
+          loadingMore: state.isLoadingMore,
+          hasMore: state.hasNextPage,
+          onRefresh: () => _reload(context, state),
+          onLoadMore: () => context.read<TasksListCubit>().loadMore(),
         );
       },
     );

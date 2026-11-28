@@ -59,6 +59,7 @@ import 'package:giroz_erp/features/tasks/logic/cubit/task_details_cubit.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/tasks_dashboard_cubit.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/tasks_list_cubit.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/tasks_projects_cubit.dart';
+import 'package:giroz_erp/features/tasks/logic/task_timer_tracker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final sl = GetIt.instance;
@@ -89,11 +90,23 @@ void _registerTasks() {
   sl.registerLazySingleton(() => TasksDashboardRepository(sl()));
   sl.registerFactory(() => TasksDashboardCubit(repository: sl()));
   sl.registerLazySingleton(() => TasksListRepository(sl()));
-  sl.registerFactory(() => TasksListCubit(repository: sl()));
-  sl.registerFactory(() => TaskDetailsCubit(repository: sl()));
+  sl.registerFactory(
+    () => TasksListCubit(
+      repository: sl(),
+      projectsRepository: sl(),
+      dashboardRepository: sl(),
+    ),
+  );
+  sl.registerFactory(
+    () => TaskDetailsCubit(
+      repository: sl(),
+      projectsRepository: sl(),
+    ),
+  );
   sl.registerFactory(
     () => ProjectHomeCubit(projectsRepository: sl(), dashboardRepository: sl()),
   );
+  sl.registerLazySingleton(() => TaskTimerTracker());
 }
 
 void _registerNetwork() {

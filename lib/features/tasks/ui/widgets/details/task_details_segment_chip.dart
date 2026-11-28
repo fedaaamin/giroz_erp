@@ -30,27 +30,32 @@ class TaskDetailsSegmentChip extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(11),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                  color: selected
-                      ? AppColors.secondary
-                      : (isDark
-                            ? Colors.white54
-                            : AppColors.onSurfaceVariant),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    color: selected
+                        ? AppColors.secondary
+                        : (isDark
+                              ? Colors.white54
+                              : AppColors.onSurfaceVariant),
+                  ),
                 ),
               ),
               if (badge != null) ...[
-                const SizedBox(width: 6),
+                const SizedBox(width: 4),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
+                    horizontal: 6,
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(

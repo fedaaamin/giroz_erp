@@ -1,24 +1,30 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/hr/data/repos/hr_repo_helpers.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/shared/hr_attendance_filter_field_deco.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/shared/hr_filter_sheet_shell.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/shared/hr_from_to_date_fields.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_project_filters_lookup.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_status_data_filter.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/project_home/project_home_filter_chip_section.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/list/all_tasks_filter_lookup_field.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 Future<TaskStatusDataFilter?> showProjectHomeFilterSheet({
   required BuildContext context,
   required TaskStatusDataFilter filter,
   required TaskProjectFiltersLookup lookup,
+  String? title,
+  bool showStatuses = true,
+  bool showUsers = true,
 }) {
-  return showModalBottomSheet<TaskStatusDataFilter>(
+  return showHrFilterSheet<TaskStatusDataFilter>(
     context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    builder: (_) => ProjectHomeFilterSheet(filter: filter, lookup: lookup),
+    builder: (_) => ProjectHomeFilterSheet(
+      filter: filter,
+      lookup: lookup,
+      title: title,
+      showStatuses: showStatuses,
+      showUsers: showUsers,
+    ),
   );
 }
 
@@ -27,26 +33,36 @@ class ProjectHomeFilterSheet extends StatefulWidget {
     super.key,
     required this.filter,
     required this.lookup,
+    this.title,
+    this.showStatuses = true,
+    this.showUsers = true,
   });
 
   final TaskStatusDataFilter filter;
   final TaskProjectFiltersLookup lookup;
+  final String? title;
+  final bool showStatuses;
+  final bool showUsers;
 
   @override
   State<ProjectHomeFilterSheet> createState() => _ProjectHomeFilterSheetState();
 }
 
 class _ProjectHomeFilterSheetState extends State<ProjectHomeFilterSheet> {
-  late Set<String> _statuses;
-  late Set<String> _users;
+  String? _statusId;
+  String? _userId;
   DateTime? _from;
   DateTime? _to;
 
   @override
   void initState() {
     super.initState();
-    _statuses = {for (final id in widget.filter.statusSelected) '$id'};
-    _users = {...widget.filter.usersSelected};
+    _statusId = widget.filter.statusSelected.isEmpty
+        ? null
+        : '${widget.filter.statusSelected.first}';
+    _userId = widget.filter.usersSelected.isEmpty
+        ? null
+        : widget.filter.usersSelected.first;
     _from = _parseDate(widget.filter.fromDate);
     _to = _parseDate(widget.filter.toDate);
   }
@@ -74,24 +90,23 @@ class _ProjectHomeFilterSheetState extends State<ProjectHomeFilterSheet> {
     });
   }
 
-  void _toggle(Set<String> target, String value) {
+  void _reset() {
     setState(() {
-      if (target.contains(value)) {
-        target.remove(value);
-      } else {
-        target.add(value);
-      }
+      _statusId = null;
+      _userId = null;
+      _from = null;
+      _to = null;
     });
   }
 
   void _apply() {
+    final statusId = int.tryParse(_statusId ?? '');
     Navigator.of(context).pop(
       widget.filter.copyWith(
-        statusSelected: [
-          for (final value in _statuses)
-            if (int.tryParse(value) != null) int.parse(value),
-        ],
-        usersSelected: _users.toList(growable: false),
+        statusSelected: statusId == null ? const <int>[] : [statusId],
+        usersSelected: _userId == null || _userId!.trim().isEmpty
+            ? const <String>[]
+            : [_userId!.trim()],
         fromDate: _from == null ? '' : hrFormatDateYmd(_from!),
         toDate: _to == null ? '' : hrFormatDateYmd(_to!),
       ),
@@ -103,47 +118,63 @@ class _ProjectHomeFilterSheetState extends State<ProjectHomeFilterSheet> {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fieldDeco = hrAttendanceFilterFieldDeco(scheme, isDark);
 
     return HrFilterSheetShell(
-      title: l10n.filter,
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ProjectHomeFilterChipSection(
-              label: l10n.taskStatuses,
-              options: widget.lookup.statuses,
-              selectedValues: _statuses,
-              onToggle: (value) => _toggle(_statuses, value),
-            ),
-            const SizedBox(height: 16),
-            ProjectHomeFilterChipSection(
-              label: l10n.projectMembers,
-              options: widget.lookup.users,
-              selectedValues: _users,
-              onToggle: (value) => _toggle(_users, value),
-            ),
-            const SizedBox(height: 16),
-            HrFromToDateFields(
-              fromLabel: l10n.fromDate,
-              toLabel: l10n.toDate,
-              fromDate: _from,
-              toDate: _to,
-              onPickFrom: () => _pickDate(from: true),
-              onPickTo: () => _pickDate(from: false),
-              decoration: hrAttendanceFilterFieldDeco(scheme, isDark),
-              emptyText: l10n.selectDate,
-            ),
-            const SizedBox(height: 20),
-            FilledButton(
-              onPressed: _apply,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.secondary,
-                minimumSize: const Size.fromHeight(48),
+      title: widget.title ?? l10n.filter,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.78,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (widget.showStatuses) ...[
+                AllTasksFilterLookupField(
+                  label: l10n.taskStatus,
+                  hint: l10n.selectStatus,
+                  clearLabel: l10n.selectStatus,
+                  options: widget.lookup.statuses,
+                  selectedValue: _statusId,
+                  onChanged: (value) => setState(() => _statusId = value),
+                  decoration: fieldDeco,
+                ),
+                const SizedBox(height: 14),
+              ],
+              if (widget.showUsers) ...[
+                AllTasksFilterLookupField(
+                  label: l10n.selectUser,
+                  hint: l10n.selectUser,
+                  clearLabel: l10n.selectUser,
+                  options: widget.lookup.users,
+                  selectedValue: _userId,
+                  onChanged: (value) => setState(() => _userId = value),
+                  decoration: fieldDeco,
+                  maxMenuHeight: 220,
+                ),
+                const SizedBox(height: 14),
+              ],
+              HrFromToDateFields(
+                fromLabel: l10n.fromDate,
+                toLabel: l10n.toDate,
+                fromDate: _from,
+                toDate: _to,
+                onPickFrom: () => _pickDate(from: true),
+                onPickTo: () => _pickDate(from: false),
+                decoration: fieldDeco,
+                emptyText: l10n.selectDate,
+                height: 48,
               ),
-              child: Text(l10n.apply),
-            ),
-          ],
+              const SizedBox(height: 20),
+              HrFilterSheetActions(
+                leftLabel: l10n.reset,
+                rightLabel: l10n.apply,
+                onLeft: _reset,
+                onRight: _apply,
+              ),
+            ],
+          ),
         ),
       ),
     );

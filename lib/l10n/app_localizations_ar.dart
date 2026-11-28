@@ -2974,6 +2974,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trackTime => 'تتبع الوقت';
 
   @override
+  String get trackingPrefix => 'تتبع';
+
+  @override
   String get timeEstimate => 'تقدير الوقت';
 
   @override
@@ -3004,6 +3007,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noSubtasks => 'لا توجد مهام فرعية';
+
+  @override
+  String get comments => 'التعليقات';
+
+  @override
+  String get noComments => 'لا توجد تعليقات';
+
+  @override
+  String get reply => 'رد';
+
+  @override
+  String get addReply => 'إضافة رد';
+
+  @override
+  String get editReply => 'تعديل الرد';
+
+  @override
+  String get replyHint => 'اكتب ردك...';
+
+  @override
+  String get postReply => 'نشر الرد';
+
+  @override
+  String viewReplies(int count) {
+    return 'عرض الردود ($count)';
+  }
 
   @override
   String get historyAndActivity => 'السجل والنشاط';

@@ -79,6 +79,7 @@ class TaskApiDashboardBody extends StatelessWidget {
             .fold<int>(0, (sum, item) => sum + item.tasksCount);
 
         return AppPullRefresh(
+          refreshing: state.isLoading,
           onRefresh: () => context.read<TasksDashboardCubit>().refresh(),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),

@@ -2980,6 +2980,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackTime => 'Track Time';
 
   @override
+  String get trackingPrefix => 'Tracking';
+
+  @override
   String get timeEstimate => 'Time Estimate';
 
   @override
@@ -3010,6 +3013,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noSubtasks => 'No subtasks';
+
+  @override
+  String get comments => 'Comments';
+
+  @override
+  String get noComments => 'No comments';
+
+  @override
+  String get reply => 'Reply';
+
+  @override
+  String get addReply => 'Add Reply';
+
+  @override
+  String get editReply => 'Edit Reply';
+
+  @override
+  String get replyHint => 'Write your reply...';
+
+  @override
+  String get postReply => 'Post Reply';
+
+  @override
+  String viewReplies(int count) {
+    return 'View replies ($count)';
+  }
 
   @override
   String get historyAndActivity => 'History & Activity';

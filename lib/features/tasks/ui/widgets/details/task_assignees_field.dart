@@ -31,7 +31,7 @@ class TaskAssigneesField extends StatelessWidget {
           color: isDark ? const Color(0xFF1E2632) : Colors.white,
           borderRadius: BorderRadius.circular(18),
           child: InkWell(
-            onTap: isEditing ? onTap : null,
+            onTap: onTap,
             borderRadius: BorderRadius.circular(18),
             child: Container(
               padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
@@ -72,12 +72,14 @@ class TaskAssigneesField extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   SizedBox(
-                    width: 52,
+                    width: assignees.isEmpty
+                        ? 0
+                        : (28.0 + ((assignees.take(3).length - 1) * 16.0)),
                     height: 28,
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        for (var i = 0; i < assignees.take(2).length; i++)
+                        for (var i = 0; i < assignees.take(3).length; i++)
                           Positioned(
                             left: i * 16.0,
                             child: TaskAssigneeChip(
@@ -91,7 +93,7 @@ class TaskAssigneesField extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 4),
+                  if (assignees.isNotEmpty) const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       assignees.isEmpty ? '—' : assignees.join(', '),
@@ -104,14 +106,15 @@ class TaskAssigneesField extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (isEditing)
-                    Icon(
-                      Icons.edit_outlined,
-                      size: 15,
-                      color: isDark
-                          ? Colors.white30
-                          : const Color(0xFFB7BFC9),
-                    ),
+                  Icon(
+                    isEditing
+                        ? Icons.edit_outlined
+                        : Icons.keyboard_arrow_down_rounded,
+                    size: 18,
+                    color: isDark
+                        ? Colors.white30
+                        : const Color(0xFFB7BFC9),
+                  ),
                 ],
               ),
             ),

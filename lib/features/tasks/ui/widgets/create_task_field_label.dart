@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:giroz_erp/core/themes/app_colors.dart';
 
 class CreateTaskFieldLabel extends StatelessWidget {
   const CreateTaskFieldLabel(this.text, {super.key});
@@ -7,12 +8,17 @@ class CreateTaskFieldLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Text(
       text,
       style: TextStyle(
-        fontSize: 12,
+        fontSize: 13,
         fontWeight: FontWeight.w700,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
+        letterSpacing: 0.2,
+        color: isDark
+            ? Theme.of(context).colorScheme.onSurfaceVariant
+            : AppColors.onSurfaceVariant,
       ),
     );
   }

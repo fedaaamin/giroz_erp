@@ -33,18 +33,16 @@ class TaskTimeTrackingRow extends StatelessWidget {
             label: l10n.trackTime,
             value: timerLabel,
             accent: tracking ? AppColors.accentGreen : AppColors.secondary,
-            enabled: isEditing,
+            enabled: true,
             onTap: onToggleTimer,
-            trailing: isEditing
-                ? Text(
-                    tracking ? l10n.stop : l10n.start,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: tracking ? AppColors.danger : AppColors.secondary,
-                    ),
-                  )
-                : null,
+            trailing: Text(
+              tracking ? l10n.stop : l10n.start,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: tracking ? AppColors.danger : AppColors.secondary,
+              ),
+            ),
           ),
         ),
         const SizedBox(width: 10),

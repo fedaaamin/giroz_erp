@@ -28,16 +28,21 @@ class BoardTask {
     required this.status,
     required this.dueDate,
     this.dueAt,
+    this.startDate = '',
+    this.startAt,
     this.priority,
     this.progress,
     this.assignees = TaskAssignees.defaults,
     this.subtasks = const [],
     this.categoryPath,
     this.projectId,
+    this.projectTitle = '',
+    this.statusId = 0,
     this.statusBackGroundColor = '',
     this.statusFontColor = '',
     this.statusName = '',
     this.subTaskCount = 0,
+    this.commentsCount = 0,
   });
 
   final String id;
@@ -46,12 +51,18 @@ class BoardTask {
   final TaskBoardStatus status;
   final String dueDate;
   final DateTime? dueAt;
+  final String startDate;
+  final DateTime? startAt;
   final String? priority;
   final int? progress;
   final List<String> assignees;
   final List<TaskSubItem> subtasks;
   final String? categoryPath;
   final int? projectId;
+  /// API `ProjectTitle` when present.
+  final String projectTitle;
+  /// API `StatusId` when present.
+  final int statusId;
   /// API `StatusBackGroundColor` hex when present.
   final String statusBackGroundColor;
   /// API `StatusFontColor` hex when present.
@@ -59,16 +70,26 @@ class BoardTask {
   final String statusName;
   /// API `SubTaskCount` when present.
   final int subTaskCount;
+  /// API `CommentsCount` when present.
+  final int commentsCount;
 
   int get subtasksCount {
     if (subtasks.isNotEmpty) return subtasks.length;
     return subTaskCount;
   }
 
+  /// Calendar placement — prefer `StartDate`, else `DueDate`.
   DateTime? get calendarDay {
-    if (dueAt != null) {
-      return DateTime(dueAt!.year, dueAt!.month, dueAt!.day);
+    final start = startAt;
+    if (start != null) {
+      return DateTime(start.year, start.month, start.day);
     }
+    final due = dueAt;
+    if (due != null) {
+      return DateTime(due.year, due.month, due.day);
+    }
+    final fromStartLabel = parseDueDate(startDate);
+    if (fromStartLabel != null) return fromStartLabel;
     return parseDueDate(dueDate);
   }
 
@@ -94,16 +115,21 @@ class BoardTask {
     List<TaskSubItem>? subtasks,
     DateTime? dueAt,
     String? dueDate,
+    DateTime? startAt,
+    String? startDate,
     String? title,
     String? description,
     String? priority,
     List<String>? assignees,
     String? categoryPath,
     int? projectId,
+    String? projectTitle,
+    int? statusId,
     String? statusBackGroundColor,
     String? statusFontColor,
     String? statusName,
     int? subTaskCount,
+    int? commentsCount,
   }) {
     return BoardTask(
       id: id,
@@ -112,17 +138,22 @@ class BoardTask {
       status: status ?? this.status,
       dueDate: dueDate ?? this.dueDate,
       dueAt: dueAt ?? this.dueAt,
+      startDate: startDate ?? this.startDate,
+      startAt: startAt ?? this.startAt,
       priority: priority ?? this.priority,
       progress: progress ?? this.progress,
       assignees: assignees ?? this.assignees,
       subtasks: subtasks ?? this.subtasks,
       categoryPath: categoryPath ?? this.categoryPath,
       projectId: projectId ?? this.projectId,
+      projectTitle: projectTitle ?? this.projectTitle,
+      statusId: statusId ?? this.statusId,
       statusBackGroundColor:
           statusBackGroundColor ?? this.statusBackGroundColor,
       statusFontColor: statusFontColor ?? this.statusFontColor,
       statusName: statusName ?? this.statusName,
       subTaskCount: subTaskCount ?? this.subTaskCount,
+      commentsCount: commentsCount ?? this.commentsCount,
     );
   }
 }

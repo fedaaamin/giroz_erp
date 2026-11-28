@@ -33,45 +33,27 @@ class ProjectHomeCubit extends Cubit<ProjectHomeState> {
 
     try {
       final projectFuture = _projectsRepository.getProject(projectId);
-      final lookupFuture = _projectsRepository.getFiltersLookup();
       final statusFuture = _dashboardRepository.getStatusData(filter);
       final byUsersFuture = _dashboardRepository.getStatusDataByUsers(filter);
 
       final TaskProject project = await projectFuture;
-      final TaskProjectFiltersLookup lookup = await lookupFuture;
       final List<TaskStatusDataItem> statusData = await statusFuture;
       final List<TaskStatusDataByUser> statusDataByUsers = await byUsersFuture;
       if (isClosed) return;
-
-      final statusById = _mapByValue(lookup.statuses);
-      final departmentById = _mapByValue(lookup.departments);
-      final userById = _mapByValue(lookup.users);
 
       emit(
         state.copyWith(
           status: ProjectHomeStatus.success,
           project: project,
-          lookup: lookup,
           statusFilter: filter,
           byUsersFilter: filter,
           statusData: statusData,
           statusDataByUsers: statusDataByUsers,
-          startStatusLabel: _resolveStatusLabel(
-            apiName: project.startStatusName,
-            statusId: project.startStatusId,
-            statusById: statusById,
-          ),
-          endStatusLabel: _resolveStatusLabel(
-            apiName: project.endStatusName,
-            statusId: project.endStatusId,
-            statusById: statusById,
-          ),
-          statusLabels: _labelsForIds(project.statusesIds, statusById),
-          departmentLabels: _labelsForIds(
-            project.departmentIds,
-            departmentById,
-          ),
-          userLabels: _labelsForStringIds(project.userIds, userById),
+          startStatusLabel: project.startStatusName?.trim() ?? '',
+          endStatusLabel: project.endStatusName?.trim() ?? '',
+          statusLabels: const [],
+          departmentLabels: const [],
+          userLabels: const [],
           statusDataLoading: false,
           byUsersLoading: false,
           clearError: true,
@@ -98,6 +80,56 @@ class ProjectHomeCubit extends Cubit<ProjectHomeState> {
         ),
       );
     }
+  }
+
+  /// Fetch `filters-lookup` only when user opens a home filter sheet.
+  Future<void> loadFiltersLookup() async {
+    if (_hasLookupOptions(state.lookup)) return;
+    try {
+      final lookup = await _projectsRepository.getFiltersLookup();
+      if (isClosed) return;
+      final project = state.project;
+      final statusById = _mapByValue(lookup.statuses);
+      final departmentById = _mapByValue(lookup.departments);
+      final userById = _mapByValue(lookup.users);
+      emit(
+        state.copyWith(
+          lookup: lookup,
+          startStatusLabel: project == null
+              ? state.startStatusLabel
+              : _resolveStatusLabel(
+                  apiName: project.startStatusName,
+                  statusId: project.startStatusId,
+                  statusById: statusById,
+                ),
+          endStatusLabel: project == null
+              ? state.endStatusLabel
+              : _resolveStatusLabel(
+                  apiName: project.endStatusName,
+                  statusId: project.endStatusId,
+                  statusById: statusById,
+                ),
+          statusLabels: project == null
+              ? state.statusLabels
+              : _labelsForIds(project.statusesIds, statusById),
+          departmentLabels: project == null
+              ? state.departmentLabels
+              : _labelsForIds(project.departmentIds, departmentById),
+          userLabels: project == null
+              ? state.userLabels
+              : _labelsForStringIds(project.userIds, userById),
+        ),
+      );
+    } catch (_) {
+      if (isClosed) return;
+    }
+  }
+
+  bool _hasLookupOptions(TaskProjectFiltersLookup lookup) {
+    return lookup.statuses.isNotEmpty ||
+        lookup.users.isNotEmpty ||
+        lookup.priorities.isNotEmpty ||
+        lookup.departments.isNotEmpty;
   }
 
   Future<void> applyStatusFilter(TaskStatusDataFilter filter) async {

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_color_parse.dart';
 import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_project_filters_lookup.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/details/task_details_meta_tile.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/details/task_lookup_option_picker_sheet.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/task_board_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
@@ -14,13 +16,47 @@ class TaskStatusPriorityRow extends StatelessWidget {
     required this.onStatusChanged,
     required this.onPriorityChanged,
     this.task,
+    this.isEditing = false,
+    this.lookup = const TaskProjectFiltersLookup(),
+    this.statusId,
+    this.priorityValue,
   });
 
   final String status;
   final String? priority;
-  final ValueChanged<String> onStatusChanged;
-  final ValueChanged<String?> onPriorityChanged;
+  final ValueChanged<TaskProjectLookupOption> onStatusChanged;
+  final ValueChanged<TaskProjectLookupOption> onPriorityChanged;
   final BoardTask? task;
+  final bool isEditing;
+  final TaskProjectFiltersLookup lookup;
+  final String? statusId;
+  final String? priorityValue;
+
+  Future<void> _pickStatus(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final option = await showTaskLookupOptionPickerSheet(
+      context: context,
+      title: l10n.taskStatus,
+      options: lookup.statuses,
+      selectedValue: statusId,
+      selectedText: status,
+    );
+    if (option == null) return;
+    onStatusChanged(option);
+  }
+
+  Future<void> _pickPriority(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final option = await showTaskLookupOptionPickerSheet(
+      context: context,
+      title: l10n.taskPriority,
+      options: lookup.priorities,
+      selectedValue: priorityValue,
+      selectedText: priority,
+    );
+    if (option == null) return;
+    onPriorityChanged(option);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +84,8 @@ class TaskStatusPriorityRow extends StatelessWidget {
             value: statusLabel,
             accent: statusColor,
             valueColor: statusColor,
+            enabled: isEditing,
+            onTap: isEditing ? () => _pickStatus(context) : null,
           ),
         ),
         const SizedBox(width: 10),
@@ -57,6 +95,8 @@ class TaskStatusPriorityRow extends StatelessWidget {
             label: l10n.taskPriority,
             value: priorityLabel.isEmpty ? '—' : priorityLabel,
             accent: AppColors.accentAmber,
+            enabled: isEditing,
+            onTap: isEditing ? () => _pickPriority(context) : null,
           ),
         ),
       ],

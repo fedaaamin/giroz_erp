@@ -1,36 +1,32 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/task_board_card.dart';
 
 class StatusStrip extends StatelessWidget {
   const StatusStrip({
     super.key,
-    required this.status,
     required this.label,
     required this.count,
+    required this.accent,
     required this.showBorder,
     required this.onTap,
     required this.onAccept,
   });
 
-  final TaskBoardStatus status;
   final String label;
   final int count;
+  final Color accent;
   final bool showBorder;
   final VoidCallback onTap;
   final ValueChanged<String> onAccept;
 
   @override
   Widget build(BuildContext context) {
-    final color = TaskBoardCard.statusColor(status);
-
     return DragTarget<String>(
       onWillAcceptWithDetails: (_) => true,
       onAcceptWithDetails: (d) => onAccept(d.data),
       builder: (context, candidate, _) {
         final over = candidate.isNotEmpty;
         return Material(
-          color: color.withValues(alpha: over ? 0.28 : 0.1),
+          color: accent.withValues(alpha: over ? 0.28 : 0.1),
           child: InkWell(
             onTap: onTap,
             child: Container(
@@ -51,11 +47,13 @@ class StatusStrip extends StatelessWidget {
                       quarterTurns: 3,
                       child: Text(
                         label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: over ? FontWeight.w900 : FontWeight.w800,
                           letterSpacing: over ? 1.2 : 0.6,
-                          color: color,
+                          color: accent,
                         ),
                       ),
                     ),
@@ -85,7 +83,7 @@ class StatusStrip extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
-                          color: color,
+                          color: accent,
                         ),
                       ),
                     ),

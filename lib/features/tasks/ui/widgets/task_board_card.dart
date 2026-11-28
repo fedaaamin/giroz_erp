@@ -14,6 +14,7 @@ class TaskBoardCard extends StatelessWidget {
     this.onSubtasks,
     this.onDragStarted,
     this.onDragEnded,
+    this.onDragUpdate,
   });
 
   final BoardTask task;
@@ -22,6 +23,7 @@ class TaskBoardCard extends StatelessWidget {
   final VoidCallback? onSubtasks;
   final VoidCallback? onDragStarted;
   final VoidCallback? onDragEnded;
+  final ValueChanged<Offset>? onDragUpdate;
 
   static Color statusColor(TaskBoardStatus s) => switch (s) {
     TaskBoardStatus.todo => const Color(0xFF767586),
@@ -50,29 +52,31 @@ class TaskBoardCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localized = task.localized(context);
-    return LongPressDraggable<String>(
-      data: task.id,
+    return LongPressDraggable<BoardTask>(
+      data: localized,
       onDragStarted: onDragStarted,
+      onDragUpdate: onDragUpdate == null
+          ? null
+          : (details) => onDragUpdate!(details.globalPosition),
       onDragEnd: (_) => onDragEnded?.call(),
       feedback: Material(
         color: Colors.transparent,
+        shadowColor: Colors.transparent,
         elevation: 8,
-        borderRadius: BorderRadius.circular(12),
-        child: Opacity(
-          opacity: 0.35,
-          child: SizedBox(
-            width: 240,
-            child: TaskBoardCardBody(task: localized, compact: compact),
+        borderRadius: BorderRadius.circular(16),
+        child: SizedBox(
+          width: MediaQuery.sizeOf(context).width * 0.75,
+          child: TaskBoardCardBody(
+            task: localized,
+            compact: compact,
+            ghost: true,
           ),
         ),
       ),
-      childWhenDragging: Opacity(
-        opacity: 0.35,
-        child: TaskBoardCardBody(
-          task: localized,
-          compact: compact,
-          ghost: true,
-        ),
+      childWhenDragging: TaskBoardCardBody(
+        task: localized,
+        compact: compact,
+        ghost: true,
       ),
       child: TaskBoardCardBody(
         task: localized,

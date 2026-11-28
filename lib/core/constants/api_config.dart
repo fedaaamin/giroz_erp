@@ -78,9 +78,20 @@ abstract final class ApiConfig {
   /// Static files base for task attachments (`FilePath` from API).
   static const String taskFilesBaseUrl =
       'https://dev.girozerp.com/taskManagmentsystemmodule';
+  static const String tasks = '/api/tasks';
   static const String tasksList = '/api/tasks/list';
+  static const String tasksAll = '/api/tasks/all';
+  static const String tasksCalendar = '/api/tasks/calendar';
   static String taskById(int id) => '/api/tasks/$id';
+  static String taskTrackedTime(int id) => '/api/tasks/$id/tracked-time';
   static String taskAttachments(int id) => '/api/tasks/$id/attachments';
+  static String taskComments(int id) => '/api/tasks/$id/comments';
+  static String taskCommentById(int taskId, int commentId) =>
+      '/api/tasks/$taskId/comments/$commentId';
+  static String taskCommentReplies(int taskId, int commentId) =>
+      '/api/tasks/$taskId/comments/$commentId/replies';
+  static String taskCommentReplyById(int taskId, int replyId) =>
+      '/api/tasks/$taskId/comments/replies/$replyId';
   static const String tasksProjects = '/api/tasks/projects';
   static String tasksProjectById(int id) => '/api/tasks/projects/$id';
   static const String tasksProjectsFiltersLookup =

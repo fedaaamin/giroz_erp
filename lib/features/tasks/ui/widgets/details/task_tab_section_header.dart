@@ -24,12 +24,18 @@ class TaskTabSectionHeader extends StatelessWidget {
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
           ),
         ),
-        if (onAction != null && actionLabel != null)
-          TextButton.icon(
-            onPressed: onAction,
-            icon: Icon(actionIcon, size: 18),
-            label: Text(actionLabel!),
-          ),
+        if (onAction != null)
+          actionLabel == null
+              ? IconButton(
+                  onPressed: onAction,
+                  tooltip: title,
+                  icon: Icon(actionIcon, size: 22),
+                )
+              : TextButton.icon(
+                  onPressed: onAction,
+                  icon: Icon(actionIcon, size: 18),
+                  label: Text(actionLabel!),
+                ),
       ],
     );
   }

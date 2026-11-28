@@ -3,10 +3,14 @@ import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_activity_log.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_attachment.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_project_filters_lookup.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_comment.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_comment_reply.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/details/activity_note.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/details/task_activity_panel.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/details/task_assignees_field.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/details/task_attachments_picker.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/details/task_comments_panel.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/details/task_date_range_row.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/details/task_details_hero.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/details/task_details_panel.dart';
@@ -31,13 +35,16 @@ class TaskDetailsPageForm extends StatelessWidget {
     required this.dueLabel,
     required this.assignees,
     required this.attachments,
+    required this.apiComments,
     required this.comments,
     this.activityLogs = const [],
     required this.tab,
     required this.tracking,
     required this.timerLabel,
-    required this.subCount,
     required this.isEditing,
+    this.lookup = const TaskProjectFiltersLookup(),
+    this.statusId,
+    this.priorityValue,
     required this.onStatusChanged,
     required this.onPriorityChanged,
     required this.onPickStart,
@@ -47,6 +54,13 @@ class TaskDetailsPageForm extends StatelessWidget {
     required this.onPickFile,
     required this.onTabChanged,
     required this.onAddNote,
+    this.onAddComment,
+    this.onEditComment,
+    this.onDeleteComment,
+    this.onAddReply,
+    this.onEditReply,
+    this.onDeleteReply,
+    this.onAddSubtask,
     this.onEditNote,
     this.onDeleteNote,
     this.onDeleteFile,
@@ -62,15 +76,18 @@ class TaskDetailsPageForm extends StatelessWidget {
   final String dueLabel;
   final List<String> assignees;
   final List<TaskAttachment> attachments;
+  final List<TaskComment> apiComments;
   final List<ActivityNote> comments;
   final List<TaskActivityLog> activityLogs;
   final int tab;
   final bool tracking;
   final String timerLabel;
-  final int subCount;
   final bool isEditing;
-  final ValueChanged<String> onStatusChanged;
-  final ValueChanged<String?> onPriorityChanged;
+  final TaskProjectFiltersLookup lookup;
+  final ValueChanged<TaskProjectLookupOption> onStatusChanged;
+  final ValueChanged<TaskProjectLookupOption> onPriorityChanged;
+  final String? statusId;
+  final String? priorityValue;
   final VoidCallback onPickStart;
   final VoidCallback onPickDue;
   final VoidCallback onToggleTimer;
@@ -78,6 +95,13 @@ class TaskDetailsPageForm extends StatelessWidget {
   final VoidCallback onPickFile;
   final ValueChanged<int> onTabChanged;
   final VoidCallback onAddNote;
+  final VoidCallback? onAddComment;
+  final ValueChanged<TaskComment>? onEditComment;
+  final ValueChanged<TaskComment>? onDeleteComment;
+  final ValueChanged<TaskComment>? onAddReply;
+  final ValueChanged<TaskCommentReply>? onEditReply;
+  final ValueChanged<TaskCommentReply>? onDeleteReply;
+  final VoidCallback? onAddSubtask;
   final ValueChanged<int>? onEditNote;
   final ValueChanged<int>? onDeleteNote;
   final ValueChanged<int>? onDeleteFile;
@@ -103,6 +127,10 @@ class TaskDetailsPageForm extends StatelessWidget {
                       task: task,
                       status: status,
                       priority: priority,
+                      isEditing: isEditing,
+                      lookup: lookup,
+                      statusId: statusId,
+                      priorityValue: priorityValue,
                       onStatusChanged: onStatusChanged,
                       onPriorityChanged: onPriorityChanged,
                     ),
@@ -174,20 +202,35 @@ class TaskDetailsPageForm extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               TaskDetailsPanel(
+                child: TaskSubtasksSection(
+                  subtasks: task?.subtasks,
+                  onAddSubtask: onAddSubtask,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TaskDetailsPanel(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     TaskDetailsSegmentTabs(
-                      subtasksLabel: l10n.subtasks,
+                      commentsLabel: l10n.comments,
                       activityLabel: l10n.crmTabTimeline,
                       attachmentsLabel: l10n.attachments,
-                      subCount: subCount,
+                      commentCount: apiComments.length,
                       selectedIndex: tab,
                       onChanged: onTabChanged,
                     ),
                     const SizedBox(height: 14),
                     if (tab == 0)
-                      TaskSubtasksSection(subtasks: task?.subtasks)
+                      TaskCommentsPanel(
+                        comments: apiComments,
+                        onAddComment: onAddComment,
+                        onEditComment: onEditComment,
+                        onDeleteComment: onDeleteComment,
+                        onAddReply: onAddReply,
+                        onEditReply: onEditReply,
+                        onDeleteReply: onDeleteReply,
+                      )
                     else if (tab == 1)
                       TaskActivityPanel(
                         comments: comments,

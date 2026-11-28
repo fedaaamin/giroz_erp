@@ -37,6 +37,7 @@ class TaskDetailsHero extends StatelessWidget {
               ? l10n.taskDetails
               : TaskBoardCard.statusLabel(task!.status, context));
     final priority = task?.priority?.trim() ?? '';
+    final projectTitle = task?.projectTitle.trim() ?? '';
 
     return Column(
       children: [
@@ -74,6 +75,19 @@ class TaskDetailsHero extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (projectTitle.isNotEmpty) ...[
+                      Text(
+                        projectTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: statusFont.withValues(alpha: 0.9),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                    ],
                     Text(
                       statusLabel,
                       style: TextStyle(

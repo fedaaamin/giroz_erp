@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/di/injection_container.dart';
@@ -9,9 +7,12 @@ import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_assignees.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_activity_log.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_attachment.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_comment.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_dashboard_widget_item.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_project_filters_lookup.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/task_details_cubit.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/task_details_state.dart';
+import 'package:giroz_erp/features/tasks/logic/task_timer_tracker.dart';
 import 'package:giroz_erp/features/tasks/ui/mixins/task_details_page_actions.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/details/activity_note.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_color_parse.dart';
@@ -40,16 +41,16 @@ class TaskDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final numericId = int.tryParse(taskId);
-    if (numericId == null) {
-      return TaskDetailsShell(taskId: taskId, initialTask: task);
-    }
-
     return BlocProvider(
-      create: (_) => sl<TaskDetailsCubit>()..load(numericId),
+      create: (_) {
+        final cubit = sl<TaskDetailsCubit>();
+        if (numericId != null) cubit.load(numericId);
+        return cubit;
+      },
       child: TaskDetailsShell(
         taskId: taskId,
         initialTask: task,
-        loadFromApi: true,
+        loadFromApi: numericId != null,
       ),
     );
   }
@@ -84,23 +85,39 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
 
   late String _status;
   String? _priority;
+  int _statusId = 0;
+  int _priorityId = 0;
+  int _taskType = 0;
+  int? _parentTaskId;
+  int _projectId = 0;
   late DateTime _startDate;
   late DateTime _dueDate;
   late List<String> _assignees;
+  List<String> _assigneeUserIds = [];
   List<TaskAttachment> _attachments = [];
   List<TaskActivityLog> _activityLogs = [];
   final List<ActivityNote> _comments = [];
   int _tab = 0;
   bool _tracking = false;
   bool _isEditing = false;
+  bool _isSaving = false;
   Duration _elapsed = Duration.zero;
-  Timer? _timer;
   BoardTask? _boundTask;
+  BoardTask? _savedTaskForPop;
   bool _didBindApiTask = false;
 
   @override
   BoardTask? get detailsSourceTask =>
       _boundTask ?? widget.initialTask;
+
+  @override
+  TaskProjectFiltersLookup get detailsLookup {
+    try {
+      return context.read<TaskDetailsCubit>().state.lookup;
+    } catch (_) {
+      return const TaskProjectFiltersLookup();
+    }
+  }
 
   @override
   TextEditingController get titleCtrl => _titleCtrl;
@@ -124,6 +141,36 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
   set priority(String? value) => _priority = value;
 
   @override
+  int get statusId => _statusId;
+
+  @override
+  set statusId(int value) => _statusId = value;
+
+  @override
+  int get priorityId => _priorityId;
+
+  @override
+  set priorityId(int value) => _priorityId = value;
+
+  @override
+  int get taskType => _taskType;
+
+  @override
+  set taskType(int value) => _taskType = value;
+
+  @override
+  int? get parentTaskId => _parentTaskId;
+
+  @override
+  set parentTaskId(int? value) => _parentTaskId = value;
+
+  @override
+  int get projectId => _projectId;
+
+  @override
+  set projectId(int value) => _projectId = value;
+
+  @override
   DateTime get startDate => _startDate;
 
   @override
@@ -140,6 +187,71 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
 
   @override
   set assignees(List<String> value) => _assignees = value;
+
+  @override
+  List<String> get assigneeUserIds => _assigneeUserIds;
+
+  @override
+  set assigneeUserIds(List<String> value) => _assigneeUserIds = value;
+
+  @override
+  bool get loadFromApi => widget.loadFromApi;
+
+  @override
+  bool get isSaving => _isSaving;
+
+  @override
+  set isSaving(bool value) => _isSaving = value;
+
+  @override
+  bool get isEditing => _isEditing;
+
+  @override
+  set isEditing(bool value) => _isEditing = value;
+
+  @override
+  void applySavedDetail(TaskDashboardWidgetItem detail) {
+    _bindFromDetail(detail);
+    setState(() {
+      _isSaving = false;
+      _isEditing = false;
+    });
+  }
+
+  @override
+  void rebindFromDetail(TaskDashboardWidgetItem detail) {
+    _bindFromDetail(detail);
+    setState(() {});
+  }
+
+  @override
+  void appendLocalSubtask(TaskSubItem item) {
+    final source = detailsSourceTask;
+    if (source == null) return;
+    final nextSubtasks = [...source.subtasks, item];
+    setState(() {
+      _boundTask = source.copyWith(
+        subtasks: nextSubtasks,
+        subTaskCount: nextSubtasks.length,
+      );
+    });
+  }
+
+  @override
+  void rememberSavedTask(BoardTask task) {
+    _savedTaskForPop = task;
+  }
+
+  void _leaveDetails() {
+    final saved = _savedTaskForPop;
+    if (saved != null) {
+      Navigator.of(context).pop(
+        TaskDetailsResult(TaskDetailsAction.saved, task: saved),
+      );
+      return;
+    }
+    Navigator.of(context).pop();
+  }
 
   @override
   List<TaskAttachment> get attachments => _attachments;
@@ -169,18 +281,36 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
   set elapsed(Duration value) => _elapsed = value;
 
   @override
-  Timer? get timer => _timer;
-
-  @override
-  set timer(Timer? value) => _timer = value;
-
-  @override
   void initState() {
     super.initState();
     _titleCtrl = TextEditingController();
     _descCtrl = TextEditingController();
     _estimateCtrl = TextEditingController();
     _bindFromTask(widget.initialTask);
+    sl<TaskTimerTracker>().addListener(_onTrackerTick);
+  }
+
+  void _onTrackerTick() {
+    if (!mounted) return;
+    final tracker = sl<TaskTimerTracker>();
+    if (!tracker.isTracking(widget.taskId)) {
+      if (_tracking) setState(() => _tracking = false);
+      return;
+    }
+    setState(() {
+      _tracking = true;
+      _elapsed = tracker.elapsedFor(widget.taskId);
+    });
+  }
+
+  void _syncTimerFromTracker() {
+    final tracker = sl<TaskTimerTracker>();
+    if (!tracker.isTracking(widget.taskId)) {
+      _tracking = false;
+      return;
+    }
+    _tracking = true;
+    _elapsed = tracker.elapsedFor(widget.taskId);
   }
 
   void _bindFromTask(BoardTask? task, {TaskDashboardWidgetItem? detail}) {
@@ -208,6 +338,12 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
     } else {
       _priority = null;
     }
+    _statusId = detail?.statusId ?? 0;
+    _priorityId = detail?.priority ?? 0;
+    _taskType = detail?.type ?? 0;
+    final rawParentId = detail?.parentTaskId ?? 0;
+    _parentTaskId = rawParentId == 0 ? null : rawParentId;
+    _projectId = detail?.projectId ?? t?.projectId ?? 0;
     _dueDate =
         detail?.dueDate ??
         t?.dueAt ??
@@ -215,10 +351,12 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
         DateTime.now().add(const Duration(days: 1));
     _startDate = detail?.startDate ?? _dueDate.subtract(const Duration(days: 1));
     _assignees = List.of(t?.assignees ?? TaskAssignees.defaults);
+    _assigneeUserIds = List.of(detail?.assigneeUserIds ?? const []);
     final estimate = detail?.timeEstimate ?? 0;
     _estimateCtrl.text = estimate > 0 ? '$estimate' : '';
     final tracked = detail?.trackedTime ?? 0;
-    _elapsed = Duration(minutes: tracked);
+    _elapsed = Duration(seconds: tracked);
+    _syncTimerFromTracker();
     if (detail != null) {
       _attachments = List<TaskAttachment>.of(detail.attachments);
       _activityLogs = List<TaskActivityLog>.of(detail.activityLogs);
@@ -226,13 +364,21 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
   }
 
   void _bindFromDetail(TaskDashboardWidgetItem detail) {
-    _bindFromTask(detail.toBoardTask(), detail: detail);
+    final mapped = detail.toBoardTask();
+    final prior = _boundTask ?? widget.initialTask;
+    final keptTitle = mapped.projectTitle.trim().isNotEmpty
+        ? mapped.projectTitle
+        : (prior?.projectTitle ?? '');
+    _bindFromTask(
+      mapped.copyWith(projectTitle: keptTitle),
+      detail: detail,
+    );
     _didBindApiTask = true;
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    sl<TaskTimerTracker>().removeListener(_onTrackerTick);
     _titleCtrl.dispose();
     _descCtrl.dispose();
     _estimateCtrl.dispose();
@@ -243,16 +389,17 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    if (!widget.loadFromApi) {
-      return _scaffold(
-        context: context,
-        l10n: l10n,
-        task: detailsSourceTask,
-      );
-    }
-
     return BlocBuilder<TaskDetailsCubit, TaskDetailsState>(
       builder: (context, state) {
+        if (!widget.loadFromApi) {
+          return _scaffold(
+            context: context,
+            l10n: l10n,
+            task: detailsSourceTask,
+            lookup: state.lookup,
+            apiComments: state.comments,
+          );
+        }
         if (state.isLoading || state.status == TaskDetailsLoadStatus.initial) {
           return _loadingScaffold(l10n);
         }
@@ -269,7 +416,9 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
         return _scaffold(
           context: context,
           l10n: l10n,
-          task: state.task ?? detailsSourceTask,
+          task: detailsSourceTask ?? state.task,
+          lookup: state.lookup,
+          apiComments: state.comments,
         );
       },
     );
@@ -314,7 +463,7 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
           backgroundColor: Colors.transparent,
           elevation: 0,
           leading: IconButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: _leaveDetails,
             icon: const Icon(Icons.arrow_back_rounded, color: _primary),
           ),
           title: Text(
@@ -351,19 +500,36 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
     );
   }
 
+  Future<void> _toggleEditing() async {
+    if (_isEditing) {
+      setState(() => _isEditing = false);
+      return;
+    }
+    await context.read<TaskDetailsCubit>().loadLookup();
+    if (!mounted) return;
+    setState(() => _isEditing = true);
+  }
+
   Widget _scaffold({
     required BuildContext context,
     required AppLocalizations l10n,
     required BoardTask? task,
+    TaskProjectFiltersLookup lookup = const TaskProjectFiltersLookup(),
+    List<TaskComment> apiComments = const [],
   }) {
-    final subCount = task?.subtasksCount ?? 0;
     final statusColor = parseTaskApiColor(
       task?.statusBackGroundColor ?? '',
       fallback: task == null
           ? _primary
           : TaskBoardCard.statusColor(task.status),
     );
-    return AppScaffoldBackground(
+    return PopScope(
+      canPop: _savedTaskForPop == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _leaveDetails();
+      },
+      child: AppScaffoldBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
@@ -373,7 +539,7 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
           scrolledUnderElevation: 0,
           iconTheme: const IconThemeData(color: Colors.white),
           leading: IconButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: _leaveDetails,
             icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
           ),
           title: Text(
@@ -389,7 +555,7 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
             TaskDetailsAppBarActions(
               isEditing: _isEditing,
               foregroundColor: Colors.white,
-              onEdit: () => setState(() => _isEditing = !_isEditing),
+              onEdit: _toggleEditing,
               onDelete: confirmDelete,
               onMenu: onMenu,
             ),
@@ -408,15 +574,28 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
             dueLabel: _dtFmt.format(_dueDate),
             assignees: _assignees,
             attachments: _attachments,
+            apiComments: apiComments,
             comments: _comments,
             activityLogs: _activityLogs,
             tab: _tab,
             tracking: _tracking,
             timerLabel: timerLabel,
-            subCount: subCount,
             isEditing: _isEditing,
-            onStatusChanged: (v) => setState(() => _status = v),
-            onPriorityChanged: (v) => setState(() => _priority = v),
+            lookup: lookup,
+            statusId: _statusId == 0 ? null : '$_statusId',
+            priorityValue: '$_priorityId',
+            onStatusChanged: (option) {
+              setState(() {
+                _status = option.text.isEmpty ? option.value : option.text;
+                _statusId = int.tryParse(option.value) ?? 0;
+              });
+            },
+            onPriorityChanged: (option) {
+              setState(() {
+                _priority = option.text.isEmpty ? option.value : option.text;
+                _priorityId = int.tryParse(option.value) ?? 0;
+              });
+            },
             onPickStart: () => pickDate(start: true),
             onPickDue: () => pickDate(start: false),
             onToggleTimer: toggleTimer,
@@ -424,6 +603,13 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
             onPickFile: pickFile,
             onTabChanged: (v) => setState(() => _tab = v),
             onAddNote: addNote,
+            onAddComment: addApiComment,
+            onEditComment: editApiComment,
+            onDeleteComment: deleteApiComment,
+            onAddReply: addApiReply,
+            onEditReply: editApiReply,
+            onDeleteReply: deleteApiReply,
+            onAddSubtask: addSubtask,
             onEditNote: editNote,
             onDeleteNote: deleteNote,
             onDeleteFile: deleteFile,
@@ -431,9 +617,13 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
         ),
         bottomNavigationBar: TaskDetailsBottomBar(
           isEditing: _isEditing,
+          isSaving: _isSaving,
           onClose: () => setState(() => _isEditing = false),
-          onSave: save,
+          onSave: () {
+            save();
+          },
         ),
+      ),
       ),
     );
   }

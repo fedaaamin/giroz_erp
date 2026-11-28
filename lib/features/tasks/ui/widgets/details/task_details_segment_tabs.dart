@@ -5,18 +5,18 @@ import 'package:giroz_erp/features/tasks/ui/widgets/details/task_details_segment
 class TaskDetailsSegmentTabs extends StatelessWidget {
   const TaskDetailsSegmentTabs({
     super.key,
-    required this.subtasksLabel,
+    required this.commentsLabel,
     required this.activityLabel,
     required this.attachmentsLabel,
-    required this.subCount,
+    required this.commentCount,
     required this.selectedIndex,
     required this.onChanged,
   });
 
-  final String subtasksLabel;
+  final String commentsLabel;
   final String activityLabel;
   final String attachmentsLabel;
-  final int subCount;
+  final int commentCount;
   final int selectedIndex;
   final ValueChanged<int> onChanged;
 
@@ -36,8 +36,8 @@ class TaskDetailsSegmentTabs extends StatelessWidget {
         children: [
           Expanded(
             child: TaskDetailsSegmentChip(
-              label: subtasksLabel,
-              badge: '$subCount',
+              label: commentsLabel,
+              badge: '$commentCount',
               selected: selectedIndex == 0,
               onTap: () => onChanged(0),
             ),

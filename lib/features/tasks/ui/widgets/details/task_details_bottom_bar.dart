@@ -8,11 +8,13 @@ class TaskDetailsBottomBar extends StatelessWidget {
     required this.onClose,
     required this.onSave,
     this.isEditing = false,
+    this.isSaving = false,
   });
 
   final VoidCallback onClose;
   final VoidCallback onSave;
   final bool isEditing;
+  final bool isSaving;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +54,7 @@ class TaskDetailsBottomBar extends StatelessWidget {
                 child: SizedBox(
                   height: 52,
                   child: FilledButton(
-                    onPressed: onSave,
+                    onPressed: isSaving ? null : onSave,
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.secondary,
                       foregroundColor: Colors.white,
@@ -60,13 +62,22 @@ class TaskDetailsBottomBar extends StatelessWidget {
                         borderRadius: BorderRadius.circular(16),
                       ),
                     ),
-                    child: Text(
-                      l10n.saveChanges,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+                    child: isSaving
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.4,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(
+                            l10n.saveChanges,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                   ),
                 ),
               ),

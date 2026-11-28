@@ -5786,6 +5786,12 @@ abstract class AppLocalizations {
   /// **'Track Time'**
   String get trackTime;
 
+  /// No description provided for @trackingPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking'**
+  String get trackingPrefix;
+
   /// No description provided for @timeEstimate.
   ///
   /// In en, this message translates to:
@@ -5845,6 +5851,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No subtasks'**
   String get noSubtasks;
+
+  /// No description provided for @comments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get comments;
+
+  /// No description provided for @noComments.
+  ///
+  /// In en, this message translates to:
+  /// **'No comments'**
+  String get noComments;
+
+  /// No description provided for @reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get reply;
+
+  /// No description provided for @addReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Reply'**
+  String get addReply;
+
+  /// No description provided for @editReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Reply'**
+  String get editReply;
+
+  /// No description provided for @replyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your reply...'**
+  String get replyHint;
+
+  /// No description provided for @postReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Post Reply'**
+  String get postReply;
+
+  /// No description provided for @viewReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'View replies ({count})'**
+  String viewReplies(int count);
 
   /// No description provided for @historyAndActivity.
   ///

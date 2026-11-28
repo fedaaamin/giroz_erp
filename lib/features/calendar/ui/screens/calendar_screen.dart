@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:giroz_erp/features/calendar/ui/widgets/calendar_day_agenda.dart';
 import 'package:giroz_erp/features/calendar/ui/widgets/calendar_month_card.dart';
 import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
@@ -10,12 +11,16 @@ class CalendarScreen extends StatefulWidget {
     required this.tasks,
     this.onAdd,
     this.onOpenTask,
+    this.onRefresh,
+    this.refreshing = false,
     this.embedded = true,
   });
 
   final List<BoardTask> tasks;
   final VoidCallback? onAdd;
   final Future<void> Function(BoardTask task)? onOpenTask;
+  final Future<void> Function()? onRefresh;
+  final bool refreshing;
   final bool embedded;
 
   @override
@@ -32,9 +37,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
   @override
   void initState() {
     super.initState();
-    final now = DateTime(2026, 6, 9);
-    _focusedMonth = DateTime(now.year, now.month);
-    _selectedDay = now;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    _focusedMonth = DateTime(today.year, today.month);
+    _selectedDay = today;
   }
 
   void _prevMonth() {
@@ -50,7 +56,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   void _goToday() {
-    final today = DateTime(2026, 6, 9);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     setState(() {
       _focusedMonth = DateTime(today.year, today.month);
       _selectedDay = today;
@@ -69,49 +76,41 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final body = ListView(
-      padding: EdgeInsets.fromLTRB(16, 8, 16, widget.onAdd != null ? 88 : 24),
-      children: [
-        CalendarMonthCard(
-          focusedMonth: _focusedMonth,
-          selectedDay: _selectedDay,
-          primary: _primary,
-          primarySoft: _primarySoft,
-          tasksOnDay: _tasksOnDay,
-          onPrevMonth: _prevMonth,
-          onNextMonth: _nextMonth,
-          onGoToday: _goToday,
-          onSelectDay: _selectDay,
-        ),
-        const SizedBox(height: 16),
-        CalendarDayAgenda(
-          selectedDay: _selectedDay,
-          dayTasks: _tasksOnDay(_selectedDay),
-          primary: _primary,
-          primarySoft: _primarySoft,
-          onOpenTask: widget.onOpenTask,
-        ),
-      ],
+    final body = AppPullRefresh(
+      refreshing: widget.refreshing,
+      showProgressLine: false,
+      onRefresh: () async {
+        await widget.onRefresh?.call();
+      },
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(16, 8, 16, widget.onAdd != null ? 88 : 24),
+        children: [
+          CalendarMonthCard(
+            focusedMonth: _focusedMonth,
+            selectedDay: _selectedDay,
+            primary: _primary,
+            primarySoft: _primarySoft,
+            tasksOnDay: _tasksOnDay,
+            onPrevMonth: _prevMonth,
+            onNextMonth: _nextMonth,
+            onGoToday: _goToday,
+            onSelectDay: _selectDay,
+          ),
+          const SizedBox(height: 16),
+          CalendarDayAgenda(
+            selectedDay: _selectedDay,
+            dayTasks: _tasksOnDay(_selectedDay),
+            primary: _primary,
+            primarySoft: _primarySoft,
+            onOpenTask: widget.onOpenTask,
+          ),
+        ],
+      ),
     );
 
     if (widget.embedded) {
-      return Stack(
-        children: [
-          body,
-          if (widget.onAdd != null)
-            Positioned(
-              right: 16,
-              bottom: 16,
-              child: FloatingActionButton(
-                heroTag: null,
-                onPressed: widget.onAdd,
-                backgroundColor: _primary,
-                foregroundColor: Colors.white,
-                child: const Icon(Icons.add_rounded),
-              ),
-            ),
-        ],
-      );
+      return Stack(children: [body]);
     }
 
     return Scaffold(

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/constants/app_claims.dart';
 import 'package:giroz_erp/core/di/injection_container.dart';
+import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/routing/app_tab_switcher.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
@@ -15,13 +16,19 @@ import 'package:giroz_erp/features/dashboard/ui/screens/dashboard_screen.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/shared/hr_module_app_bar.dart';
 import 'package:giroz_erp/features/profile/ui/screens/profile_page.dart';
 import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_dashboard_widget_item.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_project.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_status_summary.dart';
+import 'package:giroz_erp/features/tasks/data/repos/tasks_projects_repository.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/tasks_dashboard_cubit.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/tasks_dashboard_state.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/tasks_list_cubit.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/tasks_list_state.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/tasks_projects_cubit.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/tasks_projects_state.dart';
-import 'package:giroz_erp/features/tasks/ui/screens/all_tasks_screen.dart';
 import 'package:giroz_erp/features/tasks/ui/screens/task_details_page.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/list/all_tasks_filter_sheet.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/list/global_all_tasks_body.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/list/project_scoped_all_tasks_body.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/project_home/project_home_body.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/create_task_dialog.dart';
@@ -30,7 +37,6 @@ import 'package:giroz_erp/features/tasks/ui/widgets/management/board_subtasks_di
 import 'package:giroz_erp/features/tasks/ui/widgets/management/change_status_sheet.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/management/edit_task_sheet.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/management/seed_board_tasks.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/management/status_tasks_sheet.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/management/task_board_pane.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_sheet.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/task_scope_bar.dart';
@@ -105,6 +111,7 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _loadProjectsIfNeeded(_tab);
+      _loadProjectTasksIfNeeded(_tab);
       if (ModuleDeepLink.consumeTaskCreate()) _addTask();
     });
   }
@@ -135,9 +142,63 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
   }
 
   void _loadProjectTasksIfNeeded(int tabIndex) {
+    if (tabIndex != 2 && tabIndex != 3 && tabIndex != 4) return;
     final project = _selectedProject;
-    if (tabIndex != 2 || project == null) return;
-    context.read<TasksListCubit>().load(project.id);
+    final cubit = context.read<TasksListCubit>();
+    if (tabIndex == 4) {
+      if (project == null) {
+        cubit.loadAllPagesForCalendar();
+        return;
+      }
+      cubit.loadProjectCalendar(project.id);
+      return;
+    }
+    if (tabIndex == 3) {
+      if (project == null) {
+        cubit.loadAll();
+        return;
+      }
+      cubit.loadProjectBoard(project.id);
+      return;
+    }
+    if (project == null) {
+      cubit.loadAll();
+      return;
+    }
+    cubit.load(project.id);
+  }
+
+  Future<void> _refreshCurrentTabData() async {
+    await _reloadAfterMutation();
+  }
+
+  /// Re-request list + dashboard after create / update / delete.
+  Future<void> _reloadAfterMutation() async {
+    final futures = <Future<void>>[
+      context.read<TasksDashboardCubit>().refresh(),
+    ];
+    final project = _selectedProject;
+    final listCubit = context.read<TasksListCubit>();
+    if (_tab == 3 && project != null) {
+      futures.add(listCubit.loadProjectBoard(project.id));
+    } else if (_tab == 4 && project != null) {
+      futures.add(listCubit.loadProjectCalendar(project.id));
+    } else if (project != null) {
+      if (listCubit.state.projectId == project.id ||
+          listCubit.state.filter.projectId == project.id) {
+        futures.add(listCubit.reload());
+      } else {
+        futures.add(listCubit.load(project.id));
+      }
+    } else if (_tab == 4) {
+      futures.add(listCubit.loadAllPagesForCalendar());
+    } else if (_tab == 2 || _tab == 3 || listCubit.isGlobalAllMode) {
+      futures.add(listCubit.reload());
+    }
+    if (_tab == 1) {
+      futures.add(context.read<TasksProjectsCubit>().refresh());
+    }
+    await Future.wait(futures);
   }
 
   void _toggleProjectsSearch() {
@@ -175,9 +236,6 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
     context.read<TasksProjectsCubit>().search('');
   }
 
-  int _count(TaskBoardStatus status) =>
-      _visibleTasks.where((task) => task.status == status).length;
-
   void _selectProject(TaskProject project) {
     setState(() {
       _selectedProject = project;
@@ -187,8 +245,14 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
 
   void _clearProjectScope() {
     setState(() => _selectedProject = null);
-    context.read<TasksListCubit>().clear();
     context.read<TasksDashboardCubit>().load();
+    if (_tab == 4) {
+      context.read<TasksListCubit>().loadAllPagesForCalendar();
+    } else if (_tab == 2 || _tab == 3) {
+      context.read<TasksListCubit>().loadAll();
+    } else {
+      context.read<TasksListCubit>().clear();
+    }
   }
 
   void _onProjectDeleted() {
@@ -212,6 +276,31 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
           if (task.id == id) task.copyWith(status: status) else task,
       ];
     });
+    if (_tab == 2 || _tab == 3) {
+      context.read<TasksListCubit>().applyLocalStatus(id, status);
+    }
+  }
+
+  void _setStatusFromSummary(String id, TaskStatusSummary status) {
+    final mapped = TaskDashboardWidgetItem.mapStatus(status.name);
+    setState(() {
+      _tasks = [
+        for (final task in _tasks)
+          if (task.id == id)
+            task.copyWith(
+              status: mapped,
+              statusId: status.id,
+              statusName: status.name,
+              statusBackGroundColor: status.backGroundColor,
+              statusFontColor: status.fontColor,
+            )
+          else
+            task,
+      ];
+    });
+    if (_tab == 2 || _tab == 3) {
+      context.read<TasksListCubit>().applyLocalStatusSummary(id, status);
+    }
   }
 
   void _updateTask(BoardTask task) {
@@ -277,6 +366,26 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
       ),
     );
     if (ok != true || !mounted) return;
+
+    final taskId = int.tryParse(task.id);
+    if (_selectedProject != null && taskId != null) {
+      try {
+        await context.read<TasksListCubit>().deleteTask(taskId);
+        if (!mounted) return;
+        _deleteTask(task.id);
+        await context.read<TasksDashboardCubit>().refresh();
+        if (!mounted) return;
+        _snack(l10n.taskDeleted);
+      } on ApiException catch (error) {
+        if (!mounted) return;
+        _snack(error.message);
+      } catch (_) {
+        if (!mounted) return;
+        _snack('Failed to delete task');
+      }
+      return;
+    }
+
     _deleteTask(task.id);
     _snack(l10n.taskDeleted);
   }
@@ -294,7 +403,10 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
         builder: (_) => TaskDetailsPage(taskId: task.id, task: task),
       ),
     );
-    if (result == null || !mounted) return;
+    if (!mounted) return;
+    await _reloadAfterMutation();
+    if (!mounted) return;
+    if (result == null) return;
     switch (result.action) {
       case TaskDetailsAction.saved:
         if (result.task != null) {
@@ -316,6 +428,10 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
   }
 
   Future<void> _openSearch() async {
+    if (_tab == 2 || _tab == 3) {
+      await _openAllTasksFilter();
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     final result = await showTasksSearchSheet(
       context: context,
@@ -332,20 +448,75 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
     );
   }
 
-  Future<void> _openStatusSheet(TaskBoardStatus status) async {
-    final items = _visibleTasks.where((task) => task.status == status).toList();
-    await StatusTasksSheet.show(context, status: status, items: items);
+  Future<void> _openAllTasksFilter() async {
+    final cubit = context.read<TasksListCubit>();
+    await cubit.loadFiltersLookup();
+    if (!mounted) return;
+    final state = cubit.state;
+    final result = await showAllTasksFilterSheet(
+      context: context,
+      filter: state.filter,
+      lookup: state.lookup,
+    );
+    if (result == null || !mounted) return;
+    await cubit.applyFilter(result);
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    _snack(result.hasSearchCriteria ? l10n.filter : l10n.searchCleared);
   }
 
   Future<void> _openSubtasks(BoardTask task) async {
     await BoardSubtasksDialog.show(context, task);
   }
 
+  Future<TaskProject> _projectWithStatuses(TaskProject project) async {
+    if (project.statusesIds.isNotEmpty) return project;
+    try {
+      final fresh = await sl<TasksProjectsRepository>().getProject(project.id);
+      if (fresh.id != 0 && mounted) {
+        setState(() => _selectedProject = fresh);
+      }
+      return fresh.id == 0 ? project : fresh;
+    } catch (_) {
+      return project;
+    }
+  }
+
   Future<void> _addTask() async {
+    final selected = _selectedProject;
+    if (selected != null) {
+      final project = await _projectWithStatuses(selected);
+      if (!mounted) return;
+      final cubit = context.read<TasksListCubit>();
+      await cubit.loadFiltersLookup();
+      if (!mounted) return;
+      final request = await CreateTaskDialog.showForProject(
+        context,
+        projectId: project.id,
+        lookup: cubit.state.lookup,
+        projectStatusIds: project.statusesIds,
+        defaultStatusId: project.startStatusId,
+      );
+      if (request == null || !mounted) return;
+      try {
+        await cubit.createTask(request);
+        if (!mounted) return;
+        await context.read<TasksDashboardCubit>().refresh();
+        if (!mounted) return;
+        _snack(AppLocalizations.of(context).createTask);
+      } on ApiException catch (error) {
+        if (!mounted) return;
+        _snack(error.message);
+      } catch (_) {
+        if (!mounted) return;
+        _snack('Failed to create task');
+      }
+      return;
+    }
+
     final created = await CreateTaskDialog.show(context);
     if (created == null || !mounted) return;
-    final scoped = created.copyWith(projectId: _selectedProject?.id);
-    setState(() => _tasks = [scoped, ..._tasks]);
+    setState(() => _tasks = [created, ..._tasks]);
   }
 
   Future<void> _openCreateProject() async {
@@ -356,9 +527,13 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
     );
   }
 
-  Widget _fabButton({required VoidCallback onPressed, String? tooltip}) {
+  Widget _fabButton({
+    required VoidCallback onPressed,
+    String? tooltip,
+    EdgeInsetsGeometry padding = const EdgeInsets.only(bottom: 8),
+  }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: padding,
       child: FloatingActionButton(
         heroTag: null,
         tooltip: tooltip,
@@ -378,8 +553,16 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
         tooltip: AppLocalizations.of(context).createProject,
       );
     }
-    if (_tab == 3 && canCreateProject) {
-      return _fabButton(onPressed: _addTask);
+    if ((_tab == 2 || _tab == 3) &&
+        _selectedProject != null &&
+        canCreateProject) {
+      return _fabButton(
+        onPressed: _addTask,
+        // Clear status rail on kanban (rail ~76 + margin).
+        padding: _tab == 3
+            ? const EdgeInsets.only(bottom: 8, right: 64)
+            : const EdgeInsets.only(bottom: 8),
+      );
     }
     return null;
   }
@@ -396,39 +579,88 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
         backgroundColor: Colors.transparent,
         body: Column(
           children: [
-            BlocBuilder<TasksProjectsCubit, TasksProjectsState>(
+            BlocBuilder<TasksListCubit, TasksListState>(
               buildWhen: (previous, next) =>
-                  previous.searchQuery != next.searchQuery,
-              builder: (context, projectsState) {
-                final projectsSearchActive =
-                    _tab == 1 &&
-                    (_projectsSearchOpen ||
-                        projectsState.searchQuery.trim().isNotEmpty);
-                return HrModuleAppBar(
-                  onHome:
-                      widget.onHome ?? () => Navigator.of(context).maybePop(),
-                  center: _tab == 1 && _projectsSearchOpen
-                      ? TasksProjectsAppBarSearchField(
-                          controller: _projectsSearchController,
-                          focusNode: _projectsSearchFocusNode,
-                          hintText: l10n.search,
-                          onChanged: _onProjectsSearchChanged,
-                          onClear: _clearProjectsSearchField,
-                        )
-                      : TaskScopeBar(
-                          projectTitle: _selectedProject?.title,
-                          fallbackTitle: l10n.allTasks,
-                          onClear: _selectedProject == null
-                              ? null
-                              : _clearProjectScope,
-                        ),
-                  onSearch: _tab == 1 ? _toggleProjectsSearch : _openSearch,
-                  searchActive: _tab == 1
-                      ? projectsSearchActive
-                      : _filters.isEmpty == false,
-                  onAvatar: () {
-                    Navigator.of(context).push(
-                      AppPageRoute<void>(builder: (_) => const ProfilePage()),
+                  previous.filter.hasSearchCriteria !=
+                  next.filter.hasSearchCriteria,
+              builder: (context, listState) {
+                return BlocBuilder<TasksProjectsCubit, TasksProjectsState>(
+                  buildWhen: (previous, next) =>
+                      previous.searchQuery != next.searchQuery,
+                  builder: (context, projectsState) {
+                    final projectsSearchActive =
+                        _tab == 1 &&
+                        (_projectsSearchOpen ||
+                            projectsState.searchQuery.trim().isNotEmpty);
+                    final listFilterActive =
+                        (_tab == 2 || _tab == 3) &&
+                        listState.filter.hasSearchCriteria;
+                    return HrModuleAppBar(
+                      onHome:
+                          widget.onHome ??
+                          () => Navigator.of(context).maybePop(),
+                      center: _tab == 1 && _projectsSearchOpen
+                          ? TasksProjectsAppBarSearchField(
+                              controller: _projectsSearchController,
+                              focusNode: _projectsSearchFocusNode,
+                              hintText: l10n.search,
+                              onChanged: _onProjectsSearchChanged,
+                              onClear: _clearProjectsSearchField,
+                            )
+                          : TaskScopeBar(
+                              projectTitle: _selectedProject?.title,
+                              fallbackTitle: l10n.allTasks,
+                              onClear: _selectedProject == null
+                                  ? null
+                                  : _clearProjectScope,
+                            ),
+                      onSearch: _tab == 1 ? _toggleProjectsSearch : _openSearch,
+                      searchActive: _tab == 1
+                          ? projectsSearchActive
+                          : (listFilterActive ||
+                                (_tab != 2 &&
+                                    _tab != 3 &&
+                                    _filters.isEmpty == false)),
+                      onAvatar: () {
+                        Navigator.of(context).push(
+                          AppPageRoute<void>(
+                            builder: (_) => const ProfilePage(),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+            ),
+            BlocBuilder<TasksListCubit, TasksListState>(
+              buildWhen: (previous, next) =>
+                  previous.isLoading != next.isLoading ||
+                  previous.isLoadingMore != next.isLoadingMore,
+              builder: (context, listState) {
+                return BlocBuilder<TasksProjectsCubit, TasksProjectsState>(
+                  buildWhen: (previous, next) =>
+                      previous.isLoading != next.isLoading,
+                  builder: (context, projectsState) {
+                    return BlocBuilder<
+                      TasksDashboardCubit,
+                      TasksDashboardState
+                    >(
+                      buildWhen: (previous, next) =>
+                          previous.isLoading != next.isLoading,
+                      builder: (context, dashboardState) {
+                        final showLine = switch (_tab) {
+                          0 => dashboardState.isLoading,
+                          1 => projectsState.isLoading,
+                          2 || 3 || 4 =>
+                            listState.isLoading && !listState.isLoadingMore,
+                          _ => false,
+                        };
+                        if (!showLine) {
+                          return const SizedBox.shrink();
+                        }
+                        return const LinearProgressIndicator(minHeight: 2);
+                      },
                     );
                   },
                 );
@@ -460,30 +692,65 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
                         );
                       },
                     ),
-                    3 => TaskBoardPane(
-                      tasks: _visibleTasks,
-                      todoCount: _count(TaskBoardStatus.todo),
-                      progressCount: _count(TaskBoardStatus.inProgress),
-                      pendingCount: _count(TaskBoardStatus.pending),
-                      doneCount: _count(TaskBoardStatus.complete),
-                      draggingId: _draggingId,
-                      onOpenDetails: _openDetails,
-                      onOpenSubtasks: _openSubtasks,
-                      onDragStarted: (task) =>
-                          setState(() => _draggingId = task.id),
-                      onDragEnded: () => setState(() => _draggingId = null),
-                      onStatusTap: _openStatusSheet,
-                      onStatusAccept: _setStatus,
+                    3 => BlocBuilder<TasksListCubit, TasksListState>(
+                      builder: (context, listState) {
+                        final showLoader =
+                            listState.status == TasksListStatus.initial ||
+                            (listState.isLoading &&
+                                listState.tasks.isEmpty &&
+                                !listState.hasError);
+                        if (showLoader) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+                        final boardTasks = _filters.apply(listState.tasks);
+                        return TaskBoardPane(
+                          tasks: boardTasks,
+                          statuses: listState.statuses,
+                          draggingId: _draggingId,
+                          onOpenDetails: _openDetails,
+                          onOpenSubtasks: _openSubtasks,
+                          onDragStarted: (task) =>
+                              setState(() => _draggingId = task.id),
+                          onDragEnded: () =>
+                              setState(() => _draggingId = null),
+                          onStatusAccept: _setStatusFromSummary,
+                          refreshing:
+                              listState.isLoading && !listState.isLoadingMore,
+                          loadingMore: listState.isLoadingMore,
+                          hasMore: listState.hasNextPage,
+                          onRefresh: _refreshCurrentTabData,
+                          onLoadMore: () =>
+                              context.read<TasksListCubit>().loadMore(),
+                        );
+                      },
                     ),
-                    4 => CalendarScreen(
-                      tasks: _visibleTasks,
-                      onAdd: _addTask,
-                      onOpenTask: _openDetails,
+                    4 => BlocBuilder<TasksListCubit, TasksListState>(
+                      builder: (context, listState) {
+                        final showLoader =
+                            listState.status == TasksListStatus.initial ||
+                            (listState.isLoading &&
+                                listState.tasks.isEmpty &&
+                                !listState.hasError);
+                        if (showLoader) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+                        return CalendarScreen(
+                          tasks: listState.tasks,
+                          onAdd: _addTask,
+                          onOpenTask: _openDetails,
+                          refreshing:
+                              listState.isLoading && !listState.isLoadingMore,
+                          onRefresh: _refreshCurrentTabData,
+                        );
+                      },
                     ),
                     _ => _selectedProject == null
-                        ? AllTasksScreen(
-                            tasks: _visibleTasks,
-                            onAdd: _addTask,
+                        ? GlobalAllTasksBody(
+                            filters: _filters,
                             onEdit: _editTask,
                             onChangeStatus: _changeTaskStatus,
                             onAssignUsers: _assignUsers,
@@ -492,7 +759,6 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
                           )
                         : ProjectScopedAllTasksBody(
                             filters: _filters,
-                            onAdd: _addTask,
                             onEdit: _editTask,
                             onChangeStatus: _changeTaskStatus,
                             onAssignUsers: _assignUsers,

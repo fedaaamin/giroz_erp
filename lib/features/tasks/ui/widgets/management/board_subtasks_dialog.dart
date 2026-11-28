@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/task_board_card.dart';
+import 'package:giroz_erp/features/tasks/ui/screens/task_details_page.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/management/board_subtask_tile.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class BoardSubtasksDialog extends StatelessWidget {
@@ -10,140 +11,158 @@ class BoardSubtasksDialog extends StatelessWidget {
   final BoardTask task;
 
   static Future<void> show(BuildContext context, BoardTask task) {
-    return showDialog<void>(
+    return showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (_) => BoardSubtasksDialog(task: task),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final list = task.subtasks.isNotEmpty
-        ? task.subtasks
-        : [
-            TaskSubItem(
-              title: 'Task item placeholder',
-              description: AppLocalizations.of(context).noSubtasks,
-            ),
-          ];
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 12, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${task.title} Sub-tasks',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final list = task.subtasks;
+    final count = list.isNotEmpty ? list.length : task.subtasksCount;
+
+    return DraggableScrollableSheet(
+      initialChildSize: 0.55,
+      minChildSize: 0.35,
+      maxChildSize: 0.9,
+      builder: (_, controller) {
+        return Material(
+          color: scheme.surfaceContainerLowest,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          child: Column(
+            children: [
+              const SizedBox(height: 10),
+              Container(
+                width: 48,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: scheme.outlineVariant,
+                  borderRadius: BorderRadius.circular(99),
                 ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded),
-                ),
-              ],
-            ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 360),
-              child: ListView.separated(
-                shrinkWrap: true,
-                itemCount: list.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (_, i) {
-                  final st = list[i];
-                  final color = TaskBoardCard.statusColor(st.status);
-                  return Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEFF4FF),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border(left: BorderSide(color: color, width: 4)),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 12, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.subtasks,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: scheme.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            task.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                st.title,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.secondary.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Text(
+                        '$count',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.secondary,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: list.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.account_tree_outlined,
+                                size: 40,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                l10n.noSubtasks,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: scheme.onSurfaceVariant,
                                 ),
                               ),
-                            ),
-                            Text(
-                              TaskBoardCard.statusLabel(st.status, context),
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: color,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          st.description,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppColors.onSurfaceVariant,
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            const Icon(Icons.calendar_today_rounded, size: 14),
-                            const SizedBox(width: 4),
-                            Text(st.date, style: const TextStyle(fontSize: 11)),
-                            const Spacer(),
-                            Text(
-                              '${st.priority} Priority',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
-                                color:
-                                    st.priority == 'Urgent' ||
-                                        st.priority == 'High'
-                                    ? AppColors.danger
-                                    : AppColors.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  );
-                },
+                      )
+                    : ListView.separated(
+                        controller: controller,
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                        itemCount: list.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 12),
+                        itemBuilder: (_, index) {
+                          final subtask = list[index];
+                          return BoardSubtaskTile(
+                            subtask: subtask,
+                            onTap: () => _openSubtaskDetails(context, subtask),
+                          );
+                        },
+                      ),
               ),
-            ),
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton(
-                onPressed: () => Navigator.pop(context),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.secondary,
-                  shape: const StadiumBorder(),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 28,
-                    vertical: 12,
-                  ),
-                ),
-                child: Text(AppLocalizations.of(context).close),
-              ),
-            ),
-          ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _openSubtaskDetails(BuildContext context, TaskSubItem subtask) {
+    final id = subtask.id.trim();
+    if (id.isEmpty || id == '0') return;
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    navigator.push<TaskDetailsResult>(
+      MaterialPageRoute(
+        builder: (_) => TaskDetailsPage(
+          taskId: id,
+          task: BoardTask(
+            id: id,
+            title: subtask.title,
+            description: subtask.description,
+            status: subtask.status,
+            dueDate: subtask.date.isEmpty ? '—' : subtask.date,
+            priority: subtask.priority,
+          ),
         ),
       ),
     );

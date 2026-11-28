@@ -1,35 +1,39 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
+import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_color_parse.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_dashboard_widget_item.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_status_summary.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/management/status_strip.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/task_board_card.dart';
 
 class StatusSidebar extends StatelessWidget {
   const StatusSidebar({
     super.key,
-    required this.todo,
-    required this.progress,
-    required this.pending,
-    required this.done,
+    required this.statuses,
     required this.onTap,
     required this.onAccept,
     this.draggingId,
   });
 
-  final int todo;
-  final int progress;
-  final int pending;
-  final int done;
+  final List<TaskStatusSummary> statuses;
   final String? draggingId;
-  final ValueChanged<TaskBoardStatus> onTap;
-  final void Function(String id, TaskBoardStatus status) onAccept;
+  final ValueChanged<TaskStatusSummary> onTap;
+  final void Function(String taskId, TaskStatusSummary status) onAccept;
+
+  String _label(TaskStatusSummary status, bool isArabic) {
+    if (isArabic && status.nameAr.trim().isNotEmpty) {
+      return status.nameAr.trim();
+    }
+    return status.name.trim();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final items = [
-      (TaskBoardStatus.todo, 'TODO', todo),
-      (TaskBoardStatus.inProgress, 'PROGRESS', progress),
-      (TaskBoardStatus.pending, 'PENDING', pending),
-      (TaskBoardStatus.complete, 'DONE', done),
-    ];
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final items = statuses;
+
+    if (items.isEmpty) {
+      return const SizedBox(width: 56);
+    }
 
     return Container(
       width: 56,
@@ -46,12 +50,17 @@ class StatusSidebar extends StatelessWidget {
           for (var i = 0; i < items.length; i++)
             Expanded(
               child: StatusStrip(
-                status: items[i].$1,
-                label: items[i].$2,
-                count: items[i].$3,
+                label: _label(items[i], isArabic),
+                count: items[i].tasksCount,
+                accent: parseTaskApiColor(
+                  items[i].backGroundColor,
+                  fallback: TaskBoardCard.statusColor(
+                    TaskDashboardWidgetItem.mapStatus(items[i].name),
+                  ),
+                ),
                 showBorder: i < items.length - 1,
-                onTap: () => onTap(items[i].$1),
-                onAccept: (id) => onAccept(id, items[i].$1),
+                onTap: () => onTap(items[i]),
+                onAccept: (id) => onAccept(id, items[i]),
               ),
             ),
         ],

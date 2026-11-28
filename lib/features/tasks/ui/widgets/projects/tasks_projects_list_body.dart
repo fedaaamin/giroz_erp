@@ -148,25 +148,32 @@ class _TasksProjectsListBodyState extends State<TasksProjectsListBody> {
           return const Center(child: CircularProgressIndicator());
         }
         if (state.hasError && state.items.isEmpty) {
-          return Center(
-            child: Padding(
+          return AppPullRefresh(
+            refreshing: state.isLoading,
+            onRefresh: () => context.read<TasksProjectsCubit>().refresh(),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(state.errorMessage ?? l10n.errorGeneric),
-                  const SizedBox(height: 12),
-                  FilledButton(
+              children: [
+                const SizedBox(height: 80),
+                Text(
+                  state.errorMessage ?? l10n.errorGeneric,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                Center(
+                  child: FilledButton(
                     onPressed: () => context.read<TasksProjectsCubit>().load(),
                     child: Text(l10n.retry),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           );
         }
         if (widget.projects.isEmpty) {
           return AppPullRefresh(
+            refreshing: state.isLoading,
             onRefresh: () => context.read<TasksProjectsCubit>().refresh(),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -179,6 +186,7 @@ class _TasksProjectsListBodyState extends State<TasksProjectsListBody> {
         final showFooter = state.loadingMore;
 
         return AppPullRefresh(
+          refreshing: state.isLoading,
           onRefresh: () => context.read<TasksProjectsCubit>().refresh(),
           child: ListView.builder(
             controller: _scrollController,

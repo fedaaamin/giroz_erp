@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/constants/app_claims.dart';
 import 'package:giroz_erp/core/di/injection_container.dart';
+import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_project.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/project_home_cubit.dart';
@@ -55,11 +56,17 @@ class ProjectHomeView extends StatelessWidget {
 
   Future<void> _openStatusFilter(BuildContext context) async {
     final cubit = context.read<ProjectHomeCubit>();
+    final l10n = AppLocalizations.of(context);
+    await cubit.loadFiltersLookup();
+    if (!context.mounted) return;
     final state = cubit.state;
     final result = await showProjectHomeFilterSheet(
       context: context,
       filter: state.statusFilter,
       lookup: state.lookup,
+      title: l10n.tasksByStatus,
+      showStatuses: true,
+      showUsers: false,
     );
     if (result == null || !context.mounted) return;
     await cubit.applyStatusFilter(result);
@@ -67,11 +74,17 @@ class ProjectHomeView extends StatelessWidget {
 
   Future<void> _openByUsersFilter(BuildContext context) async {
     final cubit = context.read<ProjectHomeCubit>();
+    final l10n = AppLocalizations.of(context);
+    await cubit.loadFiltersLookup();
+    if (!context.mounted) return;
     final state = cubit.state;
     final result = await showProjectHomeFilterSheet(
       context: context,
       filter: state.byUsersFilter,
       lookup: state.lookup,
+      title: l10n.statusByUsers,
+      showStatuses: true,
+      showUsers: true,
     );
     if (result == null || !context.mounted) return;
     await cubit.applyByUsersFilter(result);
@@ -106,14 +119,26 @@ class ProjectHomeView extends StatelessWidget {
 
     return BlocBuilder<ProjectHomeCubit, ProjectHomeState>(
       builder: (context, state) {
-        if (state.isLoading || state.status == ProjectHomeStatus.initial) {
+        final showInitialLoader =
+            state.status == ProjectHomeStatus.initial ||
+            (state.isLoading && state.project == null && !state.hasError);
+        if (showInitialLoader) {
           return const ProjectDetailsLoadingBody();
         }
         if (state.hasError && state.project == null) {
-          return ProjectDetailsErrorBody(
-            message: state.errorMessage ?? l10n.projectDetails,
-            onRetry: () =>
+          return AppPullRefresh(
+            onRefresh: () =>
                 context.read<ProjectHomeCubit>().load(state.projectId),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: [
+                ProjectDetailsErrorBody(
+                  message: state.errorMessage ?? l10n.projectDetails,
+                  onRetry: () =>
+                      context.read<ProjectHomeCubit>().load(state.projectId),
+                ),
+              ],
+            ),
           );
         }
 
@@ -123,6 +148,9 @@ class ProjectHomeView extends StatelessWidget {
           onOpenSubproject: onOpenSubproject,
           onOpenStatusFilter: () => _openStatusFilter(context),
           onOpenByUsersFilter: () => _openByUsersFilter(context),
+          refreshing: state.isLoading,
+          onRefresh: () =>
+              context.read<ProjectHomeCubit>().load(state.projectId),
           onEditProject: canEdit && project != null
               ? () => _editProject(context, project)
               : null,

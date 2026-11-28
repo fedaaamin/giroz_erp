@@ -1,35 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/task_board_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class StatusTasksSheet extends StatelessWidget {
   const StatusTasksSheet({
     super.key,
-    required this.status,
+    required this.title,
+    required this.color,
     required this.items,
   });
 
-  final TaskBoardStatus status;
+  final String title;
+  final Color color;
   final List<BoardTask> items;
 
   static Future<void> show(
     BuildContext context, {
-    required TaskBoardStatus status,
+    required String title,
+    required Color color,
     required List<BoardTask> items,
   }) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => StatusTasksSheet(status: status, items: items),
+      builder: (_) => StatusTasksSheet(
+        title: title,
+        color: color,
+        items: items,
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final color = TaskBoardCard.statusColor(status);
     final l10n = AppLocalizations.of(context);
     return DraggableScrollableSheet(
       initialChildSize: 0.55,
@@ -56,7 +61,7 @@ class StatusTasksSheet extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        '${TaskBoardCard.statusLabel(status, context)} ${l10n.tasks}',
+                        '$title ${l10n.tasks}',
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
