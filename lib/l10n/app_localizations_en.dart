@@ -3009,6 +3009,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskPriority => 'Task Priority';
 
   @override
+  String get mainTasksOnly => 'Main tasks only';
+
+  @override
   String get addDescription => 'Add a description...';
 
   @override

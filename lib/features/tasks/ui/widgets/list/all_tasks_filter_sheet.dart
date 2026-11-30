@@ -40,6 +40,7 @@ class _AllTasksFilterSheetState extends State<AllTasksFilterSheet> {
   String? _priority;
   DateTime? _from;
   DateTime? _to;
+  late bool _parentTasksOnly;
 
   @override
   void initState() {
@@ -50,6 +51,7 @@ class _AllTasksFilterSheetState extends State<AllTasksFilterSheet> {
     _priority = _nullIfEmpty(widget.filter.searchPriority);
     _from = _parseDate(widget.filter.searchDateFrom);
     _to = _parseDate(widget.filter.searchDateTo);
+    _parentTasksOnly = widget.filter.parentTasksOnly;
   }
 
   @override
@@ -94,6 +96,7 @@ class _AllTasksFilterSheetState extends State<AllTasksFilterSheet> {
       _priority = null;
       _from = null;
       _to = null;
+      _parentTasksOnly = false;
     });
   }
 
@@ -107,6 +110,7 @@ class _AllTasksFilterSheetState extends State<AllTasksFilterSheet> {
         searchPriority: _priority ?? '',
         searchDateFrom: _from == null ? '' : hrFormatDateYmd(_from!),
         searchDateTo: _to == null ? '' : hrFormatDateYmd(_to!),
+        parentTasksOnly: _parentTasksOnly,
       ),
     );
   }
@@ -182,6 +186,16 @@ class _AllTasksFilterSheetState extends State<AllTasksFilterSheet> {
                 decoration: fieldDeco,
                 emptyText: l10n.selectDate,
                 height: 48,
+              ),
+              const SizedBox(height: 8),
+              CheckboxListTile(
+                value: _parentTasksOnly,
+                onChanged: (value) {
+                  setState(() => _parentTasksOnly = value ?? false);
+                },
+                title: Text(l10n.mainTasksOnly),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
               ),
               const SizedBox(height: 20),
               HrFilterSheetActions(

@@ -52,21 +52,33 @@ class _AssignUsersSheetState extends State<AssignUsersSheet> {
   List<({String value, String label})> get _pool {
     if (widget.readOnly) return _assignedOnlyPool;
 
-    if (!_usesLookup) {
-      return [
-        for (final name in TaskAssignees.names) (value: name, label: name),
-      ];
+    final items = !_usesLookup
+        ? [
+            for (final name in TaskAssignees.names)
+              (value: name, label: name),
+          ]
+        : [
+            for (final user in widget.users)
+              if (user.value.trim().isNotEmpty)
+                (
+                  value: user.value.trim(),
+                  label: user.text.trim().isEmpty
+                      ? user.value.trim()
+                      : user.text.trim(),
+                ),
+          ];
+
+    // Assigned / selected users stay at top.
+    final assigned = <({String value, String label})>[];
+    final others = <({String value, String label})>[];
+    for (final user in items) {
+      if (_selected.contains(user.value)) {
+        assigned.add(user);
+      } else {
+        others.add(user);
+      }
     }
-    return [
-      for (final user in widget.users)
-        if (user.value.trim().isNotEmpty)
-          (
-            value: user.value.trim(),
-            label: user.text.trim().isEmpty
-                ? user.value.trim()
-                : user.text.trim(),
-          ),
-    ];
+    return [...assigned, ...others];
   }
 
   /// View mode: only people currently assigned.

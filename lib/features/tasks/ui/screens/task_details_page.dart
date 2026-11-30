@@ -33,10 +33,16 @@ class TaskDetailsResult {
 }
 
 class TaskDetailsPage extends StatelessWidget {
-  const TaskDetailsPage({super.key, required this.taskId, this.task});
+  const TaskDetailsPage({
+    super.key,
+    required this.taskId,
+    this.task,
+    this.startInEditMode = false,
+  });
 
   final String taskId;
   final BoardTask? task;
+  final bool startInEditMode;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +57,7 @@ class TaskDetailsPage extends StatelessWidget {
         taskId: taskId,
         initialTask: task,
         loadFromApi: numericId != null,
+        startInEditMode: startInEditMode,
       ),
     );
   }
@@ -62,11 +69,13 @@ class TaskDetailsShell extends StatefulWidget {
     required this.taskId,
     this.initialTask,
     this.loadFromApi = false,
+    this.startInEditMode = false,
   });
 
   final String taskId;
   final BoardTask? initialTask;
   final bool loadFromApi;
+  final bool startInEditMode;
 
   @override
   State<TaskDetailsShell> createState() => _TaskDetailsShellState();
@@ -105,10 +114,10 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
   BoardTask? _boundTask;
   BoardTask? _savedTaskForPop;
   bool _didBindApiTask = false;
+  bool _pendingStartEdit = false;
 
   @override
-  BoardTask? get detailsSourceTask =>
-      _boundTask ?? widget.initialTask;
+  BoardTask? get detailsSourceTask => _boundTask ?? widget.initialTask;
 
   @override
   TaskProjectFiltersLookup get detailsLookup {
@@ -245,9 +254,9 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
   void _leaveDetails() {
     final saved = _savedTaskForPop;
     if (saved != null) {
-      Navigator.of(context).pop(
-        TaskDetailsResult(TaskDetailsAction.saved, task: saved),
-      );
+      Navigator.of(
+        context,
+      ).pop(TaskDetailsResult(TaskDetailsAction.saved, task: saved));
       return;
     }
     Navigator.of(context).pop();
@@ -287,7 +296,13 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
     _descCtrl = TextEditingController();
     _estimateCtrl = TextEditingController();
     _bindFromTask(widget.initialTask);
+    _pendingStartEdit = widget.startInEditMode;
     sl<TaskTimerTracker>().addListener(_onTrackerTick);
+    if (!widget.loadFromApi && _pendingStartEdit) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _enterEditMode();
+      });
+    }
   }
 
   void _onTrackerTick() {
@@ -349,7 +364,8 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
         t?.dueAt ??
         t?.calendarDay ??
         DateTime.now().add(const Duration(days: 1));
-    _startDate = detail?.startDate ?? _dueDate.subtract(const Duration(days: 1));
+    _startDate =
+        detail?.startDate ?? _dueDate.subtract(const Duration(days: 1));
     _assignees = List.of(t?.assignees ?? TaskAssignees.defaults);
     _assigneeUserIds = List.of(detail?.assigneeUserIds ?? const []);
     final estimate = detail?.timeEstimate ?? 0;
@@ -369,10 +385,7 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
     final keptTitle = mapped.projectTitle.trim().isNotEmpty
         ? mapped.projectTitle
         : (prior?.projectTitle ?? '');
-    _bindFromTask(
-      mapped.copyWith(projectTitle: keptTitle),
-      detail: detail,
-    );
+    _bindFromTask(mapped.copyWith(projectTitle: keptTitle), detail: detail);
     _didBindApiTask = true;
   }
 
@@ -398,9 +411,14 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
             task: detailsSourceTask,
             lookup: state.lookup,
             apiComments: state.comments,
+            canAddSub: detailsSourceTask?.canAddSub ?? true,
           );
         }
-        if (state.isLoading || state.status == TaskDetailsLoadStatus.initial) {
+        final showInitialLoader =
+            (state.isLoading ||
+                state.status == TaskDetailsLoadStatus.initial) &&
+            state.detail == null;
+        if (showInitialLoader) {
           return _loadingScaffold(l10n);
         }
         if (state.hasError && state.detail == null) {
@@ -412,13 +430,20 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
         }
         if (state.isSuccess && state.detail != null && !_didBindApiTask) {
           _bindFromDetail(state.detail!);
+          if (_pendingStartEdit) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _enterEditMode();
+            });
+          }
         }
+        final task = detailsSourceTask ?? state.task;
         return _scaffold(
           context: context,
           l10n: l10n,
-          task: detailsSourceTask ?? state.task,
+          task: task,
           lookup: state.lookup,
           apiComments: state.comments,
+          canAddSub: state.detail?.canAddSub ?? task?.canAddSub ?? true,
         );
       },
     );
@@ -476,28 +501,55 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
           ),
           titleSpacing: 0,
         ),
-        body: Center(
-          child: Padding(
+        body: RefreshIndicator(
+          onRefresh: _refreshDetails,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(message, textAlign: TextAlign.center),
-                const SizedBox(height: 12),
-                if (numericId != null)
-                  FilledButton(
+            children: [
+              const SizedBox(height: 80),
+              Text(message, textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              if (numericId != null)
+                Center(
+                  child: FilledButton(
                     onPressed: () {
                       _didBindApiTask = false;
                       context.read<TaskDetailsCubit>().load(numericId);
                     },
                     child: Text(l10n.retry),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _refreshDetails() async {
+    if (!widget.loadFromApi) return;
+    final numericId = int.tryParse(widget.taskId);
+    if (numericId == null) return;
+    await context.read<TaskDetailsCubit>().load(numericId);
+    if (!mounted) return;
+    final detail = context.read<TaskDetailsCubit>().state.detail;
+    if (detail == null) return;
+    setState(() {
+      _didBindApiTask = true;
+      _bindFromDetail(detail);
+    });
+  }
+
+  Future<void> _enterEditMode() async {
+    if (_isEditing) {
+      _pendingStartEdit = false;
+      return;
+    }
+    _pendingStartEdit = false;
+    await context.read<TaskDetailsCubit>().loadLookup();
+    if (!mounted) return;
+    setState(() => _isEditing = true);
   }
 
   Future<void> _toggleEditing() async {
@@ -505,9 +557,7 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
       setState(() => _isEditing = false);
       return;
     }
-    await context.read<TaskDetailsCubit>().loadLookup();
-    if (!mounted) return;
-    setState(() => _isEditing = true);
+    await _enterEditMode();
   }
 
   Widget _scaffold({
@@ -516,6 +566,7 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
     required BoardTask? task,
     TaskProjectFiltersLookup lookup = const TaskProjectFiltersLookup(),
     List<TaskComment> apiComments = const [],
+    bool canAddSub = true,
   }) {
     final statusColor = parseTaskApiColor(
       task?.statusBackGroundColor ?? '',
@@ -530,100 +581,105 @@ class _TaskDetailsShellState extends State<TaskDetailsShell>
         _leaveDetails();
       },
       child: AppScaffoldBackground(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          backgroundColor: statusColor,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          iconTheme: const IconThemeData(color: Colors.white),
-          leading: IconButton(
-            onPressed: _leaveDetails,
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-          ),
-          title: Text(
-            l10n.taskDetails,
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: Colors.white,
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            backgroundColor: statusColor,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            iconTheme: const IconThemeData(color: Colors.white),
+            leading: IconButton(
+              onPressed: _leaveDetails,
+              icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
             ),
-          ),
-          titleSpacing: 0,
-          actions: [
-            TaskDetailsAppBarActions(
-              isEditing: _isEditing,
-              foregroundColor: Colors.white,
-              onEdit: _toggleEditing,
-              onDelete: confirmDelete,
-              onMenu: onMenu,
+            title: Text(
+              l10n.taskDetails,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
             ),
-          ],
-        ),
-        body: Form(
-          key: formKey,
-          child: TaskDetailsPageForm(
-            task: task,
-            titleCtrl: _titleCtrl,
-            descCtrl: _descCtrl,
-            estimateCtrl: _estimateCtrl,
-            status: _status,
-            priority: _priority,
-            startLabel: _dtFmt.format(_startDate),
-            dueLabel: _dtFmt.format(_dueDate),
-            assignees: _assignees,
-            attachments: _attachments,
-            apiComments: apiComments,
-            comments: _comments,
-            activityLogs: _activityLogs,
-            tab: _tab,
-            tracking: _tracking,
-            timerLabel: timerLabel,
-            isEditing: _isEditing,
-            lookup: lookup,
-            statusId: _statusId == 0 ? null : '$_statusId',
-            priorityValue: '$_priorityId',
-            onStatusChanged: (option) {
-              setState(() {
-                _status = option.text.isEmpty ? option.value : option.text;
-                _statusId = int.tryParse(option.value) ?? 0;
-              });
-            },
-            onPriorityChanged: (option) {
-              setState(() {
-                _priority = option.text.isEmpty ? option.value : option.text;
-                _priorityId = int.tryParse(option.value) ?? 0;
-              });
-            },
-            onPickStart: () => pickDate(start: true),
-            onPickDue: () => pickDate(start: false),
-            onToggleTimer: toggleTimer,
-            onPickAssignees: pickAssignees,
-            onPickFile: pickFile,
-            onTabChanged: (v) => setState(() => _tab = v),
-            onAddNote: addNote,
-            onAddComment: addApiComment,
-            onEditComment: editApiComment,
-            onDeleteComment: deleteApiComment,
-            onAddReply: addApiReply,
-            onEditReply: editApiReply,
-            onDeleteReply: deleteApiReply,
-            onAddSubtask: addSubtask,
-            onEditNote: editNote,
-            onDeleteNote: deleteNote,
-            onDeleteFile: deleteFile,
+            titleSpacing: 0,
+            actions: [
+              TaskDetailsAppBarActions(
+                isEditing: _isEditing,
+                foregroundColor: Colors.white,
+                onEdit: _toggleEditing,
+                onDelete: confirmDelete,
+              ),
+            ],
+          ),
+          body: RefreshIndicator(
+            onRefresh: _refreshDetails,
+            child: Form(
+              key: formKey,
+              child: TaskDetailsPageForm(
+                task: task,
+                titleCtrl: _titleCtrl,
+                descCtrl: _descCtrl,
+                estimateCtrl: _estimateCtrl,
+                status: _status,
+                priority: _priority,
+                startLabel: _dtFmt.format(_startDate),
+                dueLabel: _dtFmt.format(_dueDate),
+                assignees: _assignees,
+                attachments: _attachments,
+                apiComments: apiComments,
+                comments: _comments,
+                activityLogs: _activityLogs,
+                tab: _tab,
+                tracking: _tracking,
+                timerLabel: timerLabel,
+                isEditing: _isEditing,
+                lookup: lookup,
+                statusId: _statusId == 0 ? null : '$_statusId',
+                priorityValue: '$_priorityId',
+                onStatusChanged: (option) {
+                  setState(() {
+                    _status = option.text.isEmpty ? option.value : option.text;
+                    _statusId = int.tryParse(option.value) ?? 0;
+                  });
+                },
+                onPriorityChanged: (option) {
+                  setState(() {
+                    _priority = option.text.isEmpty
+                        ? option.value
+                        : option.text;
+                    _priorityId = int.tryParse(option.value) ?? 0;
+                  });
+                },
+                onPickStart: () => pickDate(start: true),
+                onPickDue: () => pickDate(start: false),
+                onToggleTimer: toggleTimer,
+                onPickAssignees: pickAssignees,
+                onPickFile: pickFile,
+                onTabChanged: (v) => setState(() => _tab = v),
+                onAddNote: addNote,
+                onAddComment: addApiComment,
+                onEditComment: editApiComment,
+                onDeleteComment: deleteApiComment,
+                onAddReply: addApiReply,
+                onEditReply: editApiReply,
+                onDeleteReply: deleteApiReply,
+                onAddSubtask: addSubtask,
+              onEditNote: editNote,
+              onDeleteNote: deleteNote,
+              onDeleteFile: deleteFile,
+              canAddSub: canAddSub,
+            ),
           ),
         ),
         bottomNavigationBar: TaskDetailsBottomBar(
-          isEditing: _isEditing,
-          isSaving: _isSaving,
-          onClose: () => setState(() => _isEditing = false),
-          onSave: () {
-            save();
-          },
+            isEditing: _isEditing,
+            isSaving: _isSaving,
+            onClose: () => setState(() => _isEditing = false),
+            onSave: () {
+              save();
+            },
+          ),
         ),
-      ),
       ),
     );
   }

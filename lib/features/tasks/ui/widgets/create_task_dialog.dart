@@ -5,6 +5,7 @@ import 'package:giroz_erp/features/tasks/data/models/task_project_filters_lookup
 import 'package:giroz_erp/features/tasks/data/models/update_task_request.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/create_task_form.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/create_task_sheet_actions.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/create_task_subtasks_input.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_sheet_header.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
@@ -25,9 +26,10 @@ class CreateTaskDialog {
     );
   }
 
-  /// Project-scoped create — returns POST body for `/api/tasks`.
+  /// Project-scoped create — returns POST body for `/api/tasks` or with-subs.
   ///
   /// [projectStatusIds] limits status dropdown to statuses on that project.
+  /// [allowNestedSubtasks] shows subtask icon/list for main-task create.
   static Future<UpdateTaskRequest?> showForProject(
     BuildContext context, {
     required int projectId,
@@ -35,6 +37,8 @@ class CreateTaskDialog {
     List<int> projectStatusIds = const [],
     int? defaultStatusId,
     int? parentTaskId,
+    bool allowNestedSubtasks = true,
+    UpdateTaskRequest? initial,
   }) {
     return showModalBottomSheet<UpdateTaskRequest>(
       context: context,
@@ -47,6 +51,9 @@ class CreateTaskDialog {
         projectStatusIds: projectStatusIds,
         defaultStatusId: defaultStatusId,
         parentTaskId: parentTaskId,
+        allowNestedSubtasks:
+            allowNestedSubtasks && (parentTaskId == null || parentTaskId == 0),
+        initial: initial,
       ),
     );
   }
@@ -59,6 +66,8 @@ class _CreateTaskSheetBody extends StatefulWidget {
     this.projectStatusIds = const [],
     this.defaultStatusId,
     this.parentTaskId,
+    this.allowNestedSubtasks = false,
+    this.initial,
   });
 
   final int? projectId;
@@ -66,6 +75,8 @@ class _CreateTaskSheetBody extends StatefulWidget {
   final List<int> projectStatusIds;
   final int? defaultStatusId;
   final int? parentTaskId;
+  final bool allowNestedSubtasks;
+  final UpdateTaskRequest? initial;
 
   @override
   State<_CreateTaskSheetBody> createState() => _CreateTaskSheetBodyState();
@@ -87,7 +98,8 @@ class _CreateTaskSheetBodyState extends State<_CreateTaskSheetBody> {
   late DateTime _startDate;
   late DateTime _dueDate;
   final Set<String> _assignees = {};
-  bool _submitting = false;
+  List<UpdateSubTaskRequest> _subTasks = const [];
+  final bool _submitting = false;
 
   bool get _isApiCreate => widget.projectId != null;
 
@@ -95,9 +107,7 @@ class _CreateTaskSheetBodyState extends State<_CreateTaskSheetBody> {
   List<TaskProjectLookupOption> get _projectStatusOptions {
     final all = widget.lookup.statuses;
     if (widget.projectStatusIds.isEmpty) return const [];
-    final allowed = {
-      for (final id in widget.projectStatusIds) '$id',
-    };
+    final allowed = {for (final id in widget.projectStatusIds) '$id'};
     return [
       for (final status in all)
         if (allowed.contains(status.value)) status,
@@ -107,6 +117,13 @@ class _CreateTaskSheetBodyState extends State<_CreateTaskSheetBody> {
   String _initialProjectStatus() {
     final options = _projectStatusOptions;
     if (options.isEmpty) return '';
+    final initialStatusId = widget.initial?.statusId;
+    if (initialStatusId != null && initialStatusId != 0) {
+      final match = options.where(
+        (option) => option.value == '$initialStatusId',
+      );
+      if (match.isNotEmpty) return match.first.value;
+    }
     final defaultId = widget.defaultStatusId;
     if (defaultId != null && defaultId != 0) {
       final match = options.where((option) => option.value == '$defaultId');
@@ -118,19 +135,35 @@ class _CreateTaskSheetBodyState extends State<_CreateTaskSheetBody> {
   @override
   void initState() {
     super.initState();
+    final initial = widget.initial;
     final now = DateTime.now();
-    _startDate = DateTime(now.year, now.month, now.day);
-    _dueDate = _startDate.add(const Duration(days: 1));
+    _startDate = initial?.startDate ?? DateTime(now.year, now.month, now.day);
+    _dueDate = initial?.dueDate ?? _startDate.add(const Duration(days: 1));
+    _titleCtrl.text = initial?.title ?? '';
+    _descCtrl.text = initial?.description ?? '';
+    final estimate = initial?.timeEstimate ?? 0;
+    _estimateCtrl.text = estimate > 0 ? '$estimate' : '';
+    _assignees.addAll(initial?.assigneeUserIds ?? const []);
+    _subTasks = List<UpdateSubTaskRequest>.of(initial?.subTasks ?? const []);
+
     if (_isApiCreate) {
       _status = _initialProjectStatus();
-      _priority = widget.lookup.priorities.isEmpty
-          ? '1'
-          : widget.lookup.priorities
-                .firstWhere(
-                  (priority) => priority.text.toLowerCase().contains('medium'),
-                  orElse: () => widget.lookup.priorities.first,
-                )
-                .value;
+      if (initial != null && initial.priority != 0) {
+        _priority = '${initial.priority}';
+      } else {
+        _priority = widget.lookup.priorities.isEmpty
+            ? '1'
+            : widget.lookup.priorities
+                  .firstWhere(
+                    (priority) =>
+                        priority.text.toLowerCase().contains('medium'),
+                    orElse: () => widget.lookup.priorities.first,
+                  )
+                  .value;
+      }
+      if (_assignees.isEmpty && initial == null) {
+        // leave empty for API user-id selection
+      }
     } else {
       _status = 'TODO';
       _priority = 'Medium';
@@ -207,6 +240,7 @@ class _CreateTaskSheetBodyState extends State<_CreateTaskSheetBody> {
           parentTaskId: widget.parentTaskId,
           statusId: int.tryParse(_status) ?? 0,
           assigneeUserIds: _assignees.toList(growable: false),
+          subTasks: _subTasks,
         ),
       );
       return;
@@ -249,6 +283,7 @@ class _CreateTaskSheetBodyState extends State<_CreateTaskSheetBody> {
     final media = MediaQuery.of(context);
     final keyboard = media.viewInsets.bottom;
     final sheetHeight = (media.size.height - keyboard) * 0.92;
+    final projectId = widget.projectId;
 
     return AnimatedPadding(
       duration: const Duration(milliseconds: 120),
@@ -273,39 +308,58 @@ class _CreateTaskSheetBodyState extends State<_CreateTaskSheetBody> {
                   Expanded(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: CreateTaskForm(
-                        formKey: _formKey,
-                        titleCtrl: _titleCtrl,
-                        pathCtrl: _pathCtrl,
-                        descCtrl: _descCtrl,
-                        estimateCtrl: _estimateCtrl,
-                        status: _status,
-                        priority: _priority,
-                        startDateText: _dateFmt.format(_startDate),
-                        startTimeText: _timeFmt.format(_startDate),
-                        dueDateText: _dateFmt.format(_dueDate),
-                        dueTimeText: _timeFmt.format(_dueDate),
-                        assignees: _assignees,
-                        assigneePool: CreateTaskDialog.assigneePool,
-                        statusOptions: _isApiCreate
-                            ? _projectStatusOptions
-                            : widget.lookup.statuses,
-                        priorityOptions: widget.lookup.priorities,
-                        userOptions: widget.lookup.users,
-                        onStatus: (value) => setState(() => _status = value),
-                        onPriority: (value) =>
-                            setState(() => _priority = value),
-                        onPickStart: () => _pickDate(start: true),
-                        onPickDue: () => _pickDate(start: false),
-                        onAssignee: (user, selected) {
-                          setState(() {
-                            if (selected) {
-                              _assignees.add(user);
-                            } else {
-                              _assignees.remove(user);
-                            }
-                          });
-                        },
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          CreateTaskForm(
+                            formKey: _formKey,
+                            titleCtrl: _titleCtrl,
+                            pathCtrl: _pathCtrl,
+                            descCtrl: _descCtrl,
+                            estimateCtrl: _estimateCtrl,
+                            status: _status,
+                            priority: _priority,
+                            startDateText: _dateFmt.format(_startDate),
+                            startTimeText: _timeFmt.format(_startDate),
+                            dueDateText: _dateFmt.format(_dueDate),
+                            dueTimeText: _timeFmt.format(_dueDate),
+                            assignees: _assignees,
+                            assigneePool: CreateTaskDialog.assigneePool,
+                            statusOptions: _isApiCreate
+                                ? _projectStatusOptions
+                                : widget.lookup.statuses,
+                            priorityOptions: widget.lookup.priorities,
+                            userOptions: widget.lookup.users,
+                            onStatus: (value) =>
+                                setState(() => _status = value),
+                            onPriority: (value) =>
+                                setState(() => _priority = value),
+                            onPickStart: () => _pickDate(start: true),
+                            onPickDue: () => _pickDate(start: false),
+                            onAssignee: (user, selected) {
+                              setState(() {
+                                if (selected) {
+                                  _assignees.add(user);
+                                } else {
+                                  _assignees.remove(user);
+                                }
+                              });
+                            },
+                          ),
+                          if (widget.allowNestedSubtasks &&
+                              projectId != null) ...[
+                            const SizedBox(height: 14),
+                            CreateTaskSubtasksInput(
+                              subTasks: _subTasks,
+                              projectId: projectId,
+                              lookup: widget.lookup,
+                              projectStatusIds: widget.projectStatusIds,
+                              defaultStatusId: widget.defaultStatusId,
+                              onChanged: (items) =>
+                                  setState(() => _subTasks = items),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                   ),

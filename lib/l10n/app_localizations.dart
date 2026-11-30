@@ -5840,6 +5840,12 @@ abstract class AppLocalizations {
   /// **'Task Priority'**
   String get taskPriority;
 
+  /// No description provided for @mainTasksOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Main tasks only'**
+  String get mainTasksOnly;
+
   /// No description provided for @addDescription.
   ///
   /// In en, this message translates to:

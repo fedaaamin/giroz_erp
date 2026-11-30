@@ -26,11 +26,13 @@ class ProjectDetailsLoadedBody extends StatelessWidget {
         ProjectDetailsHeader(project: project),
         const SizedBox(height: 14),
         ProjectDetailsMetaSection(state: state),
-        const SizedBox(height: 18),
-        ProjectDetailsSubprojectsSection(
-          subProjects: project.subProjects,
-          onOpenSubproject: onOpenSubproject,
-        ),
+        if (project.canAddSub) ...[
+          const SizedBox(height: 18),
+          ProjectDetailsSubprojectsSection(
+            subProjects: project.subProjects,
+            onOpenSubproject: onOpenSubproject,
+          ),
+        ],
       ],
     );
   }

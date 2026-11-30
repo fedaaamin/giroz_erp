@@ -18,7 +18,9 @@ import 'package:giroz_erp/features/profile/ui/screens/profile_page.dart';
 import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_dashboard_widget_item.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_project.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_project_filters_lookup.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_status_summary.dart';
+import 'package:giroz_erp/features/tasks/data/repos/tasks_list_repository.dart';
 import 'package:giroz_erp/features/tasks/data/repos/tasks_projects_repository.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/tasks_dashboard_cubit.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/tasks_dashboard_state.dart';
@@ -35,7 +37,6 @@ import 'package:giroz_erp/features/tasks/ui/widgets/create_task_dialog.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/details/assign_users_sheet.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/management/board_subtasks_dialog.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/management/change_status_sheet.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/management/edit_task_sheet.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/management/seed_board_tasks.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/management/task_board_pane.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_sheet.dart';
@@ -319,11 +320,7 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
   }
 
   Future<void> _editTask(BoardTask task) async {
-    final l10n = AppLocalizations.of(context);
-    final updated = await EditTaskSheet.show(context, task);
-    if (updated == null || !mounted) return;
-    _updateTask(updated);
-    _snack(l10n.taskUpdated);
+    await _openDetails(task, startInEditMode: true);
   }
 
   Future<void> _changeTaskStatus(BoardTask task) async {
@@ -336,13 +333,83 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
 
   Future<void> _assignUsers(BoardTask task) async {
     final l10n = AppLocalizations.of(context);
+    final taskId = int.tryParse(task.id);
+    if (taskId == null) return;
+
+    final cubit = context.read<TasksListCubit>();
+    await cubit.loadFiltersLookup();
+    if (!mounted) return;
+
+    final users = cubit.state.lookup.users;
+    var initialIds = List<String>.of(task.assigneeUserIds);
+    if (initialIds.isEmpty) {
+      try {
+        final detail = await sl<TasksListRepository>().getTask(taskId);
+        if (!mounted) return;
+        initialIds = List<String>.of(detail.assigneeUserIds);
+        if (initialIds.isEmpty && detail.assignees.isNotEmpty) {
+          initialIds = _assigneeIdsFromNames(detail.assignees, users);
+        }
+      } catch (_) {
+        initialIds = _assigneeIdsFromNames(task.assignees, users);
+      }
+    }
+
     final result = await AssignUsersSheet.show(
       context,
-      initial: task.assignees,
+      initial: initialIds,
+      users: users,
     );
     if (result == null || !mounted) return;
-    _updateTask(task.copyWith(assignees: result));
-    _snack(l10n.assigneesUpdated);
+
+    final nameById = {
+      for (final user in users)
+        if (user.value.trim().isNotEmpty)
+          user.value.trim(): user.text.trim().isEmpty
+              ? user.value.trim()
+              : user.text.trim(),
+    };
+    final names = [
+      for (final id in result)
+        if ((nameById[id] ?? '').isNotEmpty) nameById[id]!,
+    ];
+
+    try {
+      await cubit.updateAssignees(
+        taskId: taskId,
+        assigneeUserIds: result,
+        assigneeNames: names,
+      );
+      if (!mounted) return;
+      _updateTask(
+        task.copyWith(assigneeUserIds: result, assignees: names),
+      );
+      _snack(l10n.assigneesUpdated);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      _snack(error.message);
+    } catch (_) {
+      if (!mounted) return;
+      _snack('Failed to update assignees');
+    }
+  }
+
+  List<String> _assigneeIdsFromNames(
+    List<String> names,
+    List<TaskProjectLookupOption> users,
+  ) {
+    if (names.isEmpty || users.isEmpty) return const [];
+    final idByName = <String, String>{
+      for (final user in users)
+        if (user.value.trim().isNotEmpty)
+          (user.text.trim().isEmpty ? user.value.trim() : user.text.trim())
+              .toLowerCase(): user.value.trim(),
+    };
+    return [
+      for (final name in names)
+        if (idByName[name.trim().toLowerCase()] != null)
+          idByName[name.trim().toLowerCase()]!,
+    ];
   }
 
   Future<void> _confirmDeleteTask(BoardTask task) async {
@@ -368,26 +435,26 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
     if (ok != true || !mounted) return;
 
     final taskId = int.tryParse(task.id);
-    if (_selectedProject != null && taskId != null) {
-      try {
-        await context.read<TasksListCubit>().deleteTask(taskId);
-        if (!mounted) return;
-        _deleteTask(task.id);
-        await context.read<TasksDashboardCubit>().refresh();
-        if (!mounted) return;
-        _snack(l10n.taskDeleted);
-      } on ApiException catch (error) {
-        if (!mounted) return;
-        _snack(error.message);
-      } catch (_) {
-        if (!mounted) return;
-        _snack('Failed to delete task');
-      }
+    if (taskId == null) {
+      _deleteTask(task.id);
+      _snack(l10n.taskDeleted);
       return;
     }
 
-    _deleteTask(task.id);
-    _snack(l10n.taskDeleted);
+    try {
+      await context.read<TasksListCubit>().deleteTask(taskId);
+      if (!mounted) return;
+      _deleteTask(task.id);
+      await context.read<TasksDashboardCubit>().refresh();
+      if (!mounted) return;
+      _snack(l10n.taskDeleted);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      _snack(error.message);
+    } catch (_) {
+      if (!mounted) return;
+      _snack('Failed to delete task');
+    }
   }
 
   void _snack(String msg) {
@@ -396,11 +463,18 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
     );
   }
 
-  Future<void> _openDetails(BoardTask task) async {
+  Future<void> _openDetails(
+    BoardTask task, {
+    bool startInEditMode = false,
+  }) async {
     final l10n = AppLocalizations.of(context);
     final result = await Navigator.of(context).push<TaskDetailsResult>(
       AppPageRoute(
-        builder: (_) => TaskDetailsPage(taskId: task.id, task: task),
+        builder: (_) => TaskDetailsPage(
+          taskId: task.id,
+          task: task,
+          startInEditMode: startInEditMode,
+        ),
       ),
     );
     if (!mounted) return;

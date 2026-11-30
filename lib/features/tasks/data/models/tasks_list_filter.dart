@@ -8,6 +8,7 @@ class TasksListFilter {
     this.searchPriority = '',
     this.searchDateFrom = '',
     this.searchDateTo = '',
+    this.parentTasksOnly = false,
   });
 
   final int projectId;
@@ -17,6 +18,7 @@ class TasksListFilter {
   final String searchPriority;
   final String searchDateFrom;
   final String searchDateTo;
+  final bool parentTasksOnly;
 
   bool get hasSearchCriteria {
     return searchText.trim().isNotEmpty ||
@@ -24,7 +26,8 @@ class TasksListFilter {
         searchStatusId.trim().isNotEmpty ||
         searchPriority.trim().isNotEmpty ||
         searchDateFrom.trim().isNotEmpty ||
-        searchDateTo.trim().isNotEmpty;
+        searchDateTo.trim().isNotEmpty ||
+        parentTasksOnly;
   }
 
   Map<String, dynamic> toSearchQueryParameters() {
@@ -52,6 +55,7 @@ class TasksListFilter {
     String? searchPriority,
     String? searchDateFrom,
     String? searchDateTo,
+    bool? parentTasksOnly,
   }) {
     return TasksListFilter(
       projectId: projectId ?? this.projectId,
@@ -61,6 +65,7 @@ class TasksListFilter {
       searchPriority: searchPriority ?? this.searchPriority,
       searchDateFrom: searchDateFrom ?? this.searchDateFrom,
       searchDateTo: searchDateTo ?? this.searchDateTo,
+      parentTasksOnly: parentTasksOnly ?? this.parentTasksOnly,
     );
   }
 }

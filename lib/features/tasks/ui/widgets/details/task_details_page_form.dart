@@ -64,9 +64,11 @@ class TaskDetailsPageForm extends StatelessWidget {
     this.onEditNote,
     this.onDeleteNote,
     this.onDeleteFile,
+    this.canAddSub = true,
   });
 
   final BoardTask? task;
+  final bool canAddSub;
   final TextEditingController titleCtrl;
   final TextEditingController descCtrl;
   final TextEditingController estimateCtrl;
@@ -112,6 +114,7 @@ class TaskDetailsPageForm extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(0, 0, 0, 120),
       children: [
         TaskDetailsHero(task: task, titleCtrl: titleCtrl, isEditing: isEditing),
@@ -200,13 +203,15 @@ class TaskDetailsPageForm extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
-              TaskDetailsPanel(
-                child: TaskSubtasksSection(
-                  subtasks: task?.subtasks,
-                  onAddSubtask: onAddSubtask,
+              if (canAddSub) ...[
+                const SizedBox(height: 12),
+                TaskDetailsPanel(
+                  child: TaskSubtasksSection(
+                    subtasks: task?.subtasks,
+                    onAddSubtask: onAddSubtask,
+                  ),
                 ),
-              ),
+              ],
               const SizedBox(height: 12),
               TaskDetailsPanel(
                 child: Column(

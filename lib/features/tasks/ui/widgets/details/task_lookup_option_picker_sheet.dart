@@ -83,11 +83,13 @@ class TaskLookupOptionPickerSheet extends StatelessWidget {
                   child: ListView.separated(
                     shrinkWrap: true,
                     itemCount: options.length,
+                    // ignore: unnecessary_underscores
                     separatorBuilder: (_, __) => const Divider(height: 1),
                     itemBuilder: (context, index) {
                       final option = options[index];
-                      final label =
-                          option.text.isEmpty ? option.value : option.text;
+                      final label = option.text.isEmpty
+                          ? option.value
+                          : option.text;
                       final selected = _isSelected(option);
                       return ListTile(
                         title: Text(label),

@@ -1280,6 +1280,7 @@
   "chooseFile": "اختر ملف",
   "taskStatus": "حالة المهمة",
   "taskPriority": "أولوية المهمة",
+  "mainTasksOnly": "المهام الرئيسية فقط",
   "addDescription": "أضف وصفاً...",
   "noSubtasks": "لا توجد مهام فرعية",
   "comments": "التعليقات",

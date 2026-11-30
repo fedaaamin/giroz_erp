@@ -1,3 +1,4 @@
+import 'package:giroz_erp/core/networking/json_fields.dart';
 import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_activity_log.dart';
 import 'package:giroz_erp/features/tasks/data/models/task_attachment.dart';
@@ -26,6 +27,7 @@ class TaskDashboardWidgetItem {
     this.subTaskCount = 0,
     this.commentsCount = 0,
     this.projectTitle = '',
+    this.canAddSub = true,
     this.subTasks = const [],
     this.attachments = const [],
     this.activityLogs = const [],
@@ -54,6 +56,8 @@ class TaskDashboardWidgetItem {
   final int commentsCount;
   /// API `ProjectTitle` when present (e.g. `/api/tasks/all`).
   final String projectTitle;
+  /// API `CanAddSub` — show add subtask + subtask cards when true.
+  final bool canAddSub;
   final List<TaskDashboardWidgetItem> subTasks;
   final List<TaskAttachment> attachments;
   final List<TaskActivityLog> activityLogs;
@@ -81,6 +85,9 @@ class TaskDashboardWidgetItem {
       subTaskCount: _asInt(json['SubTaskCount']),
       commentsCount: _asInt(json['CommentsCount']),
       projectTitle: '${json['ProjectTitle'] ?? ''}'.trim(),
+      canAddSub: jsonAt(json, 'CanAddSub') == null
+          ? true
+          : jsonFlag(jsonAt(json, 'CanAddSub')),
       subTasks: _nestedTasks(json['SubTasks']),
       attachments: _attachments(json['Attachments']),
       activityLogs: _activityLogs(json['ActivityLogs']),
@@ -117,6 +124,7 @@ class TaskDashboardWidgetItem {
           ? priorityName
           : mapPriority(priority),
       assignees: assignees,
+      assigneeUserIds: assigneeUserIds,
       projectId: projectId == 0 ? null : projectId,
       projectTitle: projectTitle,
       statusId: statusId,
@@ -125,6 +133,7 @@ class TaskDashboardWidgetItem {
       statusName: statusName,
       subTaskCount: subTaskCount,
       commentsCount: commentsCount,
+      canAddSub: canAddSub,
       subtasks: [
         for (final sub in subTasks)
           TaskSubItem(

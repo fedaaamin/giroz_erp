@@ -50,7 +50,7 @@ class TasksListCubit extends Cubit<TasksListState> {
     );
 
     try {
-      final statusesFuture = _fetchStatuses();
+      final statusesFuture = _fetchStatuses(projectId: projectId);
       final page = await _fetchPage(filter: nextFilter, pageNumber: 1);
       final statuses = await statusesFuture;
       if (isClosed) return;
@@ -156,7 +156,7 @@ class TasksListCubit extends Cubit<TasksListState> {
     );
 
     try {
-      final statusesFuture = _fetchStatuses();
+      final statusesFuture = _fetchStatuses(projectId: projectId);
       final items = await _repository.getProjectCalendar(projectId);
       final statuses = await statusesFuture;
       if (isClosed) return;
@@ -209,7 +209,9 @@ class TasksListCubit extends Cubit<TasksListState> {
     );
 
     try {
-      final statusesFuture = _fetchStatuses();
+      final statusesFuture = _fetchStatuses(
+        projectId: global ? null : nextFilter.projectId,
+      );
       final collected = <BoardTask>[];
       var pageNumber = 1;
       var lastPageNumber = 1;
@@ -288,7 +290,9 @@ class TasksListCubit extends Cubit<TasksListState> {
     );
 
     try {
-      final statusesFuture = _fetchStatuses();
+      final statusesFuture = _fetchStatuses(
+        projectId: global ? null : next.projectId,
+      );
       final page = await _fetchPage(filter: next, pageNumber: 1);
       final statuses = await statusesFuture;
       if (isClosed) return;
@@ -344,7 +348,9 @@ class TasksListCubit extends Cubit<TasksListState> {
   }
 
   Future<BoardTask> createTask(UpdateTaskRequest request) async {
-    final created = await _repository.createTask(request);
+    final created = request.isMainTask
+        ? await _repository.createTaskWithSubs(request)
+        : await _repository.createTask(request);
     final fallback = BoardTask(
       id: created.id == 0 ? '0' : '${created.id}',
       title: request.title,
@@ -367,6 +373,37 @@ class TasksListCubit extends Cubit<TasksListState> {
     await _repository.deleteTask(taskId);
     if (isClosed) return;
     await reload();
+  }
+
+  /// PATCH `/api/tasks/{id}/assignees` then update local list row.
+  Future<void> updateAssignees({
+    required int taskId,
+    required List<String> assigneeUserIds,
+    List<String> assigneeNames = const [],
+  }) async {
+    await _repository.updateTaskAssignees(
+      taskId: taskId,
+      assigneeUserIds: assigneeUserIds,
+    );
+    if (isClosed) return;
+    final id = '$taskId';
+    emit(
+      state.copyWith(
+        tasks: List.unmodifiable([
+          for (final task in state.tasks)
+            if (task.id == id)
+              task.copyWith(
+                assigneeUserIds: assigneeUserIds,
+                assignees: assigneeNames.isNotEmpty
+                    ? assigneeNames
+                    : task.assignees,
+              )
+            else
+              task,
+        ]),
+        clearError: true,
+      ),
+    );
   }
 
   /// Re-request current list (keeps active Search* filter).
@@ -438,9 +475,13 @@ class TasksListCubit extends Cubit<TasksListState> {
     );
   }
 
-  /// `GET /api/tasks/statuses` — chip totals; ignore failures (keep last).
-  Future<List<TaskStatusSummary>> _fetchStatuses() async {
+  /// Status chips: project board counts when scoped, else global statuses.
+  Future<List<TaskStatusSummary>> _fetchStatuses({int? projectId}) async {
     try {
+      if (projectId != null && projectId != 0) {
+        final board = await _repository.getProjectBoard(projectId);
+        return board.toStatusSummaries();
+      }
       final page = await _dashboardRepository.getStatuses(pageSize: 50);
       final items = [...page.items]
         ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));

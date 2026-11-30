@@ -71,11 +71,13 @@ class ProjectHomeLoadedBody extends StatelessWidget {
             isLoading: state.byUsersLoading,
             onOpenFilter: onOpenByUsersFilter,
           ),
-          const SizedBox(height: 18),
-          ProjectDetailsSubprojectsSection(
-            subProjects: project.subProjects,
-            onOpenSubproject: onOpenSubproject,
-          ),
+          if (project.canAddSub) ...[
+            const SizedBox(height: 18),
+            ProjectDetailsSubprojectsSection(
+              subProjects: project.subProjects,
+              onOpenSubproject: onOpenSubproject,
+            ),
+          ],
         ],
       ),
     );

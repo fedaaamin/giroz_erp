@@ -33,6 +33,7 @@ class BoardTask {
     this.priority,
     this.progress,
     this.assignees = TaskAssignees.defaults,
+    this.assigneeUserIds = const [],
     this.subtasks = const [],
     this.categoryPath,
     this.projectId,
@@ -43,6 +44,7 @@ class BoardTask {
     this.statusName = '',
     this.subTaskCount = 0,
     this.commentsCount = 0,
+    this.canAddSub = true,
   });
 
   final String id;
@@ -56,6 +58,8 @@ class BoardTask {
   final String? priority;
   final int? progress;
   final List<String> assignees;
+  /// API assignee `UserId` values when present.
+  final List<String> assigneeUserIds;
   final List<TaskSubItem> subtasks;
   final String? categoryPath;
   final int? projectId;
@@ -72,6 +76,8 @@ class BoardTask {
   final int subTaskCount;
   /// API `CommentsCount` when present.
   final int commentsCount;
+  /// API `CanAddSub` when present.
+  final bool canAddSub;
 
   int get subtasksCount {
     if (subtasks.isNotEmpty) return subtasks.length;
@@ -121,6 +127,7 @@ class BoardTask {
     String? description,
     String? priority,
     List<String>? assignees,
+    List<String>? assigneeUserIds,
     String? categoryPath,
     int? projectId,
     String? projectTitle,
@@ -130,6 +137,7 @@ class BoardTask {
     String? statusName,
     int? subTaskCount,
     int? commentsCount,
+    bool? canAddSub,
   }) {
     return BoardTask(
       id: id,
@@ -143,6 +151,7 @@ class BoardTask {
       priority: priority ?? this.priority,
       progress: progress ?? this.progress,
       assignees: assignees ?? this.assignees,
+      assigneeUserIds: assigneeUserIds ?? this.assigneeUserIds,
       subtasks: subtasks ?? this.subtasks,
       categoryPath: categoryPath ?? this.categoryPath,
       projectId: projectId ?? this.projectId,
@@ -154,6 +163,7 @@ class BoardTask {
       statusName: statusName ?? this.statusName,
       subTaskCount: subTaskCount ?? this.subTaskCount,
       commentsCount: commentsCount ?? this.commentsCount,
+      canAddSub: canAddSub ?? this.canAddSub,
     );
   }
 }

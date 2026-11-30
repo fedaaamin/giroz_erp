@@ -6,7 +6,7 @@ import 'package:giroz_erp/features/tasks/ui/widgets/task_tracking_collapsed_chip
 import 'package:giroz_erp/features/tasks/ui/widgets/task_tracking_expanded_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
-/// Draggable timer chip below app bar; tap expands details + Stop.
+/// Draggable timer chip; tap expands details + Stop.
 class TaskTrackingFloatingBar extends StatefulWidget {
   const TaskTrackingFloatingBar({super.key});
 
@@ -17,9 +17,10 @@ class TaskTrackingFloatingBar extends StatefulWidget {
 
 class _TaskTrackingFloatingBarState extends State<TaskTrackingFloatingBar> {
   static const double _edgePad = 8;
-  static const double _collapsedWidth = 130;
+  static const double _collapsedWidth = 120;
   static const double _expandedWidth = 280;
-  static const double _approxHeight = 56;
+  static const double _collapsedHeight = 40;
+  static const double _expandedHeight = 72;
   static const double _dragSlop = 8;
 
   bool _expanded = false;
@@ -28,16 +29,27 @@ class _TaskTrackingFloatingBarState extends State<TaskTrackingFloatingBar> {
   Offset? _pointerStart;
   Offset _dragAccum = Offset.zero;
   bool _dragging = false;
-  final GlobalKey _barKey = GlobalKey();
 
   void _collapse() {
     if (!_expanded) return;
     setState(() => _expanded = false);
+    _scheduleReclamp();
   }
 
   void _expand() {
     if (_expanded) return;
     setState(() => _expanded = true);
+    _scheduleReclamp();
+  }
+
+  void _scheduleReclamp() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _offset == null) return;
+      final media = MediaQuery.of(context);
+      setState(() {
+        _offset = _clampOffset(_offset!, media.size, media.padding);
+      });
+    });
   }
 
   Future<void> _stop() async {
@@ -52,35 +64,41 @@ class _TaskTrackingFloatingBarState extends State<TaskTrackingFloatingBar> {
     }
   }
 
-  Offset _defaultOffset(Size screen, EdgeInsets padding) {
-    final width = _expanded ? _expandedWidth : _collapsedWidth;
-    final top = padding.top + kToolbarHeight + 6;
-    final left = screen.width - width - _edgePad;
-    return Offset(left.clamp(_edgePad, screen.width - _edgePad), top);
+  double _cardWidth(Size screen) {
+    final usable = (screen.width - (_edgePad * 2)).clamp(0.0, screen.width);
+    final wanted = _expanded ? _expandedWidth : _collapsedWidth;
+    return wanted > usable ? usable : wanted;
   }
 
-  Size _childSize() {
-    final box = _barKey.currentContext?.findRenderObject() as RenderBox?;
-    if (box != null && box.hasSize) return box.size;
-    return Size(
-      _expanded ? _expandedWidth : _collapsedWidth,
-      _approxHeight,
+  double _cardHeight() => _expanded ? _expandedHeight : _collapsedHeight;
+
+  double _safeClamp(double value, double min, double max) {
+    if (max < min) return min;
+    if (value < min) return min;
+    if (value > max) return max;
+    return value;
+  }
+
+  Offset _defaultOffset(Size screen, EdgeInsets padding) {
+    final width = _cardWidth(screen);
+    final top = padding.top + kToolbarHeight + 6;
+    final left = screen.width - width - _edgePad;
+    return Offset(
+      _safeClamp(left, _edgePad, screen.width - _edgePad),
+      top,
     );
   }
 
   Offset _clampOffset(Offset next, Size screen, EdgeInsets padding) {
-    final child = _childSize();
+    final width = _cardWidth(screen);
+    final height = _cardHeight();
     final minX = _edgePad;
-    final maxX = (screen.width - child.width - _edgePad).clamp(
-      minX,
-      screen.width,
-    );
-    final minY = padding.top + kToolbarHeight + 4;
-    final maxY = (screen.height - child.height - padding.bottom - _edgePad)
-        .clamp(minY, screen.height);
+    final maxX = screen.width - width - _edgePad;
+    final minY = padding.top + _edgePad;
+    final maxY = screen.height - height - padding.bottom - _edgePad;
     return Offset(
-      next.dx.clamp(minX, maxX),
-      next.dy.clamp(minY, maxY),
+      _safeClamp(next.dx, minX, maxX),
+      _safeClamp(next.dy, minY, maxY),
     );
   }
 
@@ -155,6 +173,7 @@ class _TaskTrackingFloatingBarState extends State<TaskTrackingFloatingBar> {
             ? l10n.trackTime
             : tracker.activeTaskTitle.trim();
         final elapsed = tracker.activeElapsedLabel ?? '00:00:00';
+        final width = _cardWidth(screen);
         final position = _clampOffset(
           _offset ?? _defaultOffset(screen, padding),
           screen,
@@ -174,14 +193,11 @@ class _TaskTrackingFloatingBarState extends State<TaskTrackingFloatingBar> {
                 onPointerUp: _onPointerUp,
                 onPointerCancel: _onPointerCancel,
                 child: AnimatedSize(
-                  key: _barKey,
                   duration: const Duration(milliseconds: 220),
                   curve: Curves.easeOutCubic,
                   alignment: Alignment.topLeft,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: _expanded ? _expandedWidth : _collapsedWidth,
-                    ),
+                  child: SizedBox(
+                    width: width,
                     child: _expanded
                         ? TaskTrackingExpandedCard(
                             title: title,

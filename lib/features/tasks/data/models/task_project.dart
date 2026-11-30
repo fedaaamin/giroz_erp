@@ -1,3 +1,5 @@
+import 'package:giroz_erp/core/networking/json_fields.dart';
+
 /// API project / subproject from `GET /api/tasks/projects`.
 class TaskProject {
   const TaskProject({
@@ -14,6 +16,7 @@ class TaskProject {
     this.departmentIds = const [],
     this.userIds = const [],
     this.subProjects = const [],
+    this.canAddSub = true,
   });
 
   final int id;
@@ -29,6 +32,8 @@ class TaskProject {
   final List<int> departmentIds;
   final List<String> userIds;
   final List<TaskProject> subProjects;
+  /// API `CanAddSub` — show add subproject + subproject cards when true.
+  final bool canAddSub;
 
   bool get isRoot => parentProjectId == null || parentProjectId == 0;
 
@@ -49,6 +54,9 @@ class TaskProject {
       departmentIds: _asIntList(json['DepartmentIds']),
       userIds: _asStringList(json['UserIds']),
       subProjects: _asProjectList(json['SubProjects']),
+      canAddSub: jsonAt(json, 'CanAddSub') == null
+          ? true
+          : jsonFlag(jsonAt(json, 'CanAddSub')),
     );
   }
 

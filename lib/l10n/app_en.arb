@@ -1284,6 +1284,7 @@
   "chooseFile": "Choose File",
   "taskStatus": "Task Statuses",
   "taskPriority": "Task Priority",
+  "mainTasksOnly": "Main tasks only",
   "addDescription": "Add a description...",
   "noSubtasks": "No subtasks",
   "comments": "Comments",

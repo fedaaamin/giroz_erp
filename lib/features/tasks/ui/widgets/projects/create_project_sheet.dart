@@ -147,9 +147,11 @@ class _CreateProjectSheetState extends State<CreateProjectSheet> {
     final departmentIds = _parseIds(_departmentIds);
     final statusesIds = _parseIds(_statusIds);
 
+    final editingParentId = widget.editingProject?.parentProjectId ?? 0;
     final request = CreateTaskProjectRequest(
       title: _titleController.text.trim(),
       description: _descriptionController.text.trim(),
+      parentProjectId: editingParentId > 0 ? editingParentId : 0,
       startStatusId: startStatusId,
       endStatusId: endStatusId,
       departmentIds: departmentIds,
@@ -246,6 +248,8 @@ class _CreateProjectSheetState extends State<CreateProjectSheet> {
                             onSubProjectsChanged: (items) =>
                                 setState(() => _subProjects = items),
                             onSubmit: _submit,
+                            showSubprojects:
+                                widget.editingProject?.canAddSub ?? true,
                           ),
                   ),
                 ],

@@ -27,6 +27,7 @@ class CreateProjectSheetForm extends StatelessWidget {
     required this.onToggleStatus,
     required this.onSubProjectsChanged,
     required this.onSubmit,
+    this.showSubprojects = true,
   });
 
   final GlobalKey<FormState> formKey;
@@ -45,6 +46,7 @@ class CreateProjectSheetForm extends StatelessWidget {
   final ValueChanged<String> onToggleStatus;
   final ValueChanged<List<CreateTaskProjectNestedRequest>> onSubProjectsChanged;
   final VoidCallback onSubmit;
+  final bool showSubprojects;
 
   @override
   Widget build(BuildContext context) {
@@ -105,12 +107,14 @@ class CreateProjectSheetForm extends StatelessWidget {
             noneLabel: l10n.noneSelected,
             onToggle: onToggleStatus,
           ),
-          const SizedBox(height: 14),
-          CreateProjectSubprojectsInput(
-            subProjects: subProjects,
-            lookup: lookup,
-            onChanged: onSubProjectsChanged,
-          ),
+          if (showSubprojects) ...[
+            const SizedBox(height: 14),
+            CreateProjectSubprojectsInput(
+              subProjects: subProjects,
+              lookup: lookup,
+              onChanged: onSubProjectsChanged,
+            ),
+          ],
           const SizedBox(height: 20),
           FilledButton(
             onPressed: submitting ? null : onSubmit,

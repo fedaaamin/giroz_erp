@@ -49,6 +49,7 @@ class TasksListRepository {
     final res = await _client.get<Map<String, dynamic>>(
       ApiConfig.tasksAll,
       queryParameters: {
+        'ParentTasksOnly': filter.parentTasksOnly,
         'PageNumber': pageNumber,
         'PageSize': pageSize,
         ...filter.toSearchQueryParameters(),
@@ -117,6 +118,21 @@ class TasksListRepository {
     final res = await _client.post<Map<String, dynamic>>(
       ApiConfig.tasks,
       data: request.toJson(),
+    );
+    return hrRequireData(
+      res.data,
+      TaskDashboardWidgetItem.fromDataJson,
+      empty: const TaskDashboardWidgetItem(id: 0, title: ''),
+    );
+  }
+
+  /// POST `/api/tasks/with-subs` — main task + nested `SubTasks`.
+  Future<TaskDashboardWidgetItem> createTaskWithSubs(
+    UpdateTaskRequest request,
+  ) async {
+    final res = await _client.post<Map<String, dynamic>>(
+      ApiConfig.tasksWithSubs,
+      data: request.toWithSubsJson(),
     );
     return hrRequireData(
       res.data,
@@ -243,6 +259,22 @@ class TasksListRepository {
       TaskDashboardWidgetItem.fromDataJson,
       empty: const TaskDashboardWidgetItem(id: 0, title: ''),
     );
+  }
+
+  /// PATCH `/api/tasks/{id}/assignees`.
+  Future<void> updateTaskAssignees({
+    required int taskId,
+    required List<String> assigneeUserIds,
+  }) async {
+    final userIds = [
+      for (final id in assigneeUserIds)
+        if (id.trim().isNotEmpty) id.trim(),
+    ];
+    final res = await _client.patch<Map<String, dynamic>>(
+      ApiConfig.taskAssignees(taskId),
+      data: {'UserIds': userIds},
+    );
+    _requireVoidSuccess(res.data, 'Failed to update assignees');
   }
 
   /// PATCH tracked seconds for this session. Returns new total `TrackedTime`.

@@ -3003,6 +3003,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get taskPriority => 'أولوية المهمة';
 
   @override
+  String get mainTasksOnly => 'المهام الرئيسية فقط';
+
+  @override
   String get addDescription => 'أضف وصفاً...';
 
   @override

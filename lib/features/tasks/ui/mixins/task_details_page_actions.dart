@@ -82,9 +82,7 @@ mixin TaskDetailsPageActions on State<TaskDetailsShell> {
   String get timerLabel {
     final tracker = sl<TaskTimerTracker>();
     if (tracker.isTracking(widget.taskId)) {
-      return TaskTimerTracker.formatElapsed(
-        tracker.elapsedFor(widget.taskId),
-      );
+      return TaskTimerTracker.formatElapsed(tracker.elapsedFor(widget.taskId));
     }
     return TaskTimerTracker.formatElapsed(elapsed);
   }
@@ -100,9 +98,9 @@ mixin TaskDetailsPageActions on State<TaskDetailsShell> {
       });
       final error = result?.errorMessage;
       if (error != null && error.isNotEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error)));
       }
       return;
     }
@@ -183,6 +181,7 @@ mixin TaskDetailsPageActions on State<TaskDetailsShell> {
           ? status.trim()
           : (source?.statusName ?? ''),
       subTaskCount: source?.subTaskCount ?? 0,
+      canAddSub: source?.canAddSub ?? true,
     );
   }
 
@@ -247,15 +246,15 @@ mixin TaskDetailsPageActions on State<TaskDetailsShell> {
     } on ApiException catch (error) {
       if (!mounted) return;
       setState(() => isSaving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.message)));
     } catch (_) {
       if (!mounted) return;
       setState(() => isSaving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to update task')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Failed to update task')));
     }
   }
 
@@ -289,58 +288,19 @@ mixin TaskDetailsPageActions on State<TaskDetailsShell> {
         popResult(const TaskDetailsResult(TaskDetailsAction.deleted));
       } on ApiException catch (error) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.message)));
       } catch (_) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to delete task')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Failed to delete task')));
       }
       return;
     }
 
     popResult(const TaskDetailsResult(TaskDetailsAction.deleted));
-  }
-
-  Future<void> onMenu(String value) async {
-    final l10n = AppLocalizations.of(context);
-    switch (value) {
-      case 'Duplicate':
-        popResult(
-          TaskDetailsResult(
-            TaskDetailsAction.duplicated,
-            task: builtTask(
-              id: 'dup${DateTime.now().millisecondsSinceEpoch}',
-              title: '${titleCtrl.text.trim()} (${l10n.duplicate})',
-            ),
-          ),
-        );
-      case 'Archive':
-        final ok = await showDialog<bool>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: Text(l10n.archive),
-            content: Text(l10n.archiveTaskConfirm(titleCtrl.text.trim())),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(l10n.cancel),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(l10n.archive),
-              ),
-            ],
-          ),
-        );
-        if (ok == true && mounted) {
-          popResult(const TaskDetailsResult(TaskDetailsAction.archived));
-        }
-      case 'Delete':
-        await confirmDelete();
-    }
   }
 
   Future<void> pickFile() async {
@@ -385,9 +345,9 @@ mixin TaskDetailsPageActions on State<TaskDetailsShell> {
         });
       } on ApiException catch (error) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.message)));
       } catch (_) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
@@ -467,19 +427,19 @@ mixin TaskDetailsPageActions on State<TaskDetailsShell> {
         commentText: text.trim(),
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.crmCommentAdded)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.crmCommentAdded)));
     } on ApiException catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.message)));
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.errorGeneric)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.errorGeneric)));
     }
   }
 
@@ -529,19 +489,19 @@ mixin TaskDetailsPageActions on State<TaskDetailsShell> {
         replyText: text.trim(),
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.postReply)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.postReply)));
     } on ApiException catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.message)));
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.errorGeneric)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.errorGeneric)));
     }
   }
 
@@ -577,7 +537,9 @@ mixin TaskDetailsPageActions on State<TaskDetailsShell> {
 
   Future<bool?> _confirmDeleteComment(String preview) async {
     final l10n = AppLocalizations.of(context);
-    final short = preview.length > 80 ? '${preview.substring(0, 80)}…' : preview;
+    final short = preview.length > 80
+        ? '${preview.substring(0, 80)}…'
+        : preview;
     return showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -603,14 +565,14 @@ mixin TaskDetailsPageActions on State<TaskDetailsShell> {
       await action();
     } on ApiException catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.message)));
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.errorGeneric)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.errorGeneric)));
     }
   }
 
@@ -652,8 +614,9 @@ mixin TaskDetailsPageActions on State<TaskDetailsShell> {
       var projectStatusIds = const <int>[];
       int? defaultStatusId;
       try {
-        final project =
-            await sl<TasksProjectsRepository>().getProject(projectId);
+        final project = await sl<TasksProjectsRepository>().getProject(
+          projectId,
+        );
         projectStatusIds = project.statusesIds;
         defaultStatusId = project.startStatusId;
       } catch (_) {}
@@ -668,26 +631,23 @@ mixin TaskDetailsPageActions on State<TaskDetailsShell> {
       );
       if (request == null || !mounted) return;
       try {
-        await cubit.createSubtask(
-          parentTaskId: parentId,
-          request: request,
-        );
+        await cubit.createSubtask(parentTaskId: parentId, request: request);
         if (!mounted) return;
         final detail = cubit.state.detail;
         if (detail != null) rebindFromDetail(detail);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.createTask)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.createTask)));
       } on ApiException catch (error) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.message)));
       } catch (_) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to create task')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Failed to create task')));
       }
       return;
     }

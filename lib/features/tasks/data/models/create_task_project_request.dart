@@ -72,7 +72,7 @@ class CreateTaskProjectRequest {
     return {
       'title': title,
       'description': description,
-      if (parentProjectId != 0) 'parentProjectId': parentProjectId,
+      if (parentProjectId != 0) 'ParentProjectId': parentProjectId,
       'startStatusId': startStatusId,
       'endStatusId': endStatusId,
       'departmentIds': departmentIds,

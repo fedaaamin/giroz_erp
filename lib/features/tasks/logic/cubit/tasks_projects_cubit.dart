@@ -220,6 +220,7 @@ class TasksProjectsCubit extends Cubit<TasksProjectsState> {
           departmentIds: child.departmentIds,
           userIds: child.userIds,
           subProjects: child.subProjects,
+          canAddSub: child.canAddSub,
         ),
     ];
     final childIds = {for (final child in normalized) child.id};
