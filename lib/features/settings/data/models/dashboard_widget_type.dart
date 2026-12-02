@@ -1,4 +1,4 @@
-enum DashboardWidgetCategory { sales, crm, taskManagement, hr }
+enum DashboardWidgetCategory { sales, crm, taskManagement, hr, tracker }
 
 /// Selectable Favorite Dashboard mini widgets / charts.
 enum DashboardWidgetType {

@@ -27,6 +27,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get crm => 'إدارة العملاء';
 
   @override
+  String get tracker => 'المتتبع';
+
+  @override
+  String get trackerMap => 'خريطة الفريق';
+
+  @override
+  String get trackerKpis => 'مؤشرات الأداء';
+
+  @override
+  String get trackerTasks => 'المهام';
+
+  @override
+  String get trackerApprovals => 'الموافقات';
+
+  @override
+  String get trackerHome => 'الرئيسية';
+
+  @override
+  String get trackerRoute => 'المسار';
+
+  @override
+  String get trackerStock => 'المخزون';
+
+  @override
+  String get trackerInvoices => 'الفواتير';
+
+  @override
+  String get trackerMore => 'المزيد';
+
+  @override
+  String get trackerProfile => 'الملف';
+
+  @override
   String get settings => 'الإعدادات';
 
   @override

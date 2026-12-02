@@ -54,6 +54,9 @@ class ClaimsState extends Equatable {
 
   bool get canAccessHrModule => allows(GirozClaim.canSeeHrModule);
 
+  /// Company flag is the main gate; claim check can be tightened later.
+  bool get canAccessTrackerModule => isReady;
+
   bool get canAccessTaskModule =>
       allows(GirozClaim.taskmanagementmaindashboard);
 

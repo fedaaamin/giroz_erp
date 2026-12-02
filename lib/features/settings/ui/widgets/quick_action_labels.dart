@@ -27,5 +27,10 @@ String quickActionLabel(BuildContext context, QuickActionType type) {
     QuickActionType.calendar => l10n.calendarTitle,
     QuickActionType.taskDashboard => l10n.dashboard,
     QuickActionType.newTask => l10n.newTask,
+    QuickActionType.trackerMap => l10n.trackerMap,
+    QuickActionType.trackerJourney => l10n.trackerRoute,
+    QuickActionType.trackerTasks => l10n.trackerTasks,
+    QuickActionType.trackerApprovals => l10n.trackerApprovals,
+    QuickActionType.trackerDayStart => l10n.trackerHome,
   };
 }

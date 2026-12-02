@@ -11,6 +11,7 @@ import 'package:giroz_erp/features/dashboard/ui/screens/dashboard_page.dart';
 import 'package:giroz_erp/features/hr/ui/screens/hr_hub_page.dart';
 import 'package:giroz_erp/features/sales/ui/screens/sales_analytics_page.dart';
 import 'package:giroz_erp/features/tasks/ui/screens/task_management_page.dart';
+import 'package:giroz_erp/features/tracker/ui/screens/tracker_hub_page.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class HomeShellPage extends StatefulWidget {
@@ -36,7 +37,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
     final companyModules = context.read<CompanyConfigCubit>().state.modules;
     final claims = context.read<ClaimsCubit>().state;
     if (module != null && !module.isEnabled(companyModules, claims)) return;
-    if (index >= 1 && index <= 4) {
+    if (index >= 1 && index <= 5) {
       ModuleDeepLink.setForModule(index, tab);
     }
     setState(() {
@@ -99,6 +100,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
       2 => HrHubPage(onBack: _goHome),
       3 => TaskManagementPage(onHome: _goHome),
       4 => CrmAnalyticsPage(onBack: _goHome),
+      5 => TrackerHubPage(onBack: _goHome),
       _ => DashboardPage(onOpenModule: _openModule),
     };
   }

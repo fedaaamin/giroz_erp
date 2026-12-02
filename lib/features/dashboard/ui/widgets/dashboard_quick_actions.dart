@@ -96,6 +96,11 @@ class DashboardQuickActionsRow extends StatelessWidget {
       QuickActionType.calendar => Icons.calendar_today_outlined,
       QuickActionType.taskDashboard => Icons.dashboard_outlined,
       QuickActionType.newTask => Icons.add_task_outlined,
+      QuickActionType.trackerMap => Icons.map_outlined,
+      QuickActionType.trackerJourney => Icons.route_outlined,
+      QuickActionType.trackerTasks => Icons.task_alt_outlined,
+      QuickActionType.trackerApprovals => Icons.approval_outlined,
+      QuickActionType.trackerDayStart => Icons.play_circle_outline,
     };
   }
 
@@ -105,6 +110,7 @@ class DashboardQuickActionsRow extends StatelessWidget {
       QuickActionCategory.crm => _blue,
       QuickActionCategory.taskManagement => _teal,
       QuickActionCategory.hr => _teal,
+      QuickActionCategory.tracker => _teal,
     };
   }
 

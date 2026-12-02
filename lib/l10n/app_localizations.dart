@@ -134,6 +134,72 @@ abstract class AppLocalizations {
   /// **'CRM'**
   String get crm;
 
+  /// No description provided for @tracker.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracker'**
+  String get tracker;
+
+  /// No description provided for @trackerMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Team Map'**
+  String get trackerMap;
+
+  /// No description provided for @trackerKpis.
+  ///
+  /// In en, this message translates to:
+  /// **'KPIs'**
+  String get trackerKpis;
+
+  /// No description provided for @trackerTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get trackerTasks;
+
+  /// No description provided for @trackerApprovals.
+  ///
+  /// In en, this message translates to:
+  /// **'Approvals'**
+  String get trackerApprovals;
+
+  /// No description provided for @trackerHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get trackerHome;
+
+  /// No description provided for @trackerRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get trackerRoute;
+
+  /// No description provided for @trackerStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get trackerStock;
+
+  /// No description provided for @trackerInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices'**
+  String get trackerInvoices;
+
+  /// No description provided for @trackerMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get trackerMore;
+
+  /// No description provided for @trackerProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get trackerProfile;
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:

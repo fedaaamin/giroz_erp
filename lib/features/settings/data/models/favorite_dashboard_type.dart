@@ -1,6 +1,6 @@
 enum FavoriteDashboardType { sales, hr, crm, inventory }
 
-enum QuickActionCategory { crm, sales, hr, taskManagement }
+enum QuickActionCategory { crm, sales, hr, taskManagement, tracker }
 
 /// Quick Actions = same destinations as module bottom-nav / primary actions.
 enum QuickActionType {
@@ -29,7 +29,13 @@ enum QuickActionType {
   kanban,
   calendar,
   taskDashboard,
-  newTask;
+  newTask,
+  // Tracker
+  trackerMap,
+  trackerJourney,
+  trackerTasks,
+  trackerApprovals,
+  trackerDayStart;
 
   QuickActionCategory get category => switch (this) {
     QuickActionType.crmDashboard ||
@@ -54,14 +60,20 @@ enum QuickActionType {
     QuickActionType.calendar ||
     QuickActionType.taskDashboard ||
     QuickActionType.newTask => QuickActionCategory.taskManagement,
+    QuickActionType.trackerMap ||
+    QuickActionType.trackerJourney ||
+    QuickActionType.trackerTasks ||
+    QuickActionType.trackerApprovals ||
+    QuickActionType.trackerDayStart => QuickActionCategory.tracker,
   };
 
-  /// HomeShell module index: Sales=1, HR=2, Tasks=3, CRM=4
+  /// HomeShell module index: Sales=1, HR=2, Tasks=3, CRM=4, Tracker=5
   int get moduleIndex => switch (category) {
     QuickActionCategory.sales => 1,
     QuickActionCategory.hr => 2,
     QuickActionCategory.taskManagement => 3,
     QuickActionCategory.crm => 4,
+    QuickActionCategory.tracker => 5,
   };
 
   /// Bottom-nav / hub tab inside the target module (0-based).
@@ -85,6 +97,10 @@ enum QuickActionType {
     QuickActionType.kanban => 1,
     QuickActionType.calendar => 2,
     QuickActionType.taskDashboard => 3,
+    QuickActionType.trackerMap || QuickActionType.trackerDayStart => 0,
+    QuickActionType.trackerJourney => 1,
+    QuickActionType.trackerTasks => 2,
+    QuickActionType.trackerApprovals => 3,
   };
 
   static const int maxFavorites = 6;

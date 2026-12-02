@@ -121,6 +121,7 @@ class _QuickActionMenuBottomSheetState
       (QuickActionCategory.sales, l10n.sales),
       (QuickActionCategory.hr, l10n.hr),
       (QuickActionCategory.taskManagement, l10n.taskManager),
+      (QuickActionCategory.tracker, l10n.tracker),
     ];
 
     return DraggableScrollableSheet(

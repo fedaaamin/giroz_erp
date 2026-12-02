@@ -60,6 +60,18 @@ import 'package:giroz_erp/features/tasks/logic/cubit/tasks_dashboard_cubit.dart'
 import 'package:giroz_erp/features/tasks/logic/cubit/tasks_list_cubit.dart';
 import 'package:giroz_erp/features/tasks/logic/cubit/tasks_projects_cubit.dart';
 import 'package:giroz_erp/features/tasks/logic/task_timer_tracker.dart';
+import 'package:giroz_erp/features/tracker/data/datasources/tracker_datasource.dart';
+import 'package:giroz_erp/features/tracker/data/mock/tracker_mock_datasource.dart';
+import 'package:giroz_erp/features/tracker/data/repos/tracker_repo.dart';
+import 'package:giroz_erp/features/tracker/logic/cubit/tracker_approvals_cubit.dart';
+import 'package:giroz_erp/features/tracker/logic/cubit/tracker_customers_cubit.dart';
+import 'package:giroz_erp/features/tracker/logic/cubit/tracker_itinerary_cubit.dart';
+import 'package:giroz_erp/features/tracker/logic/cubit/tracker_notifications_cubit.dart';
+import 'package:giroz_erp/features/tracker/logic/cubit/tracker_printing_cubit.dart';
+import 'package:giroz_erp/features/tracker/logic/cubit/tracker_session_cubit.dart';
+import 'package:giroz_erp/features/tracker/logic/cubit/tracker_tasks_cubit.dart';
+import 'package:giroz_erp/features/tracker/logic/cubit/tracker_team_cubit.dart';
+import 'package:giroz_erp/features/tracker/logic/cubit/tracker_team_tasks_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final sl = GetIt.instance;
@@ -79,8 +91,27 @@ Future<void> initDependencies() async {
   _registerSales();
   _registerHr();
   _registerTasks();
+  _registerTracker();
   // Wire 401 → logout after AuthCubit exists.
   sl<ApiClient>().setUnauthorizedHandler(() => sl<AuthCubit>().logout());
+}
+
+void _registerTracker() {
+  final trackerMock = TrackerMockDatasource();
+  sl.registerLazySingleton<TrackerMockDatasource>(() => trackerMock);
+  sl.registerLazySingleton<TrackerDatasource>(() => trackerMock);
+  sl.registerLazySingleton(() => TrackerRepo(sl()));
+  sl.registerFactory(
+    () => TrackerSessionCubit(repository: sl(), preferences: sl()),
+  );
+  sl.registerFactory(() => TrackerTeamCubit(repository: sl()));
+  sl.registerFactory(() => TrackerApprovalsCubit(repository: sl()));
+  sl.registerFactory(() => TrackerTasksCubit(repository: sl()));
+  sl.registerFactory(() => TrackerNotificationsCubit(repository: sl()));
+  sl.registerFactory(() => TrackerPrintingCubit(repository: sl()));
+  sl.registerFactory(() => TrackerCustomersCubit(repository: sl()));
+  sl.registerFactory(() => TrackerTeamTasksCubit(repository: sl()));
+  sl.registerFactory(() => TrackerItineraryCubit(repository: sl()));
 }
 
 void _registerTasks() {

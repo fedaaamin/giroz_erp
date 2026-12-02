@@ -7,6 +7,7 @@ class CompanyModules extends Equatable {
     this.haveCrm = true,
     this.hasSales = true,
     this.hasHr = true,
+    this.hasTracker = true,
     this.hasTasks = true,
     this.campaignRequired = true,
     this.confirmQuotationInCrm = true,
@@ -21,6 +22,7 @@ class CompanyModules extends Equatable {
   final bool haveCrm;
   final bool hasSales;
   final bool hasHr;
+  final bool hasTracker;
   final bool hasTasks;
   final bool campaignRequired;
   final bool confirmQuotationInCrm;
@@ -38,6 +40,9 @@ class CompanyModules extends Equatable {
       haveCrm: jsonFlag(jsonAt(modules, 'HaveCRM')),
       hasSales: jsonFlag(jsonAt(modules, 'HasSales')),
       hasHr: jsonFlag(jsonAt(modules, 'HasHrModuel')),
+      hasTracker: jsonAt(modules, 'HaveTracker') == null
+          ? true
+          : jsonFlag(jsonAt(modules, 'HaveTracker')),
       hasTasks: jsonFlag(jsonAt(modules, 'HaveTaskManagmentSystem')),
       campaignRequired: jsonFlag(jsonAt(modules, 'CampaignRequired')),
       confirmQuotationInCrm: jsonFlag(
@@ -72,6 +77,7 @@ class CompanyModules extends Equatable {
     haveCrm,
     hasSales,
     hasHr,
+    hasTracker,
     hasTasks,
     campaignRequired,
     confirmQuotationInCrm,

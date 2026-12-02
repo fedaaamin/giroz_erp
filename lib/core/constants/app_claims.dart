@@ -537,6 +537,9 @@ enum GirozClaim {
   // ==================== Items & Products ====================
   allocatedItemsList('AIL', 'Allocated Items List'),
 
+  // ==================== Tracker ====================
+  trackerModule('TRK', 'Tracker Module'),
+
   // Fallback
   unknown('', 'Unknown Claim');
 

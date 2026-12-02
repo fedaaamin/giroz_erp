@@ -4,6 +4,7 @@ abstract final class ModuleDeepLink {
   static int? hrTab;
   static int? crmTab;
   static int? tasksTab;
+  static int? trackerTab;
   static bool openSalesOrderCreate = false;
   static bool openTaskCreate = false;
 
@@ -17,6 +18,8 @@ abstract final class ModuleDeepLink {
         tasksTab = tabIndex;
       case 4:
         crmTab = tabIndex;
+      case 5:
+        trackerTab = tabIndex;
     }
   }
 
@@ -41,6 +44,12 @@ abstract final class ModuleDeepLink {
   static int consumeTasks() {
     final v = tasksTab ?? 0;
     tasksTab = null;
+    return v;
+  }
+
+  static int consumeTracker() {
+    final v = trackerTab ?? 0;
+    trackerTab = null;
     return v;
   }
 

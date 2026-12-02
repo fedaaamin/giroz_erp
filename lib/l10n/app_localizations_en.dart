@@ -27,6 +27,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get crm => 'CRM';
 
   @override
+  String get tracker => 'Tracker';
+
+  @override
+  String get trackerMap => 'Team Map';
+
+  @override
+  String get trackerKpis => 'KPIs';
+
+  @override
+  String get trackerTasks => 'Tasks';
+
+  @override
+  String get trackerApprovals => 'Approvals';
+
+  @override
+  String get trackerHome => 'Home';
+
+  @override
+  String get trackerRoute => 'Route';
+
+  @override
+  String get trackerStock => 'Stock';
+
+  @override
+  String get trackerInvoices => 'Invoices';
+
+  @override
+  String get trackerMore => 'More';
+
+  @override
+  String get trackerProfile => 'Profile';
+
+  @override
   String get settings => 'Settings';
 
   @override

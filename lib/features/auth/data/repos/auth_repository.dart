@@ -55,6 +55,14 @@ class AuthRepository {
       displayName: 'Omar Ahmed',
       role: UserRole.employee,
     ),
+    _MockAccount(
+      id: 'u-yousef',
+      email: 'yousef@test.com',
+      password: '123456',
+      companyId: 'GIROZ',
+      displayName: 'Yousef',
+      role: UserRole.employee,
+    ),
   ];
 
   Future<AuthSession> login(AuthParams params) async {
