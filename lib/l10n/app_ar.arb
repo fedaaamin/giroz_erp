@@ -853,6 +853,25 @@
       "to": {"type": "String"}
     }
   },
+  "quantitySalesLimitRange": "اختر بين {min} و {max}",
+  "@quantitySalesLimitRange": {
+    "placeholders": {
+      "min": {"type": "String"},
+      "max": {"type": "String"}
+    }
+  },
+  "quantitySalesLimitMin": "الحد الأدنى هو {min}",
+  "@quantitySalesLimitMin": {
+    "placeholders": {
+      "min": {"type": "String"}
+    }
+  },
+  "quantitySalesLimitMax": "الحد الأقصى هو {max}",
+  "@quantitySalesLimitMax": {
+    "placeholders": {
+      "max": {"type": "String"}
+    }
+  },
   "categoryUnitEquivalent": "يعادل {quantity} {unit}",
   "@categoryUnitEquivalent": {
     "placeholders": {

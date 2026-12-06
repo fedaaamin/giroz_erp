@@ -148,6 +148,7 @@ abstract final class ApiConfig {
   static const String ordersFormData = '/api/sales/orders/form-data';
   static const String ordersCustomers = '/api/sales/orders/customers';
   static const String ordersItems = '/api/sales/orders/items';
+  static const String ordersQuotations = '/api/sales/orders/quotations';
   static String orderById(String id) => '/api/sales/orders/$id';
   static String orderConfirm(String id) => '/api/sales/orders/$id/confirm';
   static String orderCancel(String id) => '/api/sales/orders/$id/cancel';

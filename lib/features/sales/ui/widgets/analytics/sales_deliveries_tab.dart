@@ -9,10 +9,27 @@ import 'package:giroz_erp/features/sales/ui/screens/delivery/deliveries_page.dar
 import 'package:giroz_erp/features/sales/ui/widgets/dashboard/design/sales_module_app_bar.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
-class SalesDeliveriesTab extends StatelessWidget {
+class SalesDeliveriesTab extends StatefulWidget {
   const SalesDeliveriesTab({super.key, this.onHome});
 
   final VoidCallback? onHome;
+
+  @override
+  State<SalesDeliveriesTab> createState() => _SalesDeliveriesTabState();
+}
+
+class _SalesDeliveriesTabState extends State<SalesDeliveriesTab> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final cubit = context.read<DeliveriesCubit>();
+      if (cubit.state.status == ListStatus.initial) {
+        cubit.load();
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +41,7 @@ class SalesDeliveriesTab extends StatelessWidget {
         return Column(
           children: [
             SalesModuleAppBar(
-              onHome: onHome,
+              onHome: widget.onHome,
               title: l10n.deliveries,
               searchActive: cubit.filtersActive,
               onSearch: () => DeliveriesPage.openSearch(context),

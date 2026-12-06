@@ -2,6 +2,7 @@ import 'package:giroz_erp/core/constants/api_config.dart';
 import 'package:giroz_erp/core/networking/api_client.dart';
 import 'package:giroz_erp/core/networking/api_envelope.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
+import 'package:giroz_erp/features/company_config/data/models/company_configuration.dart';
 import 'package:giroz_erp/features/company_config/data/models/company_modules.dart';
 
 class CompanyConfigRepository {
@@ -10,7 +11,7 @@ class CompanyConfigRepository {
   final ApiClient _client;
 
   /// `GET /api/auth/company/configurations`. `CompanyId` comes from the auth interceptor.
-  Future<CompanyModules> getCompanyModules() async {
+  Future<CompanyConfiguration> getCompanyConfiguration() async {
     final res = await _client.get<Map<String, dynamic>>(
       ApiConfig.companyConfigurations,
     );
@@ -31,6 +32,11 @@ class CompanyConfigRepository {
     if (payload is! Map) {
       throw const ApiException(message: 'Empty company configuration response');
     }
-    return CompanyModules.fromJson(Map<String, dynamic>.from(payload));
+    return CompanyConfiguration.fromJson(Map<String, dynamic>.from(payload));
+  }
+
+  Future<CompanyModules> getCompanyModules() async {
+    final configuration = await getCompanyConfiguration();
+    return configuration.modules;
   }
 }

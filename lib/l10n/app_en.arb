@@ -815,6 +815,9 @@
   "selectCustomerHint": "Select a customer...",
   "chooseCustomerBeforeAddItem": "Choose a customer first before adding items",
   "quotationNumberOptional": "Quotation Number (Optional)",
+  "quotationNumber": "Quotation Number",
+  "selectQuotation": "Select quotation",
+  "quotationRequired": "Select a quotation",
   "expectedDelivery": "Expected Delivery",
   "salesOrderCurrency": "Sales Order Currency",
   "paymentTerms": "Payment Terms",
@@ -853,6 +856,25 @@
     "placeholders": {
       "from": {"type": "String"},
       "to": {"type": "String"}
+    }
+  },
+  "quantitySalesLimitRange": "Choose between {min} and {max}",
+  "@quantitySalesLimitRange": {
+    "placeholders": {
+      "min": {"type": "String"},
+      "max": {"type": "String"}
+    }
+  },
+  "quantitySalesLimitMin": "Minimum is {min}",
+  "@quantitySalesLimitMin": {
+    "placeholders": {
+      "min": {"type": "String"}
+    }
+  },
+  "quantitySalesLimitMax": "Maximum is {max}",
+  "@quantitySalesLimitMax": {
+    "placeholders": {
+      "max": {"type": "String"}
     }
   },
   "categoryUnitEquivalent": "Equals {quantity} {unit}",

@@ -129,7 +129,13 @@ class Quotation extends Equatable {
         : jsonText(jsonAt(json, 'CustomerName'));
     final notes = jsonText(jsonAt(json, 'Notes'));
     final description = jsonText(jsonAt(json, 'Description'));
-    final salesPerson = jsonText(jsonAt(json, 'SalesPersonName'));
+    final salesPersonMap = jsonMap(jsonAt(json, 'SalesPerson'));
+    final salesPerson = () {
+      final name = jsonText(jsonAt(json, 'SalesPersonName'));
+      if (name.isNotEmpty) return name;
+      if (salesPersonMap == null) return '';
+      return jsonText(jsonAt(salesPersonMap, 'Name'));
+    }();
     final paymentTermName = jsonText(jsonAt(json, 'PaymentTermName'));
     final paymentMethodName = jsonText(jsonAt(json, 'PaymentMethodName'));
     final actions = jsonMap(jsonAt(json, 'AvailableActions'));
@@ -162,7 +168,11 @@ class Quotation extends Equatable {
           ? notes
           : (description.isEmpty ? null : description),
       associatedBy: salesPerson.isEmpty ? null : salesPerson,
-      salesId: _optionalText(jsonAt(json, 'SalesId')),
+      salesId: _optionalText(jsonAt(json, 'SalesId')) ??
+          _optionalText(jsonAt(json, 'SalesPersonId')) ??
+          (salesPersonMap == null
+              ? null
+              : _optionalText(jsonAt(salesPersonMap, 'Id'))),
       leadId: _optionalText(jsonAt(json, 'LeadId')),
       paymentTerm: paymentTermName.isEmpty ? null : paymentTermName,
       paymentTermId: _optionalText(jsonAt(json, 'PaymentTermId')),

@@ -33,10 +33,10 @@ class SalesAnalyticsPage extends StatelessWidget {
             return cubit;
           },
         ),
-        BlocProvider(create: (_) => sl<OrdersCubit>()..load()),
-        BlocProvider(create: (_) => sl<DeliveriesCubit>()..load()),
+        BlocProvider(create: (_) => sl<OrdersCubit>()),
+        BlocProvider(create: (_) => sl<DeliveriesCubit>()),
         BlocProvider(create: (_) => sl<QuotationsCubit>()),
-        BlocProvider(create: (_) => sl<ReturnsCubit>()..load()),
+        BlocProvider(create: (_) => sl<ReturnsCubit>()),
         BlocProvider(create: (_) => sl<CustomersCubit>()),
       ],
       child: SalesAnalyticsView(onBack: onBack),

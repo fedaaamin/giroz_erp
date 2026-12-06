@@ -62,6 +62,7 @@ class _QuotationCatalogItemDropdownState
   late List<QuotationCatalogItem> _catalogItems;
   late int _pageNumber;
   late bool _hasNextPage;
+  bool _loading = false;
   bool _loadingMore = false;
   bool _open = false;
   double _fieldWidth = 280;
@@ -89,7 +90,7 @@ class _QuotationCatalogItemDropdownState
   @override
   void dispose() {
     _searchTimer?.cancel();
-    _removeOverlay();
+    _removeOverlay(clearSearch: false);
     _searchController.dispose();
     _scrollController
       ..removeListener(_onScroll)
@@ -151,6 +152,7 @@ class _QuotationCatalogItemDropdownState
         fieldHeight: _fieldHeight,
         items: _catalogItems,
         selectedItemId: widget.selectedItemId,
+        loading: _loading,
         loadingMore: _loadingMore,
         scrollController: _scrollController,
         search: _searchField(),
@@ -163,11 +165,16 @@ class _QuotationCatalogItemDropdownState
     );
     Overlay.of(context).insert(_overlayEntry!);
     setState(() {});
+    if (_catalogItems.isEmpty) {
+      _search('');
+    }
   }
 
-  void _removeOverlay() {
+  void _removeOverlay({bool clearSearch = true}) {
     _searchTimer?.cancel();
-    _searchController.clear();
+    if (clearSearch) {
+      _searchController.clear();
+    }
     _searchTerm = '';
     _overlayEntry?.remove();
     _overlayEntry = null;
@@ -192,6 +199,10 @@ class _QuotationCatalogItemDropdownState
   Future<void> _search(String value) async {
     final term = value.trim();
     final generation = ++_searchGeneration;
+    _loading = true;
+    _loadingMore = false;
+    _overlayEntry?.markNeedsBuild();
+    setState(() {});
     try {
       final page =
           await (widget.loadItems ?? sl<SalesRepository>().getQuotationItems)(
@@ -205,11 +216,14 @@ class _QuotationCatalogItemDropdownState
       _pageNumber = page.pageNumber;
       _hasNextPage = page.hasNextPage;
       _searchTerm = term;
+      _loading = false;
       _overlayEntry?.markNeedsBuild();
       setState(() {});
     } catch (_) {
       if (!mounted || generation != _searchGeneration) return;
+      _loading = false;
       _overlayEntry?.markNeedsBuild();
+      setState(() {});
     }
   }
 

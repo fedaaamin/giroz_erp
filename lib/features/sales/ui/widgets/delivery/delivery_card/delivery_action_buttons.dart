@@ -121,6 +121,7 @@ class _DeliveryActionButtonsState extends State<DeliveryActionButtons> {
   Future<void> _markDelivered() async {
     final messenger = ScaffoldMessenger.of(context);
     final result = await _markResult();
+    if (!mounted) return;
     widget.onUpdated?.call(result.delivery);
     _show(messenger, result.message);
   }
@@ -129,6 +130,7 @@ class _DeliveryActionButtonsState extends State<DeliveryActionButtons> {
     final messenger = ScaffoldMessenger.of(context);
     final message = await _cancelMessage();
     final updated = await _loadDelivery();
+    if (!mounted) return;
     widget.onUpdated?.call(updated);
     _show(messenger, message);
   }
@@ -136,6 +138,7 @@ class _DeliveryActionButtonsState extends State<DeliveryActionButtons> {
   Future<void> _delete() async {
     final messenger = ScaffoldMessenger.of(context);
     final message = await _deleteMessage();
+    if (!mounted) return;
     widget.onDeleted?.call();
     _show(messenger, message);
   }

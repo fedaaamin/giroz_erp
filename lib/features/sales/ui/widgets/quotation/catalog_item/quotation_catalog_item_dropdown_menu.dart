@@ -6,6 +6,7 @@ class QuotationCatalogItemDropdownMenu extends StatelessWidget {
     super.key,
     required this.items,
     required this.selectedItemId,
+    this.loading = false,
     required this.loadingMore,
     required this.scrollController,
     required this.onSelect,
@@ -14,6 +15,7 @@ class QuotationCatalogItemDropdownMenu extends StatelessWidget {
 
   final List<QuotationCatalogItem> items;
   final String? selectedItemId;
+  final bool loading;
   final bool loadingMore;
   final ScrollController scrollController;
   final ValueChanged<QuotationCatalogItem> onSelect;
@@ -34,38 +36,49 @@ class QuotationCatalogItemDropdownMenu extends StatelessWidget {
           ?search,
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 240),
-            child: ListView.builder(
-              controller: scrollController,
-              padding: EdgeInsets.zero,
-              itemCount: items.length + (loadingMore ? 1 : 0),
-              itemBuilder: (context, index) {
-                if (index >= items.length) {
-                  return const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 12),
+            child: loading
+                ? const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 28),
                     child: Center(
                       child: SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2.5),
                       ),
                     ),
-                  );
-                }
-                final item = items[index];
-                final selected = item.itemId == selectedItemId;
-                return ListTile(
-                  dense: true,
-                  title: Text(
-                    item.displayName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  )
+                : ListView.builder(
+                    controller: scrollController,
+                    padding: EdgeInsets.zero,
+                    itemCount: items.length + (loadingMore ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (index >= items.length) {
+                        return const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 12),
+                          child: Center(
+                            child: SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                        );
+                      }
+                      final item = items[index];
+                      final selected = item.itemId == selectedItemId;
+                      return ListTile(
+                        dense: true,
+                        title: Text(
+                          item.displayName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        selected: selected,
+                        selectedColor: scheme.primary,
+                        onTap: () => onSelect(item),
+                      );
+                    },
                   ),
-                  selected: selected,
-                  selectedColor: scheme.primary,
-                  onTap: () => onSelect(item),
-                );
-              },
-            ),
           ),
         ],
       ),

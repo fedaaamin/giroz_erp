@@ -1880,6 +1880,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quotationNumberOptional => 'رقم عرض السعر (اختياري)';
 
   @override
+  String get quotationNumber => 'Quotation Number';
+
+  @override
+  String get selectQuotation => 'Select quotation';
+
+  @override
+  String get quotationRequired => 'Select a quotation';
+
+  @override
   String get expectedDelivery => 'التسليم المتوقع';
 
   @override
@@ -1964,6 +1973,21 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String quantityChangedFromTo(String from, String to) {
     return 'الكمية تغيرت من $from إلى $to';
+  }
+
+  @override
+  String quantitySalesLimitRange(String min, String max) {
+    return 'اختر بين $min و $max';
+  }
+
+  @override
+  String quantitySalesLimitMin(String min) {
+    return 'الحد الأدنى هو $min';
+  }
+
+  @override
+  String quantitySalesLimitMax(String max) {
+    return 'الحد الأقصى هو $max';
   }
 
   @override

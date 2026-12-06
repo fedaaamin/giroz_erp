@@ -3,14 +3,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cubit.dart';
+import 'package:giroz_erp/features/company_config/logic/cubit/company_config_state.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_catalog_item.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_item_price_option.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_item_prices.dart';
+import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_items_page.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order_line_item.dart';
+import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
 import 'package:giroz_erp/features/sales/logic/category_unit_equivalent.dart';
 import 'package:giroz_erp/features/sales/logic/sales_line_quantity_text.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/line_item/quantity_sales_limit_hint.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation/line_item/add_quotation_line_item_form.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/add_quotation/line_item/add_quotation_line_item_frame.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/catalog_item/quotation_catalog_item_dropdown_result.dart';
@@ -35,20 +39,27 @@ Future<SalesOrderLineItem?> showAddQuotationLineItemSheet({
   })?
   loadItems,
 }) {
+  final companyConfig = sl<CompanyConfigCubit>();
+  if (companyConfig.state.status != CompanyConfigStatus.success) {
+    unawaited(companyConfig.load());
+  }
   return showDialog<SalesOrderLineItem>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: 0.45),
-    builder: (context) => AddQuotationLineItemSheet(
-      catalogItems: catalogItems,
-      taxes: taxes,
-      customerId: customerId,
-      pageNumber: pageNumber,
-      hasNextPage: hasNextPage,
-      initial: initial,
-      currencyLabel: currencyLabel,
-      defaultTaxId: defaultTaxId,
-      isTaxLocked: isTaxLocked,
-      loadItems: loadItems,
+    builder: (dialogContext) => BlocProvider.value(
+      value: companyConfig,
+      child: AddQuotationLineItemSheet(
+        catalogItems: catalogItems,
+        taxes: taxes,
+        customerId: customerId,
+        pageNumber: pageNumber,
+        hasNextPage: hasNextPage,
+        initial: initial,
+        currencyLabel: currencyLabel,
+        defaultTaxId: defaultTaxId,
+        isTaxLocked: isTaxLocked,
+        loadItems: loadItems,
+      ),
     ),
   );
 }
@@ -181,9 +192,51 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
     }
     _qtyCtrl.addListener(_onQtyOrPriceChanged);
     _customPriceCtrl.addListener(_onQtyOrPriceChanged);
-    if (_itemId != null) {
-      _applyCatalogItem(_itemId!);
+    final itemId = _itemId;
+    if (itemId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _hydrateCatalogThenApply(itemId);
+      });
     }
+  }
+
+  Future<void> _hydrateCatalogThenApply(String itemId) async {
+    if (_findCatalogItem(itemId) == null) {
+      await _loadCatalogForInitial(itemId);
+      if (!mounted) return;
+    }
+    _applyCatalogItem(itemId);
+  }
+
+  Future<void> _loadCatalogForInitial(String itemId) async {
+    final load = widget.loadItems ?? sl<SalesRepository>().getQuotationItems;
+    final sku = (widget.initial?.sku ?? '').trim();
+    final name = (widget.initial?.name ?? '').trim();
+    final searchTerm = sku.isNotEmpty ? sku : name;
+    try {
+      final page = await load(
+        customerId: widget.customerId,
+        pageNumber: 1,
+        pageSize: 20,
+        searchTerm: searchTerm.isEmpty ? null : searchTerm,
+      );
+      if (!mounted) return;
+      _catalogItems = List<QuotationCatalogItem>.from(page.items);
+      _pageNumber = page.pageNumber;
+      _hasNextPage = page.hasNextPage;
+      if (_findCatalogItem(itemId) != null) return;
+      if (searchTerm.isEmpty) return;
+      final fallback = await load(
+        customerId: widget.customerId,
+        pageNumber: 1,
+        pageSize: 20,
+      );
+      if (!mounted) return;
+      _catalogItems = List<QuotationCatalogItem>.from(fallback.items);
+      _pageNumber = fallback.pageNumber;
+      _hasNextPage = fallback.hasNextPage;
+    } catch (_) {}
   }
 
   @override
@@ -341,9 +394,11 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
     final clamped = percent.clamp(0.0, 100.0);
     final unitPrice = _unitPrice;
     final value = unitPrice * (clamped / 100);
-    _discountValueCtrl.text = value == 0 ? '' : value.toStringAsFixed(2);
+    final next = value == 0 ? '' : value.toStringAsFixed(2);
+    if (_discountValueCtrl.text != next) {
+      _discountValueCtrl.text = next;
+    }
     _syncingDiscount = false;
-    setState(() {});
   }
 
   void _onDiscountPercentChanged(String _) {
@@ -491,7 +546,7 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
     final parsed = double.tryParse(_qtyCtrl.text.trim());
     if (parsed == null) return;
     final catalog = _selectedItem;
-    var qty = adjustedSalesQuantity(
+    final qty = adjustedSalesQuantity(
       quantity: parsed,
       isUnitUom: catalog?.isUnitUom ?? true,
       isCategoryUnitDiscrete: catalog?.isCategoryUnitDiscrete ?? false,
@@ -501,11 +556,6 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
       unitRefRatio: _unitRefRatio(),
       categoryRefRatio: catalog?.categoryRefRatio ?? 1,
     );
-    final prices = _itemPrices;
-    final minLimit = prices?.minSalesLimit;
-    final maxLimit = prices?.maxSalesLimit;
-    if (minLimit != null && qty < minLimit) qty = minLimit;
-    if (maxLimit != null && qty > maxLimit) qty = maxLimit;
     if (qty == parsed) return;
     final next = formatSalesQuantity(qty);
     _quantityChangedFrom = _qtyCtrl.text.trim();
@@ -559,6 +609,26 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
         ..showSnackBar(SnackBar(content: Text(l10n.itemPriceRequired)));
       return;
     }
+    if (isQuantityOutsideSalesLimit(
+      rawQuantity: _qtyCtrl.text,
+      minSalesLimit: _itemPrices?.minSalesLimit,
+      maxSalesLimit: _itemPrices?.maxSalesLimit,
+    )) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              quantitySalesLimitMessage(
+                l10n: l10n,
+                minSalesLimit: _itemPrices?.minSalesLimit,
+                maxSalesLimit: _itemPrices?.maxSalesLimit,
+              ),
+            ),
+          ),
+        );
+      return;
+    }
 
     var unitName = 'pc';
     var unitRatio = 1.0;
@@ -572,9 +642,20 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
     }
     final catalog = _selectedItem!;
 
-    final percent = (double.tryParse(_discountPercentCtrl.text.trim()) ?? 0)
-        .clamp(0.0, 100.0);
-    var discountPerUnit = double.tryParse(_discountValueCtrl.text.trim()) ?? 0;
+    final allowItemDiscount = context
+        .read<CompanyConfigCubit>()
+        .state
+        .modules
+        .salesOrderPerItemDiscount;
+    final percent = allowItemDiscount
+        ? (double.tryParse(_discountPercentCtrl.text.trim()) ?? 0).clamp(
+            0.0,
+            100.0,
+          )
+        : 0.0;
+    var discountPerUnit = allowItemDiscount
+        ? (double.tryParse(_discountValueCtrl.text.trim()) ?? 0)
+        : 0.0;
     if (discountPerUnit < 0) discountPerUnit = 0;
     if (price > 0 && discountPerUnit > price) discountPerUnit = price;
 

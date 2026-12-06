@@ -3674,6 +3674,24 @@ abstract class AppLocalizations {
   /// **'Quotation Number (Optional)'**
   String get quotationNumberOptional;
 
+  /// No description provided for @quotationNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation Number'**
+  String get quotationNumber;
+
+  /// No description provided for @selectQuotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Select quotation'**
+  String get selectQuotation;
+
+  /// No description provided for @quotationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a quotation'**
+  String get quotationRequired;
+
   /// No description provided for @expectedDelivery.
   ///
   /// In en, this message translates to:
@@ -3835,6 +3853,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quantity changed from {from} to {to}'**
   String quantityChangedFromTo(String from, String to);
+
+  /// No description provided for @quantitySalesLimitRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose between {min} and {max}'**
+  String quantitySalesLimitRange(String min, String max);
+
+  /// No description provided for @quantitySalesLimitMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum is {min}'**
+  String quantitySalesLimitMin(String min);
+
+  /// No description provided for @quantitySalesLimitMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum is {max}'**
+  String quantitySalesLimitMax(String max);
 
   /// No description provided for @categoryUnitEquivalent.
   ///

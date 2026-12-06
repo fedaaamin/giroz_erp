@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:giroz_erp/features/company_config/data/models/company_modules.dart';
+import 'package:giroz_erp/features/company_config/data/models/company_configuration.dart';
 import 'package:giroz_erp/features/company_config/data/repos/company_config_repository.dart';
 import 'package:giroz_erp/features/company_config/logic/cubit/company_config_state.dart';
 
@@ -15,12 +15,12 @@ class CompanyConfigCubit extends Cubit<CompanyConfigState> {
     final requestId = ++_loadRequestId;
     emit(state.copyWith(status: CompanyConfigStatus.loading));
     try {
-      final modules = await _repository.getCompanyModules();
+      final configuration = await _repository.getCompanyConfiguration();
       if (isClosed || requestId != _loadRequestId) return;
       emit(
         CompanyConfigState(
           status: CompanyConfigStatus.success,
-          modules: modules,
+          configuration: configuration,
         ),
       );
     } catch (_) {
@@ -28,7 +28,7 @@ class CompanyConfigCubit extends Cubit<CompanyConfigState> {
       emit(
         const CompanyConfigState(
           status: CompanyConfigStatus.failure,
-          modules: CompanyModules(),
+          configuration: CompanyConfiguration(),
         ),
       );
     }

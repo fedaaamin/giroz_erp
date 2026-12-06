@@ -10,6 +10,7 @@ class QuotationCatalogItemDropdownOverlay extends StatelessWidget {
     required this.fieldHeight,
     required this.items,
     required this.selectedItemId,
+    this.loading = false,
     required this.loadingMore,
     required this.scrollController,
     required this.onSelect,
@@ -22,6 +23,7 @@ class QuotationCatalogItemDropdownOverlay extends StatelessWidget {
   final double fieldHeight;
   final List<QuotationCatalogItem> items;
   final String? selectedItemId;
+  final bool loading;
   final bool loadingMore;
   final ScrollController scrollController;
   final ValueChanged<QuotationCatalogItem> onSelect;
@@ -47,6 +49,7 @@ class QuotationCatalogItemDropdownOverlay extends StatelessWidget {
             child: QuotationCatalogItemDropdownMenu(
               items: items,
               selectedItemId: selectedItemId,
+              loading: loading,
               loadingMore: loadingMore,
               scrollController: scrollController,
               onSelect: onSelect,

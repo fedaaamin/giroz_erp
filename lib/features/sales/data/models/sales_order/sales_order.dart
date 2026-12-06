@@ -12,6 +12,7 @@ class SalesOrder extends Equatable {
     this.statusSeverity = '',
     required this.orderDate,
     this.quotationNumber,
+    this.quotationId,
     this.currency = 'EGP',
     this.salesRep,
     this.paymentTerms,
@@ -47,6 +48,7 @@ class SalesOrder extends Equatable {
   final String statusSeverity;
   final DateTime orderDate;
   final String? quotationNumber;
+  final String? quotationId;
   final String currency;
   final String? salesRep;
   final String? paymentTerms;
@@ -144,6 +146,7 @@ class SalesOrder extends Equatable {
           : jsonText(jsonAt(statusMap, 'Severity')),
       orderDate: jsonDate(jsonAt(json, 'OrderDate')) ?? DateTime.now(),
       quotationNumber: quotationRef.isEmpty ? null : quotationRef,
+      quotationId: _optionalText(jsonAt(json, 'QuotationId')),
       currency: currencyCode.isEmpty ? 'EGP' : currencyCode,
       salesRep: salesPersonName,
       paymentTerms: () {
@@ -201,6 +204,7 @@ class SalesOrder extends Equatable {
     String? statusSeverity,
     DateTime? orderDate,
     String? quotationNumber,
+    String? quotationId,
     String? currency,
     String? salesRep,
     String? paymentTerms,
@@ -248,6 +252,7 @@ class SalesOrder extends Equatable {
       quotationNumber: clearQuotation
           ? null
           : (quotationNumber ?? this.quotationNumber),
+      quotationId: clearQuotation ? null : (quotationId ?? this.quotationId),
       currency: currency ?? this.currency,
       salesRep: clearSalesRep ? null : (salesRep ?? this.salesRep),
       paymentTerms: clearPaymentTerms
@@ -298,6 +303,7 @@ class SalesOrder extends Equatable {
     statusSeverity,
     orderDate,
     quotationNumber,
+    quotationId,
     currency,
     salesRep,
     paymentTerms,

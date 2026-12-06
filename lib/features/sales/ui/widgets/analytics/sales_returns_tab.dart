@@ -9,10 +9,27 @@ import 'package:giroz_erp/features/sales/ui/screens/return/returns_page.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/dashboard/design/sales_module_app_bar.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
-class SalesReturnsTab extends StatelessWidget {
+class SalesReturnsTab extends StatefulWidget {
   const SalesReturnsTab({super.key, this.onHome});
 
   final VoidCallback? onHome;
+
+  @override
+  State<SalesReturnsTab> createState() => _SalesReturnsTabState();
+}
+
+class _SalesReturnsTabState extends State<SalesReturnsTab> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final cubit = context.read<ReturnsCubit>();
+      if (cubit.state.status == ListStatus.initial) {
+        cubit.load();
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +41,7 @@ class SalesReturnsTab extends StatelessWidget {
         return Column(
           children: [
             SalesModuleAppBar(
-              onHome: onHome,
+              onHome: widget.onHome,
               title: l10n.returns,
               searchActive: cubit.filtersActive,
               onSearch: () => ReturnsPage.openSearch(context),

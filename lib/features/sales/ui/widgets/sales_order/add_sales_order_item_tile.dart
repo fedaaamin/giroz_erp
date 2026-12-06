@@ -112,7 +112,7 @@ class AddSalesOrderItemTile extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         '${salesOrderLineQuantityText(item).combined} × ${money.format(item.unitPrice)}'
-                        '${item.discountPercent > 0 ? ' (−${item.discountPercent.toStringAsFixed(0)}%)' : ''}',
+                        '${modules.salesOrderPerItemDiscount && item.discountPercent > 0 ? ' (−${item.discountPercent.toStringAsFixed(0)}%)' : ''}',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,

@@ -52,8 +52,19 @@ class _SalesAnalyticsViewState extends State<SalesAnalyticsView> {
     final l10n = AppLocalizations.of(context);
 
     return BlocBuilder<ClaimsCubit, ClaimsState>(
+      buildWhen: (previous, next) =>
+          previous.claimCodes != next.claimCodes ||
+          previous.status != next.status,
       builder: (context, claims) {
         return BlocBuilder<SalesAnalyticsCubit, SalesAnalyticsState>(
+          buildWhen: (previous, next) =>
+              previous.bottomNavIndex != next.bottomNavIndex ||
+              previous.filters != next.filters ||
+              previous.status != next.status ||
+              previous.dashboard != next.dashboard ||
+              previous.rankingMode != next.rankingMode ||
+              previous.rankingsExpanded != next.rankingsExpanded ||
+              previous.errorMessage != next.errorMessage,
           builder: (context, state) {
             final visibleTabs = SalesQuoteNavAccess.visibleTabs(claims);
             if (visibleTabs.isEmpty) {

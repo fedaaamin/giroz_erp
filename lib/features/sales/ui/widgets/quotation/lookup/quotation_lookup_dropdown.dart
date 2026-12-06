@@ -98,7 +98,7 @@ class _QuotationLookupDropdownState extends State<QuotationLookupDropdown> {
 
   @override
   void dispose() {
-    _removeOverlay();
+    _removeOverlay(clearSearch: false);
     _searchCtrl.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -220,7 +220,34 @@ class _QuotationLookupDropdownState extends State<QuotationLookupDropdown> {
     );
     Overlay.of(context, rootOverlay: widget.rootOverlay).insert(_overlayEntry!);
     setState(() {});
-    _loadMoreIfStillAtEnd();
+    if (_items.isEmpty) {
+      _loadFirstPage();
+    } else {
+      _loadMoreIfStillAtEnd();
+    }
+  }
+
+  Future<void> _loadFirstPage() async {
+    if (_loadingMore) return;
+    setState(() => _loadingMore = true);
+    _overlayEntry?.markNeedsBuild();
+    try {
+      final page = await widget.loadPage(1);
+      if (!mounted) return;
+      _items = List<QuotationLookupOption>.from(page.items);
+      _pageNumber = page.pageNumber > 0 ? page.pageNumber : 1;
+      _hasNextPage = page.hasNextPage;
+      _loadingMore = false;
+      _notifyPageLoaded();
+      _overlayEntry?.markNeedsBuild();
+      setState(() {});
+      if (_hasNextPage) _loadMoreIfStillAtEnd();
+    } catch (_) {
+      if (!mounted) return;
+      _loadingMore = false;
+      _overlayEntry?.markNeedsBuild();
+      setState(() {});
+    }
   }
 
   void _replaceScrollController() {
@@ -229,12 +256,14 @@ class _QuotationLookupDropdownState extends State<QuotationLookupDropdown> {
     _scrollController = ScrollController()..addListener(_onScrollOffset);
   }
 
-  void _removeOverlay() {
+  void _removeOverlay({bool clearSearch = true}) {
     _overlayEntry?.remove();
     _overlayEntry = null;
     _open = false;
     _query = '';
-    _searchCtrl.clear();
+    if (clearSearch) {
+      _searchCtrl.clear();
+    }
   }
 
   void _onSearch(String value) {

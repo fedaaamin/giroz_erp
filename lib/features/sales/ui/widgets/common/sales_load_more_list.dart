@@ -69,24 +69,25 @@ class _SalesLoadMoreListState extends State<SalesLoadMoreList> {
   }
 
   Widget _scrollView(BuildContext context) {
-    return SingleChildScrollView(
+    final spinnerSlots = widget.loadingMore ? 1 : 0;
+    return ListView.separated(
       controller: _controller,
       physics: const AlwaysScrollableScrollPhysics(),
-      child: Padding(
-        padding: widget.padding,
-        child: Column(children: _rows(context)),
-      ),
+      padding: widget.padding,
+      itemCount: widget.itemCount + spinnerSlots,
+      separatorBuilder: (context, index) {
+        if (index >= widget.itemCount - 1) {
+          return const SizedBox.shrink();
+        }
+        return widget.separatorBuilder(context, index);
+      },
+      itemBuilder: (context, index) {
+        if (index >= widget.itemCount) {
+          return const SalesLoadMoreSpinner();
+        }
+        return widget.itemBuilder(context, index);
+      },
     );
-  }
-
-  List<Widget> _rows(BuildContext context) {
-    final rows = <Widget>[];
-    for (var index = 0; index < widget.itemCount; index++) {
-      if (index > 0) rows.add(widget.separatorBuilder(context, index));
-      rows.add(widget.itemBuilder(context, index));
-    }
-    if (widget.loadingMore) rows.add(const SalesLoadMoreSpinner());
-    return rows;
   }
 
   bool _onScrollNotification(ScrollNotification notification) {

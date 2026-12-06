@@ -2,15 +2,18 @@ import 'dart:async';
 
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order_line_item.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_catalog_item.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
 import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cubit.dart';
+import 'package:giroz_erp/features/company_config/logic/cubit/company_config_state.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_item_unit_option.dart';
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
 import 'package:giroz_erp/features/sales/logic/category_unit_equivalent.dart';
 import 'package:giroz_erp/features/sales/logic/sales_line_quantity_text.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/line_item/quantity_sales_limit_hint.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_dropdown_field.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/quotation/catalog_item/quotation_catalog_item_dropdown.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/line_item/add_sales_order_line_item_form.dart';
@@ -26,17 +29,24 @@ Future<SalesOrderLineItem?> showAddSalesOrderLineItemSheet({
   int itemsPageNumber = 1,
   bool itemsHasNextPage = false,
 }) {
+  final companyConfig = sl<CompanyConfigCubit>();
+  if (companyConfig.state.status != CompanyConfigStatus.success) {
+    unawaited(companyConfig.load());
+  }
   return showDialog<SalesOrderLineItem>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: 0.45),
-    builder: (context) => AddSalesOrderLineItemSheet(
-      initial: initial,
-      currency: currency,
-      customerId: customerId,
-      catalogItems: catalogItems,
-      taxes: taxes,
-      itemsPageNumber: itemsPageNumber,
-      itemsHasNextPage: itemsHasNextPage,
+    builder: (dialogContext) => BlocProvider.value(
+      value: companyConfig,
+      child: AddSalesOrderLineItemSheet(
+        initial: initial,
+        currency: currency,
+        customerId: customerId,
+        catalogItems: catalogItems,
+        taxes: taxes,
+        itemsPageNumber: itemsPageNumber,
+        itemsHasNextPage: itemsHasNextPage,
+      ),
     ),
   );
 }
@@ -282,6 +292,24 @@ class _AddSalesOrderLineItemSheetState
       ).showSnackBar(SnackBar(content: Text(l10n.itemQuantityRequired)));
       return;
     }
+    if (isQuantityOutsideSalesLimit(
+      rawQuantity: _qtyCtrl.text,
+      minSalesLimit: _catalogItem?.minSalesLimit,
+      maxSalesLimit: _catalogItem?.maxSalesLimit,
+    )) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            quantitySalesLimitMessage(
+              l10n: l10n,
+              minSalesLimit: _catalogItem?.minSalesLimit,
+              maxSalesLimit: _catalogItem?.maxSalesLimit,
+            ),
+          ),
+        ),
+      );
+      return;
+    }
     if (_price < 0) {
       ScaffoldMessenger.of(
         context,
@@ -451,7 +479,6 @@ class _AddSalesOrderLineItemSheetState
                       descCtrl: _descCtrl,
                       qtyCtrl: _qtyCtrl,
                       priceCtrl: _priceCtrl,
-                      showDiscount: _allowItemDiscount,
                       discountCtrl: _discountCtrl,
                       dimensionsCtrl: _dimensionsCtrl,
                       additionalInfoCtrl: _additionalInfoCtrl,

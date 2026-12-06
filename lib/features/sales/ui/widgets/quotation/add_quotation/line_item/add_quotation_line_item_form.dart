@@ -123,6 +123,8 @@ class AddQuotationLineItemForm extends StatelessWidget {
             quantityController: quantityController,
             quantityChangedFrom: quantityChangedFrom,
             quantityChangedTo: quantityChangedTo,
+            minSalesLimit: itemPrices.minSalesLimit,
+            maxSalesLimit: itemPrices.maxSalesLimit,
             onQuantityEditingComplete: onQuantityEditingComplete,
             priceKey: priceKey,
             priceOptions: itemPrices.priceOptions,

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cubit.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_catalog_item.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_item_price_option.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_item_unit_option.dart';
@@ -24,6 +26,8 @@ class AddQuotationLineItemFields extends StatelessWidget {
     required this.quantityController,
     this.quantityChangedFrom,
     this.quantityChangedTo,
+    this.minSalesLimit,
+    this.maxSalesLimit,
     required this.onQuantityEditingComplete,
     required this.priceKey,
     required this.priceOptions,
@@ -49,6 +53,8 @@ class AddQuotationLineItemFields extends StatelessWidget {
   final TextEditingController quantityController;
   final String? quantityChangedFrom;
   final String? quantityChangedTo;
+  final double? minSalesLimit;
+  final double? maxSalesLimit;
   final VoidCallback onQuantityEditingComplete;
   final String? priceKey;
   final List<QuotationItemPriceOption> priceOptions;
@@ -68,6 +74,11 @@ class AddQuotationLineItemFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final allowItemDiscount = context
+        .watch<CompanyConfigCubit>()
+        .state
+        .modules
+        .salesOrderPerItemDiscount;
     final showCustomPrice = priceKey == customPriceKey;
 
     return Column(
@@ -96,6 +107,8 @@ class AddQuotationLineItemFields extends StatelessWidget {
           label: l10n.quantity,
           controller: quantityController,
           onEditingComplete: onQuantityEditingComplete,
+          minSalesLimit: minSalesLimit,
+          maxSalesLimit: maxSalesLimit,
         ),
         QuantityChangedHint(
           fromQuantity: quantityChangedFrom,
@@ -119,15 +132,17 @@ class AddQuotationLineItemFields extends StatelessWidget {
             controller: customPriceController,
           ),
         ],
-        const SizedBox(height: 12),
-        AddQuotationLineItemDiscountFields(
-          valueLabel: '${l10n.discountValue} ($currencyLabel)',
-          percentLabel: l10n.discountPercent,
-          valueController: discountValueController,
-          percentController: discountPercentController,
-          onValueChanged: onDiscountValueChanged,
-          onPercentChanged: onDiscountPercentChanged,
-        ),
+        if (allowItemDiscount) ...[
+          const SizedBox(height: 12),
+          AddQuotationLineItemDiscountFields(
+            valueLabel: '${l10n.discountValue} ($currencyLabel)',
+            percentLabel: l10n.discountPercent,
+            valueController: discountValueController,
+            percentController: discountPercentController,
+            onValueChanged: onDiscountValueChanged,
+            onPercentChanged: onDiscountPercentChanged,
+          ),
+        ],
         const SizedBox(height: 12),
         AddQuotationLineItemTaxDropdown(
           label: l10n.taxes,

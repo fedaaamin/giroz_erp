@@ -51,7 +51,7 @@ class _DeliveryDetailsViewState extends State<DeliveryDetailsView> {
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
     );
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     setState(() => _deliveryDate = picked);
   }
 

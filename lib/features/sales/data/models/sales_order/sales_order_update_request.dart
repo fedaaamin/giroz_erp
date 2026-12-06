@@ -12,6 +12,8 @@ class SalesOrderUpdateRequest {
     final body = <String, dynamic>{
       'CustomerId': order.customerId ?? '',
       'QuotationNumber': order.quotationNumber ?? '',
+      if ((order.quotationId?.trim() ?? '').isNotEmpty)
+        'QuotationId': order.quotationId!.trim(),
       'OrderDate': order.orderDate.toUtc().toIso8601String(),
       'ExpectedDeliveryDate': order.expectedDelivery?.toUtc().toIso8601String(),
       'CurrencyId': order.currencyId ?? '',

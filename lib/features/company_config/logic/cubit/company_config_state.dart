@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:giroz_erp/features/company_config/data/models/company_configuration.dart';
 import 'package:giroz_erp/features/company_config/data/models/company_modules.dart';
 
 enum CompanyConfigStatus { initial, loading, success, failure }
@@ -6,22 +7,24 @@ enum CompanyConfigStatus { initial, loading, success, failure }
 class CompanyConfigState extends Equatable {
   const CompanyConfigState({
     this.status = CompanyConfigStatus.initial,
-    this.modules = const CompanyModules(),
+    this.configuration = const CompanyConfiguration(),
   });
 
   final CompanyConfigStatus status;
-  final CompanyModules modules;
+  final CompanyConfiguration configuration;
+
+  CompanyModules get modules => configuration.modules;
 
   CompanyConfigState copyWith({
     CompanyConfigStatus? status,
-    CompanyModules? modules,
+    CompanyConfiguration? configuration,
   }) {
     return CompanyConfigState(
       status: status ?? this.status,
-      modules: modules ?? this.modules,
+      configuration: configuration ?? this.configuration,
     );
   }
 
   @override
-  List<Object?> get props => [status, modules];
+  List<Object?> get props => [status, configuration];
 }

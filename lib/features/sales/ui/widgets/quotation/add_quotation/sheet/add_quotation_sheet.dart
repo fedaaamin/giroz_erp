@@ -7,7 +7,6 @@ import 'package:giroz_erp/features/sales/data/models/create_customer/created_cus
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_catalog_item.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_create_request.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_form_lookups.dart';
-import 'package:giroz_erp/features/sales/data/models/quotation/quotation_items_page.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_page.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_update_request.dart';
@@ -198,33 +197,24 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
         customerId: customerId,
       );
       final salesFuture = repo.getQuotationSalesPersons(customerId: customerId);
-      final itemsFuture = repo.getQuotationItems(
-        customerId: customerId,
-        pageNumber: 1,
-        pageSize: _isEdit ? 100 : 20,
-      );
       final results = await Future.wait<Object?>([
         customersFuture,
         lookupsFuture,
         salesFuture,
-        itemsFuture,
       ]);
       if (!mounted) return;
       final customersPage = results[0] as QuotationLookupPage?;
       final lookups = results[1] as QuotationFormLookups;
       final salesPage = results[2] as QuotationLookupPage;
-      final page = results[3] as QuotationItemsPage;
       setState(() {
         if (customersPage != null) {
           _applyCustomersPage(customersPage, replace: true);
         }
         _lookups = lookups;
         _applySalesUsersPage(salesPage, replace: true);
-        _catalogItems
-          ..clear()
-          ..addAll(page.items);
-        _itemsPageNumber = page.pageNumber;
-        _hasNextItemsPage = page.hasNextPage;
+        _catalogItems.clear();
+        _itemsPageNumber = 0;
+        _hasNextItemsPage = false;
         _loadingLookups = false;
         _refreshingLookups = false;
         _applyDefaults(lookups);
@@ -464,7 +454,7 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
     );
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     setState(() {
       if (start) {
         _startDate = picked;
@@ -510,6 +500,7 @@ class _AddQuotationSheetState extends State<AddQuotationSheet> {
       initial: index == null ? null : _items[index],
       defaultTaxId: lookups.defaultTaxId,
       isTaxLocked: lookups.isTaxLocked,
+      loadItems: sl<SalesRepository>().getQuotationItems,
     );
     if (item == null || !mounted) return;
     setState(() {

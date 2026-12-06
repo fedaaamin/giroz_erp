@@ -6,6 +6,7 @@ import 'package:giroz_erp/features/sales/data/models/quotation/quotation_catalog
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_item_unit_option.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/line_item/category_unit_equivalent_hint.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/line_item/quantity_changed_hint.dart';
+import 'package:giroz_erp/features/sales/ui/widgets/line_item/quantity_sales_limit_field.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/line_item/line_item_field_label.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/line_item/line_item_input_deco.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/sales_order/line_item/line_item_total_row.dart';
@@ -20,7 +21,6 @@ class AddSalesOrderLineItemForm extends StatelessWidget {
     required this.descCtrl,
     required this.qtyCtrl,
     required this.priceCtrl,
-    this.showDiscount = true,
     required this.discountCtrl,
     required this.dimensionsCtrl,
     required this.additionalInfoCtrl,
@@ -43,7 +43,6 @@ class AddSalesOrderLineItemForm extends StatelessWidget {
   final TextEditingController descCtrl;
   final TextEditingController qtyCtrl;
   final TextEditingController priceCtrl;
-  final bool showDiscount;
   final TextEditingController discountCtrl;
   final TextEditingController dimensionsCtrl;
   final TextEditingController additionalInfoCtrl;
@@ -64,6 +63,7 @@ class AddSalesOrderLineItemForm extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final modules = context.watch<CompanyConfigCubit>().state.modules;
+    final allowItemDiscount = modules.salesOrderPerItemDiscount;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final scheme = Theme.of(context).colorScheme;
     final money = NumberFormat('#,##0.00');
@@ -112,18 +112,13 @@ class AddSalesOrderLineItemForm extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   LineItemFieldLabel(l10n.quantity),
-                  TextField(
+                  QuantitySalesLimitField(
                     controller: qtyCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
-                    ],
+                    useLineItemDecoration: true,
+                    minSalesLimit: catalogItem?.minSalesLimit,
+                    maxSalesLimit: catalogItem?.maxSalesLimit,
                     onChanged: (_) => onChanged(),
                     onEditingComplete: onQuantityEditingComplete,
-                    onTapOutside: (_) => onQuantityEditingComplete(),
-                    decoration: lineItemInputDeco(context),
                   ),
                 ],
               ),
@@ -185,7 +180,7 @@ class AddSalesOrderLineItemForm extends StatelessWidget {
                 ],
               ),
             ),
-            if (showDiscount) ...[
+            if (allowItemDiscount) ...[
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -242,7 +237,7 @@ class AddSalesOrderLineItemForm extends StatelessWidget {
                 label: l10n.subtotal,
                 value: '${money.format(subtotal)} $currency',
               ),
-              if (showDiscount) ...[
+              if (allowItemDiscount) ...[
                 const SizedBox(height: 6),
                 LineItemTotalRow(
                   label: l10n.discount,

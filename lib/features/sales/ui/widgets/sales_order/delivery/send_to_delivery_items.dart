@@ -29,7 +29,8 @@ class SendToDeliveryItems extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Flexible(
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 360),
           child: ListView.separated(
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(0, 4, 8, 8),

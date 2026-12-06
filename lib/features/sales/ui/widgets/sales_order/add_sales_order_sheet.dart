@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order.dart';
 import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
+import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cubit.dart';
 import 'package:giroz_erp/features/sales/data/models/create_customer/created_customer.dart';
+import 'package:giroz_erp/features/sales/data/models/quotation/quotation.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_catalog_item.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_form_lookups.dart';
-import 'package:giroz_erp/features/sales/data/models/quotation/quotation_items_page.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_option.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_page.dart';
+import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order_quotation_option.dart';
+import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order_quotations_page.dart';
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
 import 'package:giroz_erp/features/sales/logic/catalog_line_ids.dart';
 import 'package:giroz_erp/features/sales/ui/widgets/common/sales_actions_row.dart';
@@ -72,8 +76,17 @@ class _AddSalesOrderSheetState extends State<AddSalesOrderSheet> {
   List<QuotationCatalogItem> _catalogItems = const [];
   int _itemsPageNumber = 1;
   bool _itemsHasNextPage = false;
+  String? _quotationId;
+  List<QuotationLookupOption> _quotations = const [];
+  int _quotationsPageNumber = 1;
+  bool _quotationsHasNextPage = false;
+  final Map<String, SalesOrderQuotationOption> _quotationById = {};
 
   bool get _isEdit => widget.initial != null;
+
+  bool get _quotationRequired =>
+      !_isEdit &&
+      context.read<CompanyConfigCubit>().state.modules.quotationRequiredInSalesOrder;
 
   @override
   void initState() {
@@ -86,6 +99,7 @@ class _AddSalesOrderSheetState extends State<AddSalesOrderSheet> {
     _status = initial == null ? 'Draft' : initial.status;
     _orderDate = initial?.orderDate ?? DateTime.now();
     _expectedDelivery = initial?.expectedDelivery;
+    _quotationId = initial?.quotationId;
     _quotationCtrl = TextEditingController(
       text: initial?.quotationNumber ?? '',
     );
@@ -120,23 +134,15 @@ class _AddSalesOrderSheetState extends State<AddSalesOrderSheet> {
           : Future<QuotationLookupPage?>.value(null);
       final lookupsFuture = repo.getOrderFormLookups(customerId: id);
       final salesFuture = repo.getOrderSalesPersons(customerId: id);
-      final itemsFuture = id.trim().isEmpty
-          ? Future<QuotationItemsPage?>.value(null)
-          : repo.getOrderItems(
-              customerId: id,
-              pageSize: widget.initial == null ? 20 : 100,
-            );
       final results = await Future.wait<Object?>([
         customersFuture,
         lookupsFuture,
         salesFuture,
-        itemsFuture,
       ]);
       if (!mounted) return;
       final customersPage = results[0] as QuotationLookupPage?;
       final lookups = results[1] as QuotationFormLookups;
       final salesPage = results[2] as QuotationLookupPage;
-      final itemsPage = results[3] as QuotationItemsPage?;
       setState(() {
         if (customersPage != null) {
           _customers = List<QuotationLookupOption>.from(customersPage.items);
@@ -150,11 +156,9 @@ class _AddSalesOrderSheetState extends State<AddSalesOrderSheet> {
         ];
         _salesUsersPageNumber = salesPage.pageNumber;
         _salesUsersHasNextPage = salesPage.hasNextPage;
-        _catalogItems = List<QuotationCatalogItem>.from(
-          itemsPage?.items ?? const [],
-        );
-        _itemsPageNumber = itemsPage?.pageNumber ?? 1;
-        _itemsHasNextPage = itemsPage?.hasNextPage ?? false;
+        _catalogItems = const [];
+        _itemsPageNumber = 0;
+        _itemsHasNextPage = false;
         _currencyId ??=
             _idMatching(lookups.currencies, widget.initial?.currency) ??
             (lookups.baseCurrencyId.isNotEmpty
@@ -191,6 +195,136 @@ class _AddSalesOrderSheetState extends State<AddSalesOrderSheet> {
     return sl<SalesRepository>().getOrderSalesPersons(
       customerId: _customerId ?? '',
       pageNumber: nextPage,
+    );
+  }
+
+  Future<QuotationLookupPage> _loadQuotationsPage(int nextPage) async {
+    final page = await _cacheQuotationsPage(nextPage);
+    return page.toLookupPage();
+  }
+
+  Future<SalesOrderQuotationsPage> _cacheQuotationsPage(int pageNumber) async {
+    final page = await sl<SalesRepository>().getOrderQuotations(
+      pageNumber: pageNumber,
+    );
+    for (final item in page.items) {
+      _quotationById[item.id] = item;
+    }
+    return page;
+  }
+
+  Future<void> _onQuotationSelected(
+    QuotationLookupDropdownResult result,
+  ) async {
+    final quotationId = result.selected.id.trim();
+    setState(() {
+      _quotations = result.items;
+      _quotationsPageNumber = result.pageNumber;
+      _quotationsHasNextPage = result.hasNextPage;
+      _quotationId = quotationId;
+      _quotationCtrl.text =
+          _quotationById[quotationId]?.quotationNumber ?? result.selected.code;
+      _refreshingLookups = true;
+    });
+    if (quotationId.isEmpty) {
+      setState(() => _refreshingLookups = false);
+      return;
+    }
+    try {
+      // GET /api/sales/quotations/{id}
+      final detail = await sl<SalesRepository>().getQuotationById(quotationId);
+      if (!mounted) return;
+      _applyQuotationDetails(detail);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _refreshingLookups = false);
+      _showMessage('$error');
+    }
+  }
+
+  void _applyQuotationDetails(Quotation detail) {
+    final customerId = detail.customerId?.trim() ?? '';
+    final customerName = detail.customerName.trim();
+    final salesId = detail.salesId?.trim() ?? '';
+    final paymentTermId = detail.paymentTermId?.trim() ?? '';
+    final currencyId = detail.currencyId?.trim() ?? '';
+    final paymentTermName = detail.paymentTerm?.trim() ?? '';
+    final currencyName = detail.currency.trim();
+    setState(() {
+      _quotationId = detail.id;
+      _quotationCtrl.text = detail.number;
+      _notesCtrl.text = detail.notes ?? '';
+      _orderDate = detail.createdAt;
+      if (detail.expiryDate != null) {
+        _expectedDelivery = detail.expiryDate;
+      }
+      if (customerId.isNotEmpty) {
+        _customerId = customerId;
+        final customer = QuotationLookupOption(
+          id: customerId,
+          name: customerName.isEmpty ? customerId : customerName,
+        );
+        _customers = [
+          customer,
+          ..._customers.where((item) => item.id != customer.id),
+        ];
+      }
+      if (currencyId.isNotEmpty) {
+        _currencyId = currencyId;
+        _ensureCurrencyOption(currencyId, currencyName);
+      }
+      if (paymentTermId.isNotEmpty) {
+        _paymentTermId = paymentTermId;
+        final lookups = _lookups;
+        if (lookups != null) {
+          _lookups = lookups.includingPaymentTerm(
+            QuotationLookupOption(
+              id: paymentTermId,
+              name: paymentTermName.isEmpty ? paymentTermId : paymentTermName,
+            ),
+          );
+        }
+      }
+      if (salesId.isNotEmpty) {
+        _salesId = salesId;
+        _salesPersonChosen = true;
+        final salesName = detail.associatedBy?.trim() ?? salesId;
+        _salesUsers = [
+          QuotationLookupOption(id: salesId, name: salesName),
+          ..._salesUsers.where((item) => item.id != salesId),
+        ];
+      }
+      _lineItems
+        ..clear()
+        ..addAll(detail.lineItems);
+      _refreshingLookups = false;
+    });
+  }
+
+  void _ensureCurrencyOption(String currencyId, String currencyName) {
+    final lookups = _lookups;
+    if (lookups == null) return;
+    for (final item in lookups.currencies) {
+      if (item.id == currencyId) return;
+    }
+    _lookups = QuotationFormLookups(
+      customers: lookups.customers,
+      paymentTerms: lookups.paymentTerms,
+      salesPersons: lookups.salesPersons,
+      currencies: [
+        QuotationLookupOption(
+          id: currencyId,
+          name: currencyName.isEmpty ? currencyId : currencyName,
+        ),
+        ...lookups.currencies,
+      ],
+      taxes: lookups.taxes,
+      leads: lookups.leads,
+      isLeadRequired: lookups.isLeadRequired,
+      baseCurrencyId: lookups.baseCurrencyId,
+      permissions: lookups.permissions,
+      defaultTaxId: lookups.defaultTaxId,
+      isTaxLocked: lookups.isTaxLocked,
     );
   }
 
@@ -321,7 +455,7 @@ class _AddSalesOrderSheetState extends State<AddSalesOrderSheet> {
       firstDate: DateTime(2020),
       lastDate: DateTime(2035),
     );
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     setState(() {
       if (expected) {
         _expectedDelivery = picked;
@@ -334,6 +468,10 @@ class _AddSalesOrderSheetState extends State<AddSalesOrderSheet> {
   Future<void> _create() async {
     if (_saving) return;
     final l10n = AppLocalizations.of(context);
+    if (_quotationRequired && (_quotationId?.trim().isEmpty ?? true)) {
+      _showMessage(l10n.quotationRequired);
+      return;
+    }
     if (_customerId == null || _customerId!.trim().isEmpty) {
       _showMessage(l10n.selectCustomer);
       return;
@@ -406,6 +544,9 @@ class _AddSalesOrderSheetState extends State<AddSalesOrderSheet> {
       quotationNumber: _quotationCtrl.text.trim().isEmpty
           ? null
           : _quotationCtrl.text.trim(),
+      quotationId: _quotationId?.trim().isEmpty ?? true
+          ? null
+          : _quotationId!.trim(),
       currency:
           _optionName(lookups?.currencies ?? const [], _currencyId) ??
           initial?.currency ??
@@ -532,6 +673,22 @@ class _AddSalesOrderSheetState extends State<AddSalesOrderSheet> {
                           orderDate: _orderDate,
                           expectedDelivery: _expectedDelivery,
                           quotationCtrl: _quotationCtrl,
+                          quotationRequired: _quotationRequired,
+                          quotationId: _quotationId,
+                          quotations: _quotations,
+                          quotationsPageNumber: _quotationsPageNumber,
+                          quotationsHasNextPage: _quotationsHasNextPage,
+                          loadQuotationsPage: _quotationRequired
+                              ? _loadQuotationsPage
+                              : null,
+                          onQuotationSelected: _quotationRequired
+                              ? _onQuotationSelected
+                              : null,
+                          onQuotationsPageLoaded: (result) => setState(() {
+                            _quotations = result.items;
+                            _quotationsPageNumber = result.pageNumber;
+                            _quotationsHasNextPage = result.hasNextPage;
+                          }),
                           onPickOrderDate: () => _pickDate(expected: false),
                           onPickExpected: () => _pickDate(expected: true),
                         ),

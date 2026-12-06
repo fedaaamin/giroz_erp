@@ -26,6 +26,7 @@ import 'package:giroz_erp/features/sales/data/models/dashboard/sales_dashboard.d
 import 'package:giroz_erp/features/sales/data/models/dashboard/sales_dashboard_filters.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order_line_item.dart';
+import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order_quotations_page.dart';
 import 'package:giroz_erp/features/sales/logic/sales_line_payload.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_paged_list.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order_update_request.dart';
@@ -256,6 +257,23 @@ class SalesRepository {
       pageNumber: pageNumber,
       pageSize: pageSize,
     );
+  }
+
+  Future<SalesOrderQuotationsPage> getOrderQuotations({
+    int pageNumber = 1,
+    int pageSize = 20,
+  }) async {
+    final raw = await _readLookups(
+      ApiConfig.ordersQuotations,
+      emptyMessage: 'Empty sales order quotations response',
+      queryParameters: {'pageNumber': pageNumber, 'pageSize': pageSize},
+    );
+    if (raw is! Map) {
+      throw const ApiException(
+        message: 'Empty sales order quotations response',
+      );
+    }
+    return SalesOrderQuotationsPage.fromJson(Map<String, dynamic>.from(raw));
   }
 
   Future<QuotationItemsPage> getOrderItems({

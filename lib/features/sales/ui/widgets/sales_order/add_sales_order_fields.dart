@@ -42,6 +42,14 @@ class AddSalesOrderFields extends StatelessWidget {
     required this.orderDate,
     required this.expectedDelivery,
     required this.quotationCtrl,
+    this.quotationRequired = false,
+    this.quotationId,
+    this.quotations = const [],
+    this.quotationsPageNumber = 1,
+    this.quotationsHasNextPage = false,
+    this.loadQuotationsPage,
+    this.onQuotationSelected,
+    this.onQuotationsPageLoaded,
     required this.onPickOrderDate,
     required this.onPickExpected,
   });
@@ -72,6 +80,14 @@ class AddSalesOrderFields extends StatelessWidget {
   final DateTime orderDate;
   final DateTime? expectedDelivery;
   final TextEditingController quotationCtrl;
+  final bool quotationRequired;
+  final String? quotationId;
+  final List<QuotationLookupOption> quotations;
+  final int quotationsPageNumber;
+  final bool quotationsHasNextPage;
+  final QuotationLookupPageLoader? loadQuotationsPage;
+  final ValueChanged<QuotationLookupDropdownResult>? onQuotationSelected;
+  final ValueChanged<QuotationLookupDropdownResult>? onQuotationsPageLoaded;
   final VoidCallback onPickOrderDate;
   final VoidCallback onPickExpected;
 
@@ -147,11 +163,28 @@ class AddSalesOrderFields extends StatelessWidget {
           onCreate: canCreateCustomer ? onCreateCustomer : null,
         ),
         const SizedBox(height: 14),
-        SalesFormLabel(l10n.quotationNumberOptional),
-        TextField(
-          controller: quotationCtrl,
-          decoration: salesFieldDecoration(context, hint: 'e.g. QTN-8826'),
-        ),
+        if (quotationRequired &&
+            loadQuotationsPage != null &&
+            onQuotationSelected != null)
+          QuotationLookupDropdown(
+            label: l10n.quotationNumber,
+            hint: l10n.selectQuotation,
+            items: quotations,
+            pageNumber: quotationsPageNumber,
+            hasNextPage: quotationsHasNextPage,
+            loadPage: loadQuotationsPage!,
+            selectedId: quotationId,
+            valueLabel: _nameForId(quotations, quotationId),
+            onSelected: onQuotationSelected!,
+            onPageLoaded: onQuotationsPageLoaded,
+          )
+        else ...[
+          SalesFormLabel(l10n.quotationNumberOptional),
+          TextField(
+            controller: quotationCtrl,
+            decoration: salesFieldDecoration(context, hint: 'e.g. QTN-8826'),
+          ),
+        ],
         const SizedBox(height: 14),
         QuotationLookupDropdown(
           key: ValueKey('associated_$salesId'),

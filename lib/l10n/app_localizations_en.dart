@@ -1882,6 +1882,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quotationNumberOptional => 'Quotation Number (Optional)';
 
   @override
+  String get quotationNumber => 'Quotation Number';
+
+  @override
+  String get selectQuotation => 'Select quotation';
+
+  @override
+  String get quotationRequired => 'Select a quotation';
+
+  @override
   String get expectedDelivery => 'Expected Delivery';
 
   @override
@@ -1966,6 +1975,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String quantityChangedFromTo(String from, String to) {
     return 'Quantity changed from $from to $to';
+  }
+
+  @override
+  String quantitySalesLimitRange(String min, String max) {
+    return 'Choose between $min and $max';
+  }
+
+  @override
+  String quantitySalesLimitMin(String min) {
+    return 'Minimum is $min';
+  }
+
+  @override
+  String quantitySalesLimitMax(String max) {
+    return 'Maximum is $max';
   }
 
   @override
