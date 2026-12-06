@@ -7,10 +7,10 @@ import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_api
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_statuses_card.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_widget_count_bar.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_widget_section.dart';
-import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_dashboard_widget_item.dart';
-import 'package:giroz_erp/features/tasks/logic/cubit/tasks_dashboard_cubit.dart';
-import 'package:giroz_erp/features/tasks/logic/cubit/tasks_dashboard_state.dart';
+import 'package:giroz_erp/features/tasks/data/models/common/board_task.dart';
+import 'package:giroz_erp/features/tasks/data/models/dashboard/task_dashboard_widget_item.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/dashboard/tasks_dashboard_cubit.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/dashboard/tasks_dashboard_state.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class TaskApiDashboardBody extends StatelessWidget {

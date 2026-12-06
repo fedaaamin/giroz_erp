@@ -3,9 +3,9 @@ import 'package:giroz_erp/core/networking/api_client.dart';
 import 'package:giroz_erp/core/networking/api_envelope.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/features/hr/data/repos/hr_repo_helpers.dart';
-import 'package:giroz_erp/features/tasks/data/models/create_task_project_request.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_project.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_project_filters_lookup.dart';
+import 'package:giroz_erp/features/tasks/data/models/projects/create_task_project_request.dart';
+import 'package:giroz_erp/features/tasks/data/models/projects/task_project.dart';
+import 'package:giroz_erp/features/tasks/data/models/projects/task_project_filters_lookup.dart';
 
 class TasksProjectsRepository {
   TasksProjectsRepository(this._client);

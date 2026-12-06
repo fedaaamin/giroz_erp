@@ -5,7 +5,7 @@ import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_pri
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_pulse_card.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_stats_grid_card.dart';
 import 'package:giroz_erp/features/settings/data/models/dashboard_widget_type.dart';
-import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
+import 'package:giroz_erp/features/tasks/data/models/common/board_task.dart';
 
 export 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dash_snapshot.dart';
 export 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_breakdown_card.dart';

@@ -4,12 +4,12 @@ import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/core/routing/app_page_route.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_project.dart';
-import 'package:giroz_erp/features/tasks/logic/cubit/project_details_cubit.dart';
-import 'package:giroz_erp/features/tasks/logic/cubit/project_details_state.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/project_details/project_details_error_body.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/project_details/project_details_loaded_body.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/project_details/project_details_loading_body.dart';
+import 'package:giroz_erp/features/tasks/data/models/projects/task_project.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/projects/project_details_cubit.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/projects/project_details_state.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/projects/details/project_details_error_body.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/projects/details/project_details_loaded_body.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/projects/details/project_details_loading_body.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class ProjectDetailsPage extends StatelessWidget {

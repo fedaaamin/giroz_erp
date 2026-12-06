@@ -14,7 +14,7 @@ import 'package:giroz_erp/features/company_config/logic/cubit/company_config_cub
 import 'package:giroz_erp/features/claims/ui/claims_session_listener.dart';
 import 'package:giroz_erp/features/home/ui/screens/home_shell_page.dart';
 import 'package:giroz_erp/features/settings/logic/cubit/preferences_cubit.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/task_tracking_floating_bar.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/time_tracking/task_tracking_floating_bar.dart';
 import 'package:giroz_erp/core/di/injection_container.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 

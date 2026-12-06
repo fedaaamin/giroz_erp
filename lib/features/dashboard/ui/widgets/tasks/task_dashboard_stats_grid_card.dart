@@ -4,8 +4,8 @@ import 'package:giroz_erp/core/widgets/widget_favorite_button.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/dashboard_stat_card.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dash_snapshot.dart';
 import 'package:giroz_erp/features/settings/data/models/dashboard_widget_type.dart';
-import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/task_board_card.dart';
+import 'package:giroz_erp/features/tasks/data/models/common/board_task.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/board/task_board_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class TaskDashboardStatsGridCard extends StatelessWidget {

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
-import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_status_summary.dart';
+import 'package:giroz_erp/features/tasks/data/models/common/board_task.dart';
+import 'package:giroz_erp/features/tasks/data/models/board/task_status_summary.dart';
 import 'package:giroz_erp/features/tasks/ui/screens/task_details_page.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/list/all_task_list_card.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/list/all_tasks_empty_state.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/list/all_tasks_status_chips.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/all_tasks/all_task_list_card.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/all_tasks/all_tasks_empty_state.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/all_tasks/all_tasks_status_chips.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 enum TaskQuickAction { edit, changeStatus, assignUsers, delete }
@@ -183,6 +183,7 @@ class _AllTasksScreenState extends State<AllTasksScreen> {
                     }
                     final task = visible[i];
                     return AllTaskListCard(
+                      key: ValueKey('${task.id}-${task.statusId}'),
                       task: task,
                       onTap: () => _openDetails(task),
                       onQuickAction: (action) => _onQuickAction(task, action),

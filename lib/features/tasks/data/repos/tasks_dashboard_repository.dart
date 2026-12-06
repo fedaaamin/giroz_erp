@@ -4,11 +4,11 @@ import 'package:giroz_erp/core/networking/api_envelope.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/core/networking/api_response.dart';
 import 'package:giroz_erp/features/hr/data/repos/hr_repo_helpers.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_dashboard_widgets_data.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_status_data_by_user.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_status_data_filter.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_status_data_item.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_status_summary.dart';
+import 'package:giroz_erp/features/tasks/data/models/dashboard/task_dashboard_widgets_data.dart';
+import 'package:giroz_erp/features/tasks/data/models/dashboard/task_status_data_by_user.dart';
+import 'package:giroz_erp/features/tasks/data/models/dashboard/task_status_data_filter.dart';
+import 'package:giroz_erp/features/tasks/data/models/dashboard/task_status_data_item.dart';
+import 'package:giroz_erp/features/tasks/data/models/board/task_status_summary.dart';
 
 class TasksDashboardRepository {
   TasksDashboardRepository(this._client);

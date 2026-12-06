@@ -5,14 +5,14 @@ import 'package:giroz_erp/core/networking/api_envelope.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
 import 'package:giroz_erp/features/hr/data/repos/hr_repo_helpers.dart';
 import 'package:giroz_erp/core/networking/api_response.dart';
-import 'package:giroz_erp/features/tasks/data/models/paged_task_comments.dart';
-import 'package:giroz_erp/features/tasks/data/models/paged_tasks_list.dart';
-import 'package:giroz_erp/features/tasks/data/models/project_tasks_board.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_calendar_item.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_dashboard_widget_item.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_tracked_time_result.dart';
-import 'package:giroz_erp/features/tasks/data/models/tasks_list_filter.dart';
-import 'package:giroz_erp/features/tasks/data/models/update_task_request.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_details/paged_task_comments.dart';
+import 'package:giroz_erp/features/tasks/data/models/all_tasks/paged_tasks_list.dart';
+import 'package:giroz_erp/features/tasks/data/models/board/project_tasks_board.dart';
+import 'package:giroz_erp/features/tasks/data/models/board/task_calendar_item.dart';
+import 'package:giroz_erp/features/tasks/data/models/dashboard/task_dashboard_widget_item.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_details/task_tracked_time_result.dart';
+import 'package:giroz_erp/features/tasks/data/models/all_tasks/tasks_list_filter.dart';
+import 'package:giroz_erp/features/tasks/data/models/task_details/update_task_request.dart';
 
 class TasksListRepository {
   TasksListRepository(this._client);
@@ -277,6 +277,18 @@ class TasksListRepository {
     _requireVoidSuccess(res.data, 'Failed to update assignees');
   }
 
+  /// PATCH `/api/tasks/status`.
+  Future<void> updateTaskStatus({
+    required int taskId,
+    required int statusId,
+  }) async {
+    final res = await _client.patch<Map<String, dynamic>>(
+      ApiConfig.tasksStatus,
+      data: {'TaskId': taskId, 'StatusId': statusId},
+    );
+    _requireVoidSuccess(res.data, 'Failed to update status');
+  }
+
   /// PATCH tracked seconds for this session. Returns new total `TrackedTime`.
   Future<int> updateTrackedTime({
     required int taskId,
@@ -312,13 +324,6 @@ class TasksListRepository {
     final res = await _client.delete<Map<String, dynamic>>(
       ApiConfig.taskById(taskId),
     );
-    final body = res.data;
-    if (body == null) return;
-    final envelope = ApiEnvelope.unwrapResultWhenDataMissing(body);
-    if (!ApiEnvelope.isSuccess(envelope)) {
-      throw ApiException(
-        message: ApiEnvelope.messageOf(envelope, 'Failed to delete task'),
-      );
-    }
+    _requireVoidSuccess(res.data, 'Failed to delete task');
   }
 }

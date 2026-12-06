@@ -3,7 +3,7 @@ import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/core/widgets/app_pull_refresh.dart';
 import 'package:giroz_erp/features/calendar/ui/widgets/calendar_day_agenda.dart';
 import 'package:giroz_erp/features/calendar/ui/widgets/calendar_month_card.dart';
-import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
+import 'package:giroz_erp/features/tasks/data/models/common/board_task.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({

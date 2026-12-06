@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:giroz_erp/core/di/injection_container.dart';
-import 'package:giroz_erp/features/tasks/data/models/create_task_project_request.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_project.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_project_filters_lookup.dart';
-import 'package:giroz_erp/features/tasks/data/repos/tasks_projects_repository.dart';
-import 'package:giroz_erp/features/tasks/logic/cubit/tasks_projects_cubit.dart';
+import 'package:giroz_erp/features/tasks/data/models/projects/create_task_project_request.dart';
+import 'package:giroz_erp/features/tasks/data/models/projects/task_project.dart';
+import 'package:giroz_erp/features/tasks/data/models/projects/task_project_filters_lookup.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/projects/tasks_projects_cubit.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_sheet_form.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_sheet_header.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
@@ -101,7 +99,9 @@ class _CreateProjectSheetState extends State<CreateProjectSheet> {
 
   Future<void> _loadLookup() async {
     try {
-      final lookup = await sl<TasksProjectsRepository>().getFiltersLookup();
+      final lookup = await context
+          .read<TasksProjectsCubit>()
+          .fetchFiltersLookup();
       if (!mounted) return;
       setState(() {
         _lookup = lookup;

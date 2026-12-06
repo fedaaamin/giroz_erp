@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_api_dashboard_body.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_cards.dart';
-import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
+import 'package:giroz_erp/features/tasks/data/models/common/board_task.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({

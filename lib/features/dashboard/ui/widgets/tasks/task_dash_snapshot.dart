@@ -1,4 +1,4 @@
-import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
+import 'package:giroz_erp/features/tasks/data/models/common/board_task.dart';
 
 String formatBoardTaskDue(BoardTask task) {
   final d = task.dueAt ?? BoardTask.parseDueDate(task.dueDate);

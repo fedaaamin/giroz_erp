@@ -99,6 +99,7 @@ abstract final class ApiConfig {
   static const String tasksProjectsFiltersLookup =
       '/api/tasks/projects/filters-lookup';
   static const String tasksStatuses = '/api/tasks/statuses';
+  static const String tasksStatus = '/api/tasks/status';
   static const String tasksDashboardWidgets = '/api/tasks/dashboard/widgets';
   static const String tasksDashboardStatusData =
       '/api/tasks/dashboard/status-data';

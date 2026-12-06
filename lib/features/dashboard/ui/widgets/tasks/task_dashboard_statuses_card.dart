@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/dashboard_breakdown_bar.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_color_parse.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_status_summary.dart';
+import 'package:giroz_erp/features/tasks/data/models/board/task_status_summary.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 /// Status breakdown bars — same chrome as mock task breakdown card.

@@ -4,7 +4,7 @@ import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/core/widgets/widget_favorite_button.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dash_snapshot.dart';
 import 'package:giroz_erp/features/settings/data/models/dashboard_widget_type.dart';
-import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
+import 'package:giroz_erp/features/tasks/data/models/common/board_task.dart';
 import 'package:giroz_erp/features/tasks/ui/screens/task_details_page.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 

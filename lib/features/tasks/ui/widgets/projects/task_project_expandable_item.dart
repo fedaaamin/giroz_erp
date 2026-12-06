@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_project.dart';
-import 'package:giroz_erp/features/tasks/logic/cubit/tasks_projects_cubit.dart';
-import 'package:giroz_erp/features/tasks/logic/cubit/tasks_projects_state.dart';
+import 'package:giroz_erp/features/tasks/data/models/projects/task_project.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/projects/tasks_projects_cubit.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/projects/tasks_projects_state.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/task_project_card.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/task_project_child_row.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/task_project_children_panel.dart';

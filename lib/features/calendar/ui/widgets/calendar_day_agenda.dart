@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
+import 'package:giroz_erp/features/tasks/data/models/common/board_task.dart';
 import 'package:giroz_erp/features/tasks/ui/screens/task_details_page.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/task_board_card.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/board/task_board_card.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 

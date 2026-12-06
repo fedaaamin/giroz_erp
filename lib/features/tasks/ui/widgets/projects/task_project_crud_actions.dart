@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:giroz_erp/core/di/injection_container.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_project.dart';
-import 'package:giroz_erp/features/tasks/data/repos/tasks_projects_repository.dart';
-import 'package:giroz_erp/features/tasks/logic/cubit/tasks_projects_cubit.dart';
+import 'package:giroz_erp/features/tasks/data/models/projects/task_project.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/projects/tasks_projects_cubit.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_sheet.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
@@ -11,14 +9,11 @@ Future<bool> editTaskProject({
   required BuildContext context,
   required TaskProject project,
 }) async {
-  var editing = project;
-
-  try {
-    editing = await sl<TasksProjectsRepository>().getProject(project.id);
-  } catch (_) {
-    // Fall back to list row data when detail fetch fails.
-  }
+  final fetched = await context
+      .read<TasksProjectsCubit>()
+      .fetchProject(project.id);
   if (!context.mounted) return false;
+  final editing = fetched ?? project;
 
   final updated = await showCreateProjectSheet(
     context: context,

@@ -1,7 +1,7 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_color_parse.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_status_summary.dart';
+import 'package:giroz_erp/features/tasks/data/models/board/task_status_summary.dart';
 
 /// Soft status metric: muted fill + gentle accent.
 class TaskDashboardStatusChip extends StatelessWidget {

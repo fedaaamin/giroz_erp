@@ -15,37 +15,32 @@ import 'package:giroz_erp/features/dashboard/data/models/module_deep_link.dart';
 import 'package:giroz_erp/features/dashboard/ui/screens/dashboard_screen.dart';
 import 'package:giroz_erp/features/hr/ui/widgets/shared/hr_module_app_bar.dart';
 import 'package:giroz_erp/features/profile/ui/screens/profile_page.dart';
-import 'package:giroz_erp/features/tasks/data/models/board_task.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_dashboard_widget_item.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_project.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_project_filters_lookup.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_status_summary.dart';
-import 'package:giroz_erp/features/tasks/data/repos/tasks_list_repository.dart';
-import 'package:giroz_erp/features/tasks/data/repos/tasks_projects_repository.dart';
-import 'package:giroz_erp/features/tasks/logic/cubit/tasks_dashboard_cubit.dart';
-import 'package:giroz_erp/features/tasks/logic/cubit/tasks_dashboard_state.dart';
-import 'package:giroz_erp/features/tasks/logic/cubit/tasks_list_cubit.dart';
-import 'package:giroz_erp/features/tasks/logic/cubit/tasks_list_state.dart';
-import 'package:giroz_erp/features/tasks/logic/cubit/tasks_projects_cubit.dart';
-import 'package:giroz_erp/features/tasks/logic/cubit/tasks_projects_state.dart';
+import 'package:giroz_erp/features/tasks/data/models/common/board_task.dart';
+import 'package:giroz_erp/features/tasks/data/models/dashboard/task_dashboard_widget_item.dart';
+import 'package:giroz_erp/features/tasks/data/models/projects/task_project.dart';
+import 'package:giroz_erp/features/tasks/data/models/projects/task_project_filters_lookup.dart';
+import 'package:giroz_erp/features/tasks/data/models/board/task_status_summary.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/dashboard/tasks_dashboard_cubit.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/dashboard/tasks_dashboard_state.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/all_tasks/tasks_list_cubit.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/all_tasks/tasks_list_state.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/projects/tasks_projects_cubit.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/projects/tasks_projects_state.dart';
 import 'package:giroz_erp/features/tasks/ui/screens/task_details_page.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/list/all_tasks_filter_sheet.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/list/global_all_tasks_body.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/list/project_scoped_all_tasks_body.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/project_home/project_home_body.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/create_task_dialog.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/details/assign_users_sheet.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/management/board_subtasks_dialog.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/management/change_status_sheet.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/management/seed_board_tasks.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/management/task_board_pane.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/all_tasks/all_tasks_filter_sheet.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/all_tasks/global_all_tasks_body.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/projects/home/project_home_body.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/create_task/create_task_dialog.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/task_details/assign_users_sheet.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/board/board_subtasks_dialog.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/board/change_status_sheet.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/board/task_board_pane.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_sheet.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/task_scope_bar.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/tasks_projects_app_bar_search_field.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/tasks_projects_list_body.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/task_board_card.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/task_bottom_nav.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/tasks_search_sheet.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/common/task_bottom_nav.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/all_tasks/tasks_search_sheet.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 class TaskManagementPage extends StatelessWidget {
@@ -92,12 +87,9 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
   List<BoardTask> get _scopedTasks {
     final selected = _selectedProject;
     if (selected == null) return _tasks;
-    final matched = _tasks
+    return _tasks
         .where((task) => task.projectId == selected.id)
         .toList(growable: false);
-    // Demo bridge: real API ids rarely match seed ids — keep board usable.
-    if (matched.isEmpty) return _tasks;
-    return matched;
   }
 
   List<BoardTask> get _visibleTasks => _filters.apply(_scopedTasks);
@@ -108,7 +100,7 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
     _tab = ModuleDeepLink.consumeTasks().clamp(0, 4);
     _selectedProject = widget.project;
     if (widget.project != null) _tab = 0;
-    _tasks = List.of(seedBoardTasks);
+    _tasks = const [];
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _loadProjectsIfNeeded(_tab);
@@ -167,10 +159,6 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
       return;
     }
     cubit.load(project.id);
-  }
-
-  Future<void> _refreshCurrentTabData() async {
-    await _reloadAfterMutation();
   }
 
   /// Re-request list + dashboard after create / update / delete.
@@ -266,22 +254,6 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
     _loadProjectsIfNeeded(1);
   }
 
-  void _openProject(TaskProject project) {
-    _selectProject(project);
-  }
-
-  void _setStatus(String id, TaskBoardStatus status) {
-    setState(() {
-      _tasks = [
-        for (final task in _tasks)
-          if (task.id == id) task.copyWith(status: status) else task,
-      ];
-    });
-    if (_tab == 2 || _tab == 3) {
-      context.read<TasksListCubit>().applyLocalStatus(id, status);
-    }
-  }
-
   void _setStatusFromSummary(String id, TaskStatusSummary status) {
     final mapped = TaskDashboardWidgetItem.mapStatus(status.name);
     setState(() {
@@ -299,9 +271,7 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
             task,
       ];
     });
-    if (_tab == 2 || _tab == 3) {
-      context.read<TasksListCubit>().applyLocalStatusSummary(id, status);
-    }
+    context.read<TasksListCubit>().applyLocalStatusSummary(id, status);
   }
 
   void _updateTask(BoardTask task) {
@@ -325,10 +295,82 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
 
   Future<void> _changeTaskStatus(BoardTask task) async {
     final l10n = AppLocalizations.of(context);
-    final next = await ChangeStatusSheet.show(context, current: task.status);
+    final taskId = int.tryParse(task.id);
+    if (taskId == null) return;
+
+    final cubit = context.read<TasksListCubit>();
+    var statuses = cubit.state.statuses;
+    if (statuses.isEmpty) {
+      statuses = await cubit.fetchStatuses(
+        projectId: task.projectId ?? _selectedProject?.id,
+      );
+    }
+    if (!mounted) return;
+
+    final next = await ChangeStatusSheet.show(
+      context,
+      statuses: statuses,
+      currentStatusId: task.statusId,
+    );
     if (next == null || !mounted) return;
-    _setStatus(task.id, next);
-    _snack(l10n.movedToStatus(TaskBoardCard.statusLabel(next, context)));
+    if (next.id == task.statusId) return;
+
+    await _applyStatusChange(
+      taskId: taskId,
+      taskKey: task.id,
+      status: next,
+      successMessage: l10n.movedToStatus(next.name),
+    );
+  }
+
+  Future<void> _applyStatusChange({
+    required int taskId,
+    required String taskKey,
+    required TaskStatusSummary status,
+    required String successMessage,
+  }) async {
+    final cubit = context.read<TasksListCubit>();
+    _setStatusFromSummary(taskKey, status);
+    try {
+      await cubit.updateStatus(taskId: taskId, status: status);
+      if (!mounted) return;
+      await _reloadAfterMutation();
+      if (!mounted) return;
+      _snack(successMessage);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      await _reloadAfterMutation();
+      if (!mounted) return;
+      _snack(error.message);
+    } catch (_) {
+      if (!mounted) return;
+      await _reloadAfterMutation();
+      if (!mounted) return;
+      _snack('Failed to update status');
+    }
+  }
+
+  Future<void> _changeTaskStatusFromSummary(
+    String taskKey,
+    TaskStatusSummary status,
+  ) async {
+    final taskId = int.tryParse(taskKey);
+    if (taskId == null) return;
+
+    var currentStatusId = 0;
+    for (final task in context.read<TasksListCubit>().state.tasks) {
+      if (task.id != taskKey) continue;
+      currentStatusId = task.statusId;
+      break;
+    }
+    if (currentStatusId == status.id) return;
+
+    await _applyStatusChange(
+      taskId: taskId,
+      taskKey: taskKey,
+      status: status,
+      successMessage: AppLocalizations.of(context).movedToStatus(status.name),
+    );
   }
 
   Future<void> _assignUsers(BoardTask task) async {
@@ -343,14 +385,14 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
     final users = cubit.state.lookup.users;
     var initialIds = List<String>.of(task.assigneeUserIds);
     if (initialIds.isEmpty) {
-      try {
-        final detail = await sl<TasksListRepository>().getTask(taskId);
-        if (!mounted) return;
+      final detail = await cubit.fetchTask(taskId);
+      if (!mounted) return;
+      if (detail != null) {
         initialIds = List<String>.of(detail.assigneeUserIds);
         if (initialIds.isEmpty && detail.assignees.isNotEmpty) {
           initialIds = _assigneeIdsFromNames(detail.assignees, users);
         }
-      } catch (_) {
+      } else {
         initialIds = _assigneeIdsFromNames(task.assignees, users);
       }
     }
@@ -405,11 +447,12 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
           (user.text.trim().isEmpty ? user.value.trim() : user.text.trim())
               .toLowerCase(): user.value.trim(),
     };
-    return [
-      for (final name in names)
-        if (idByName[name.trim().toLowerCase()] != null)
-          idByName[name.trim().toLowerCase()]!,
-    ];
+    final ids = <String>[];
+    for (final name in names) {
+      final id = idByName[name.trim().toLowerCase()];
+      if (id != null) ids.add(id);
+    }
+    return ids;
   }
 
   Future<void> _confirmDeleteTask(BoardTask task) async {
@@ -545,15 +588,12 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
 
   Future<TaskProject> _projectWithStatuses(TaskProject project) async {
     if (project.statusesIds.isNotEmpty) return project;
-    try {
-      final fresh = await sl<TasksProjectsRepository>().getProject(project.id);
-      if (fresh.id != 0 && mounted) {
-        setState(() => _selectedProject = fresh);
-      }
-      return fresh.id == 0 ? project : fresh;
-    } catch (_) {
-      return project;
-    }
+    final fresh = await context
+        .read<TasksProjectsCubit>()
+        .fetchProject(project.id);
+    if (fresh == null || !mounted) return project;
+    setState(() => _selectedProject = fresh);
+    return fresh;
   }
 
   Future<void> _addTask() async {
@@ -588,9 +628,7 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
       return;
     }
 
-    final created = await CreateTaskDialog.show(context);
-    if (created == null || !mounted) return;
-    setState(() => _tasks = [created, ..._tasks]);
+    _snack(AppLocalizations.of(context).projects);
   }
 
   Future<void> _openCreateProject() async {
@@ -762,11 +800,18 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
                       builder: (context, state) {
                         return TasksProjectsListBody(
                           projects: state.visibleProjects,
-                          onOpenProject: _openProject,
+                          onOpenProject: _selectProject,
                         );
                       },
                     ),
                     3 => BlocBuilder<TasksListCubit, TasksListState>(
+                      buildWhen: (previous, next) =>
+                          previous.status != next.status ||
+                          previous.tasks != next.tasks ||
+                          previous.statuses != next.statuses ||
+                          previous.hasNextPage != next.hasNextPage ||
+                          previous.isLoadingMore != next.isLoadingMore ||
+                          previous.errorMessage != next.errorMessage,
                       builder: (context, listState) {
                         final showLoader =
                             listState.status == TasksListStatus.initial ||
@@ -789,18 +834,24 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
                               setState(() => _draggingId = task.id),
                           onDragEnded: () =>
                               setState(() => _draggingId = null),
-                          onStatusAccept: _setStatusFromSummary,
+                          onStatusAccept: _changeTaskStatusFromSummary,
                           refreshing:
                               listState.isLoading && !listState.isLoadingMore,
                           loadingMore: listState.isLoadingMore,
                           hasMore: listState.hasNextPage,
-                          onRefresh: _refreshCurrentTabData,
+                          onRefresh: _reloadAfterMutation,
                           onLoadMore: () =>
                               context.read<TasksListCubit>().loadMore(),
                         );
                       },
                     ),
                     4 => BlocBuilder<TasksListCubit, TasksListState>(
+                      buildWhen: (previous, next) =>
+                          previous.status != next.status ||
+                          previous.tasks != next.tasks ||
+                          previous.hasNextPage != next.hasNextPage ||
+                          previous.isLoadingMore != next.isLoadingMore ||
+                          previous.errorMessage != next.errorMessage,
                       builder: (context, listState) {
                         final showLoader =
                             listState.status == TasksListStatus.initial ||
@@ -818,27 +869,18 @@ class _TaskManagementBodyState extends State<_TaskManagementBody> {
                           onOpenTask: _openDetails,
                           refreshing:
                               listState.isLoading && !listState.isLoadingMore,
-                          onRefresh: _refreshCurrentTabData,
+                          onRefresh: _reloadAfterMutation,
                         );
                       },
                     ),
-                    _ => _selectedProject == null
-                        ? GlobalAllTasksBody(
-                            filters: _filters,
-                            onEdit: _editTask,
-                            onChangeStatus: _changeTaskStatus,
-                            onAssignUsers: _assignUsers,
-                            onDelete: _confirmDeleteTask,
-                            onOpenTask: _openDetails,
-                          )
-                        : ProjectScopedAllTasksBody(
-                            filters: _filters,
-                            onEdit: _editTask,
-                            onChangeStatus: _changeTaskStatus,
-                            onAssignUsers: _assignUsers,
-                            onDelete: _confirmDeleteTask,
-                            onOpenTask: _openDetails,
-                          ),
+                    _ => GlobalAllTasksBody(
+                      filters: _filters,
+                      onEdit: _editTask,
+                      onChangeStatus: _changeTaskStatus,
+                      onAssignUsers: _assignUsers,
+                      onDelete: _confirmDeleteTask,
+                      onOpenTask: _openDetails,
+                    ),
                   },
                 ),
               ),

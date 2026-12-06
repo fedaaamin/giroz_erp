@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/features/dashboard/ui/widgets/tasks/task_dashboard_widget_tile.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_dashboard_widget_item.dart';
+import 'package:giroz_erp/features/tasks/data/models/dashboard/task_dashboard_widget_item.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 
 /// Ticket-style Recent / Opened / Overdue section.

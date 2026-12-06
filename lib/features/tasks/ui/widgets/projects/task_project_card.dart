@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_project.dart';
+import 'package:giroz_erp/features/tasks/data/models/projects/task_project.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/task_project_card_action.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 

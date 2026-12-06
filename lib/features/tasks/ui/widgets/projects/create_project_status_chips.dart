@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_project_filters_lookup.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/project_details/project_details_section_label.dart';
+import 'package:giroz_erp/features/tasks/data/models/projects/task_project_filters_lookup.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/projects/details/project_details_section_label.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_status_choice_chip.dart';
 
 class CreateProjectStatusChips extends StatelessWidget {

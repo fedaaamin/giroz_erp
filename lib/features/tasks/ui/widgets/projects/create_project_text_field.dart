@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/tasks/ui/widgets/project_details/project_details_section_label.dart';
+import 'package:giroz_erp/features/tasks/ui/widgets/projects/details/project_details_section_label.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_field_deco.dart';
 
 class CreateProjectTextField extends StatelessWidget {

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_project_filters_lookup.dart';
+import 'package:giroz_erp/features/tasks/data/models/projects/task_project_filters_lookup.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_multi_select_field.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_select_field.dart';
 

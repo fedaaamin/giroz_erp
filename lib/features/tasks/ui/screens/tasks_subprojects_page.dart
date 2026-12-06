@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
 import 'package:giroz_erp/core/widgets/app_scaffold_background.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_project.dart';
-import 'package:giroz_erp/features/tasks/logic/cubit/tasks_projects_cubit.dart';
-import 'package:giroz_erp/features/tasks/logic/cubit/tasks_projects_state.dart';
+import 'package:giroz_erp/features/tasks/data/models/projects/task_project.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/projects/tasks_projects_cubit.dart';
+import 'package:giroz_erp/features/tasks/logic/cubit/projects/tasks_projects_state.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/tasks_projects_list_body.dart';
 import 'package:giroz_erp/l10n/app_localizations.dart';
 

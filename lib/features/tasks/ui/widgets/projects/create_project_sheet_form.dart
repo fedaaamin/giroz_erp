@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:giroz_erp/core/themes/app_colors.dart';
-import 'package:giroz_erp/features/tasks/data/models/create_task_project_request.dart';
-import 'package:giroz_erp/features/tasks/data/models/task_project_filters_lookup.dart';
+import 'package:giroz_erp/features/tasks/data/models/projects/create_task_project_request.dart';
+import 'package:giroz_erp/features/tasks/data/models/projects/task_project_filters_lookup.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_multi_option_dropdown.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_option_dropdown.dart';
 import 'package:giroz_erp/features/tasks/ui/widgets/projects/create_project_subprojects_input.dart';
