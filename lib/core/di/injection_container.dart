@@ -181,12 +181,20 @@ void _registerSales() {
   sl.registerLazySingleton(() => SalesRepository(sl()));
 
   sl.registerFactory(() => SalesAnalyticsCubit(repository: sl()));
-  sl.registerFactory(() => QuotationsCubit(repository: sl()));
+  sl.registerFactory(
+    () => QuotationsCubit(repository: sl(), claims: sl(), auth: sl()),
+  );
   sl.registerFactory(() => CustomerCreateCubit(repository: sl()));
   sl.registerFactory(() => CustomersCubit(repository: sl()));
-  sl.registerFactory(() => OrdersCubit(repository: sl()));
-  sl.registerFactory(() => DeliveriesCubit(repository: sl()));
-  sl.registerFactory(() => ReturnsCubit(repository: sl()));
+  sl.registerFactory(
+    () => OrdersCubit(repository: sl(), claims: sl(), auth: sl()),
+  );
+  sl.registerFactory(
+    () => DeliveriesCubit(repository: sl(), claims: sl(), auth: sl()),
+  );
+  sl.registerFactory(
+    () => ReturnsCubit(repository: sl(), claims: sl(), auth: sl()),
+  );
 }
 
 void _registerHr() {

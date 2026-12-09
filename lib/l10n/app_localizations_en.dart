@@ -1974,7 +1974,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String quantityChangedFromTo(String from, String to) {
-    return 'Quantity changed from $from to $to';
+    return 'You entered $from, changed to $to';
   }
 
   @override

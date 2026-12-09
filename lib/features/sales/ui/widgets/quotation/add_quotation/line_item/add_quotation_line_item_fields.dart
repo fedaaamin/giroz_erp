@@ -79,7 +79,10 @@ class AddQuotationLineItemFields extends StatelessWidget {
         .state
         .modules
         .salesOrderPerItemDiscount;
-    final showCustomPrice = priceKey == customPriceKey;
+    final allowCustomPrice =
+        catalogItem?.permissions.canSeeCustomPrice ?? false;
+    final showCustomPriceField =
+        allowCustomPrice && priceKey == customPriceKey;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -98,9 +101,9 @@ class AddQuotationLineItemFields extends StatelessWidget {
           hasCategoryBinding: catalogItem?.hasCategoryBinding ?? false,
           selectedUnitId: unitMeasureId ?? '',
           selectedRefRatio: _selectedRefRatio(units, unitMeasureId),
+          selectedIsSmaller: _selectedIsSmaller(units, unitMeasureId),
           categoryUnitMeasureId: catalogItem?.categoryUnitMeasureId ?? '',
           categoryUnitMeasureName: catalogItem?.categoryUnitMeasureName ?? '',
-          categoryRefRatio: catalogItem?.categoryRefRatio ?? 1,
           isCategoryUnitDiscrete: catalogItem?.isCategoryUnitDiscrete ?? false,
         ),
         AddQuotationLineItemQuantityField(
@@ -123,9 +126,10 @@ class AddQuotationLineItemFields extends StatelessWidget {
           priceOptions: priceOptions,
           customPriceKey: customPriceKey,
           customPriceLabel: l10n.customize,
+          allowCustomPrice: allowCustomPrice,
           onChanged: onPriceKeyChanged,
         ),
-        if (showCustomPrice) ...[
+        if (showCustomPriceField) ...[
           const SizedBox(height: 12),
           AddQuotationLineItemCustomPriceField(
             label: '${l10n.unitPrice} ',
@@ -164,4 +168,14 @@ double _selectedRefRatio(
     if (unit.id == unitMeasureId) return unit.refRatio;
   }
   return 1;
+}
+
+bool _selectedIsSmaller(
+  List<QuotationItemUnitOption> units,
+  String? unitMeasureId,
+) {
+  for (final unit in units) {
+    if (unit.id == unitMeasureId) return unit.isSmaller;
+  }
+  return false;
 }

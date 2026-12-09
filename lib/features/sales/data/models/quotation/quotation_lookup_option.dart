@@ -10,6 +10,7 @@ class QuotationLookupOption extends Equatable {
     this.percentage = 0,
     this.deductionPercentage = 0,
     this.refRatio = 1,
+    this.isSmaller = false,
     this.leads = const [],
   });
 
@@ -26,6 +27,9 @@ class QuotationLookupOption extends Equatable {
   /// Sales conversion ratio. Missing or zero counts as 1.
   final double refRatio;
 
+  /// True when this UOM is smaller than the base unit.
+  final bool isSmaller;
+
   /// Nested leads on a customer row from `quotations/customers`.
   final List<QuotationLookupOption> leads;
 
@@ -36,7 +40,10 @@ class QuotationLookupOption extends Equatable {
       code: jsonText(jsonAt(json, 'Code')),
       percentage: parseTaxPercentage(json),
       deductionPercentage: parseDeductionPercentage(json),
-      refRatio: refRatioOrOne(jsonAt(json, 'RefRatio')),
+      refRatio: refRatioOrOne(
+        jsonAt(json, 'Ratio') ?? jsonAt(json, 'RefRatio'),
+      ),
+      isSmaller: jsonFlag(jsonAt(json, 'IsSmaller')),
     );
   }
 
@@ -85,6 +92,7 @@ class QuotationLookupOption extends Equatable {
     percentage,
     deductionPercentage,
     refRatio,
+    isSmaller,
     leads,
   ];
 }

@@ -9,9 +9,14 @@ class User extends Equatable {
     required this.displayName,
     required this.role,
     this.email = '',
+    this.userId = '',
   });
 
+  /// Employee id from auth `EmployeeId`.
   final String id;
+
+  /// Auth `UserId` used for sales list scoping (`SalesPersonId`).
+  final String userId;
   final String identifier;
   final String companyId;
   final String displayName;
@@ -20,9 +25,17 @@ class User extends Equatable {
 
   String get primaryEmail => email.trim().isNotEmpty ? email : identifier;
 
+  /// Prefer auth `UserId`; fall back to employee `id` for mock/local sessions.
+  String get salesPersonId {
+    final value = userId.trim();
+    if (value.isNotEmpty) return value;
+    return id.trim();
+  }
+
   @override
   List<Object?> get props => [
     id,
+    userId,
     identifier,
     companyId,
     displayName,

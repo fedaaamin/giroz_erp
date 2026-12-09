@@ -208,10 +208,12 @@ class AuthRepository {
         ? UserRole.manager
         : UserRole.fromApiRolesAndClaims(login.roles, login.claims);
 
+    final employeeId = login.employeeId.isEmpty
+        ? 'emp_${login.email.hashCode.abs()}'
+        : login.employeeId;
     final user = User(
-      id: login.employeeId.isEmpty
-          ? 'emp_${login.email.hashCode.abs()}'
-          : login.employeeId,
+      id: employeeId,
+      userId: login.userId.trim().isEmpty ? employeeId : login.userId.trim(),
       identifier: email,
       companyId: companyId,
       displayName: login.name.isEmpty
@@ -379,6 +381,7 @@ class AuthRepository {
 
     final user = User(
       id: account.id,
+      userId: account.id,
       identifier: account.email,
       companyId: account.companyId,
       displayName: account.displayName,
@@ -422,6 +425,7 @@ class AuthRepository {
     if (!remember) return null;
 
     final id = _prefs.getString(AppConstants.prefsSessionUserIdKey);
+    final authUserId = _prefs.getString(AppConstants.prefsSessionAuthUserIdKey);
     final identifier = _prefs.getString(AppConstants.prefsSessionIdentifierKey);
     final companyId = _prefs.getString(AppConstants.prefsSessionCompanyIdKey);
     final displayName = _prefs.getString(
@@ -442,6 +446,9 @@ class AuthRepository {
 
     return User(
       id: id,
+      userId: (authUserId == null || authUserId.trim().isEmpty)
+          ? id
+          : authUserId.trim(),
       identifier: identifier,
       companyId: companyId,
       displayName: displayName,
@@ -453,6 +460,7 @@ class AuthRepository {
   Future<void> _clearSession() async {
     await _prefs.remove(AppConstants.prefsRememberMeKey);
     await _prefs.remove(AppConstants.prefsSessionUserIdKey);
+    await _prefs.remove(AppConstants.prefsSessionAuthUserIdKey);
     await _prefs.remove(AppConstants.prefsSessionIdentifierKey);
     await _prefs.remove(AppConstants.prefsSessionCompanyIdKey);
     await _prefs.remove(AppConstants.prefsSessionDisplayNameKey);
@@ -494,6 +502,10 @@ class AuthRepository {
   Future<void> _saveSession(User user) async {
     await _prefs.setBool(AppConstants.prefsRememberMeKey, true);
     await _prefs.setString(AppConstants.prefsSessionUserIdKey, user.id);
+    await _prefs.setString(
+      AppConstants.prefsSessionAuthUserIdKey,
+      user.salesPersonId,
+    );
     await _prefs.setString(
       AppConstants.prefsSessionIdentifierKey,
       user.identifier,

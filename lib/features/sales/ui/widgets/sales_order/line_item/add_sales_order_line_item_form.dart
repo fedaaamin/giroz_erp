@@ -100,9 +100,9 @@ class AddSalesOrderLineItemForm extends StatelessWidget {
           hasCategoryBinding: catalogItem?.hasCategoryBinding ?? false,
           selectedUnitId: unitMeasureId ?? '',
           selectedRefRatio: _orderUnitRefRatio(units, unitMeasureId),
+          selectedIsSmaller: _orderUnitIsSmaller(units, unitMeasureId),
           categoryUnitMeasureId: catalogItem?.categoryUnitMeasureId ?? '',
           categoryUnitMeasureName: catalogItem?.categoryUnitMeasureName ?? '',
-          categoryRefRatio: catalogItem?.categoryRefRatio ?? 1,
           isCategoryUnitDiscrete: catalogItem?.isCategoryUnitDiscrete ?? false,
         ),
         Row(
@@ -276,4 +276,14 @@ double _orderUnitRefRatio(
     if (unit.id == unitMeasureId) return unit.refRatio;
   }
   return 1;
+}
+
+bool _orderUnitIsSmaller(
+  List<QuotationItemUnitOption> units,
+  String? unitMeasureId,
+) {
+  for (final unit in units) {
+    if (unit.id == unitMeasureId) return unit.isSmaller;
+  }
+  return false;
 }

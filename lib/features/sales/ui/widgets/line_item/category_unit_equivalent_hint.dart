@@ -10,9 +10,9 @@ class CategoryUnitEquivalentHint extends StatefulWidget {
     required this.hasCategoryBinding,
     required this.selectedUnitId,
     required this.selectedRefRatio,
+    required this.selectedIsSmaller,
     required this.categoryUnitMeasureId,
     required this.categoryUnitMeasureName,
-    required this.categoryRefRatio,
     required this.isCategoryUnitDiscrete,
   });
 
@@ -20,9 +20,9 @@ class CategoryUnitEquivalentHint extends StatefulWidget {
   final bool hasCategoryBinding;
   final String selectedUnitId;
   final double selectedRefRatio;
+  final bool selectedIsSmaller;
   final String categoryUnitMeasureId;
   final String categoryUnitMeasureName;
-  final double categoryRefRatio;
   final bool isCategoryUnitDiscrete;
 
   @override
@@ -69,7 +69,7 @@ class _CategoryUnitEquivalentHintState
       quantity: quantity,
       isCategoryUnitDiscrete: widget.isCategoryUnitDiscrete,
       unitRefRatio: widget.selectedRefRatio,
-      categoryRefRatio: widget.categoryRefRatio,
+      unitIsSmaller: widget.selectedIsSmaller,
     );
     final l10n = AppLocalizations.of(context);
     return Padding(

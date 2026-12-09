@@ -8,6 +8,7 @@ abstract final class AppConstants {
   static const String prefsQuickActionsKey = 'quick_actions';
   static const String prefsRememberMeKey = 'auth_remember_me';
   static const String prefsSessionUserIdKey = 'auth_user_id';
+  static const String prefsSessionAuthUserIdKey = 'auth_login_user_id';
   static const String prefsSessionIdentifierKey = 'auth_identifier';
   static const String prefsSessionCompanyIdKey = 'auth_company_id';
   static const String prefsSessionDisplayNameKey = 'auth_display_name';

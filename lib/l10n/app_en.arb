@@ -851,7 +851,7 @@
   "itemDescription": "Description",
   "itemDescriptionHint": "Optional details...",
   "quantity": "Quantity",
-  "quantityChangedFromTo": "Quantity changed from {from} to {to}",
+  "quantityChangedFromTo": "You entered {from}, changed to {to}",
   "@quantityChangedFromTo": {
     "placeholders": {
       "from": {"type": "String"},

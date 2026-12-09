@@ -103,6 +103,7 @@ class AuthCubit extends Cubit<AuthState> {
       AuthSuccess(
         User(
           id: previous.id,
+          userId: previous.userId,
           identifier: previous.identifier,
           companyId: id,
           displayName: previous.displayName,

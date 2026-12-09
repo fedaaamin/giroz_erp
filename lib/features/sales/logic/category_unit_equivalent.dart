@@ -1,15 +1,16 @@
 /// Typed amount converted into the category unit.
 ///
-/// `equivalent = (quantity * unitRefRatio) / categoryRefRatio`.
-/// A zero ratio counts as 1.
+/// `IsSmaller` true → `quantity * 1 / unitRefRatio`.
+/// Otherwise → `quantity * unitRefRatio`.
+/// A zero ratio counts as 1. Never divides by category ratio.
 double categoryUnitEquivalent({
   required double quantity,
   required double unitRefRatio,
-  required double categoryRefRatio,
+  bool unitIsSmaller = false,
 }) {
   final from = _ratioOrOne(unitRefRatio);
-  final base = _ratioOrOne(categoryRefRatio);
-  return (quantity * from) / base;
+  if (unitIsSmaller) return quantity * 1 / from;
+  return quantity * from;
 }
 
 /// `IsUnitUOM` false lifts a fractional quantity to the next whole number.
@@ -23,12 +24,12 @@ double hintCategoryQuantity({
   required double quantity,
   required bool isCategoryUnitDiscrete,
   required double unitRefRatio,
-  required double categoryRefRatio,
+  bool unitIsSmaller = false,
 }) {
   final equivalent = categoryUnitEquivalent(
     quantity: quantity,
     unitRefRatio: unitRefRatio,
-    categoryRefRatio: categoryRefRatio,
+    unitIsSmaller: unitIsSmaller,
   );
   if (!isCategoryUnitDiscrete || _isWhole(equivalent)) {
     return _isWhole(equivalent) ? equivalent.roundToDouble() : equivalent;
@@ -50,7 +51,7 @@ double adjustedSalesQuantity({
   required String selectedUnitId,
   required String categoryUnitId,
   required double unitRefRatio,
-  required double categoryRefRatio,
+  bool unitIsSmaller = false,
 }) {
   if (_usesDiscreteBase(
     isCategoryUnitDiscrete: isCategoryUnitDiscrete,
@@ -62,7 +63,7 @@ double adjustedSalesQuantity({
       _quantityForCeiledBase(
         quantity: quantity,
         unitRefRatio: unitRefRatio,
-        categoryRefRatio: categoryRefRatio,
+        unitIsSmaller: unitIsSmaller,
       ),
     );
   }
@@ -87,18 +88,18 @@ bool _usesDiscreteBase({
 double _quantityForCeiledBase({
   required double quantity,
   required double unitRefRatio,
-  required double categoryRefRatio,
+  bool unitIsSmaller = false,
 }) {
   final equivalent = categoryUnitEquivalent(
     quantity: quantity,
     unitRefRatio: unitRefRatio,
-    categoryRefRatio: categoryRefRatio,
+    unitIsSmaller: unitIsSmaller,
   );
   if (_isWhole(equivalent)) return quantity;
   final base = equivalent.ceilToDouble();
   final from = _ratioOrOne(unitRefRatio);
-  final category = _ratioOrOne(categoryRefRatio);
-  return (base * category) / from;
+  if (unitIsSmaller) return base * from;
+  return base / from;
 }
 
 double _cleanQuantity(double quantity) {

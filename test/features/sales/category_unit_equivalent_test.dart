@@ -2,14 +2,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:giroz_erp/features/sales/logic/category_unit_equivalent.dart';
 
 void main() {
-  test('40 M2 at 0.025 equals 1 ceramic carton', () {
+  test('40 M2 Ratio 40 IsSmaller equals 1 ceramic carton', () {
     final equivalent = categoryUnitEquivalent(
       quantity: 40,
-      unitRefRatio: 0.025,
-      categoryRefRatio: 1,
+      unitRefRatio: 40,
+      unitIsSmaller: true,
     );
 
     expect(equivalent, 1);
+  });
+
+  test('IsSmaller false multiplies quantity by Ratio', () {
+    final equivalent = categoryUnitEquivalent(
+      quantity: 2,
+      unitRefRatio: 40,
+      unitIsSmaller: false,
+    );
+
+    expect(equivalent, 80);
   });
 
   test('same unit as the category unit hides the hint', () {
@@ -31,8 +41,8 @@ void main() {
       hasCategoryBinding: false,
       selectedUnitId: 'm2-id',
       categoryUnitId: 'carton-id',
-      unitRefRatio: 0.025,
-      categoryRefRatio: 1,
+      unitRefRatio: 40,
+      unitIsSmaller: true,
     );
 
     expect(quantity, 2);
@@ -46,8 +56,8 @@ void main() {
       hasCategoryBinding: false,
       selectedUnitId: 'm2-id',
       categoryUnitId: 'carton-id',
-      unitRefRatio: 0.025,
-      categoryRefRatio: 1,
+      unitRefRatio: 40,
+      unitIsSmaller: true,
     );
 
     expect(quantity, 1.1);
@@ -61,14 +71,14 @@ void main() {
       hasCategoryBinding: true,
       selectedUnitId: 'm2-id',
       categoryUnitId: 'carton-id',
-      unitRefRatio: 0.025,
-      categoryRefRatio: 1,
+      unitRefRatio: 40,
+      unitIsSmaller: true,
     );
     final hint = hintCategoryQuantity(
       quantity: 50,
       isCategoryUnitDiscrete: true,
-      unitRefRatio: 0.025,
-      categoryRefRatio: 1,
+      unitRefRatio: 40,
+      unitIsSmaller: true,
     );
 
     expect(quantity, 80);
@@ -84,7 +94,6 @@ void main() {
       selectedUnitId: 'm2-id',
       categoryUnitId: 'carton-id',
       unitRefRatio: 0.4,
-      categoryRefRatio: 1,
     );
 
     expect(quantity, 2.5);
@@ -98,14 +107,14 @@ void main() {
       hasCategoryBinding: true,
       selectedUnitId: 'm2-id',
       categoryUnitId: 'carton-id',
-      unitRefRatio: 0.025,
-      categoryRefRatio: 1,
+      unitRefRatio: 40,
+      unitIsSmaller: true,
     );
     final hint = hintCategoryQuantity(
       quantity: 40,
       isCategoryUnitDiscrete: true,
-      unitRefRatio: 0.025,
-      categoryRefRatio: 1,
+      unitRefRatio: 40,
+      unitIsSmaller: true,
     );
 
     expect(quantity, 40);
@@ -116,7 +125,6 @@ void main() {
     final equivalent = categoryUnitEquivalent(
       quantity: 4,
       unitRefRatio: 0,
-      categoryRefRatio: 0,
     );
 
     expect(equivalent, 4);

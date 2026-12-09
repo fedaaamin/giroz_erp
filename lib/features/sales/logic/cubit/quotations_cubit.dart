@@ -1,6 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
 import 'package:giroz_erp/core/networking/api_exception.dart';
+import 'package:giroz_erp/features/auth/logic/cubit/auth_cubit.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/sales_claim_access.dart';
+import 'package:giroz_erp/features/claims/sales_list_scope.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_paged_list.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_convert_result.dart';
@@ -10,11 +14,24 @@ import 'package:giroz_erp/features/sales/data/models/quotation/quotation_update_
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
 
 class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
-  QuotationsCubit({required SalesRepository repository})
-    : _repository = repository,
-      super(const ListViewState<Quotation>());
+  QuotationsCubit({
+    required SalesRepository repository,
+    required ClaimsCubit claims,
+    required AuthCubit auth,
+  }) : _repository = repository,
+       _claims = claims,
+       _auth = auth,
+       super(const ListViewState<Quotation>());
 
   final SalesRepository _repository;
+  final ClaimsCubit _claims;
+  final AuthCubit _auth;
+
+  String? get _scopedSalesPersonId => SalesListScope.salesPersonId(
+    claims: _claims,
+    auth: _auth,
+    canViewAll: SalesClaimAccess.canViewAllQuotations,
+  );
 
   String? associatedByFilter;
 
@@ -52,6 +69,7 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
       final page = await _repository.getQuotations(
         pageNumber: 1,
         searchTerm: state.query,
+        salesPersonId: _scopedSalesPersonId,
       );
       _emitPage(page, replace: true);
     } on ApiException catch (error) {
@@ -80,6 +98,7 @@ class QuotationsCubit extends Cubit<ListViewState<Quotation>> {
       final page = await _repository.getQuotations(
         pageNumber: state.pageNumber + 1,
         searchTerm: state.query,
+        salesPersonId: _scopedSalesPersonId,
       );
       _emitPage(page, replace: false);
     } catch (_) {

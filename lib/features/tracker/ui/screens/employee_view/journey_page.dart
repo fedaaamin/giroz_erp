@@ -70,16 +70,22 @@ class JourneyPage extends StatelessWidget {
     final done = stops.where((s) => s.status == VisitStatus.completed).length;
     final shift = session.shift;
     final assigned = context.watch<TrackerTasksCubit>().state.tasks;
-    // Itinerary stops already render below — only standalone assigned tasks up top.
-    final pendingTasks = assigned
-        .where((t) => !t.done && !t.fromItinerary)
-        .toList();
+    final journeyCustomerIds = {for (final stop in stops) stop.customerId};
+    // Open tasks for customer cards on the itinerary.
+    final openTasks = assigned.where((t) => !t.done).toList();
     final taskByCustomer = <String, List<AssignedTask>>{};
-    for (final t in pendingTasks) {
+    for (final t in openTasks) {
       final cid = t.customerId;
       if (cid == null || cid.isEmpty) continue;
       taskByCustomer.putIfAbsent(cid, () => []).add(t);
     }
+    // Top list: only tasks not already shown on a journey customer card.
+    final pendingTasks = openTasks.where((t) {
+      if (t.fromItinerary) return false;
+      final cid = t.customerId;
+      if (cid == null || cid.isEmpty) return true;
+      return !journeyCustomerIds.contains(cid);
+    }).toList();
 
     return TrackerTaskChangeListener(
       onChanged: () => _refreshSession(context),

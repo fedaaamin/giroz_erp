@@ -56,11 +56,17 @@ class SalesRepository {
     int pageNumber = 1,
     int pageSize = SalesPagedList.pageSize,
     String? searchTerm,
+    String? salesPersonId,
   }) async {
     final raw = await _readLookups(
       ApiConfig.quotations,
       emptyMessage: 'Empty quotations response',
-      queryParameters: _pageQuery(pageNumber, pageSize, searchTerm: searchTerm),
+      queryParameters: _pageQuery(
+        pageNumber,
+        pageSize,
+        searchTerm: searchTerm,
+        salesPersonId: salesPersonId,
+      ),
     );
     return _pagedList(
       raw,
@@ -647,11 +653,17 @@ class SalesRepository {
     int pageNumber = 1,
     int pageSize = SalesPagedList.pageSize,
     String? searchTerm,
+    String? salesPersonId,
   }) async {
     final raw = await _readLookups(
       ApiConfig.salesOrders,
       emptyMessage: 'Empty sales orders response',
-      queryParameters: _pageQuery(pageNumber, pageSize, searchTerm: searchTerm),
+      queryParameters: _pageQuery(
+        pageNumber,
+        pageSize,
+        searchTerm: searchTerm,
+        salesPersonId: salesPersonId,
+      ),
     );
     return _pagedList(
       raw,
@@ -789,11 +801,17 @@ class SalesRepository {
     int pageNumber = 1,
     int pageSize = SalesPagedList.pageSize,
     String? searchTerm,
+    String? salesPersonId,
   }) async {
     final raw = await _readLookups(
       ApiConfig.salesDeliveries,
       emptyMessage: 'Empty deliveries response',
-      queryParameters: _pageQuery(pageNumber, pageSize, searchTerm: searchTerm),
+      queryParameters: _pageQuery(
+        pageNumber,
+        pageSize,
+        searchTerm: searchTerm,
+        salesPersonId: salesPersonId,
+      ),
     );
     return _pagedList(
       raw,
@@ -908,11 +926,17 @@ class SalesRepository {
     int pageNumber = 1,
     int pageSize = SalesPagedList.pageSize,
     String? searchTerm,
+    String? salesPersonId,
   }) async {
     final raw = await _readLookups(
       ApiConfig.salesReturns,
       emptyMessage: 'Empty returns response',
-      queryParameters: _pageQuery(pageNumber, pageSize, searchTerm: searchTerm),
+      queryParameters: _pageQuery(
+        pageNumber,
+        pageSize,
+        searchTerm: searchTerm,
+        salesPersonId: salesPersonId,
+      ),
     );
     return _pagedList(
       raw,
@@ -1289,14 +1313,16 @@ Map<String, dynamic> _pageQuery(
   int pageNumber,
   int pageSize, {
   String? searchTerm,
+  String? salesPersonId,
 }) {
   final query = <String, dynamic>{
     'pageNumber': pageNumber,
     'pageSize': pageSize,
   };
   final term = searchTerm?.trim() ?? '';
-  if (term.isEmpty) return query;
-  query['SearchTerm'] = term;
+  if (term.isNotEmpty) query['SearchTerm'] = term;
+  final personId = salesPersonId?.trim() ?? '';
+  if (personId.isNotEmpty) query['SalesPersonId'] = personId;
   return query;
 }
 

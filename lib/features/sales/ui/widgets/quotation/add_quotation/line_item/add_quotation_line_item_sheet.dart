@@ -366,6 +366,7 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
     if (_qtyCtrl.text.trim() == _quantityChangedTo) return;
     _quantityChangedFrom = null;
     _quantityChangedTo = null;
+    setState(() {});
   }
 
   void _scheduleDecimalQuantityAdjust() {
@@ -554,15 +555,25 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
       selectedUnitId: _unitMeasureId ?? '',
       categoryUnitId: catalog?.categoryUnitMeasureId ?? '',
       unitRefRatio: _unitRefRatio(),
-      categoryRefRatio: catalog?.categoryRefRatio ?? 1,
+      unitIsSmaller: _unitIsSmaller(),
     );
-    if (qty == parsed) return;
+    if (qty == parsed) {
+      if (_quantityChangedFrom == null && _quantityChangedTo == null) return;
+      setState(() {
+        _quantityChangedFrom = null;
+        _quantityChangedTo = null;
+      });
+      return;
+    }
     final next = formatSalesQuantity(qty);
-    _quantityChangedFrom = _qtyCtrl.text.trim();
-    _quantityChangedTo = next;
+    final from = _qtyCtrl.text.trim();
     _writingAdjustedQuantity = true;
     _qtyCtrl.text = next;
     _writingAdjustedQuantity = false;
+    setState(() {
+      _quantityChangedFrom = from;
+      _quantityChangedTo = next;
+    });
   }
 
   double _unitRefRatio() {
@@ -571,6 +582,14 @@ class _AddQuotationLineItemSheetState extends State<AddQuotationLineItemSheet> {
       if (unit.id == unitId) return unit.refRatio;
     }
     return 1;
+  }
+
+  bool _unitIsSmaller() {
+    final unitId = _unitMeasureId;
+    for (final unit in _itemPrices?.unitsForSales ?? const []) {
+      if (unit.id == unitId) return unit.isSmaller;
+    }
+    return false;
   }
 
   double? _resolvedPrice() {

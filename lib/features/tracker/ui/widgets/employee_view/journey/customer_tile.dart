@@ -76,6 +76,19 @@ class CustomerTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (!done && hasTasks) ...[
+                      Text(
+                        assignedTasks.map((t) => t.title).join(' · '),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          color: AppColors.secondary,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
                     if (topOutstanding && !done) ...[
                       Row(
                         children: [
@@ -101,7 +114,7 @@ class CustomerTile extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                     ],
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,20 +156,6 @@ class CustomerTile extends StatelessWidget {
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: AppColors.accentGreen,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ] else if (hasTasks) ...[
-                                const SizedBox(height: 4),
-                                Text(
-                                  assignedTasks
-                                      .map((t) => t.title)
-                                      .join(' · '),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.secondary,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),

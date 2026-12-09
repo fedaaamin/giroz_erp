@@ -26,6 +26,7 @@ class QuotationCatalogItem extends Equatable {
     this.categoryUnitMeasureId = '',
     this.categoryUnitMeasureName = '',
     this.categoryRefRatio = 1,
+    this.categoryIsSmaller = false,
     this.isCategoryUnitDiscrete = false,
     this.dimensionsText = '',
     this.priceListPrice = 0,
@@ -50,6 +51,7 @@ class QuotationCatalogItem extends Equatable {
   final String categoryUnitMeasureId;
   final String categoryUnitMeasureName;
   final double categoryRefRatio;
+  final bool categoryIsSmaller;
   final bool isCategoryUnitDiscrete;
   final List<QuotationLookupOption> itemUoms;
   final String dimensionsText;
@@ -75,6 +77,7 @@ class QuotationCatalogItem extends Equatable {
             name: unit.name,
             selected: unit.id == unitMeasureId,
             refRatio: unit.refRatio,
+            isSmaller: unit.isSmaller,
           ),
       ],
       minSalesLimit: minSalesLimit,
@@ -140,7 +143,10 @@ class QuotationCatalogItem extends Equatable {
       categoryUnitMeasureName: jsonText(
         jsonAt(json, 'CategoryUnitMeasureName'),
       ),
-      categoryRefRatio: refRatioOrOne(jsonAt(json, 'CategoryRefRatio')),
+      categoryRefRatio: refRatioOrOne(
+        jsonAt(json, 'CategoryRatio') ?? jsonAt(json, 'CategoryRefRatio'),
+      ),
+      categoryIsSmaller: jsonFlag(jsonAt(json, 'CategoryIsSmaller')),
       isCategoryUnitDiscrete: jsonFlag(jsonAt(json, 'IsCategoryUnitDiscrete')),
       itemUoms: [
         for (final row in jsonMaps(jsonAt(json, 'ItemUOMs')))
@@ -175,6 +181,7 @@ class QuotationCatalogItem extends Equatable {
     categoryUnitMeasureId,
     categoryUnitMeasureName,
     categoryRefRatio,
+    categoryIsSmaller,
     isCategoryUnitDiscrete,
     itemUoms,
     dimensionsText,

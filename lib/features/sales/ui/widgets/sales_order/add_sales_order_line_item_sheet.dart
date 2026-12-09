@@ -233,6 +233,7 @@ class _AddSalesOrderLineItemSheetState
     if (_qtyCtrl.text.trim() == _quantityChangedTo) return;
     _quantityChangedFrom = null;
     _quantityChangedTo = null;
+    setState(() {});
   }
 
   void _onQuantityEditingComplete() {
@@ -263,16 +264,25 @@ class _AddSalesOrderLineItemSheetState
           widget.initial?.categoryUnitMeasureId ??
           '',
       unitRefRatio: _selectedUnit()?.refRatio ?? 1,
-      categoryRefRatio:
-          catalog?.categoryRefRatio ?? widget.initial?.categoryRefRatio ?? 1,
+      unitIsSmaller: _selectedUnit()?.isSmaller ?? false,
     );
-    if (qty == parsed) return;
+    if (qty == parsed) {
+      if (_quantityChangedFrom == null && _quantityChangedTo == null) return;
+      setState(() {
+        _quantityChangedFrom = null;
+        _quantityChangedTo = null;
+      });
+      return;
+    }
     final next = formatSalesQuantity(qty);
-    _quantityChangedFrom = _qtyCtrl.text.trim();
-    _quantityChangedTo = next;
+    final from = _qtyCtrl.text.trim();
     _writingAdjustedQuantity = true;
     _qtyCtrl.text = next;
     _writingAdjustedQuantity = false;
+    setState(() {
+      _quantityChangedFrom = from;
+      _quantityChangedTo = next;
+    });
   }
 
   void _save() {

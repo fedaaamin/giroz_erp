@@ -846,7 +846,7 @@
   "itemDescription": "الوصف",
   "itemDescriptionHint": "تفاصيل اختيارية...",
   "quantity": "الكمية",
-  "quantityChangedFromTo": "الكمية تغيرت من {from} إلى {to}",
+  "quantityChangedFromTo": "أدخلت {from}، تم التغيير إلى {to}",
   "@quantityChangedFromTo": {
     "placeholders": {
       "from": {"type": "String"},

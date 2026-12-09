@@ -9,6 +9,7 @@ class LoginResponseModel {
     required this.refreshToken,
     required this.expiresAt,
     required this.employeeId,
+    this.userId = '',
     required this.name,
     required this.email,
     required this.roles,
@@ -22,6 +23,7 @@ class LoginResponseModel {
   final String refreshToken;
   final DateTime? expiresAt;
   final String employeeId;
+  final String userId;
   final String name;
   final String email;
   final List<String> roles;
@@ -38,6 +40,7 @@ class LoginResponseModel {
       refreshToken: jsonText(jsonAt(json, 'RefreshToken')),
       expiresAt: jsonDate(jsonAt(json, 'ExpiresAt')),
       employeeId: jsonText(jsonAt(json, 'EmployeeId')),
+      userId: jsonText(jsonAt(json, 'UserId')),
       name: jsonText(jsonAt(json, 'Name')),
       email: jsonText(jsonAt(json, 'Email')),
       roles: _rolesOf(jsonAt(json, 'Roles')),

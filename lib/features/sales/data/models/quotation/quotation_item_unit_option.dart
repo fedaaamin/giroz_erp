@@ -7,13 +7,15 @@ class QuotationItemUnitOption extends Equatable {
     required this.name,
     this.selected = false,
     this.refRatio = 1,
+    this.isSmaller = false,
   });
 
   final String id;
   final String name;
   final bool selected;
   final double refRatio;
+  final bool isSmaller;
 
   @override
-  List<Object?> get props => [id, name, selected, refRatio];
+  List<Object?> get props => [id, name, selected, refRatio, isSmaller];
 }

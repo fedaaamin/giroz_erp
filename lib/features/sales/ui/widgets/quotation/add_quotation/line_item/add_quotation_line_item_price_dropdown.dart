@@ -12,6 +12,7 @@ class AddQuotationLineItemPriceDropdown extends StatelessWidget {
     required this.priceOptions,
     required this.customPriceKey,
     required this.customPriceLabel,
+    required this.allowCustomPrice,
     required this.onChanged,
   });
 
@@ -22,6 +23,7 @@ class AddQuotationLineItemPriceDropdown extends StatelessWidget {
   final List<QuotationItemPriceOption> priceOptions;
   final String customPriceKey;
   final String customPriceLabel;
+  final bool allowCustomPrice;
   final ValueChanged<String?> onChanged;
 
   @override
@@ -40,7 +42,8 @@ class AddQuotationLineItemPriceDropdown extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-        DropdownMenuItem(value: customPriceKey, child: Text(customPriceLabel)),
+        if (allowCustomPrice)
+          DropdownMenuItem(value: customPriceKey, child: Text(customPriceLabel)),
       ],
       onChanged: onChanged,
     );

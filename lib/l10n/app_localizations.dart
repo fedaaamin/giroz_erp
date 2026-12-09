@@ -3851,7 +3851,7 @@ abstract class AppLocalizations {
   /// No description provided for @quantityChangedFromTo.
   ///
   /// In en, this message translates to:
-  /// **'Quantity changed from {from} to {to}'**
+  /// **'You entered {from}, changed to {to}'**
   String quantityChangedFromTo(String from, String to);
 
   /// No description provided for @quantitySalesLimitRange.

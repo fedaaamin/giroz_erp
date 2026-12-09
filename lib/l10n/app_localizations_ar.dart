@@ -1972,7 +1972,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String quantityChangedFromTo(String from, String to) {
-    return 'الكمية تغيرت من $from إلى $to';
+    return 'أدخلت $from، تم التغيير إلى $to';
   }
 
   @override

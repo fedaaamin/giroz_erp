@@ -71,7 +71,7 @@ class TrackerTasksCubit extends Cubit<TrackerTasksState> {
         fromItinerary: fromItinerary,
       ),
       onSuccess: (created) =>
-          emit(state.copyWith(tasks: [created, ...state.tasks])),
+          emit(state.copyWith(tasks: _withTaskFirst(created))),
     );
   }
 
@@ -121,6 +121,15 @@ class TrackerTasksCubit extends Cubit<TrackerTasksState> {
   List<AssignedTask> _replaceById(AssignedTask updated) {
     return [
       for (final task in state.tasks) task.id == updated.id ? updated : task,
+    ];
+  }
+
+  /// Prefers [created] at front; drops same id if watch stream already added it.
+  List<AssignedTask> _withTaskFirst(AssignedTask created) {
+    return [
+      created,
+      for (final task in state.tasks)
+        if (task.id != created.id) task,
     ];
   }
 

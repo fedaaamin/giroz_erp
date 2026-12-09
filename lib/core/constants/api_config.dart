@@ -147,6 +147,8 @@ abstract final class ApiConfig {
   static const String ordersFiltersLookup = '/api/sales/orders/filters-lookup';
   static const String ordersFormData = '/api/sales/orders/form-data';
   static const String ordersCustomers = '/api/sales/orders/customers';
+
+  /// Catalog items for sales-order line picker.
   static const String ordersItems = '/api/sales/orders/items';
   static const String ordersQuotations = '/api/sales/orders/quotations';
   static String orderById(String id) => '/api/sales/orders/$id';

@@ -1,16 +1,33 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
+import 'package:giroz_erp/features/auth/logic/cubit/auth_cubit.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/sales_claim_access.dart';
+import 'package:giroz_erp/features/claims/sales_list_scope.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_order.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_paged_list.dart';
 import 'package:giroz_erp/features/sales/data/repos/sales_repository.dart';
 import 'package:giroz_erp/features/sales/logic/cubit/orders_state.dart';
 
 class OrdersCubit extends Cubit<OrdersListState> {
-  OrdersCubit({required SalesRepository repository})
-    : _repository = repository,
-      super(const OrdersListState());
+  OrdersCubit({
+    required SalesRepository repository,
+    required ClaimsCubit claims,
+    required AuthCubit auth,
+  }) : _repository = repository,
+       _claims = claims,
+       _auth = auth,
+       super(const OrdersListState());
 
   final SalesRepository _repository;
+  final ClaimsCubit _claims;
+  final AuthCubit _auth;
+
+  String? get _scopedSalesPersonId => SalesListScope.salesPersonId(
+    claims: _claims,
+    auth: _auth,
+    canViewAll: SalesClaimAccess.canViewAllOrders,
+  );
 
   static const customers = [
     'Global Logistics Inc.',
@@ -43,6 +60,7 @@ class OrdersCubit extends Cubit<OrdersListState> {
       final page = await _repository.getOrders(
         pageNumber: 1,
         searchTerm: state.query,
+        salesPersonId: _scopedSalesPersonId,
       );
       _emitPage(page, replace: true);
     } catch (_) {
@@ -63,6 +81,7 @@ class OrdersCubit extends Cubit<OrdersListState> {
       final page = await _repository.getOrders(
         pageNumber: state.pageNumber + 1,
         searchTerm: state.query,
+        salesPersonId: _scopedSalesPersonId,
       );
       _emitPage(page, replace: false);
     } catch (_) {

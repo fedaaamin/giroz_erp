@@ -9,6 +9,7 @@ class QuotationPricePermissions extends Equatable {
     this.canSeeSectoralPrice = false,
     this.canSeeLastBuyingPrice = false,
     this.canSeePriceListPrice = false,
+    this.canSeeCustomPrice = false,
   });
 
   final bool canSeeUnitPrice;
@@ -17,6 +18,7 @@ class QuotationPricePermissions extends Equatable {
   final bool canSeeSectoralPrice;
   final bool canSeeLastBuyingPrice;
   final bool canSeePriceListPrice;
+  final bool canSeeCustomPrice;
 
   factory QuotationPricePermissions.fromJson(Map<String, dynamic> json) {
     return QuotationPricePermissions(
@@ -26,6 +28,7 @@ class QuotationPricePermissions extends Equatable {
       canSeeSectoralPrice: jsonFlag(jsonAt(json, 'CanSeeSectoralPrice')),
       canSeeLastBuyingPrice: jsonFlag(jsonAt(json, 'CanSeeLastBuyingPrice')),
       canSeePriceListPrice: jsonFlag(jsonAt(json, 'CanSeePriceListPrice')),
+      canSeeCustomPrice: jsonFlag(jsonAt(json, 'CanSeeCustomPrice')),
     );
   }
 
@@ -37,5 +40,6 @@ class QuotationPricePermissions extends Equatable {
     canSeeSectoralPrice,
     canSeeLastBuyingPrice,
     canSeePriceListPrice,
+    canSeeCustomPrice,
   ];
 }

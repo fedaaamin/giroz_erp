@@ -1,5 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giroz_erp/core/helpers/list_view_state.dart';
+import 'package:giroz_erp/features/auth/logic/cubit/auth_cubit.dart';
+import 'package:giroz_erp/features/claims/logic/cubit/claims_cubit.dart';
+import 'package:giroz_erp/features/claims/sales_claim_access.dart';
+import 'package:giroz_erp/features/claims/sales_list_scope.dart';
 import 'package:giroz_erp/features/sales/data/models/quotation/quotation_lookup_page.dart';
 import 'package:giroz_erp/features/sales/data/models/return/return_create_request.dart';
 import 'package:giroz_erp/features/sales/data/models/sales_order/sales_paged_list.dart';
@@ -9,11 +13,24 @@ import 'package:giroz_erp/features/sales/data/models/return/returnable_delivery_
 import 'package:giroz_erp/features/sales/data/models/delivery/eligible_delivery_page.dart';
 
 class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
-  ReturnsCubit({required SalesRepository repository})
-    : _repository = repository,
-      super(const ListViewState<SalesReturn>());
+  ReturnsCubit({
+    required SalesRepository repository,
+    required ClaimsCubit claims,
+    required AuthCubit auth,
+  }) : _repository = repository,
+       _claims = claims,
+       _auth = auth,
+       super(const ListViewState<SalesReturn>());
 
   final SalesRepository _repository;
+  final ClaimsCubit _claims;
+  final AuthCubit _auth;
+
+  String? get _scopedSalesPersonId => SalesListScope.salesPersonId(
+    claims: _claims,
+    auth: _auth,
+    canViewAll: SalesClaimAccess.canViewAllReturns,
+  );
 
   bool get filtersActive =>
       state.query.trim().isNotEmpty || state.statusFilter != null;
@@ -140,6 +157,7 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
       final page = await _repository.getReturns(
         pageNumber: 1,
         searchTerm: state.query,
+        salesPersonId: _scopedSalesPersonId,
       );
       _emitPage(page, replace: true);
     } catch (_) {
@@ -161,6 +179,7 @@ class ReturnsCubit extends Cubit<ListViewState<SalesReturn>> {
       final page = await _repository.getReturns(
         pageNumber: nextPage,
         searchTerm: state.query,
+        salesPersonId: _scopedSalesPersonId,
       );
       _emitPage(page, replace: false);
     } catch (_) {
