@@ -42,11 +42,11 @@ workflows:
       xcode: latest
       cocoapods: default
       vars:
-        BUNDLE_ID: com.example.girozErp
+        BUNDLE_ID: giroz-erp
 
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: com.example.girozErp
+        bundle_identifier: giroz-erp
 
     scripts:
       - name: Set up keychain
