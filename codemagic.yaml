@@ -13,6 +13,8 @@ workflows:
         - pattern: dev
           include: true
     scripts:
+      - name: Check Flutter version
+        script: flutter --version
       - name: Get Flutter packages
         script: flutter pub get
       - name: Run tests
